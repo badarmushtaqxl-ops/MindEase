@@ -5,7 +5,9 @@ Each folder here is one module's screens: `data/` (API calls + models),
 `<feature>_routes.dart` file with its GoRoutes and path constants.
 
 **Rule:** a feature imports only `package:flutter`, packages from pubspec, its
-own files and `lib/core/`. Never `lib/host/` and never another feature.
+own files and `lib/core/`. Never `lib/host/`, and never another feature's
+inner files — only its public entry file `lib/features/<x>/<x>.dart` (e.g.
+`result_explain/result_explain.dart` exports `WhyThisResultCard`).
 Screens pass data between features by IDs (`assessment_id`, date) through the
 route, not by sharing widgets. `test/feature_boundary_test.dart` enforces this.
 

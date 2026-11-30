@@ -169,6 +169,26 @@ class TodayDiaryPreview {
 
 enum StressLevel { low, moderate, high }
 
+/// DEV ONLY until M3 is merged: a preview result (Q + diary, habits missing)
+/// saved with its explanation by POST /api/v1/dev/checkins/{id}/result-preview.
+class DevResultPreview {
+  const DevResultPreview({
+    required this.resultId,
+    required this.finalScore,
+    required this.level,
+  });
+
+  factory DevResultPreview.fromJson(Map<String, dynamic> j) => DevResultPreview(
+    resultId: j['result_id'] as String,
+    finalScore: (j['final_score'] as num).toDouble(),
+    level: StressLevel.values.byName(j['level'] as String),
+  );
+
+  final String resultId;
+  final double finalScore;
+  final StressLevel level;
+}
+
 /// The questionnaire part of a submitted check-in. The level comes from the
 /// backend's fixed rules — the app never calculates it (CLAUDE.md rule 5).
 class QuestionnaireResult {

@@ -166,6 +166,13 @@ final todayDiaryPreviewProvider =
       (ref) => ref.watch(checkinApiProvider).todayDiary(),
     );
 
+/// DEV ONLY: builds and saves a preview result once per screen visit.
+final devResultPreviewProvider = FutureProvider.autoDispose
+    .family<DevResultPreview, String>(
+      (ref, assessmentId) =>
+          ref.watch(checkinApiProvider).devResultPreview(assessmentId),
+    );
+
 final todayStatusProvider = FutureProvider.autoDispose<TodayStatus>(
   (ref) => ref.watch(checkinApiProvider).today(),
 );

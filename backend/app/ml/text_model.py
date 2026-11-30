@@ -9,6 +9,7 @@ Runs only in the backend (CLAUDE.md rule 8); the text never leaves the server.
 
 import asyncio
 import logging
+import re
 import threading
 from functools import lru_cache
 from pathlib import Path
@@ -21,6 +22,18 @@ log = logging.getLogger(__name__)
 
 DEFAULT_PATH = Path(__file__).resolve().parent / "models" / "stress_text_v1.joblib"
 
+_WORD = re.compile(r"(?u)\b\w\w+\b")  # scikit-learn's default word pattern
+_PUNCT = ".,!?;:\"'()[]{}…،۔؟“”‘’-—"
+# Little words that should never be shown as "a reason" (EN / Roman / Urdu).
+_STOPWORDS = {
+    "the", "and", "to", "is", "am", "are", "a", "an", "of", "in", "on", "it", "my", "me",
+    "was", "for", "with", "that", "this", "so", "but", "be", "at", "or",
+    "hai", "hain", "aur", "ki", "ka", "ke", "ko", "se", "mein", "ne", "ho", "tha", "thi",
+    "bhi", "ye", "yeh", "wo", "woh", "hun", "hoon", "kya",
+    "ہے", "ہیں", "اور", "کی", "کا", "کے", "کو", "سے", "میں", "نے", "ہو", "تھا", "تھی",
+    "بھی", "یہ", "وہ", "ہوں", "کیا",
+}  # fmt: skip
+
 
 class StressTextModel:
     def __init__(self, artifact: dict) -> None:
@@ -28,6 +41,11 @@ class StressTextModel:
         self.kind: str = artifact["kind"]
         self._model = artifact["model"]
         self._embedder_name: str | None = artifact.get("embedder")
+        self._background = artifact.get("background_mean")
+        self._feature_names = None
+        if not self.kind.startswith("emb_") and self._background is not None:
+            # Built once at load (a few seconds), not inside a request.
+            self._feature_names = self._model.steps[0][1].get_feature_names_out()
         self._embedder = None
         if self._embedder_name:
             from sentence_transformers import SentenceTransformer
@@ -46,6 +64,45 @@ class StressTextModel:
     def stress_probability(self, text: str) -> float:
         x = self.embed([text]) if self.kind.startswith("emb_") else [text]
         return float(self._model.predict_proba(x)[0][1])
+
+    @property
+    def can_explain_words(self) -> bool:
+        return not self.kind.startswith("emb_") and self._background is not None
+
+    def word_contributions(self, text: str) -> list[tuple[str, float]]:
+        """Exact linear SHAP (MASTER-PLAN §12.5) for a TF-IDF + linear model,
+        in log-odds: φ_f = w_f × (x_f − mean_f). Each n-gram's φ is shared
+        equally by the words it came from; returns (word, φ) for the words of
+        THIS text, biggest |φ| first. Empty for embedding models (not yet)."""
+        if not self.can_explain_words:
+            return []
+        features, clf = self._model.steps[0][1], self._model.steps[-1][1]
+        x = features.transform([text])
+        cols = x.nonzero()[1]
+        coef = clf.coef_[0]
+        tokens = text.split()  # same split as the char_wb analyzer
+        lowered = [t.lower() for t in tokens]
+        word_parts = [set(_WORD.findall(t)) for t in lowered]
+        per_token = [0.0] * len(tokens)
+        for j in cols:
+            phi = float(coef[j] * (x[0, j] - self._background[j]))
+            kind, feat = self._feature_names[j].split("__", 1)
+            if kind == "char":
+                owners = [i for i, t in enumerate(lowered) if feat in f" {t} "]
+            else:  # word 1-2-grams
+                owners = [i for part in feat.split() for i, w in enumerate(word_parts) if part in w]
+            for i in owners:
+                per_token[i] += phi / len(owners)
+        merged: dict[str, float] = {}
+        shown: dict[str, str] = {}
+        for tok, phi in zip(tokens, per_token, strict=True):
+            word = tok.strip(_PUNCT)
+            key = word.lower()
+            if len(key) < 2 or key in _STOPWORDS:
+                continue
+            merged[key] = merged.get(key, 0.0) + phi
+            shown.setdefault(key, word)
+        return sorted(((shown[k], v) for k, v in merged.items()), key=lambda kv: -abs(kv[1]))
 
 
 _lock = threading.Lock()
@@ -94,3 +151,20 @@ async def diary_score(text: str) -> tuple[float, float, str] | None:
     except Exception as exc:  # timeout or model error: D missing, diary still saved
         log.warning("diary model unavailable: %s", type(exc).__name__)
         return None
+
+
+async def diary_words(text: str) -> list[tuple[str, float]]:
+    """Word-level SHAP for a diary text, with the same timeout as the score.
+    Empty if the model is missing / cannot explain / is too slow. Never raises."""
+
+    def run() -> list[tuple[str, float]]:
+        model = get_model()
+        return model.word_contributions(text) if model is not None else []
+
+    try:
+        return await asyncio.wait_for(
+            asyncio.to_thread(run), timeout=get_settings().ai_timeout_seconds
+        )
+    except Exception as exc:
+        log.warning("diary word explanation unavailable: %s", type(exc).__name__)
+        return []

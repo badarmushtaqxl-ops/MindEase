@@ -222,4 +222,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get topic_health => 'Health';
+
+  @override
+  String get explainTitle => 'Why this result?';
+
+  @override
+  String get explainDiaryTitle => 'Why this diary score?';
+
+  @override
+  String get explainChartHint =>
+      'Bars going up added to your stress. Bars going down helped lower it.';
+
+  @override
+  String get explainRaised => 'added';
+
+  @override
+  String get explainLowered => 'helped';
+
+  @override
+  String get explainNoWords => 'No single words stood out in your diary.';
+
+  @override
+  String get explainPreviewTitle => 'Your result (preview)';
+
+  @override
+  String get explainPreviewNote =>
+      'Dev preview: questionnaire and diary only, habits not added yet.';
 }

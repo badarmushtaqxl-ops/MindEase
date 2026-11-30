@@ -13,6 +13,7 @@ from app.ml import text_model
 from app.modules.dev.router import dev_tools_enabled
 from app.modules.dev.router import router as dev_router
 from app.modules.diary.router import router as diary_router
+from app.modules.explain.router import router as explain_router
 from app.modules.questionnaire.router import router as questionnaire_router
 
 # Routes that may be called without a token (CLAUDE.md rule 10). The
@@ -65,6 +66,7 @@ def create_app() -> FastAPI:
     # Module routers are included here as they are built.
     app.include_router(questionnaire_router)
     app.include_router(diary_router)
+    app.include_router(explain_router)
     if dev_tools_enabled(settings):
         app.include_router(dev_router)
     return app

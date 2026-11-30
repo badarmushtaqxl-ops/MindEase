@@ -333,6 +333,13 @@ def main() -> None:
     winner, notes = pick_winner(results)
     print("\n".join(notes))
 
+    # Exact linear SHAP for a TF-IDF winner (MASTER-PLAN §12.5) needs the
+    # background = the mean feature vector of the training data.
+    background = None
+    if not results[winner]["uses_embeddings"]:
+        features = fitted[winner].steps[0][1].transform(train["text"])
+        background = np.asarray(features.mean(axis=0)).ravel().astype(np.float32)
+
     MODEL_OUT.parent.mkdir(parents=True, exist_ok=True)
     joblib.dump(
         {
@@ -340,6 +347,7 @@ def main() -> None:
             "kind": winner,
             "embedder": EMBEDDER if results[winner]["uses_embeddings"] else None,
             "model": fitted[winner],
+            "background_mean": background,
             "trained_at": datetime.now(UTC).isoformat(timespec="seconds"),
         },
         MODEL_OUT,

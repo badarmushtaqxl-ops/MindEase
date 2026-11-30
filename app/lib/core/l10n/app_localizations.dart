@@ -494,6 +494,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Health'**
   String get topic_health;
+
+  /// No description provided for @explainTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Why this result?'**
+  String get explainTitle;
+
+  /// No description provided for @explainDiaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Why this diary score?'**
+  String get explainDiaryTitle;
+
+  /// No description provided for @explainChartHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Bars going up added to your stress. Bars going down helped lower it.'**
+  String get explainChartHint;
+
+  /// No description provided for @explainRaised.
+  ///
+  /// In en, this message translates to:
+  /// **'added'**
+  String get explainRaised;
+
+  /// No description provided for @explainLowered.
+  ///
+  /// In en, this message translates to:
+  /// **'helped'**
+  String get explainLowered;
+
+  /// No description provided for @explainNoWords.
+  ///
+  /// In en, this message translates to:
+  /// **'No single words stood out in your diary.'**
+  String get explainNoWords;
+
+  /// No description provided for @explainPreviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your result (preview)'**
+  String get explainPreviewTitle;
+
+  /// No description provided for @explainPreviewNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Dev preview: questionnaire and diary only, habits not added yet.'**
+  String get explainPreviewNote;
 }
 
 class _AppLocalizationsDelegate

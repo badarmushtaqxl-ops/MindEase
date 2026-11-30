@@ -92,5 +92,13 @@
   "topic_family": "Family",
   "topic_friends": "Friends",
   "topic_money": "Money",
-  "topic_health": "Health"
+  "topic_health": "Health",
+  "explainTitle": "Why this result?",
+  "explainDiaryTitle": "Why this diary score?",
+  "explainChartHint": "Bars going up added to your stress. Bars going down helped lower it.",
+  "explainRaised": "added",
+  "explainLowered": "helped",
+  "explainNoWords": "No single words stood out in your diary.",
+  "explainPreviewTitle": "Your result (preview)",
+  "explainPreviewNote": "Dev preview: questionnaire and diary only, habits not added yet."
 }

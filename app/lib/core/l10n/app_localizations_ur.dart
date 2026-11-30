@@ -223,6 +223,32 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get topic_health => 'صحت';
+
+  @override
+  String get explainTitle => 'یہ نتیجہ کیوں؟';
+
+  @override
+  String get explainDiaryTitle => 'ڈائری کا یہ اسکور کیوں؟';
+
+  @override
+  String get explainChartHint =>
+      'اوپر جانے والی پٹیوں نے دباؤ بڑھایا۔ نیچے جانے والی پٹیوں نے اسے کم کرنے میں مدد کی۔';
+
+  @override
+  String get explainRaised => 'اضافہ';
+
+  @override
+  String get explainLowered => 'مدد';
+
+  @override
+  String get explainNoWords => 'آپ کی ڈائری میں کوئی خاص لفظ نمایاں نہیں تھا۔';
+
+  @override
+  String get explainPreviewTitle => 'آپ کا نتیجہ (پیش نظارہ)';
+
+  @override
+  String get explainPreviewNote =>
+      'ڈیو پیش نظارہ: صرف سوالنامہ اور ڈائری، عادات ابھی شامل نہیں۔';
 }
 
 /// The translations for Urdu, using the Latin script (`ur_Latn`).
@@ -444,4 +470,31 @@ class AppLocalizationsUrLatn extends AppLocalizationsUr {
 
   @override
   String get topic_health => 'Sehat';
+
+  @override
+  String get explainTitle => 'Ye natija kyun?';
+
+  @override
+  String get explainDiaryTitle => 'Diary ka ye score kyun?';
+
+  @override
+  String get explainChartHint =>
+      'Oopar jane wali pattiyon ne dabao barhaya. Neeche jane wali pattiyon ne ise kam karne mein madad ki.';
+
+  @override
+  String get explainRaised => 'izafa';
+
+  @override
+  String get explainLowered => 'madad';
+
+  @override
+  String get explainNoWords =>
+      'Aap ki diary mein koi khaas lafz numayan nahi tha.';
+
+  @override
+  String get explainPreviewTitle => 'Aap ka natija (preview)';
+
+  @override
+  String get explainPreviewNote =>
+      'Dev preview: sirf sawalnama aur diary, aadaat abhi shamil nahi.';
 }

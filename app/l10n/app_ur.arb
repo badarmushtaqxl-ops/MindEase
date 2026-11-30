@@ -65,5 +65,13 @@
   "topic_family": "گھر والے",
   "topic_friends": "دوست",
   "topic_money": "پیسے",
-  "topic_health": "صحت"
+  "topic_health": "صحت",
+  "explainTitle": "یہ نتیجہ کیوں؟",
+  "explainDiaryTitle": "ڈائری کا یہ اسکور کیوں؟",
+  "explainChartHint": "اوپر جانے والی پٹیوں نے دباؤ بڑھایا۔ نیچے جانے والی پٹیوں نے اسے کم کرنے میں مدد کی۔",
+  "explainRaised": "اضافہ",
+  "explainLowered": "مدد",
+  "explainNoWords": "آپ کی ڈائری میں کوئی خاص لفظ نمایاں نہیں تھا۔",
+  "explainPreviewTitle": "آپ کا نتیجہ (پیش نظارہ)",
+  "explainPreviewNote": "ڈیو پیش نظارہ: صرف سوالنامہ اور ڈائری، عادات ابھی شامل نہیں۔"
 }

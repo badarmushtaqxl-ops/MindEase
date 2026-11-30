@@ -2,8 +2,9 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-/// Every feature may import only lib/core/, packages and its own files —
-/// never lib/host/ and never another feature. Then each feature folder can be
+/// Every feature may import only lib/core/, packages, its own files and
+/// another feature's PUBLIC entry file (`lib/features/<x>/<x>.dart`) — never
+/// lib/host/ and never another feature's inner files. Then each feature folder can be
 /// copied into Umayya's app unchanged.
 void main() {
   test('features depend only on lib/core and themselves', () {
@@ -31,9 +32,13 @@ void main() {
           final rel = resolved.contains('lib/')
               ? resolved.substring(resolved.indexOf('lib/'))
               : resolved;
+          // A feature's public entry file lib/features/<x>/<x>.dart (e.g.
+          // result_explain/result_explain.dart) is the one allowed seam.
+          final publicEntry = RegExp(r'^lib/features/(\w+)/\1\.dart$');
           final ok =
               rel.startsWith('lib/core/') ||
-              rel.startsWith('lib/features/$name/');
+              rel.startsWith('lib/features/$name/') ||
+              publicEntry.hasMatch(rel);
           if (!ok) problems.add('${file.path} imports $target');
         }
       }

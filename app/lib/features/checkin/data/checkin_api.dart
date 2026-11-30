@@ -45,6 +45,14 @@ class CheckinApi {
     return entry == null ? null : TodayDiaryPreview.fromJson(_map(entry));
   }
 
+  /// DEV ONLY (route exists only with the local dev database).
+  Future<DevResultPreview> devResultPreview(String assessmentId) async =>
+      DevResultPreview.fromJson(
+        _map(
+          await _api.post('/api/v1/dev/checkins/$assessmentId/result-preview'),
+        ),
+      );
+
   Future<QuestionnaireResult> questionnaire(String assessmentId) async =>
       QuestionnaireResult.fromJson(
         _map(await _api.get('$_base/$assessmentId/questionnaire')),

@@ -79,6 +79,23 @@ class SafetyResult:
     languages: tuple[str, ...] = ()  # which list matched (never the text)
 
 
+def matched_terms(text: str) -> set[str]:
+    """The (normalised) words inside any danger match — so explanations never
+    show them back to the student (M5)."""
+    clean = normalise(text)
+    terms: set[str] = set()
+    for pats in _PATTERNS.values():
+        for p in pats:
+            for m in p.finditer(clean):
+                terms.update(m.group(0).split())
+    return terms
+
+
+def is_safety_word(word: str, terms: set[str]) -> bool:
+    w = normalise(word)
+    return w in terms or check(w).flag
+
+
 def check(text: str) -> SafetyResult:
     """True if the text may signal danger. Checks ALL three lists, whatever
     language the student picked (people mix languages)."""

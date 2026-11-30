@@ -95,6 +95,10 @@ class FakeCheckinApi implements CheckinApi {
   Future<TodayDiaryPreview?> todayDiary() async => diary;
 
   @override
+  Future<DevResultPreview> devResultPreview(String assessmentId) =>
+      throw UnimplementedError('dev only');
+
+  @override
   Future<TodayStatus> today() async => const TodayStatus(
     status: CheckinStatus.notStarted,
     assessmentId: null,

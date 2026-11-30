@@ -44,3 +44,17 @@ Short log: date — decision — why.
   until Umayya's consents / counselors migration replaces them.
 - 2026-11-30 — Diary topics: keywords (EN / Urdu / Roman) + embedding similarity
   when the model has an embedder. With the TF-IDF winner, keywords only.
+- 2026-12-01 — M5 explanations are saved in their own table `app.result_explanations`
+  (one row per result, `result_id` = M3's `analysis_results.id`, FK added when M3
+  merges; select/insert only — never changed). M3's result route calls
+  `shap_explain.explain(...)` + `explain_service.save_explanation(...)` in its
+  transaction. Until then a DEV-only `POST /api/v1/dev/checkins/{id}/result-preview`
+  builds a preview from the real Q and D (habits missing, weights re-balanced).
+- 2026-12-01 — Explanation sentences: "added to" / "helped" / "may", never "because"
+  or medical words (tested in EN / UR / Roman). Headline names the top two pieces.
+- 2026-12-01 — Diary words: exact linear SHAP on the TF-IDF + LR model,
+  φ = w·(x − training mean) in log-odds; n-gram values shared by their words;
+  computed at save (≈20 ms) and stored in `journal_entries.word_shap`; words of
+  any danger phrase are removed. The model file now also stores the training mean.
+- 2026-12-01 — Flutter: a feature may import another feature only through its
+  public entry file `lib/features/<x>/<x>.dart` (first one: `result_explain`).

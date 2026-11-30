@@ -65,5 +65,13 @@
   "topic_family": "Ghar wale",
   "topic_friends": "Dost",
   "topic_money": "Paise",
-  "topic_health": "Sehat"
+  "topic_health": "Sehat",
+  "explainTitle": "Ye natija kyun?",
+  "explainDiaryTitle": "Diary ka ye score kyun?",
+  "explainChartHint": "Oopar jane wali pattiyon ne dabao barhaya. Neeche jane wali pattiyon ne ise kam karne mein madad ki.",
+  "explainRaised": "izafa",
+  "explainLowered": "madad",
+  "explainNoWords": "Aap ki diary mein koi khaas lafz numayan nahi tha.",
+  "explainPreviewTitle": "Aap ka natija (preview)",
+  "explainPreviewNote": "Dev preview: sirf sawalnama aur diary, aadaat abhi shamil nahi."
 }

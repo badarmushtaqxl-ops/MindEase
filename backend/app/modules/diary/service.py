@@ -28,7 +28,7 @@ log = logging.getLogger(__name__)
 _URDU_LETTER = re.compile(r"[؀-ۿ]")
 _COLUMNS = (
     "id, checkin_date, text, language, topics, d_score, model_version, safety_flag, "
-    "created_at, updated_at"
+    "word_shap, created_at, updated_at"
 )
 
 
@@ -38,8 +38,9 @@ def guess_language(diary_text: str) -> str:
 
 def _row_to_entry(row) -> dict:
     entry = dict(row)
-    if isinstance(entry["topics"], str):  # asyncpg returns jsonb as text
-        entry["topics"] = json.loads(entry["topics"])
+    for col in ("topics", "word_shap"):
+        if isinstance(entry.get(col), str):  # asyncpg returns jsonb as text
+            entry[col] = json.loads(entry[col])
     entry["d_score"] = None if entry["d_score"] is None else float(entry["d_score"])
     return entry
 
@@ -57,7 +58,24 @@ async def _analyse(diary_text: str) -> dict:
         "stress_prob": scored[1] if scored else None,
         "model_version": scored[2] if scored else None,
         "topics": topics.find_topics(diary_text, embed),  # 3.
+        "word_shap": await _word_shap(diary_text) if scored else None,  # M5 §12.5
     }
+
+
+WORDS_UP, WORDS_DOWN = 5, 3
+
+
+async def _word_shap(diary_text: str) -> dict | None:
+    """Words that raised / lowered D (exact linear SHAP, log-odds). Words from
+    a danger phrase are NEVER kept, so they are never shown back."""
+    words = await text_model.diary_words(diary_text)
+    if not words:
+        return None
+    danger = safety.matched_terms(diary_text)
+    safe = [(w, v) for w, v in words if not safety.is_safety_word(w, danger)]
+    up = [{"word": w, "value": round(v, 4)} for w, v in safe if v > 0][:WORDS_UP]
+    down = [{"word": w, "value": round(v, 4)} for w, v in safe if v < 0][:WORDS_DOWN]
+    return {"up": up, "down": down}
 
 
 async def _get_own(session: AsyncSession, entry_id: UUID):
@@ -99,9 +117,9 @@ async def create_today(
                     f"""
                     insert into app.journal_entries
                       (student_id, checkin_date, source, text, language, topics,
-                       d_score, stress_prob, model_version, safety_flag)
+                       d_score, stress_prob, model_version, safety_flag, word_shap)
                     values (:sid, :d, 'text', :text, :lang, cast(:topics as jsonb),
-                            :d_score, :p, :mv, :flag)
+                            :d_score, :p, :mv, :flag, cast(:ws as jsonb))
                     returning {_COLUMNS}
                     """  # noqa: S608
                 ),
@@ -115,6 +133,7 @@ async def create_today(
                     "p": a["stress_prob"],
                     "mv": a["model_version"],
                     "flag": a["safety_flag"],
+                    "ws": json.dumps(a["word_shap"], ensure_ascii=False),
                 },
             )
         )
@@ -139,7 +158,7 @@ async def update(
                     update app.journal_entries set
                       text = :text, language = :lang, topics = cast(:topics as jsonb),
                       d_score = :d_score, stress_prob = :p, model_version = :mv,
-                      safety_flag = :flag, word_shap = null
+                      safety_flag = :flag, word_shap = cast(:ws as jsonb)
                     where id = :id
                     returning {_COLUMNS}
                     """  # noqa: S608
@@ -153,6 +172,7 @@ async def update(
                     "p": a["stress_prob"],
                     "mv": a["model_version"],
                     "flag": a["safety_flag"],
+                    "ws": json.dumps(a["word_shap"], ensure_ascii=False),
                 },
             )
         )
@@ -194,6 +214,7 @@ async def diary_for_day(session: AsyncSession, student_id: UUID, day: date) -> d
 
     d_score is None when the entry exists but the ML model was unavailable —
     treat it like a skipped diary when combining (D is missing, not 0).
+    The words for "Why this diary score?" are in for_day(...)["word_shap"].
     """
     entry = await for_day(session, student_id, day)
     if entry is None:
