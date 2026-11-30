@@ -1,0 +1,52 @@
+"""All backend settings, read from .env (repo root or backend/). No secrets in code."""
+
+from functools import lru_cache
+from pathlib import Path
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+BACKEND_DIR = Path(__file__).resolve().parents[2]
+ROOT_DIR = BACKEND_DIR.parent
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=(ROOT_DIR / ".env", BACKEND_DIR / ".env"),
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
+
+    app_env: str = "dev"  # dev | test | prod
+
+    # Supabase
+    supabase_url: str = ""  # https://<project-ref>.supabase.co
+    # Only for legacy projects that sign tokens with HS256. Leave empty when the
+    # project uses JWT signing keys (ES256/RS256) — then the JWKS endpoint is used.
+    supabase_jwt_secret: str = ""
+
+    # Database: the backend logs in as mindease_api, never as postgres/service_role.
+    # postgresql+asyncpg://mindease_api:<password>@<host>:5432/postgres
+    database_url: str = ""
+
+    # Comma-separated list of web origins allowed to call the API (admin portal in Chrome).
+    cors_origins: str = "http://localhost:3000"
+
+    # Every AI / ML call has a timeout (CLAUDE.md rule 7).
+    ai_timeout_seconds: float = 10.0
+
+    @property
+    def cors_origin_list(self) -> list[str]:
+        return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+
+    @property
+    def jwks_url(self) -> str:
+        return f"{self.supabase_url.rstrip('/')}/auth/v1/.well-known/jwks.json"
+
+    @property
+    def jwt_issuer(self) -> str:
+        return f"{self.supabase_url.rstrip('/')}/auth/v1"
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
