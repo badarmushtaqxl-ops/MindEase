@@ -67,7 +67,7 @@ through Polar test mode).
 | Migrations | Supabase CLI SQL migrations in `supabase/migrations/` (tables, RLS policies, functions) |
 | Scoring and XAI | Plain Python (question bank scoring, weighted average, exact SHAP for the linear score) + the `shap` library (checks, and word-level reasons for the diary) |
 | Speech to text | **Whisper** via Hugging Face `transformers` / `faster-whisper` (model size chosen in the Whisper spike) |
-| ML models | **Model A** diary text (used in the app): multilingual sentence embeddings `paraphrase-multilingual-MiniLM-L12-v2` (Hugging Face) + Logistic Regression (scikit-learn); TF-IDF + LR as baseline · **Model C** stress level on survey answers (after the pilot): Gradient Boosting explained with SHAP TreeExplainer |
+| ML models | **Model A** diary text (used in the app): **chosen by measurement** on our own Urdu / Roman Urdu test set from five candidates (TF-IDF + LR / SVM, `paraphrase-multilingual-MiniLM-L12-v2` embeddings + LR / RF / MLP), rules in master plan §9.8. **Currently `stress_text_v1` = TF-IDF + Logistic Regression** (scikit-learn) — see `ml/MODEL_CARD.md` · **Model C** stress level on survey answers (after the pilot): Gradient Boosting explained with SHAP TreeExplainer |
 | Datasets | **Dreaddit** (English, stress / not stress) + **our own Urdu / Roman Urdu labelled set** (200–300 sentences); public student-stress survey datasets optional for model C |
 | AI language model | **Provider to be confirmed** (Phase 0 spike). Score suggestion, topics, transliteration, chat, post check. Always through one `AIProvider` adapter, only from the backend |
 | Payments | Polar **sandbox** (test mode), checkout sessions + `order.paid` webhook |
@@ -277,7 +277,7 @@ prototype backend (FastAPI + SQLite, `mindease_v9`); approved SRDS with 11 diagr
 - [ ] M3: habits form, combine with re-balancing, level + tests
 - [ ] **Language-model spike:** 30 samples in three languages → provider chosen
 - [ ] **Whisper spike:** 20 clips → model chosen, WER written down
-- [ ] **ML:** Dreaddit + own Urdu / Roman Urdu set → model A (embeddings + LR) and the TF-IDF baseline; metrics per language saved
+- [x] **ML:** Dreaddit + own Urdu / Roman Urdu set → five candidates compared, model A chosen by measurement (v1: TF-IDF + LR); metrics per language in `ml/models/metrics_v1.json` — **partial:** own set is a draft, must be checked by both members and grown, then re-run
 - [ ] Day 7: full check-in on a phone, first deploy
 
 **Known open problems (to settle with the supervisor):**
@@ -301,6 +301,10 @@ prototype backend (FastAPI + SQLite, `mindease_v9`); approved SRDS with 11 diagr
 ## 9. Change log
 
 - 2026-11-28 — Plan written from the approved proposal (12 modules) and the SRDS.
+- 2026-11-30 — Diary Model A is chosen by measurement on our own Urdu / Roman Urdu
+  test set (master plan §9.3, §9.8). v1 = TF-IDF + Logistic Regression: 0.868
+  macro-F1 on our own set vs 0.697 for embeddings + LR, which fails on Roman Urdu
+  (`ml/MODEL_CARD.md`). Replaces "embeddings + LR" as the fixed choice.
 - 2026-11-30 — ML model for the diary: multilingual embeddings + Logistic Regression
   (Dreaddit + own Urdu / Roman Urdu set); DAIC-WOZ dropped (not needed).
 - 2026-11-30 — Question bank = the team's 60-item Student Stress Detection

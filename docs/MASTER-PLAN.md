@@ -179,7 +179,7 @@ Our own contributions (what we design, not what a library does):
 | Low / Moderate / High from answers and rules | Weighted average with re-balancing; fixed thresholds | §11 |
 | Explain the main reasons in simple words | Exact SHAP per part, chart, sentences, linked actions | §12 |
 | Voice-based check-in with a proper speech model | Whisper (Hugging Face) → student corrects → ML score | §9.2, §15 M2 |
-| Machine learning for stress detection, with datasets | Multilingual text model (embeddings + Logistic Regression, Dreaddit + own Urdu / Roman Urdu set) for the diary; tabular model C on our own pilot data | §9.3, §9.7 |
+| Machine learning for stress detection, with datasets | Diary text model chosen by measurement on our own Urdu / Roman Urdu test set (v1: TF-IDF + Logistic Regression, trained on Dreaddit + own set; see `ml/MODEL_CARD.md`); tabular model C on our own pilot data | §9.3, §9.7 |
 | SHAP explanation in easy words (why Low or High) | Area-level and word-level SHAP with plain sentences | §12 |
 | Save, replay and add relaxing content | Favourites, play again, recently played, own items in My Collection | §15 M6 |
 | Sleep, screen time, steps, all optional | Sleep typed; screen time and steps Automatic / Manual / Skip | §11.3, §15 M3 |
@@ -361,7 +361,7 @@ or results — there is no screen and no API for that.
 | Migrations | **Supabase CLI** (SQL files) | Tables, RLS policies and functions are all SQL and live in git |
 | Scoring / XAI | Plain Python (+ `numpy`) and the **`shap`** library | Exact SHAP for the score (§12.1); `shap.LinearExplainer` / Partition explainer for diary words (§12.5) |
 | Speech to text | **Whisper** through Hugging Face `transformers` / `faster-whisper` | Urdu + English, language detection, Urdu fine-tuned models available (§9.2) |
-| ML text model | **sentence-transformers** `paraphrase-multilingual-MiniLM-L12-v2` (Hugging Face) + **scikit-learn** Logistic Regression; TF-IDF + LR as baseline | Our own trained diary stress model, three languages (§9.3) |
+| ML text model | **scikit-learn**, chosen by measurement on our own test set (§9.3, §9.8). v1 = TF-IDF + Logistic Regression; candidates include `paraphrase-multilingual-MiniLM-L12-v2` embeddings (sentence-transformers) | Our own trained diary stress model, three languages (§9.3, `ml/MODEL_CARD.md`) |
 | Datasets | **Dreaddit** (main) + our own Urdu / Roman Urdu labelled set; public student-stress survey datasets optional for model C | §9.3, §9.7 |
 | Language model | One `AIProvider` adapter; **provider chosen in the Phase 0 spike** | Score suggestion, diary topics, transliteration, chatbot, post check |
 | Payments | **Polar sandbox** (checkout sessions, `order.paid` webhook) | Test payments without real money (proposal M12) |
@@ -968,32 +968,39 @@ place where a trained ML model fits naturally: it reads free text in three
 languages and gives a stress probability. `D = round(100 × p, 1)`. The final
 level is still set by the transparent rules (§11.4), and SHAP explains both.
 
-**The chosen model (Model A, used in the app):**
+**How Model A is chosen: by measurement, not in advance.** Five candidates
+(§9.8) are trained on the same data and split, and the rules in §9.8 — main
+measure: macro-F1 on **our own Urdu + Roman Urdu test set** — pick the one the
+app uses. The result, the numbers and why the others lost are in
+[`ml/MODEL_CARD.md`](../ml/MODEL_CARD.md); every number comes from
+`ml/models/metrics_v1.json`. When the own set grows or is corrected, the
+comparison is run again and the winner may change (new `stress_text_vN`).
+
+**Current Model A (`stress_text_v1`, measured 2026-11-30): TF-IDF + Logistic Regression**
 
 ```
 diary text (English / Urdu / Roman Urdu)
-   → multilingual sentence embedding
-     sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2  (Hugging Face)
-     384 numbers per text, 50+ languages, small (118M parameters), runs on CPU
+   → TF-IDF features: word 1–2-grams + character 2–5-grams (scikit-learn)
    → Logistic Regression (scikit-learn), trained by us
-   → p = probability that the text expresses stress   → D = 100 × p
+   → p = probability that the text expresses stress   → D = round(100 × p, 1)
 ```
 
-Why this one:
-- **Three languages with one model.** The embedding model puts sentences with
-  the same meaning close together across its languages, so a classifier
-  trained mostly on English data still works on Urdu text. (Check on the model
-  page that Urdu is in its language list.)
-- **Fast and free.** It runs on the backend's CPU in well under a second for a
-  diary entry, with no paid API and no student text leaving our server.
-- **Explainable.** SHAP's text explainer shows which words pushed the score up
-  or down (§12.5).
-- **Easy to defend in the viva:** pre-trained embeddings (transfer learning) +
-  a simple classifier we trained and measured ourselves.
+Why it won (numbers in the model card):
+- **Best on our own test set** (macro-F1 0.868) and the only candidate that
+  works on **Roman Urdu** (0.868 vs 0.57–0.60 for every embedding model).
+  Character n-grams cope with the many Roman Urdu spellings; the multilingual
+  embedding model knows Urdu script, not Urdu in English letters.
+- **Gives a real probability**, about 2 ms per entry on CPU, a ~2 MB file, no
+  paid API, no student text leaving our server.
+- **Exactly explainable:** SHAP `LinearExplainer` gives every word its own
+  value (§12.5).
+- Embeddings + LR / MLP were better on English Dreaddit (0.75–0.77 vs 0.73),
+  but our users write Urdu and Roman Urdu, so rule 1 of §9.8 puts them behind.
 
-**Baseline and other candidates:** TF-IDF + Logistic Regression is the baseline,
-and four more candidates are trained on the same split (§9.8). The measured
-numbers decide; if another candidate wins, we use it and say why.
+**Honest caveat:** the own test set is small (76 sentences) and still a draft
+written by the team, so the interval is wide (0.79–0.93). The numbers go in the
+report only after both members have checked and grown the set and the
+comparison has been re-run.
 
 **Datasets:**
 
@@ -1003,29 +1010,37 @@ numbers decide; if another candidate wins, we use it and say why.
 | **MindEase own set** | 200–300 short sentences written by the team in **Urdu and Roman Urdu** (half stressed, half calm, about studies, exams, sleep, family, money), each labelled by both members; disagreements removed | Added to training (most of it) and kept for testing (a held-out part, never trained on) |
 
 **Roman Urdu note:** Roman Urdu is Urdu written in English letters, which
-multilingual models handle less well than Urdu script. That is exactly why our
-own Roman Urdu sentences are in the training data, and why results are reported
-**per language**.
+multilingual models handle less well than Urdu script — our measurement
+confirmed this (embedding models: 0.57–0.60 macro-F1 on Roman Urdu). That is
+why our own Roman Urdu sentences are in the training data, and why results are
+reported **per language**.
 
 **Training workflow (`ml/` folder):**
 
 ```
 ml/
-  data/          (NOT in git: Dreaddit files + mindease_own.csv; README says how to get them)
-  notebooks/     01_explore.ipynb  02_train_compare.ipynb
-  train.py       → models/stress_text_v1.joblib (the Logistic Regression) + metrics_v1.json
-  evaluate.py    → accuracy, precision, recall, F1 for English / Urdu / Roman Urdu, confusion matrix
+  seed/urdu_roman_sentences.csv  our own labelled set (in git; draft until checked)
+  data/            (NOT in git: Dreaddit, from download_data.py)
+  cache/           (NOT in git: cached embeddings)
+  download_data.py → Dreaddit from Hugging Face
+  train_compare.py → trains all 5 candidates, picks the winner by §9.8,
+                     writes models/metrics_v1.json (in git) and
+                     backend/app/ml/models/stress_text_v1.joblib (NOT in git)
+  MODEL_CARD.md    → data, results per language, decision, limits
 ```
 
-1. Split Dreaddit into train / validation / test **by post**. Split our own set
-   70 / 30 (the 30% is the Urdu / Roman Urdu test set).
-2. Encode all texts once with the embedding model (cache the numbers).
-3. Train Logistic Regression (tune C on validation). Train Model B too.
-4. Test on Dreaddit test **and** our own test set, separately per language.
-   Write every number in `metrics_v1.json` and in the report. Never report a
-   number we did not measure.
-5. The backend loads the embedding model and `stress_text_v1.joblib` at
-   start-up. Each journal entry stores `model_version`.
+1. Split Dreaddit train into train / validation **by post**; keep its own test
+   file. Split our own set 70 / 30 **by group** (an Urdu sentence and its Roman
+   Urdu translation stay on the same side).
+2. Encode all texts once with the embedding model (cached) for the embedding
+   candidates.
+3. Train every candidate; tune its one setting on the Dreaddit validation split.
+4. Test on Dreaddit test **and** our own test set, separately per language, with
+   bootstrap 95% intervals. Every number goes to `metrics_v1.json` and from there
+   to the report. Never report a number we did not measure.
+5. The backend loads `stress_text_v1.joblib` at start-up (and the embedding
+   model only if the winner uses one). Each journal entry stores
+   `model_version`. If the file is missing, D is missing — never invented.
 
 **Honesty rules for the report:** the model learned mostly from English Reddit
 text plus our own small Urdu / Roman Urdu set; give per-language results; the
@@ -1154,9 +1169,9 @@ the report and say in the viva.
 
 | Candidate | What it is | Why we tried it | Expected weakness | Decision rule |
 |---|---|---|---|---|
-| 1. TF-IDF + Logistic Regression | Word / character counts → linear classifier | Classic, fast, exactly explainable | Does not understand meaning; Urdu ≠ English words, so poor transfer | **Baseline** — every other model must beat it |
+| 1. TF-IDF + Logistic Regression | Word / character counts → linear classifier | Classic, fast, exactly explainable | Does not understand meaning; Urdu ≠ English words, so poor transfer | **Baseline** — every other model must beat it. **Measured winner of v1** (own set 0.868) |
 | 2. TF-IDF + Linear SVM | Same features, margin-based classifier | Often a little stronger than LR on text | Same language problem; no probabilities without extra calibration | Report only |
-| 3. Multilingual embeddings + **Logistic Regression** | `paraphrase-multilingual-MiniLM-L12-v2` → LR | Understands meaning in 50+ languages; gives a real probability (we need 0–100); small and fast on CPU | Roman Urdu weaker → fixed with our own set | **Expected choice** |
+| 3. Multilingual embeddings + **Logistic Regression** | `paraphrase-multilingual-MiniLM-L12-v2` → LR | Understands meaning in 50+ languages; gives a real probability (we need 0–100); small and fast on CPU | Roman Urdu weaker → fixed with our own set | Expected choice — **lost in v1**: Roman Urdu 0.574, own set 0.697 |
 | 4. Multilingual embeddings + Random Forest | Same embeddings → tree ensemble | Checks whether a non-linear model helps | Usually no gain on embeddings; bigger file; less stable probabilities | Report only |
 | 5. Multilingual embeddings + small neural net (MLP) | Same embeddings → 1 hidden layer | Checks a slightly stronger learner | Needs more data; easier to overfit our small own set | Report only |
 | 6. Fine-tuned transformer (XLM-RoBERTa / mBERT) | Whole model re-trained on our data | Highest possible accuracy | Needs a GPU, hours of training, a large file, slow on our server; overfits small data | **Not used** — too heavy for the benefit; mention as future work |
@@ -1172,14 +1187,17 @@ the report and say in the viva.
 5. Write the result table, the confusion matrices and the decision in
    `ml/MODEL_CARD.md` and in the report — including the models that lost.
 
-**Why Logistic Regression on top of embeddings (the short viva answer):**
-"The embedding model already turns each sentence into numbers that carry its
-meaning in many languages. On such features a linear model is usually as good
-as heavier ones, it gives a calibrated probability that we turn into the diary
-score, it trains in seconds, it is tiny, and SHAP can explain it. We tested
-SVM, Random Forest, an MLP and a TF-IDF baseline on the same split; the table
-in our report shows the numbers."
-(Say this **only if** the measured numbers agree; otherwise say what won.)
+**Why TF-IDF + Logistic Regression (the short viva answer, for v1):**
+"We decided the rules before training: the main measure is macro-F1 on our own
+Urdu and Roman Urdu test sentences, because those are our users. We trained five
+candidates on the same split. The multilingual embedding models were a little
+better on English Reddit text, but they failed on Roman Urdu — about 0.57 F1 —
+because the embedding model knows Urdu script, not Urdu in English letters.
+TF-IDF with character n-grams handled the Roman Urdu spellings and scored 0.87
+on our own set. It gives a probability for the diary score, runs in about 2 ms,
+and SHAP explains it exactly word by word. Our own test set is still small, so
+we report the confidence interval and will re-run when it grows."
+(Update this answer if a re-run picks a different winner.)
 
 **B. Other AI / ML choices**
 
@@ -1523,12 +1541,14 @@ really is SHAP.
 
 ### 12.5 Word-level SHAP for the diary score
 
-- **Model A (embeddings + Logistic Regression):** `shap.Explainer` with a text
-  masker (Partition explainer) on the whole pipeline (text → probability). It
-  runs when the student taps **"Why this diary score?"**, with a 10-second limit.
+- **Model A v1 (TF-IDF + Logistic Regression, the measured winner):**
+  `shap.LinearExplainer` gives an exact value for every word / character
+  n-gram; n-gram values are added back to the words they came from. It runs
+  when the student taps **"Why this diary score?"**, with a 10-second limit.
   Show the top 5 words that pushed the estimate up and the top 3 that pulled it down.
-- **Model B (TF-IDF baseline):** `shap.LinearExplainer` gives exact word values;
-  used in the report to compare.
+- **If a later re-run picks an embedding model:** `shap.Explainer` with a text
+  masker (Partition explainer) on the whole pipeline (text → probability),
+  same limit and display.
 - On screen: the diary text with the important words lightly highlighted, and
   one easy line: *"Words like 'exam', 'neend nahi' and 'tension' made the diary
   sound more stressed. 'Shukar' and 'acha din' made it sound calmer."*
@@ -1732,9 +1752,9 @@ Format for each module: **Owner** · **What it does** · **How** · **Tables** �
   `GET /diary/{id}/why` (word-level SHAP), `DELETE /diary/{id}`.
 - **Screens:** diary box with microphone, recording timer, editable transcript,
   topics chips, diary score with **Why this diary score?**, help sheet.
-- **ML work (also Rehan):** `ml/` notebooks and scripts, Model A (embeddings +
-  Logistic Regression) and the TF-IDF baseline, our own Urdu / Roman Urdu set,
-  metrics per language.
+- **ML work (also Rehan):** `ml/` scripts, five candidates compared on one
+  split, Model A chosen by measurement (v1: TF-IDF + Logistic Regression, see
+  `ml/MODEL_CARD.md`), our own Urdu / Roman Urdu set, metrics per language.
 - **Done when:** a voice note in each language becomes editable text (WER
   measured on our 20 clips); the ML model's metrics file exists and its numbers
   are in the report; a clearly dangerous made-up sentence shows the help message
@@ -2238,7 +2258,7 @@ Requests · Appointments · Availability · Community · Profile
 | ML — text model | Metrics | `evaluate.py` produces accuracy / precision / recall / F1 per language; CI checks the saved model loads and predicts 0–1 |
 | Speech | WER | our 20 clips transcribed; WER per language written in DECISIONS.md |
 | Unit — scoring | Pure functions | raw→Q; habit sub-scores at every boundary; re-balancing table §11.4; thresholds 34.99/35/67.49/67.5; weights sum to 1 |
-| Unit — SHAP | Exactness | φ (areas + diary + habits) sum = S − S_ref for 100 random inputs; match `shap` within 1e-4; reference 50 vs baseline; word SHAP for model A sums to the model's logit difference |
+| Unit — SHAP | Exactness | φ (areas + diary + habits) sum = S − S_ref for 100 random inputs; match `shap` within 1e-4; reference 50 vs baseline; word SHAP for model A sums to the model's logit difference (exact for v1, TF-IDF + LR) |
 | Unit — baseline and trend | Rules | not ready below 5 days; ±5 boundaries; exam windows with too few results |
 | Unit — planner | Rules | Low vs High plan from same tasks; daily max; carry-over |
 | Unit — recommendations | Ranking | tag match; personal effect beats global; 24 h repeat penalty |
@@ -2334,7 +2354,7 @@ the first screens of every module. Counted per module:
 |---|---|---|---|
 | FR0 Accounts and consent | both | sign up, login, three portals, consent switches | — (base) |
 | M1 Questionnaire | Rehan | the 60-question bank, 10 shuffled from all 60 each time, EN / UR / Roman switch, answers 1–5, written answer + AI suggestion, PSS-10-style Q score | full |
-| M2 Diary | Rehan | typed diary, ML model A (multilingual embeddings + LR) score, safety help; voice with Whisper if the spike is done | most |
+| M2 Diary | Rehan | typed diary, ML model A score (chosen by measurement; v1 TF-IDF + LR), safety help; voice with Whisper if the spike is done | most |
 | M3 Habits and level | Umayya | habits form (manual), combine with re-balancing, level saved | full |
 | M4 Baseline and trends | Umayya | weekly graph, baseline counter | half |
 | M5 SHAP | Rehan | part-level SHAP chart + easy sentences on the result screen | full |
