@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'core/auth/dev_token_source.dart';
 import 'core/config/app_config.dart';
+import 'core/l10n/app_localizations.dart';
 import 'core/providers.dart';
 import 'core/theme/app_theme.dart';
 import 'host/host_router.dart';
@@ -16,11 +18,27 @@ Future<void> main() async {
     runApp(const _ConfigMissingApp());
     return;
   }
-  await Supabase.initialize(
-    url: AppConfig.supabaseUrl,
-    publishableKey: AppConfig.supabasePublishableKey,
+  final prefs = await SharedPreferences.getInstance();
+  if (!AppConfig.devFakeLogin) {
+    await Supabase.initialize(
+      url: AppConfig.supabaseUrl,
+      publishableKey: AppConfig.supabasePublishableKey,
+    );
+  }
+  runApp(
+    ProviderScope(
+      // No silent automatic retries: errors show "Try again" (§20.4).
+      retry: (_, _) => null,
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(prefs),
+        if (AppConfig.devFakeLogin)
+          tokenSourceProvider.overrideWithValue(
+            const DevTokenSource(AppConfig.devStudentToken),
+          ),
+      ],
+      child: const MindEaseApp(),
+    ),
   );
-  runApp(const ProviderScope(child: MindEaseApp()));
 }
 
 class MindEaseApp extends ConsumerStatefulWidget {
@@ -31,7 +49,9 @@ class MindEaseApp extends ConsumerStatefulWidget {
 }
 
 class _MindEaseAppState extends ConsumerState<MindEaseApp> {
-  late final _router = buildHostRouter(ref.read(authServiceProvider));
+  late final _router = buildHostRouter(
+    AppConfig.devFakeLogin ? null : ref.read(authServiceProvider),
+  );
 
   @override
   void dispose() {
@@ -46,8 +66,15 @@ class _MindEaseAppState extends ConsumerState<MindEaseApp> {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       routerConfig: _router,
-      supportedLocales: const [Locale('en'), Locale('ur')],
-      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      builder: (context, child) {
+        // Flutter makes every "ur" locale right-to-left; Roman Urdu is LTR.
+        final latin = Localizations.localeOf(context).scriptCode == 'Latn';
+        return latin
+            ? Directionality(textDirection: TextDirection.ltr, child: child!)
+            : child!;
+      },
     );
   }
 }

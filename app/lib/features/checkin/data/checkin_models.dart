@@ -1,0 +1,178 @@
+import 'package:flutter/widgets.dart';
+
+/// The three languages a question can be shown in (MASTER-PLAN §11.1).
+enum QuestionLanguage {
+  en('en'),
+  ur('ur'),
+  urLatn('ur_latn');
+
+  const QuestionLanguage(this.apiCode);
+
+  /// The code the backend uses ("shown_language").
+  final String apiCode;
+
+  static QuestionLanguage fromApi(String? code) => values.firstWhere(
+    (l) => l.apiCode == code,
+    orElse: () => QuestionLanguage.en,
+  );
+
+  /// Locale for the screen's own words (Back, Next, …).
+  Locale get locale => switch (this) {
+    QuestionLanguage.en => const Locale('en'),
+    QuestionLanguage.ur => const Locale('ur'),
+    QuestionLanguage.urLatn => const Locale.fromSubtags(
+      languageCode: 'ur',
+      scriptCode: 'Latn',
+    ),
+  };
+
+  /// Only Urdu script is right-to-left; Roman Urdu is written left-to-right.
+  TextDirection get direction =>
+      this == QuestionLanguage.ur ? TextDirection.rtl : TextDirection.ltr;
+}
+
+/// One text in all three languages.
+class Texts {
+  const Texts({required this.en, required this.ur, required this.urLatn});
+
+  factory Texts.fromJson(Map<String, dynamic> j) => Texts(
+    en: j['en'] as String,
+    ur: j['ur'] as String,
+    urLatn: j['ur_latn'] as String,
+  );
+
+  final String en;
+  final String ur;
+  final String urLatn;
+
+  String of(QuestionLanguage l) => switch (l) {
+    QuestionLanguage.en => en,
+    QuestionLanguage.ur => ur,
+    QuestionLanguage.urLatn => urLatn,
+  };
+}
+
+class CheckinQuestion {
+  const CheckinQuestion({
+    required this.position,
+    required this.id,
+    required this.area,
+    required this.text,
+  });
+
+  factory CheckinQuestion.fromJson(Map<String, dynamic> j) => CheckinQuestion(
+    position: j['position'] as int,
+    id: j['question_id'] as String,
+    area: j['area'] as String,
+    text: Texts.fromJson(Map<String, dynamic>.from(j['text'] as Map)),
+  );
+
+  final int position;
+  final String id;
+  final String area;
+  final Texts text;
+}
+
+class AnswerOption {
+  const AnswerOption({required this.value, required this.label});
+
+  factory AnswerOption.fromJson(Map<String, dynamic> j) => AnswerOption(
+    value: j['value'] as int,
+    label: Texts.fromJson(Map<String, dynamic>.from(j['label'] as Map)),
+  );
+
+  final int value;
+  final Texts label;
+}
+
+/// Today's check-in as returned by POST /api/v1/checkins/today.
+class Checkin {
+  const Checkin({
+    required this.assessmentId,
+    required this.language,
+    required this.questions,
+    required this.options,
+    required this.answers,
+  });
+
+  factory Checkin.fromJson(Map<String, dynamic> j) => Checkin(
+    assessmentId: j['assessment_id'] as String,
+    language: QuestionLanguage.fromApi(j['language'] as String?),
+    questions: [
+      for (final q in j['questions'] as List)
+        CheckinQuestion.fromJson(Map<String, dynamic>.from(q as Map)),
+    ],
+    options: [
+      for (final o in j['answer_options'] as List)
+        AnswerOption.fromJson(Map<String, dynamic>.from(o as Map)),
+    ],
+    answers: {
+      for (final e in (j['answers'] as Map).entries)
+        e.key as String: e.value as int,
+    },
+  );
+
+  final String assessmentId;
+
+  /// The student's profile language: used until they pick one on the switch.
+  final QuestionLanguage language;
+  final List<CheckinQuestion> questions;
+  final List<AnswerOption> options;
+
+  /// Answers saved earlier (when a check-in is resumed).
+  final Map<String, int> answers;
+}
+
+enum CheckinStatus { notStarted, draft, submitted }
+
+/// GET /api/v1/checkins/today — read-only.
+class TodayStatus {
+  const TodayStatus({
+    required this.status,
+    required this.assessmentId,
+    required this.answered,
+    required this.total,
+  });
+
+  factory TodayStatus.fromJson(Map<String, dynamic> j) => TodayStatus(
+    status: switch (j['status']) {
+      'draft' => CheckinStatus.draft,
+      'submitted' => CheckinStatus.submitted,
+      _ => CheckinStatus.notStarted,
+    },
+    assessmentId: j['assessment_id'] as String?,
+    answered: j['answered'] as int,
+    total: j['total'] as int,
+  );
+
+  final CheckinStatus status;
+  final String? assessmentId;
+  final int answered;
+  final int total;
+}
+
+enum StressLevel { low, moderate, high }
+
+/// The questionnaire part of a submitted check-in. The level comes from the
+/// backend's fixed rules — the app never calculates it (CLAUDE.md rule 5).
+class QuestionnaireResult {
+  const QuestionnaireResult({
+    required this.assessmentId,
+    required this.qScore,
+    required this.raw,
+    required this.level,
+  });
+
+  factory QuestionnaireResult.fromJson(Map<String, dynamic> j) =>
+      QuestionnaireResult(
+        assessmentId: j['assessment_id'] as String,
+        qScore: (j['q_score'] as num).toDouble(),
+        raw: j['raw'] as int,
+        level: StressLevel.values.byName(j['level'] as String),
+      );
+
+  final String assessmentId;
+  final double qScore;
+  final int raw;
+  final StressLevel level;
+}

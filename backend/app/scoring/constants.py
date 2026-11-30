@@ -17,3 +17,9 @@ MAX_REPEATS_FROM_PREVIOUS = 3
 
 RAW_MAX = QUESTIONS_PER_CHECKIN * ITEM_MAX  # 40
 AREA_SCORE_FACTOR = 100 / ITEM_MAX  # average item × 25 → 0…100
+
+# ---------------------------------------------------------------- levels (SRDS, FR3.5)
+# Low < 35 · Moderate 35 to < 67.5 · High ≥ 67.5. Used for the combined score S
+# (M3) and, until M3 is merged, for the questionnaire-only placeholder result.
+LEVEL_MODERATE_FROM = 35.0
+LEVEL_HIGH_FROM = 67.5

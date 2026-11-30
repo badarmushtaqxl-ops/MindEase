@@ -245,3 +245,38 @@ async def test_counselor_and_admin_cannot_use_checkins(api, make_user):
         r = await api.post("/api/v1/checkins/today", headers=h)
         assert r.status_code == 403
         assert r.json()["error"]["code"] == "wrong_role"
+
+
+async def test_today_status_and_saved_result_with_level(api, make_user):
+    _, h = await make_user()
+    _, other = await make_user()
+    r = await api.get("/api/v1/checkins/today", headers=h)
+    assert r.json()["status"] == "not_started"
+    assert r.json()["assessment_id"] is None
+
+    c = await _start(api, h)
+    aid = c["assessment_id"]
+    q1 = c["questions"][0]["question_id"]
+    await api.put(f"/api/v1/checkins/{aid}/answers/{q1}", json={"option": 2}, headers=h)
+    st = (await api.get("/api/v1/checkins/today", headers=h)).json()
+    assert (st["status"], st["assessment_id"], st["answered"]) == ("draft", aid, 1)
+
+    # Not submitted yet → no result.
+    r = await api.get(f"/api/v1/checkins/{aid}/questionnaire", headers=h)
+    assert r.status_code == 409
+
+    await _answer_all(api, h, c, 4)  # every item 3 → Q 75 → high
+    sub = (await api.post(f"/api/v1/checkins/{aid}/submit", headers=h)).json()
+    assert (sub["q_score"], sub["level"]) == (75, "high")
+
+    st = (await api.get("/api/v1/checkins/today", headers=h)).json()
+    assert (st["status"], st["answered"]) == ("submitted", 10)
+    view = (await api.get(f"/api/v1/checkins/{aid}/questionnaire", headers=h)).json()
+    assert (view["q_score"], view["raw"], view["level"]) == (75, 30, "high")
+
+    # Another student: 404, and their own status is untouched.
+    r = await api.get(f"/api/v1/checkins/{aid}/questionnaire", headers=other)
+    assert r.status_code == 404
+    assert (await api.get("/api/v1/checkins/today", headers=other)).json()["status"] == (
+        "not_started"
+    )

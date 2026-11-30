@@ -1,0 +1,45 @@
+{
+  "@@locale": "ur",
+
+  "notDiagnosis": "مائنڈ ایز عمومی مدد فراہم کرتا ہے اور یہ کوئی طبی تشخیص نہیں ہے۔",
+  "commonRetry": "دوبارہ کوشش کریں",
+  "commonLoading": "لوڈ ہو رہا ہے…",
+
+  "checkinTitle": "آج کا چیک اِن",
+  "checkinIntro": "10 مختصر سوالات، تقریباً 2 منٹ",
+  "checkinStart": "شروع کریں",
+  "checkinContinue": "جاری رکھیں",
+  "checkinProgressSoFar": "{total} میں سے {answered} کے جواب دیے",
+  "checkinDoneTitle": "آج کے لیے مکمل",
+  "checkinDoneBody": "آپ نے آج کے سوالات مکمل کر لیے ہیں۔ نئے سوالات کے لیے کل دوبارہ آئیں۔",
+  "checkinSeeResult": "میرا نتیجہ دیکھیں",
+
+  "checkinProgress": "{current} / {total}",
+  "checkinInstruction": "سوچیں کہ حال ہی میں آپ نے کیسا محسوس کیا ہے۔",
+  "checkinLanguageLabel": "سوال کی زبان",
+  "checkinLangEn": "EN",
+  "checkinLangUr": "اردو",
+  "checkinLangRoman": "Roman",
+  "checkinShowAllThree": "تینوں زبانیں دکھائیں",
+  "checkinBack": "پیچھے",
+  "checkinNext": "آگے",
+  "checkinReviewAction": "جوابات دیکھیں",
+  "checkinSaving": "محفوظ ہو رہا ہے…",
+  "checkinSaveFailed": "آپ کا جواب محفوظ نہیں ہوا۔ براہِ کرم اپنا انٹرنیٹ دیکھیں اور دوبارہ کوشش کریں۔",
+
+  "checkinReviewTitle": "اپنے جوابات دیکھیں",
+  "checkinReviewHint": "جواب بدلنے کے لیے اس پر ٹیپ کریں۔",
+  "checkinNotAnswered": "جواب نہیں دیا",
+  "checkinSubmit": "جمع کریں",
+  "checkinSubmitBlocked": "پہلے تمام {total} سوالات کے جواب دیں۔",
+
+  "checkinResultTitle": "آپ کے سوالنامے کا نتیجہ",
+  "checkinResultScore": "سوالنامے کا اسکور",
+  "checkinResultOutOf": "100 میں سے",
+  "checkinResultLevel": "ذہنی دباؤ کی اندازاً سطح",
+  "checkinResultOnlyQuestions": "یہ صرف آپ کے 10 جوابات پر مبنی ہے۔ ڈائری اور عادات کے ساتھ مکمل نتیجہ اگلے مرحلے میں آئے گا۔",
+  "checkinFinish": "ٹھیک ہے",
+  "levelLow": "کم",
+  "levelModerate": "درمیانی",
+  "levelHigh": "زیادہ"
+}

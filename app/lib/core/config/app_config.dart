@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 /// Build-time settings, passed with:
 ///   flutter run -t lib/main_mobile.dart --dart-define-from-file=env/dev.json
 /// env/dev.json is NOT in git (copy env/dev.example.json). It holds only public
@@ -18,6 +20,14 @@ class AppConfig {
     defaultValue: 'http://10.0.2.2:8000',
   );
 
-  static bool get isConfigured =>
-      supabaseUrl.isNotEmpty && supabasePublishableKey.isNotEmpty;
+  /// DEV ONLY, until Supabase login is ready: skip the login screen and use
+  /// the dev student's token made by scripts/dev_token.py (local database
+  /// only). Always OFF in a release build, whatever env/dev.json says.
+  static const devFakeLogin =
+      bool.fromEnvironment('DEV_FAKE_LOGIN') && !kReleaseMode;
+  static const devStudentToken = String.fromEnvironment('DEV_STUDENT_TOKEN');
+
+  static bool get isConfigured => devFakeLogin
+      ? devStudentToken.isNotEmpty
+      : supabaseUrl.isNotEmpty && supabasePublishableKey.isNotEmpty;
 }

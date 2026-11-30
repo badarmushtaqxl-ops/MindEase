@@ -16,6 +16,7 @@ dependencies:
   go_router: ^18.1.4
   google_fonts: ^6.3.3
   intl: ^0.20.3
+  shared_preferences: ^2.5.6
   supabase_flutter: ^2.18.3
 
 dev_dependencies:
@@ -25,3 +26,9 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  generate: true  # l10n: app/l10n/*.arb → lib/core/l10n/ (see l10n.yaml)
+  fonts:
+    # Urdu questions (Nastaliq). Bundled so it works offline. Licence: assets/fonts/OFL.txt
+    - family: NotoNastaliqUrdu
+      fonts:
+        - asset: assets/fonts/NotoNastaliqUrdu.ttf

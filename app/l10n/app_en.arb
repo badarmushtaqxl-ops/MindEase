@@ -1,0 +1,54 @@
+{
+  "@@locale": "en",
+
+  "notDiagnosis": "MindEase gives general support and is not a medical diagnosis.",
+  "commonRetry": "Try again",
+  "commonLoading": "Loading…",
+
+  "checkinTitle": "Today's check-in",
+  "checkinIntro": "10 quick questions, about 2 minutes",
+  "checkinStart": "Start",
+  "checkinContinue": "Continue",
+  "checkinProgressSoFar": "{answered} of {total} answered",
+  "@checkinProgressSoFar": {
+    "placeholders": { "answered": { "type": "int" }, "total": { "type": "int" } }
+  },
+  "checkinDoneTitle": "Done for today",
+  "checkinDoneBody": "You have finished today's questions. Come back tomorrow for a new set.",
+  "checkinSeeResult": "See my result",
+
+  "checkinProgress": "{current} / {total}",
+  "@checkinProgress": {
+    "placeholders": { "current": { "type": "int" }, "total": { "type": "int" } }
+  },
+  "checkinInstruction": "Think about how you have felt recently.",
+  "checkinLanguageLabel": "Question language",
+  "checkinLangEn": "EN",
+  "checkinLangUr": "اردو",
+  "checkinLangRoman": "Roman",
+  "checkinShowAllThree": "Show all three",
+  "checkinBack": "Back",
+  "checkinNext": "Next",
+  "checkinReviewAction": "Review answers",
+  "checkinSaving": "Saving…",
+  "checkinSaveFailed": "Your answer was not saved. Please check your connection and try again.",
+
+  "checkinReviewTitle": "Review your answers",
+  "checkinReviewHint": "Tap an answer to change it.",
+  "checkinNotAnswered": "Not answered",
+  "checkinSubmit": "Submit",
+  "checkinSubmitBlocked": "Please answer all {total} questions first.",
+  "@checkinSubmitBlocked": {
+    "placeholders": { "total": { "type": "int" } }
+  },
+
+  "checkinResultTitle": "Your questionnaire result",
+  "checkinResultScore": "Questionnaire score",
+  "checkinResultOutOf": "out of 100",
+  "checkinResultLevel": "Estimated stress level",
+  "checkinResultOnlyQuestions": "Based on your 10 answers only. Your full result with diary and habits comes next.",
+  "checkinFinish": "Done",
+  "levelLow": "Low",
+  "levelModerate": "Moderate",
+  "levelHigh": "High"
+}

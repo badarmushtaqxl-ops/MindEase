@@ -21,3 +21,13 @@ Short log: date — decision — why.
   latest check-in on an earlier day (draft or submitted).
 - 2026-11-30 — `google_fonts` pinned to 6.x: 9.x needs a newer Flutter SDK
   (its `TextTheme` comes from a different package).
+- 2026-11-30 — Before Supabase login is ready the app can use a DEV fake login:
+  `scripts/dev_token.py` signs a token for a fixed dev student with a LOCAL
+  HS256 secret (localhost database only); the app gets only the token, the
+  backend has no bypass. `DEV_FAKE_LOGIN` is ignored in release builds.
+- 2026-11-30 — The level for a score comes only from `app/scoring/levels.py`
+  (`level_for`, SRDS thresholds in `constants.py`). The M1 placeholder result
+  shows the level of Q alone; M3's combined result replaces it.
+- 2026-11-30 — Question language switch also switches the screen's own words
+  (Back, Next…) and direction (Urdu RTL). Noto Nastaliq Urdu is bundled in
+  `app/assets/fonts` (OFL) so Urdu shows correctly offline.

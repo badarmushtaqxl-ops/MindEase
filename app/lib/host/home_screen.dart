@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../core/config/app_config.dart';
 import '../core/providers.dart';
 import '../core/theme/app_colors.dart';
 import '../core/widgets/app_card.dart';
@@ -31,11 +32,17 @@ class HomeScreen extends ConsumerWidget {
       appBar: AppBar(
         title: const Text('MindEase'),
         actions: [
-          IconButton(
-            tooltip: 'Log out',
-            icon: const Icon(Icons.logout_rounded),
-            onPressed: () => ref.read(authServiceProvider).signOut(),
-          ),
+          if (AppConfig.devFakeLogin)
+            const Padding(
+              padding: EdgeInsets.only(right: 12),
+              child: Chip(label: Text('DEV LOGIN')),
+            )
+          else
+            IconButton(
+              tooltip: 'Log out',
+              icon: const Icon(Icons.logout_rounded),
+              onPressed: () => ref.read(authServiceProvider).signOut(),
+            ),
         ],
       ),
       body: me.when(

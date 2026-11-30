@@ -1,0 +1,49 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/api/api_client.dart';
+import '../../../core/providers.dart';
+import 'checkin_models.dart';
+
+/// M1 API calls (backend: app/modules/questionnaire/router.py).
+class CheckinApi {
+  const CheckinApi(this._api);
+
+  final ApiClient _api;
+
+  static const _base = '/api/v1/checkins';
+
+  static Map<String, dynamic> _map(dynamic data) =>
+      Map<String, dynamic>.from(data as Map);
+
+  /// Read-only: not started / draft / submitted.
+  Future<TodayStatus> today() async =>
+      TodayStatus.fromJson(_map(await _api.get('$_base/today')));
+
+  /// Creates today's check-in (10 questions) or resumes the unfinished one.
+  Future<Checkin> startToday() async =>
+      Checkin.fromJson(_map(await _api.post('$_base/today')));
+
+  Future<void> saveAnswer({
+    required String assessmentId,
+    required String questionId,
+    required int option,
+    required QuestionLanguage shownLanguage,
+  }) => _api.put(
+    '$_base/$assessmentId/answers/$questionId',
+    body: {'option': option, 'shown_language': shownLanguage.apiCode},
+  );
+
+  Future<QuestionnaireResult> submit(String assessmentId) async =>
+      QuestionnaireResult.fromJson(
+        _map(await _api.post('$_base/$assessmentId/submit')),
+      );
+
+  Future<QuestionnaireResult> questionnaire(String assessmentId) async =>
+      QuestionnaireResult.fromJson(
+        _map(await _api.get('$_base/$assessmentId/questionnaire')),
+      );
+}
+
+final checkinApiProvider = Provider<CheckinApi>(
+  (ref) => CheckinApi(ref.watch(apiClientProvider)),
+);

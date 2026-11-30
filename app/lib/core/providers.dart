@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'api/api_client.dart';
@@ -15,9 +16,22 @@ final authStateProvider = StreamProvider<AuthState>(
   (ref) => ref.watch(authServiceProvider).changes,
 );
 
+/// Where the API client gets its token: Supabase login, or (dev only) the
+/// dev student's token — main() overrides this when DEV_FAKE_LOGIN is on.
+final tokenSourceProvider = Provider<TokenSource>(
+  (ref) => ref.watch(authServiceProvider),
+);
+
 final apiClientProvider = Provider<ApiClient>(
   (ref) => ApiClient(
     baseUrl: AppConfig.apiBaseUrl,
-    tokens: ref.watch(authServiceProvider),
+    tokens: ref.watch(tokenSourceProvider),
   ),
+);
+
+/// Small on-device settings (e.g. the chosen question language).
+/// main() overrides it with the loaded instance.
+final sharedPreferencesProvider = Provider<SharedPreferences>(
+  (ref) =>
+      throw UnimplementedError('override sharedPreferencesProvider in main()'),
 );

@@ -20,6 +20,7 @@ from app.core.errors import AppError
 from app.modules.questionnaire.picking import pick_questions
 from app.scoring import pss10
 from app.scoring.constants import QUESTIONNAIRE_SCORING_VERSION, QUESTIONS_PER_CHECKIN
+from app.scoring.levels import level_for
 
 _rng = random.SystemRandom()
 
@@ -315,7 +316,50 @@ async def submit(
             "version": QUESTIONNAIRE_SCORING_VERSION,
         },
     )
-    return {"assessment_id": assessment_id, "status": "submitted", **score}
+    return {
+        "assessment_id": assessment_id,
+        "status": "submitted",
+        "level": level_for(score["q_score"]),
+        **score,
+    }
+
+
+async def today_status(session: AsyncSession, user: CurrentUser) -> dict:
+    """Read-only: has the student started / finished today's check-in?
+    Creates nothing (the start screen calls this on every open)."""
+    today = local_today()
+    row = (
+        (
+            await session.execute(
+                text(
+                    """
+                    select a.id, a.status,
+                           (select count(*) from app.assessment_answers aa
+                            where aa.assessment_id = a.id) as answered
+                    from app.assessments a
+                    where a.student_id = :sid and a.checkin_date = :d
+                    """
+                ),
+                {"sid": user.id, "d": today},
+            )
+        )
+        .mappings()
+        .first()
+    )
+    return {
+        "checkin_date": today,
+        "status": row["status"] if row else "not_started",
+        "assessment_id": row["id"] if row else None,
+        "answered": int(row["answered"]) if row else 0,
+        "total": QUESTIONS_PER_CHECKIN,
+    }
+
+
+async def questionnaire_view(session: AsyncSession, assessment_id: UUID) -> dict:
+    """The saved questionnaire result plus the level its Q alone would give.
+    Only for the placeholder result screen until M3's combined result exists."""
+    result = await questionnaire_result(session, assessment_id)
+    return {"assessment_id": assessment_id, "level": level_for(result["q_score"]), **result}
 
 
 async def questionnaire_result(session: AsyncSession, assessment_id: UUID) -> dict:

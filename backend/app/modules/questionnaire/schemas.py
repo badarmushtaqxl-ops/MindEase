@@ -65,6 +65,23 @@ class QuestionnaireResult(BaseModel):
     n_by_area: dict[str, int]
 
 
+Level = Literal["low", "moderate", "high"]
+
+
 class SubmitOut(QuestionnaireResult):
     assessment_id: UUID
     status: Literal["submitted"]
+    level: Level = Field(description="level from Q alone (placeholder until M3 combines)")
+
+
+class TodayStatus(BaseModel):
+    checkin_date: date
+    status: Literal["not_started", "draft", "submitted"]
+    assessment_id: UUID | None
+    answered: int
+    total: int
+
+
+class QuestionnaireView(QuestionnaireResult):
+    assessment_id: UUID
+    level: Level = Field(description="level from Q alone (placeholder until M3 combines)")

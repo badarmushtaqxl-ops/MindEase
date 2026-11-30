@@ -1,0 +1,76 @@
+# Local DEVELOPMENT database (until the Supabase project is ready).
+# A Postgres 17 container that keeps its data, with our migrations, the
+# 60 questions and one dev student. Needs Docker Desktop. From the repo root:
+#   powershell -ExecutionPolicy Bypass -File scripts\dev_db.ps1          # start (create on first run)
+#   powershell -ExecutionPolicy Bypass -File scripts\dev_db.ps1 -Reset   # wipe and rebuild (after new migrations)
+# Then: backend\.venv\Scripts\python scripts\dev_token.py   (token for the app)
+# Local only — never the real Supabase project.
+
+param([switch]$Reset)
+
+$ErrorActionPreference = "Stop"
+$name = "mindease-devdb"
+$volume = "mindease-devdb-data"
+$port = 54330
+$root = Split-Path -Parent $PSScriptRoot
+$python = Join-Path $root "backend\.venv\Scripts\python.exe"
+$devStudent = "d0000000-0000-4000-8000-000000000001"
+
+if ($Reset) {
+    docker rm -f $name 2>$null | Out-Null
+    docker volume rm $volume 2>$null | Out-Null
+}
+
+$exists = docker ps -a --filter "name=^${name}$" --format "{{.Names}}"
+if ($exists) {
+    docker start $name | Out-Null
+    $fresh = $false
+} else {
+    docker run -d --name $name -p "${port}:5432" -e POSTGRES_PASSWORD=dev `
+        -v "${volume}:/var/lib/postgresql/data" -v "${root}\supabase:/sql:ro" postgres:17 | Out-Null
+    $fresh = $true
+}
+
+Write-Host "Waiting for Postgres..."
+for ($i = 0; $i -lt 30; $i++) {
+    docker exec $name pg_isready -U postgres -q 2>$null
+    if ($LASTEXITCODE -eq 0) { break }
+    Start-Sleep -Seconds 1
+}
+Start-Sleep -Seconds 2
+
+function Invoke-Sql($file) {
+    Write-Host "--> $file"
+    docker exec $name psql -U postgres -v ON_ERROR_STOP=1 -q -f $file
+    if ($LASTEXITCODE -ne 0) { throw "FAILED: $file" }
+}
+
+if ($fresh) {
+    Invoke-Sql "/sql/tests/supabase_shim.sql"
+    Get-ChildItem "$root\supabase\migrations\*.sql" | Sort-Object Name | ForEach-Object {
+        Invoke-Sql "/sql/migrations/$($_.Name)"
+    }
+    docker exec $name psql -U postgres -q -c "alter role mindease_api with password 'dev'"
+    docker exec $name psql -U postgres -q -c "insert into auth.users (id) values ('$devStudent'); insert into app.users (id, role, full_name) values ('$devStudent', 'student', 'Dev Student');"
+}
+
+# The question bank is re-applied every time (picks up CSV edits).
+& $python "$root\scripts\load_questions.py" --apply --database-url "postgresql://postgres:dev@localhost:${port}/postgres"
+if ($LASTEXITCODE -ne 0) { throw "FAILED: load_questions.py" }
+
+$envFile = Join-Path $root "backend\.env"
+$lines = @(
+    "APP_ENV=dev",
+    "SUPABASE_URL=http://localhost:54321",
+    "SUPABASE_JWT_SECRET=local-dev-only-$([guid]::NewGuid().ToString('N'))",
+    "DATABASE_URL=postgresql+asyncpg://mindease_api:dev@localhost:${port}/postgres"
+)
+if (-not (Test-Path $envFile)) {
+    $lines | Set-Content -Encoding utf8 $envFile
+    Write-Host "Created backend\.env for the local dev database." -ForegroundColor Green
+} else {
+    Write-Host "backend\.env already exists - for the local dev database it needs:" -ForegroundColor Yellow
+    $lines | ForEach-Object { Write-Host "  $_" }
+    Write-Host "  (SUPABASE_JWT_SECRET: any long random text, local only)"
+}
+Write-Host "Dev database ready on localhost:${port}. Dev student id: $devStudent" -ForegroundColor Green

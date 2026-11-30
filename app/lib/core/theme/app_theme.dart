@@ -134,12 +134,12 @@ class AppTheme {
     );
   }
 
-  /// Urdu (Nastaliq script) text, right-to-left. Use inside a
-  /// Directionality(textDirection: TextDirection.rtl).
-  static TextStyle urdu(TextStyle? base, {bool useGoogleFonts = true}) {
-    final style = (base ?? const TextStyle()).copyWith(height: 1.9);
-    return useGoogleFonts
-        ? GoogleFonts.notoNastaliqUrdu(textStyle: style)
-        : style;
-  }
+  /// Bundled in assets/fonts/ (works offline), declared in pubspec.yaml.
+  static const urduFontFamily = 'NotoNastaliqUrdu';
+
+  /// Urdu (Nastaliq script) text. Show it inside a
+  /// Directionality(textDirection: TextDirection.rtl). Nastaliq needs extra
+  /// line height so the letters do not touch the line above.
+  static TextStyle urdu(TextStyle? base) => (base ?? const TextStyle())
+      .copyWith(fontFamily: urduFontFamily, height: 2.0);
 }

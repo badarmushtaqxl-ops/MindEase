@@ -1,0 +1,45 @@
+{
+  "@@locale": "ur_Latn",
+
+  "notDiagnosis": "MindEase aam madad deta hai aur yeh koi tibbi tashkhees nahin hai.",
+  "commonRetry": "Dobara koshish karein",
+  "commonLoading": "Load ho raha hai…",
+
+  "checkinTitle": "Aaj ka check-in",
+  "checkinIntro": "10 mukhtasar sawalaat, taqreeban 2 minute",
+  "checkinStart": "Shuru karein",
+  "checkinContinue": "Jaari rakhein",
+  "checkinProgressSoFar": "{total} mein se {answered} ke jawab diye",
+  "checkinDoneTitle": "Aaj ke liye mukammal",
+  "checkinDoneBody": "Aap ne aaj ke sawalaat mukammal kar liye hain. Naye sawalaat ke liye kal dobara aayein.",
+  "checkinSeeResult": "Mera natija dekhein",
+
+  "checkinProgress": "{current} / {total}",
+  "checkinInstruction": "Sochein ke haal hi mein aap ne kaisa mehsoos kiya hai.",
+  "checkinLanguageLabel": "Sawal ki zaban",
+  "checkinLangEn": "EN",
+  "checkinLangUr": "اردو",
+  "checkinLangRoman": "Roman",
+  "checkinShowAllThree": "Teenon zabanein dikhayein",
+  "checkinBack": "Peechhe",
+  "checkinNext": "Aage",
+  "checkinReviewAction": "Jawabaat dekhein",
+  "checkinSaving": "Mehfooz ho raha hai…",
+  "checkinSaveFailed": "Aap ka jawab mehfooz nahin hua. Barah-e-karam apna internet dekhein aur dobara koshish karein.",
+
+  "checkinReviewTitle": "Apne jawabaat dekhein",
+  "checkinReviewHint": "Jawab badalne ke liye us par tap karein.",
+  "checkinNotAnswered": "Jawab nahin diya",
+  "checkinSubmit": "Jama karein",
+  "checkinSubmitBlocked": "Pehle tamam {total} sawalaat ke jawab dein.",
+
+  "checkinResultTitle": "Aap ke sawalnamay ka natija",
+  "checkinResultScore": "Sawalnamay ka score",
+  "checkinResultOutOf": "100 mein se",
+  "checkinResultLevel": "Zehni dabao ki andazan satah",
+  "checkinResultOnlyQuestions": "Yeh sirf aap ke 10 jawabaat par mabni hai. Diary aur aadaat ke saath mukammal natija agle marhale mein aayega.",
+  "checkinFinish": "Theek hai",
+  "levelLow": "Kam",
+  "levelModerate": "Darmiyani",
+  "levelHigh": "Zyada"
+}

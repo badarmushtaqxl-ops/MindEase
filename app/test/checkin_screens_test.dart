@@ -1,0 +1,325 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mindease/core/api/api_client.dart';
+import 'package:mindease/core/l10n/app_localizations.dart';
+import 'package:mindease/core/providers.dart';
+import 'package:mindease/core/theme/app_theme.dart';
+import 'package:mindease/features/checkin/data/checkin_api.dart';
+import 'package:mindease/features/checkin/data/checkin_models.dart';
+import 'package:mindease/features/checkin/state/question_display.dart';
+import 'package:mindease/features/checkin/ui/question_screen.dart';
+import 'package:mindease/features/checkin/ui/result_placeholder_screen.dart';
+import 'package:mindease/features/checkin/ui/review_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+typedef SavedAnswer = ({String id, String qid, int option, String lang});
+
+/// Made-up check-in with 10 questions; records every saved answer.
+class FakeCheckinApi implements CheckinApi {
+  FakeCheckinApi({this.answers = const {}, this.failSaves = false});
+
+  final Map<String, int> answers;
+  bool failSaves;
+  final saved = <SavedAnswer>[];
+
+  static Texts q(int n) =>
+      Texts(en: 'EN question $n', ur: 'اردو سوال $n', urLatn: 'Roman sawal $n');
+
+  @override
+  Future<Checkin> startToday() async => Checkin(
+    assessmentId: 'a-1',
+    language: QuestionLanguage.en,
+    questions: [
+      for (var i = 1; i <= 10; i++)
+        CheckinQuestion(position: i, id: 'Q$i', area: 'A', text: q(i)),
+    ],
+    options: const [
+      AnswerOption(
+        value: 1,
+        label: Texts(en: 'Never', ur: 'کبھی نہیں', urLatn: 'Kabhi nahin'),
+      ),
+      AnswerOption(
+        value: 2,
+        label: Texts(en: 'Rarely', ur: 'بہت کم', urLatn: 'Bohat kam'),
+      ),
+      AnswerOption(
+        value: 3,
+        label: Texts(en: 'Sometimes', ur: 'کبھی کبھی', urLatn: 'Kabhi kabhi'),
+      ),
+      AnswerOption(
+        value: 4,
+        label: Texts(en: 'Often', ur: 'اکثر', urLatn: 'Aksar'),
+      ),
+      AnswerOption(
+        value: 5,
+        label: Texts(en: 'Very Often', ur: 'بہت اکثر', urLatn: 'Bohat aksar'),
+      ),
+    ],
+    answers: answers,
+  );
+
+  @override
+  Future<void> saveAnswer({
+    required String assessmentId,
+    required String questionId,
+    required int option,
+    required QuestionLanguage shownLanguage,
+  }) async {
+    if (failSaves) {
+      throw const ApiException(code: ApiException.network, message: 'offline');
+    }
+    saved.add((
+      id: assessmentId,
+      qid: questionId,
+      option: option,
+      lang: shownLanguage.apiCode,
+    ));
+  }
+
+  @override
+  Future<QuestionnaireResult> questionnaire(String assessmentId) async =>
+      QuestionnaireResult(
+        assessmentId: assessmentId,
+        qScore: 72.5,
+        raw: 29,
+        level: StressLevel.high,
+      );
+
+  @override
+  Future<QuestionnaireResult> submit(String assessmentId) =>
+      questionnaire(assessmentId);
+
+  @override
+  Future<TodayStatus> today() async => const TodayStatus(
+    status: CheckinStatus.notStarted,
+    assessmentId: null,
+    answered: 0,
+    total: 10,
+  );
+}
+
+Future<SharedPreferences> prefsWith(Map<String, Object> values) async {
+  SharedPreferences.setMockInitialValues(values);
+  return SharedPreferences.getInstance();
+}
+
+Future<void> pumpScreen(
+  WidgetTester tester,
+  Widget screen,
+  FakeCheckinApi api, {
+  Map<String, Object> prefs = const {},
+}) async {
+  tester.view.physicalSize = const Size(1080, 2600);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.reset);
+  final p = await prefsWith(prefs);
+  await tester.pumpWidget(
+    ProviderScope(
+      retry: (_, _) => null,
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(p),
+        checkinApiProvider.overrideWithValue(api),
+      ],
+      child: MaterialApp(
+        theme: AppTheme.light(useGoogleFonts: false),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: screen,
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+Finder inSwitch(String label) => find.descendant(
+  of: find.byKey(const ValueKey('language-switch')),
+  matching: find.text(label),
+);
+
+TextDirection directionOf(WidgetTester tester, Finder text) =>
+    Directionality.of(tester.element(text));
+
+void main() {
+  group('language switch', () {
+    testWidgets('EN → اردو → Roman changes the question and answers at once', (
+      tester,
+    ) async {
+      await pumpScreen(tester, const QuestionScreen(), FakeCheckinApi());
+      expect(find.text('EN question 1'), findsOneWidget);
+      expect(find.text('Often'), findsOneWidget);
+      expect(find.text('Next'), findsOneWidget);
+
+      await tester.tap(inSwitch('اردو'));
+      await tester.pumpAndSettle();
+      expect(find.text('اردو سوال 1'), findsOneWidget);
+      expect(find.text('EN question 1'), findsNothing);
+      expect(find.text('اکثر'), findsOneWidget);
+      expect(
+        find.text('آگے'),
+        findsOneWidget,
+        reason: 'buttons follow the language',
+      );
+      final urdu = find.text('اردو سوال 1');
+      expect(directionOf(tester, urdu), TextDirection.rtl);
+      expect(
+        tester.widget<Text>(urdu).style?.fontFamily,
+        AppTheme.urduFontFamily,
+      );
+
+      await tester.tap(inSwitch('Roman'));
+      await tester.pumpAndSettle();
+      expect(find.text('Roman sawal 1'), findsOneWidget);
+      expect(find.text('Aksar'), findsOneWidget);
+      expect(
+        directionOf(tester, find.text('Roman sawal 1')),
+        TextDirection.ltr,
+      );
+    });
+
+    testWidgets('the chosen language is remembered on the device', (
+      tester,
+    ) async {
+      await pumpScreen(tester, const QuestionScreen(), FakeCheckinApi());
+      await tester.tap(inSwitch('Roman'));
+      await tester.pumpAndSettle();
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString(QuestionDisplayController.languageKey), 'ur_latn');
+    });
+
+    testWidgets('a saved choice is used when the screen opens', (tester) async {
+      await pumpScreen(
+        tester,
+        const QuestionScreen(),
+        FakeCheckinApi(),
+        prefs: {QuestionDisplayController.languageKey: 'ur'},
+      );
+      expect(find.text('اردو سوال 1'), findsOneWidget);
+    });
+
+    testWidgets('"Show all three" shows the question in all three languages', (
+      tester,
+    ) async {
+      await pumpScreen(tester, const QuestionScreen(), FakeCheckinApi());
+      expect(find.text('اردو سوال 1'), findsNothing);
+
+      await tester.tap(find.byKey(const ValueKey('show-all-three')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('question-all-three')), findsOneWidget);
+      expect(find.text('EN question 1'), findsOneWidget);
+      expect(find.text('اردو سوال 1'), findsOneWidget);
+      expect(find.text('Roman sawal 1'), findsOneWidget);
+      expect(directionOf(tester, find.text('اردو سوال 1')), TextDirection.rtl);
+      expect(
+        directionOf(tester, find.text('Roman sawal 1')),
+        TextDirection.ltr,
+      );
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getBool(QuestionDisplayController.showAllKey), isTrue);
+
+      await tester.tap(find.byKey(const ValueKey('show-all-three')));
+      await tester.pumpAndSettle();
+      expect(find.text('اردو سوال 1'), findsNothing);
+      expect(find.text('EN question 1'), findsOneWidget);
+    });
+  });
+
+  group('answers', () {
+    testWidgets('tapping an answer sends it to the backend at once', (
+      tester,
+    ) async {
+      final api = FakeCheckinApi();
+      await pumpScreen(tester, const QuestionScreen(), api);
+      expect(find.text('1 / 10'), findsOneWidget);
+      final next = find.byKey(const ValueKey('next'));
+      expect(tester.widget<FilledButton>(next).onPressed, isNull);
+
+      await tester.tap(find.byKey(const ValueKey('answer-4')));
+      await tester.pumpAndSettle();
+      expect(api.saved, [(id: 'a-1', qid: 'Q1', option: 4, lang: 'en')]);
+      expect(tester.widget<FilledButton>(next).onPressed, isNotNull);
+
+      await tester.tap(next);
+      await tester.pumpAndSettle();
+      expect(find.text('2 / 10'), findsOneWidget);
+      expect(find.text('EN question 2'), findsOneWidget);
+
+      // The language the question was shown in is saved with the answer.
+      await tester.tap(inSwitch('اردو'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('answer-2')));
+      await tester.pumpAndSettle();
+      expect(api.saved.last, (id: 'a-1', qid: 'Q2', option: 2, lang: 'ur'));
+
+      await tester.tap(find.text('پیچھے')); // Back
+      await tester.pumpAndSettle();
+      expect(find.text('1 / 10'), findsOneWidget);
+    });
+
+    testWidgets('a failed save is undone and the student is told', (
+      tester,
+    ) async {
+      final api = FakeCheckinApi(failSaves: true);
+      await pumpScreen(tester, const QuestionScreen(), api);
+      await tester.tap(find.byKey(const ValueKey('answer-3')));
+      await tester.pumpAndSettle();
+      expect(
+        find.text(
+          'Your answer was not saved. Please check your connection and try again.',
+        ),
+        findsOneWidget,
+      );
+      final next = find.byKey(const ValueKey('next'));
+      expect(tester.widget<FilledButton>(next).onPressed, isNull);
+    });
+
+    testWidgets('a resumed check-in opens at the first unanswered question', (
+      tester,
+    ) async {
+      final api = FakeCheckinApi(answers: {'Q1': 2, 'Q2': 5});
+      await pumpScreen(tester, const QuestionScreen(), api);
+      expect(find.text('3 / 10'), findsOneWidget);
+    });
+  });
+
+  testWidgets('review blocks Submit until all 10 are answered', (tester) async {
+    final api = FakeCheckinApi(
+      answers: {for (var i = 1; i <= 9; i++) 'Q$i': 3},
+    );
+    await pumpScreen(tester, const ReviewScreen(), api);
+    expect(find.text('Not answered'), findsOneWidget);
+    expect(find.text('Please answer all 10 questions first.'), findsOneWidget);
+    final submit = find.byKey(const ValueKey('submit'));
+    expect(
+      tester
+          .widget<FilledButton>(
+            find.descendant(of: submit, matching: find.byType(FilledButton)),
+          )
+          .onPressed,
+      isNull,
+    );
+  });
+
+  testWidgets('result placeholder shows Q, the level and the note', (
+    tester,
+  ) async {
+    await pumpScreen(
+      tester,
+      const ResultPlaceholderScreen(assessmentId: 'a-1', homePath: '/home'),
+      FakeCheckinApi(),
+    );
+    expect(find.text('72.5'), findsOneWidget);
+    expect(find.text('High'), findsOneWidget);
+    expect(
+      find.text(
+        'MindEase gives general support and is not a medical diagnosis.',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  test('scores show without a needless .0', () {
+    expect(ResultPlaceholderScreen.formatScore(75), '75');
+    expect(ResultPlaceholderScreen.formatScore(72.5), '72.5');
+  });
+}

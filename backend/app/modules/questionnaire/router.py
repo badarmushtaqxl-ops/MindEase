@@ -9,8 +9,10 @@ from app.modules.questionnaire.schemas import (
     AnswerIn,
     AnswerSaved,
     CheckinToday,
+    QuestionnaireView,
     SubmitIn,
     SubmitOut,
+    TodayStatus,
 )
 
 student = require_role("student")
@@ -19,6 +21,24 @@ student = require_role("student")
 router = APIRouter(prefix="/api/v1/checkins", tags=["checkins"], dependencies=[Depends(student)])
 
 QuestionId = Path(pattern=r"^Q[1-9][0-9]*$", max_length=8)
+
+
+@router.get("/today", response_model=TodayStatus)
+async def today_status(
+    user: CurrentUser = Depends(student),
+    session: AsyncSession = Depends(db_session),
+) -> dict:
+    """Read-only status of today's check-in (creates nothing)."""
+    return await service.today_status(session, user)
+
+
+@router.get("/{assessment_id}/questionnaire", response_model=QuestionnaireView)
+async def questionnaire(
+    assessment_id: UUID,
+    session: AsyncSession = Depends(db_session),
+) -> dict:
+    """The saved questionnaire result of a submitted check-in."""
+    return await service.questionnaire_view(session, assessment_id)
 
 
 @router.post("/today", response_model=CheckinToday)
