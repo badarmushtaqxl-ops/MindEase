@@ -6,6 +6,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import get_settings
 from app.core.deps import CurrentUser, current_user
 from app.core.errors import install_error_handlers
+from app.modules.dev.router import dev_tools_enabled
+from app.modules.dev.router import router as dev_router
 from app.modules.questionnaire.router import router as questionnaire_router
 
 # Routes that may be called without a token (CLAUDE.md rule 10). The
@@ -48,6 +50,8 @@ def create_app() -> FastAPI:
     app.include_router(me_router)
     # Module routers are included here as they are built.
     app.include_router(questionnaire_router)
+    if dev_tools_enabled(settings):
+        app.include_router(dev_router)
     return app
 
 

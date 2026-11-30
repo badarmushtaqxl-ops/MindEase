@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../core/api/api_client.dart';
 import '../core/config/app_config.dart';
 import '../core/providers.dart';
 import '../core/theme/app_colors.dart';
@@ -32,12 +33,7 @@ class HomeScreen extends ConsumerWidget {
       appBar: AppBar(
         title: const Text('MindEase'),
         actions: [
-          if (AppConfig.devFakeLogin)
-            const Padding(
-              padding: EdgeInsets.only(right: 12),
-              child: Chip(label: Text('DEV LOGIN')),
-            )
-          else
+          if (!AppConfig.devFakeLogin)
             IconButton(
               tooltip: 'Log out',
               icon: const Icon(Icons.logout_rounded),
@@ -82,8 +78,87 @@ class HomeScreen extends ConsumerWidget {
                 ],
               ),
             ),
+            if (AppConfig.devFakeLogin) ...[
+              const SizedBox(height: 20),
+              const DevToolsCard(),
+            ],
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// DEV ONLY (shown only when DEV_FAKE_LOGIN is on, never in a release build):
+/// says the fake login is active and resets today's check-in for re-testing.
+/// The backend route exists only with a local dev database.
+class DevToolsCard extends ConsumerStatefulWidget {
+  const DevToolsCard({super.key});
+
+  @override
+  ConsumerState<DevToolsCard> createState() => _DevToolsCardState();
+}
+
+class _DevToolsCardState extends ConsumerState<DevToolsCard> {
+  bool _busy = false;
+
+  Future<void> _reset() async {
+    setState(() => _busy = true);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final r = await ref
+          .read(apiClientProvider)
+          .post('/api/v1/dev/reset-today');
+      final deleted = (r as Map)['deleted'];
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            deleted == 0
+                ? 'No check-in today — nothing to reset.'
+                : "Today's check-in was reset.",
+          ),
+        ),
+      );
+    } catch (e) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text('Reset failed: ${e is ApiException ? e.message : e}'),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return AppCard(
+      color: AppColors.adminBg,
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.build_circle_outlined, color: AppColors.adminFg),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'DEV MODE — fake student login',
+                  style: text.titleSmall?.copyWith(color: AppColors.adminFg),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            key: const ValueKey('dev-reset-today'),
+            onPressed: _busy ? null : _reset,
+            icon: const Icon(Icons.restart_alt_rounded),
+            label: const Text("Reset today's check-in"),
+          ),
+        ],
       ),
     );
   }

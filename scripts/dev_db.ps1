@@ -63,10 +63,12 @@ $lines = @(
     "APP_ENV=dev",
     "SUPABASE_URL=http://localhost:54321",
     "SUPABASE_JWT_SECRET=local-dev-only-$([guid]::NewGuid().ToString('N'))",
-    "DATABASE_URL=postgresql+asyncpg://mindease_api:dev@localhost:${port}/postgres"
+    "DATABASE_URL=postgresql+asyncpg://mindease_api:dev@localhost:${port}/postgres",
+    "DEV_ADMIN_DATABASE_URL=postgresql+asyncpg://postgres:dev@localhost:${port}/postgres"
 )
 if (-not (Test-Path $envFile)) {
-    $lines | Set-Content -Encoding utf8 $envFile
+    # UTF-8 WITHOUT BOM (a BOM would hide the first setting from the backend).
+    [IO.File]::WriteAllLines($envFile, $lines, (New-Object Text.UTF8Encoding $false))
     Write-Host "Created backend\.env for the local dev database." -ForegroundColor Green
 } else {
     Write-Host "backend\.env already exists - for the local dev database it needs:" -ForegroundColor Yellow
