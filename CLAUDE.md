@@ -286,7 +286,6 @@ prototype backend (FastAPI + SQLite, `mindease_v9`); approved SRDS with 11 diagr
   Cronbach's alpha per area), get ethics/research approval, and never call it a
   validated diagnostic instrument (its own scoring note says so).
 - App wording "recently" instead of "past 4 weeks" — agree with the supervisor.
-- SRDS 5.6 says no trained ML model; now the diary score uses one. Update SRDS 2.5.2, 3.3.4 and 5.6.
 - M10 / M11 swap must be shown in the SRDS module table.
 - AI provider and backend hosting are not fixed yet.
 - Use case diagram: Book Appointment «include» Pay vs one free appointment after
