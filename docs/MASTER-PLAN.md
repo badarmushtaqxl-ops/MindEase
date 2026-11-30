@@ -128,7 +128,7 @@ stress apps give a number or general tips, rarely support Urdu, and do not say
 | | Typical stress app | Paper questionnaire | MindEase |
 |---|---|---|---|
 | Languages | Usually English | One language per copy | English, Urdu, Roman Urdu |
-| Written answers | No | No | Yes, AI suggests a score, student confirms |
+| Written answers | No | No | Yes, our trained text model suggests a score, student confirms |
 | Diary by voice | Rarely | No | Yes, with topics and a safety check |
 | Habits in the score | Rarely | No | Optional sleep, screen time, steps |
 | Says **why** | No | No | Exact SHAP contribution per part |
@@ -175,7 +175,7 @@ Our own contributions (what we design, not what a library does):
 | Asked for | What we do | Where in this plan |
 |---|---|---|
 | Questions in English, Urdu and Roman Urdu | Bank of 60 in three languages, 10 shuffled per check-in, EN / UR / Roman switch and "show all three" | §11.1, §15 M1, Appendix A |
-| AI understands written answers | AI suggests an option score, student confirms or changes it | §9, §11.1 |
+| AI understands written answers | Our trained text model suggests an option score, student confirms or changes it | §9.3, §11.1 |
 | Low / Moderate / High from answers and rules | Weighted average with re-balancing; fixed thresholds | §11 |
 | Explain the main reasons in simple words | Exact SHAP per part, chart, sentences, linked actions | §12 |
 | Voice-based check-in with a proper speech model | Whisper (Hugging Face) → student corrects → ML score | §9.2, §15 M2 |
@@ -218,16 +218,16 @@ different 10). They appear one per screen in Roman Urdu, each with the five
 answers Never · Rarely · Sometimes · Often · Very Often; on question 6 she taps
 **اردو** to read the Urdu version of a word she is unsure about. For question 3 she does
 not tap an option; she writes: *"Har waqt tension rehti hai, neend bhi nahi
-aati."* The backend sends **only that sentence and the question** to the AI.
-The AI suggests option **5 (Very Often)** with a short reason. Ayesha sees
+aati."* The backend runs **only that sentence** through our trained text model
+on our own server (nothing leaves it). It suggests option **5 (Very Often)**. Ayesha sees
 "Suggested: Very Often" and taps **Confirm**. (She could tap **Change**.)
 The questionnaire cannot be submitted until all 10 answers are confirmed.
 
 **Minute 6 — Diary by voice.** She taps the microphone and speaks for 40
 seconds about her exams. Whisper turns the audio into Urdu text and the app shows
 it; she fixes one word and taps **Analyse**. The safety check runs first
-(keywords in three languages + AI flag): nothing found. Our ML model gives a
-stress probability of 0.70 → diary score **70**; the language model finds the
+(keywords in three languages): nothing found. Our ML model gives a
+stress probability of 0.70 → diary score **70**; the keyword lists find the
 topics **exams, sleep**.
 
 **Minute 7 — Habits.** She types **5 hours** of sleep. Screen time is set to
@@ -363,7 +363,7 @@ or results — there is no screen and no API for that.
 | Speech to text | **Whisper** through Hugging Face `transformers` / `faster-whisper` | Urdu + English, language detection, Urdu fine-tuned models available (§9.2) |
 | ML text model | **scikit-learn**, chosen by measurement on our own test set (§9.3, §9.8). v1 = TF-IDF + Logistic Regression; candidates include `paraphrase-multilingual-MiniLM-L12-v2` embeddings (sentence-transformers) | Our own trained diary stress model, three languages (§9.3, `ml/MODEL_CARD.md`) |
 | Datasets | **Dreaddit** (main) + our own Urdu / Roman Urdu labelled set; public student-stress survey datasets optional for model C | §9.3, §9.7 |
-| Language model | One `AIProvider` adapter; **provider chosen in the Phase 0 spike** | Score suggestion, diary topics, transliteration, chatbot, post check |
+| Language model | One `AIProvider` adapter; **provider chosen in the Phase 0 spike** | **Chatbot replies only** (SRDS). Transliteration / post checks: later option |
 | Payments | **Polar sandbox** (checkout sessions, `order.paid` webhook) | Test payments without real money (proposal M12) |
 | Sessions | In-app chat + **Jitsi Meet** link (confirm in Spike) | Free video/voice without building our own media server |
 | Background jobs | **APScheduler** inside the API process | Only a few small jobs (expire holds, carry tasks); no queue server needed |
@@ -402,7 +402,7 @@ or results — there is no screen and no API for that.
 |---|---|---|---|
 | Supabase Auth | Sign up, login, tokens, email verification | Publishable/anon key in the app (safe); service role key **backend only** | Service role key only for admin user actions (suspend, delete) |
 | Supabase PostgreSQL | All data | Database URL for role `mindease_api` **backend only** | Schema `app` not exposed |
-| AI language model API | Score suggestion, diary topics, transliteration, chat, post check | **Backend only** | Provider to be confirmed (Phase 0 spike) |
+| AI language model API | Chatbot replies only | **Backend only** | Provider to be confirmed (Phase 0 spike) |
 | Hugging Face | Download Whisper and transformer models (or a hosted inference endpoint) | HF token **backend only** if needed | Check each model's licence before use |
 | Polar (sandbox) | Test checkout and payment events | Access token and webhook secret **backend only** | Sandbox base URL `https://sandbox-api.polar.sh/v1` |
 | Jitsi Meet | Voice/video room per appointment | none | Check current sign-in rules for room creation in the spike |
@@ -905,24 +905,29 @@ logout too. The backend logs `logout`.
 
 ### 9.1 The idea in one line
 
-**Machine learning reads the text, a language model helps with understanding
-and chat, rules decide the level, and SHAP explains everything.** Each piece
-has one job:
+**Machine learning reads the text, a language model writes the chat replies,
+rules decide the level, and SHAP explains everything.** Each piece has one job
+(as in SRDS 2.5.2, 3.3.4 and 5.6):
 
 | Piece | Job | Where it is used |
 |---|---|---|
 | **Speech to text (Whisper)** | Turn a voice note into text in Urdu or English | M2 voice diary, M7 voice chat |
-| **ML text stress model** (our own trained model) | Read diary text and give a stress probability → diary score D | M2, and as a signal in M7 |
+| **ML text stress model** (our own trained model, §9.3) | Read diary text → diary score D; read a written questionnaire answer → **suggest an option 1–5** (the student confirms or changes it) | M1, M2, and as a signal in M7 |
 | **ML model C** (tabular, our own trained model) | Learn which factors lead to Low / Moderate / High from student-stress datasets, then from MindEase's own data | ML chapter now; optional second line on the result later (§9.7) |
-| **Language model API** (provider to be confirmed) | Suggest an option score for a written answer, find diary topics, write chatbot replies, check community posts | M1, M2, M7, M11 |
+| **Keyword lists** (EN / Urdu / Roman) | Diary topics | M2 |
+| **Language model API** (provider to be confirmed) | **Chatbot replies only** | M7 |
 | **Safety keywords + flags** | Spot danger signals, even when AI is down | M1, M2, M7, M11 (§18) |
 | **Scoring rules** | Combine Q, D, H into S and set Low / Moderate / High | M3 (§11) |
 | **SHAP** | Explain the result (parts) and the diary score (words) | M5 (§12) |
 
-> **SRDS note:** SRDS 5.6 says MindEase "estimates stress with clear scoring
-> rules, not a trained machine learning model". With this plan the **level is
-> still set by the rules**, but the diary score D now comes from a trained ML
-> model. Update SRDS sections 2.5.2, 3.3.4 and 5.6 (one or two sentences each)
+> **SRDS note:** the updated SRDS (2.5.2, 3.3.4, 5.6) matches this table: the
+> level is set by the rules, a trained text model (picked after testing) scores
+> written answers and diary text, Whisper turns speech into text, and the
+> language model API writes chatbot replies.
+>
+> **Later options (not used now):** Urdu ↔ Roman Urdu transliteration and AI
+> checks of community posts with the language model. They would need an SRDS
+> change and the redaction rules of §9.5 before use.
 > and tell the supervisor, so the document and the code match.
 
 ### 9.2 Voice: speech to text with Whisper (Modules 2 and 7)
@@ -947,8 +952,9 @@ reports 35.44% WER. These are the model authors' numbers on their test sets;
 2. Upload to POST /diary/transcribe  (or /chat/.../voice)
 3. Trim silence (voice activity detection, e.g. silero-vad) → shorter, cleaner audio
 4. Whisper: language = auto (ur / en). Output text in Urdu script or English
-5. Roman Urdu speakers: Whisper writes Urdu script. The app shows it, with a
-   "Show in Roman Urdu" button (transliteration by the language model)
+5. Roman Urdu speakers: Whisper writes Urdu script. The app shows it as is;
+   the student may correct or retype it in Roman Urdu. (A "Show in Roman Urdu"
+   button needs transliteration — a later option, not used now.)
 6. The student reads and corrects the text (FR2.3) → only then it is analysed
 7. The audio file is deleted (kept at most 1 hour, never in the database)
 ```
@@ -1002,6 +1008,23 @@ written by the team, so the interval is wide (0.79–0.93). The numbers go in th
 report only after both members have checked and grown the set and the
 comparison has been re-run.
 
+**Second use — suggesting an option for a written answer (M1, SRDS 5.6).** When
+a student writes their own words instead of tapping an option, the same model
+reads only that answer (nothing leaves our server) and gives p. The suggestion is
+
+```
+suggested option = 1 + min(4, floor(5 × p))
+   p < 0.2 → 1 Never · < 0.4 → 2 Rarely · < 0.6 → 3 Sometimes · < 0.8 → 4 Often · ≥ 0.8 → 5 Very Often
+```
+
+The bands are **starting values** (they live in `app/scoring/constants.py`; a
+change follows the scoring-change rule). The student always taps **Confirm** or
+**Change**, and only the confirmed option is scored. We store the suggestion,
+the confirmed option and whether it was changed, and report how often students
+change it (§15 M1). Honest limit: the model was trained on "stress / not
+stress", not on "how often" — it judges how stressed the answer sounds, which is
+why it only suggests.
+
 **Datasets:**
 
 | Dataset | What it is | How we use it |
@@ -1048,49 +1071,42 @@ diary score is an **estimate** that the student can see explained word by word.
 
 ### 9.4 The language model adapter
 
-Every call to the hosted language model goes through one adapter:
+The hosted language model is used **only for chatbot replies** (SRDS). Every
+call goes through one adapter:
 
 ```python
 class AIProvider(ABC):
     name: str
-    async def suggest_option(self, question: str, answer: str, language: str) -> OptionSuggestion: ...
-        # → {option: 1..5, reason: str}
-    async def diary_topics(self, text: str, language: str) -> DiaryTopics: ...
-        # → {topics: [..fixed list..], safety_flag: bool, safety_reason: str}
-    async def transliterate(self, urdu_text: str) -> str: ...      # Urdu script → Roman Urdu
     async def chat(self, system: str, history: list[Msg], user_msg: str) -> ChatReply: ...
         # → {text: str, suggest_counselor: bool, safety_flag: bool}
-    async def moderate(self, text: str) -> ModerationResult: ...   # community posts
 ```
 
-- Replies requested as **JSON** and parsed with Pydantic; out-of-range values
-  (option 6, unknown topic) are rejected and the fallback is used.
+Option suggestions for written answers and diary scores come from our trained
+text model (§9.3); diary topics come from keyword lists. **Later options, not
+used now:** `transliterate()` (Urdu ↔ Roman Urdu) and `moderate()` (AI check of
+community posts) could be added to this adapter if the SRDS is changed.
+
+- Replies requested as **JSON** and parsed with Pydantic; a reply with the
+  wrong shape is rejected and the fallback is used.
 - Timeout **10 seconds** (SRDS 4.1), one retry for network errors only.
 - `.env`: `AI_PROVIDER`, `AI_API_KEY`, `AI_MODEL`. Model names change; never
   hard-code them.
-- **Spike (Phase 0):** the same 30 made-up samples (10 English, 10 Urdu, 10
-  Roman Urdu) for option suggestion, topics, safety flag, transliteration and 5
-  chat replies. Record correctness, speed, limits and whether the provider's
-  terms allow sending student text. Pick one and record it.
+- **Spike (Phase 0):** 30 made-up chat messages (10 English, 10 Urdu, 10
+  Roman Urdu), including a few danger signals. Record reply quality, the chat
+  `safety_flag`, speed, limits and whether the provider's terms allow sending
+  student text. Pick one and record it.
 
 **Prompt shapes** (all in `ai/prompts.py`):
 
 ```
-SUGGEST_OPTION
-System: You score one answer to one stress question. Options: 1 Never,
-        2 Rarely, 3 Sometimes, 4 Often, 5 Very Often.
-        The answer may be English, Urdu or Roman Urdu.
-        Reply with JSON only: {"option": <1-5>, "reason": "<one short sentence>"}.
-        Do not diagnose. Do not mention any illness.
-User:   Question: <question text>
-        Answer: <the student's written answer>
-
-DIARY_TOPICS
-System: Topics must come only from: studies, exams, sleep, family, relationships,
-        friends, health, money, future, loneliness, other.
-        safety_flag is true if the writer may be in danger of harming themselves
-        or others. Reply with JSON only: {"topics": [...], "safety_flag": <bool>, "safety_reason": "<short>"}
-User:   <diary text>
+CHAT (system prompt, short version)
+System: You are MindEase's supportive assistant for university students.
+        Reply in the student's language (English, Urdu or Roman Urdu).
+        Never diagnose, never name an illness, never give medicine advice.
+        Suggest talking to a counselor when it may help.
+        safety_flag is true if the student may be in danger of harming
+        themselves or others.
+        Reply with JSON only: {"text": "...", "suggest_counselor": <bool>, "safety_flag": <bool>}
 ```
 
 ### 9.5 What AI and ML may and may not see (redaction)
@@ -1098,12 +1114,11 @@ User:   <diary text>
 | Call | Sent | Never sent |
 |---|---|---|
 | Whisper | the audio clip (on our own server, or a hosted endpoint) | anything else |
-| ML text model | the corrected diary text (runs on our server, nothing leaves it) | — |
-| suggest_option | the question, the written answer | name, email, ID, other answers |
-| diary_topics | the diary text after `redact()` | name, email, earlier entries |
+| ML text model | the corrected diary text, or one written answer (runs on our server, nothing leaves it) | — |
+| Diary topics (keywords) | the diary text (on our server) | — |
 | chat | system prompt, the session's last 10 messages, and **only with consent**: "latest level: High; top reasons: diary, academic workload and exams" | name, email, diary text, notes, other sessions |
-| moderate | the post text | author |
 
+Transliteration and AI post checks are not used, so no other text is sent out.
 `redact()` removes email addresses, phone numbers and the student's own name
 before text leaves our server. A unit test plants these and checks none reach
 a prompt.
@@ -1117,7 +1132,8 @@ a prompt.
 - Every AI output in the app carries the label **"AI-generated"**.
 - Rate limits: 30 chat messages per student per hour, 10 diary analyses per
   student per day, 20 option suggestions per check-in.
-- Fallbacks: option suggestion → "Please choose an option"; diary → "Please try
+- Fallbacks: option suggestion (ML model missing or slow) → "Please choose an
+  option"; diary → "Please try
   again", text kept, and the check-in can finish without the diary; chat →
   "The assistant is busy, please try again in a minute."; Whisper down → "Please
   type your diary instead".
@@ -1175,7 +1191,7 @@ the report and say in the viva.
 | 4. Multilingual embeddings + Random Forest | Same embeddings → tree ensemble | Checks whether a non-linear model helps | Usually no gain on embeddings; bigger file; less stable probabilities | Report only |
 | 5. Multilingual embeddings + small neural net (MLP) | Same embeddings → 1 hidden layer | Checks a slightly stronger learner | Needs more data; easier to overfit our small own set | Report only |
 | 6. Fine-tuned transformer (XLM-RoBERTa / mBERT) | Whole model re-trained on our data | Highest possible accuracy | Needs a GPU, hours of training, a large file, slow on our server; overfits small data | **Not used** — too heavy for the benefit; mention as future work |
-| 7. LLM API "rate this text" (zero-shot) | Ask the language model for a score | No training needed | Not our own model, costs money, sends student text out, results change between versions, cannot be measured fairly | **Not used for D** (the language model only finds topics) |
+| 7. LLM API "rate this text" (zero-shot) | Ask the language model for a score | No training needed | Not our own model, costs money, sends student text out, results change between versions, cannot be measured fairly | **Not used for D** (the language model only writes chat replies) |
 
 **How the winner is picked (written before seeing results):**
 1. Main measure: **macro-F1 on our own Urdu + Roman Urdu test set** (that is
@@ -1229,14 +1245,14 @@ STUDENT (Flutter)                       BACKEND (FastAPI)
    ← pick 10 of 60 (§11.1), shuffled
 2. For each of 10 questions (EN / UR / Roman switch on screen):
    option tapped   ───────────────────► save answer (confirmed)
-   or written      ───────────────────► AI suggest_option → return suggestion
+   or written      ───────────────────► ML text model suggests 1–5 → return suggestion
    Confirm/Change  ───────────────────► save confirmed_option
 3. Submit questionnaire ──────────────► all 10 confirmed? → raw, Q, area scores (+ optional slider)
 4. Diary (optional):
    voice ─► upload audio ─────────────► Whisper → return text
    student corrects text
    Analyse ───────────────────────────► safety keywords → ML stress model (D)
-                                         → language model topics + safety flag
+                                         → keyword topics
                                          → safety_flag? return HELP first
 5. Habits (optional): sleep typed; screen/steps auto/manual/skip ─► save behaviour_daily
 6. View Result ───────────────────────► ONE TRANSACTION:
@@ -1712,13 +1728,14 @@ Format for each module: **Owner** · **What it does** · **How** · **Tables** �
 
 ### Module 1 — Multilingual Stress Questionnaire and Scoring — Rehan
 - **What:** stress questions in English, Urdu or Roman Urdu; option or own
-  words; AI suggests a score for written answers; student confirms; score saved
+  words; our trained text model suggests a score for written answers; student
+  confirms; score saved
   (FR1.1–FR1.6).
 - **How:** the 60-question bank in 6 areas (Appendix A); every check-in picks
   10 from all 60 (one per area + 4 more, at most 3 repeats from the previous
   check-in) and shuffles them (§11.1). Each question screen has the **EN | اردو | Roman**
-  switch and **Show all three**. Written answer → `suggest_option` → show the
-  suggestion with **Confirm** / **Change** → save `confirmed_option`, the
+  switch and **Show all three**. Written answer → trained text model (§9.3,
+  "second use") → show the suggestion with **Confirm** / **Change** → save `confirmed_option`, the
   language shown, and whether the student changed it. Submit only when all 10
   are confirmed. Optional "how stressed do you feel" slider. Score: answer − 1,
   raw → Q (PSS-10 style), area scores.
@@ -1730,7 +1747,7 @@ Format for each module: **Owner** · **What it does** · **How** · **Tables** �
 - **Screens:** one question per screen, progress bar "3 of 10", language switch,
   five large option buttons, "write in my own words" box, suggestion card,
   Back / Next.
-- **Extra we measure:** how often students change the AI suggestion.
+- **Extra we measure:** how often students change the model's suggestion.
 - **Done when:** two students (and one student on two days) get different
   shuffled sets from all 60 that still cover all six areas, with at most 3
   repeats (tests); all three languages show correctly (Urdu RTL); answers 1–5
@@ -1742,11 +1759,11 @@ Format for each module: **Owner** · **What it does** · **How** · **Tables** �
   topics and diary score; danger check with help message; private by default
   (FR2.1–FR2.7).
 - **How:** record (max 2 minutes) → `POST /diary/transcribe` → **Whisper**
-  (§9.2) → text back (Urdu script / English, with "Show in Roman Urdu") →
-  student edits → `POST /diary` → `safety.check(text)` **first** → **ML stress
-  model** gives D (§9.3) → language model gives topics + safety flag → merge
-  safety flags (either one → help) → save with `model_version` and the top
-  words from SHAP. Help message shown before anything else.
+  (§9.2) → text back (Urdu script / English) → student edits →
+  `POST /diary` → `safety.check(text)` **first** (keywords) → **ML stress
+  model** gives D (§9.3) → keyword topics → save with `model_version` and the
+  top words from SHAP. Help message shown before anything else. No diary text
+  goes to the language model API.
 - **Tables:** `journal_entries`.
 - **API:** `POST /diary/transcribe`, `POST /diary`, `GET /diary?from=&to=`,
   `GET /diary/{id}/why` (word-level SHAP), `DELETE /diary/{id}`.
@@ -1758,7 +1775,7 @@ Format for each module: **Owner** · **What it does** · **How** · **Tables** �
 - **Done when:** a voice note in each language becomes editable text (WER
   measured on our 20 clips); the ML model's metrics file exists and its numbers
   are in the report; a clearly dangerous made-up sentence shows the help message
-  even with the language model switched off; the admin has no way to read entries.
+  with no network at all (keyword check); the admin has no way to read entries.
 
 ### Module 3 — Habit Tracking and Stress Level Detection — Umayya
 - **What:** sleep (typed), screen time and steps (Automatic / Manual / Skip),
@@ -1934,9 +1951,11 @@ Format for each module: **Owner** · **What it does** · **How** · **Tables** �
 ### Module 11 — Community Support — Rehan
 - **What:** posts and replies, anonymous option, supportive reaction, report →
   hidden under review, counselor label (FR11.1–FR11.5).
-- **How:** before publishing: `safety.check` + `moderate()`; unsafe → not
-  published, the writer sees "Your post was not published because it may break
-  community rules" (and the help message if it is a danger signal). Anonymous
+- **How:** before publishing: `safety.check` (the safety keyword list); a
+  match → not published, the writer sees the help message and "Your post was
+  not published". Everything else is published and kept safe by **user
+  reports** (below) and admin review. AI checks of posts (`moderate()`) are a
+  later option, not used now. Anonymous
   posts show "Anonymous student"; the author id is stored for safety but never
   returned to other users or shown in admin lists. One report → status
   `under_review` (hidden from the feed) until the admin decides. Max 5 reports
@@ -2115,9 +2134,9 @@ way to become admin from the app outside demo mode.
 
 | Place | Check |
 |---|---|
-| Diary entry (M2) | keywords + AI `safety_flag` |
+| Diary entry (M2) | keywords |
 | Chat message (M7) | keywords + AI `safety_flag` in the chat reply |
-| Community post/reply (M11) | keywords + `moderate()` |
+| Community post/reply (M11) | keywords before publishing + user reports → admin review |
 | Written questionnaire answers (M1) | keywords |
 
 ### 18.2 Keyword lists
@@ -2295,7 +2314,7 @@ Before any feature is called done:
   collected, that it is not a diagnosis, that they can stop any time).
 - Test accounts with made-up names. No real diary text in the report.
 - Collect: time to finish a check-in (target about 5 minutes, SRDS 4.3.2), how
-  often AI suggestions were changed, a short usability questionnaire (for
+  often the model's option suggestions were changed, a short usability questionnaire (for
   example SUS), and comments.
 
 ### 21.5 CI (GitHub Actions)
@@ -2353,7 +2372,7 @@ the first screens of every module. Counted per module:
 | Module | Owner | What must work for the 40–50% stage | Weight |
 |---|---|---|---|
 | FR0 Accounts and consent | both | sign up, login, three portals, consent switches | — (base) |
-| M1 Questionnaire | Rehan | the 60-question bank, 10 shuffled from all 60 each time, EN / UR / Roman switch, answers 1–5, written answer + AI suggestion, PSS-10-style Q score | full |
+| M1 Questionnaire | Rehan | the 60-question bank, 10 shuffled from all 60 each time, EN / UR / Roman switch, answers 1–5, written answer + ML suggestion, PSS-10-style Q score | full |
 | M2 Diary | Rehan | typed diary, ML model A score (chosen by measurement; v1 TF-IDF + LR), safety help; voice with Whisper if the spike is done | most |
 | M3 Habits and level | Umayya | habits form (manual), combine with re-balancing, level saved | full |
 | M4 Baseline and trends | Umayya | weekly graph, baseline counter | half |
@@ -2409,7 +2428,7 @@ into the new structure (§6.1), not by starting again.
 | **3** | `question_bank` migration + `seed.sql` with the 60 items (English now; Urdu and Roman Urdu drafted in parallel), `pick_questions()` + tests | Flutter: real Supabase login, role routing to three portals, two entry points |
 | **4** | M1 API: today's check-in, answers, submit, Q score + tests (answer − 1, raw → Q, area scores) | M3: `behaviour_daily`, habit scores + tests, habits form (manual) |
 | **5** | M1 screens: one question per screen, EN / UR / Roman switch, "show all three", options | M3: `combine.py` + re-balancing + thresholds tests; `/checkins/{id}/result` saving in one transaction (Q from Rehan's service) |
-| **6** | AI spike (§9.4) on 30 samples; `suggest_option` + Confirm / Change screen | Result screen shell: level card (colour + word + icon) |
+| **6** | Chatbot AI spike (§9.4) on 30 samples; ML option suggestion for written answers + Confirm / Change screen | Result screen shell: level card (colour + word + icon) |
 | **7** | **Pair day:** full check-in (questions → habits → result) on a phone. Fix what breaks. **First deploy.** | ← same |
 | **8** | ML: download Dreaddit, write our own Urdu / Roman Urdu set, train model A (diary) + baseline; metrics files | M10: admin dashboard count functions (`app.admin_counts()`…) + dashboard screen with real numbers |
 | **9** | M2: typed diary API + ML score + safety keywords + help sheet | M10: content library add / edit / deactivate; seed 20 demo items |

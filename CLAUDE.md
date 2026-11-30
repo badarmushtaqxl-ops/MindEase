@@ -24,7 +24,7 @@ through Polar test mode).
 - Final Year Project, BS Computer Science, COMSATS University Islamabad, Wah Campus.
 - Supervisor: **Ma'am Seema Islam**.
 - Team: **Muhammad Rehan Khalid**
-- Module 1 — Multilingual Stress Questionnaire and Scoring (60-question bank, 10 shuffled from all 60 each check-in, three languages, PSS-10-style scoring, AI score suggestion)
+- Module 1 — Multilingual Stress Questionnaire and Scoring (60-question bank, 10 shuffled from all 60 each check-in, three languages, PSS-10-style scoring, ML score suggestion for written answers)
 - Module 2 — Voice and Text Check-in (Daily Diary) (Whisper speech to text, ML stress model, topics, safety check)
 - Module 5 — Explainable AI (XAI) and Insights (SHAP per area, word-level SHAP for the diary, easy sentences)
 - Module 7 — AI Chatbot and Conversational Support
@@ -67,9 +67,9 @@ through Polar test mode).
 | Migrations | Supabase CLI SQL migrations in `supabase/migrations/` (tables, RLS policies, functions) |
 | Scoring and XAI | Plain Python (question bank scoring, weighted average, exact SHAP for the linear score) + the `shap` library (checks, and word-level reasons for the diary) |
 | Speech to text | **Whisper** via Hugging Face `transformers` / `faster-whisper` (model size chosen in the Whisper spike) |
-| ML models | **Model A** diary text (used in the app): **chosen by measurement** on our own Urdu / Roman Urdu test set from five candidates (TF-IDF + LR / SVM, `paraphrase-multilingual-MiniLM-L12-v2` embeddings + LR / RF / MLP), rules in master plan §9.8. **Currently `stress_text_v1` = TF-IDF + Logistic Regression** (scikit-learn) — see `ml/MODEL_CARD.md` · **Model C** stress level on survey answers (after the pilot): Gradient Boosting explained with SHAP TreeExplainer |
+| ML models | **Model A** diary text (used in the app): **chosen by measurement** on our own Urdu / Roman Urdu test set from five candidates (TF-IDF + LR / SVM, `paraphrase-multilingual-MiniLM-L12-v2` embeddings + LR / RF / MLP), rules in master plan §9.8. **Currently `stress_text_v1` = TF-IDF + Logistic Regression** (scikit-learn) — see `ml/MODEL_CARD.md`. It scores the diary (D) **and** suggests an option (1–5) for written questionnaire answers · **Model C** stress level on survey answers (after the pilot): Gradient Boosting explained with SHAP TreeExplainer |
 | Datasets | **Dreaddit** (English, stress / not stress) + **our own Urdu / Roman Urdu labelled set** (200–300 sentences); public student-stress survey datasets optional for model C |
-| AI language model | **Provider to be confirmed** (Phase 0 spike). Score suggestion, topics, transliteration, chat, post check. Always through one `AIProvider` adapter, only from the backend |
+| AI language model | **Provider to be confirmed** (Phase 0 spike). **Chatbot replies only** (SRDS 2.5.2, 3.3.4). Always through one `AIProvider` adapter, only from the backend. Transliteration and AI checks of community posts are a **later option**, not used now |
 | Payments | Polar **sandbox** (test mode), checkout sessions + `order.paid` webhook |
 | Video / voice sessions | In-app chat + a meeting link (Jitsi Meet) per appointment — confirm in Phase 0 |
 | Quality | pytest, ruff, `flutter analyze`, `flutter test`, GitHub Actions |
@@ -129,11 +129,14 @@ Break none of these. If a task seems to need breaking one, stop and ask.
 
 **AI**
 5. **AI and ML never set the stress level directly.** The level comes only from
-   the scoring rules in `app/scoring/`. Whisper turns speech into text; our ML
-   model gives the diary score D (one input to the rules); the language model
-   may only suggest an option score for a written answer (the student confirms
-   or changes it), find topics, transliterate, check posts and write chat replies.
-   *(SRDS 5.6 still says "not a trained ML model" — update that sentence.)*
+   the scoring rules in `app/scoring/`. Whisper turns speech into text. Our
+   **trained text model** (the SRDS's "trained text model", runs on our server)
+   gives the diary score D (one input to the rules) **and suggests an option
+   (1–5) for a written questionnaire answer** — the student confirms or changes
+   it. Diary topics come from **keywords**. The **AI language model API writes
+   chatbot replies only.** Transliteration (Urdu ↔ Roman Urdu) and AI checks of
+   community posts are later options, not used now; community safety is user
+   reports + the safety keyword list.
 6. AI never sees a student's name, email, university ID or any other identity
    field. It sees only the text that needs analysis (and, for the chatbot, the
    latest level and top reasons **only if the student consented**).
@@ -300,6 +303,10 @@ prototype backend (FastAPI + SQLite, `mindease_v9`); approved SRDS with 11 diagr
 ## 9. Change log
 
 - 2026-11-28 — Plan written from the approved proposal (12 modules) and the SRDS.
+- 2026-11-30 — AI roles follow the updated SRDS: the trained text model scores the
+  diary and suggests 1–5 for written answers; diary topics by keywords; the
+  language model API is for chatbot replies only; transliteration and AI post
+  checks are later options (community = reports + safety keywords).
 - 2026-11-30 — Diary Model A is chosen by measurement on our own Urdu / Roman Urdu
   test set (master plan §9.3, §9.8). v1 = TF-IDF + Logistic Regression: 0.868
   macro-F1 on our own set vs 0.697 for embeddings + LR, which fails on Roman Urdu
