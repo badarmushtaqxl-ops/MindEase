@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import get_settings
 from app.core.deps import CurrentUser, current_user
 from app.core.errors import install_error_handlers
+from app.modules.questionnaire.router import router as questionnaire_router
 
 # Routes that may be called without a token (CLAUDE.md rule 10). The
 # "no open doors" test fails if any other route answers without one.
@@ -45,7 +46,8 @@ def create_app() -> FastAPI:
         return {"status": "ok"}
 
     app.include_router(me_router)
-    # Module routers (questionnaire, diary, …) are included here as they are built.
+    # Module routers are included here as they are built.
+    app.include_router(questionnaire_router)
     return app
 
 

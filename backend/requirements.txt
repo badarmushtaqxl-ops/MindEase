@@ -7,6 +7,7 @@ sqlalchemy[asyncio]>=2.0.36,<2.1
 asyncpg>=0.30
 httpx>=0.27
 pyjwt[crypto]>=2.9
+tzdata>=2024.1  # time zones on Windows (check-in day in Asia/Karachi)
 
 # Dev / tests
 pytest>=8.3

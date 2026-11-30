@@ -17,6 +17,7 @@ from sqlalchemy.ext.asyncio import (
     async_sessionmaker,
     create_async_engine,
 )
+from sqlalchemy.pool import NullPool
 
 from app.core.auth import Claims
 from app.core.config import get_settings
@@ -27,11 +28,17 @@ def get_engine() -> AsyncEngine:
     settings = get_settings()
     if not settings.database_url:
         raise RuntimeError("DATABASE_URL is not set in .env")
+    extra = {}
+    if settings.app_env == "test":
+        # Tests run each case on its own event loop; pooled connections would
+        # belong to an old loop.
+        extra["poolclass"] = NullPool
     return create_async_engine(
         settings.database_url,
         pool_pre_ping=True,
         # Needed when connecting through Supabase's pooler (pgbouncer, port 6543).
         connect_args={"statement_cache_size": 0, "prepared_statement_cache_size": 0},
+        **extra,
     )
 
 

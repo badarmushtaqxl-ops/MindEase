@@ -27,8 +27,8 @@ insert into app.question_bank (id, area, text_en, text_ur, text_ur_latn, source)
 -- Student B already has a check-in and a diary.
 insert into app.assessments (id, student_id, checkin_date) values
   ('11111111-0000-0000-0000-00000000000b', '00000000-0000-0000-0000-00000000000b', '2026-11-30');
-insert into app.assessment_questions (assessment_id, student_id, position, question_id) values
-  ('11111111-0000-0000-0000-00000000000b', '00000000-0000-0000-0000-00000000000b', 1, 'Q1');
+insert into app.assessment_questions (assessment_id, student_id, position, question_id, area) values
+  ('11111111-0000-0000-0000-00000000000b', '00000000-0000-0000-0000-00000000000b', 1, 'Q1', 'A');
 insert into app.journal_entries (id, student_id, checkin_date, text) values
   ('22222222-0000-0000-0000-00000000000b', '00000000-0000-0000-0000-00000000000b',
    '2026-11-30', 'made-up private diary of B');
@@ -121,8 +121,8 @@ declare n int;
 begin
   insert into app.assessments (id, student_id, checkin_date) values
     ('11111111-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-00000000000a', '2026-11-30');
-  insert into app.assessment_questions (assessment_id, student_id, position, question_id) values
-    ('11111111-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-00000000000a', 1, 'Q1');
+  insert into app.assessment_questions (assessment_id, student_id, position, question_id, area) values
+    ('11111111-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-00000000000a', 1, 'Q1', 'A');
   insert into app.assessment_answers
     (assessment_id, student_id, question_id, shown_language, confirmed_option) values
     ('11111111-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-00000000000a', 'Q1', 'ur', 4);
@@ -144,7 +144,7 @@ begin
 
   update app.assessments
      set status = 'submitted', raw = 3, q_score = 75, area_scores = '{"A": 75}',
-         submitted_at = now()
+         scoring_version = 'test', submitted_at = now()
    where id = '11111111-0000-0000-0000-00000000000a';
   get diagnostics n = row_count;
   if n <> 1 then raise exception 'FAIL: A could not submit own check-in'; end if;

@@ -1,0 +1,23 @@
+# Decisions
+
+Short log: date — decision — why.
+
+- 2026-11-30 — The 60 questions live in `supabase/seed/questions.csv` (answer
+  scale in `answer_options.csv`); `supabase/seed.sql` is generated from them by
+  `scripts/load_questions.py`. — Translations get corrected often; one CSV is
+  easy to review and edit (also in Excel), and a test fails if `seed.sql` is stale.
+- 2026-11-30 — Urdu and Roman Urdu texts are drafts (`source = "draft translation"`)
+  until both members, a third person and the supervisor have checked them.
+- 2026-11-30 — Questionnaire scoring `q-pss10-v1` (`app/scoring/constants.py`):
+  item = answer − 1, raw = sum of 10, Q = raw / 40 × 100, area score = average
+  item × 25, rounded to 2 decimals. Saved as `assessments.scoring_version`.
+- 2026-11-30 — `assessment_questions.area` stores the area a question had when it
+  was picked. — An old result must show exactly as calculated (rule 19), even if
+  a question moves to another area in the CSV later.
+- 2026-11-30 — One check-in per student per local day in `Asia/Karachi`
+  (`APP_TIMEZONE`). A second `POST /checkins/today` resumes the draft with the
+  same questions; after submit it returns 409 `already_checked_in`.
+- 2026-11-30 — "Previous check-in" for the max-3-repeats rule = the student's
+  latest check-in on an earlier day (draft or submitted).
+- 2026-11-30 — `google_fonts` pinned to 6.x: 9.x needs a newer Flutter SDK
+  (its `TextTheme` comes from a different package).

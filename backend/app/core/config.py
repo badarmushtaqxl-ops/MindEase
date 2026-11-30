@@ -31,6 +31,9 @@ class Settings(BaseSettings):
     # Comma-separated list of web origins allowed to call the API (admin portal in Chrome).
     cors_origins: str = "http://localhost:3000"
 
+    # The "day" of a check-in (one check-in per student per local day).
+    app_timezone: str = "Asia/Karachi"
+
     # Every AI / ML call has a timeout (CLAUDE.md rule 7).
     ai_timeout_seconds: float = 10.0
 

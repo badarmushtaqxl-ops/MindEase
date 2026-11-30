@@ -1,0 +1,70 @@
+from datetime import date
+from typing import Literal
+from uuid import UUID
+
+from pydantic import BaseModel, Field
+
+from app.scoring.constants import ANSWER_MAX, ANSWER_MIN
+
+Language = Literal["en", "ur", "ur_latn"]
+
+
+class Texts(BaseModel):
+    en: str
+    ur: str
+    ur_latn: str
+
+
+class CheckinQuestion(BaseModel):
+    position: int
+    question_id: str
+    area: str
+    text: Texts
+
+
+class AnswerOptionOut(BaseModel):
+    value: int
+    label: Texts
+
+
+class CheckinToday(BaseModel):
+    assessment_id: UUID
+    checkin_date: date
+    status: Literal["draft"]
+    language: Language
+    questions: list[CheckinQuestion]
+    answer_options: list[AnswerOptionOut]
+    answers: dict[str, int] = Field(description="question id → option already chosen (resume)")
+
+
+class AnswerIn(BaseModel):
+    option: int = Field(ge=ANSWER_MIN, le=ANSWER_MAX)
+    shown_language: Language | None = Field(
+        default=None, description="language the question was shown in; default: check-in language"
+    )
+
+
+class AnswerSaved(BaseModel):
+    assessment_id: UUID
+    question_id: str
+    option: int
+    answered: int
+    total: int
+
+
+class SubmitIn(BaseModel):
+    self_rating: int | None = Field(
+        default=None, ge=0, le=10, description="optional 'how stressed do you feel' slider"
+    )
+
+
+class QuestionnaireResult(BaseModel):
+    q_score: float
+    raw: int
+    area_scores: dict[str, float]
+    n_by_area: dict[str, int]
+
+
+class SubmitOut(QuestionnaireResult):
+    assessment_id: UUID
+    status: Literal["submitted"]
