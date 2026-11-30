@@ -1,10 +1,8 @@
 {
   "@@locale": "ur",
-
   "notDiagnosis": "مائنڈ ایز عمومی مدد فراہم کرتا ہے اور یہ کوئی طبی تشخیص نہیں ہے۔",
   "commonRetry": "دوبارہ کوشش کریں",
   "commonLoading": "لوڈ ہو رہا ہے…",
-
   "checkinTitle": "آج کا چیک اِن",
   "checkinIntro": "10 مختصر سوالات، تقریباً 2 منٹ",
   "checkinStart": "شروع کریں",
@@ -13,7 +11,6 @@
   "checkinDoneTitle": "آج کے لیے مکمل",
   "checkinDoneBody": "آپ نے آج کے سوالات مکمل کر لیے ہیں۔ نئے سوالات کے لیے کل دوبارہ آئیں۔",
   "checkinSeeResult": "میرا نتیجہ دیکھیں",
-
   "checkinProgress": "{current} / {total}",
   "checkinInstruction": "سوچیں کہ حال ہی میں آپ نے کیسا محسوس کیا ہے۔",
   "checkinLanguageLabel": "سوال کی زبان",
@@ -26,13 +23,11 @@
   "checkinReviewAction": "جوابات دیکھیں",
   "checkinSaving": "محفوظ ہو رہا ہے…",
   "checkinSaveFailed": "آپ کا جواب محفوظ نہیں ہوا۔ براہِ کرم اپنا انٹرنیٹ دیکھیں اور دوبارہ کوشش کریں۔",
-
   "checkinReviewTitle": "اپنے جوابات دیکھیں",
   "checkinReviewHint": "جواب بدلنے کے لیے اس پر ٹیپ کریں۔",
   "checkinNotAnswered": "جواب نہیں دیا",
   "checkinSubmit": "جمع کریں",
   "checkinSubmitBlocked": "پہلے تمام {total} سوالات کے جواب دیں۔",
-
   "checkinResultTitle": "آپ کے سوالنامے کا نتیجہ",
   "checkinResultScore": "سوالنامے کا اسکور",
   "checkinResultOutOf": "100 میں سے",
@@ -41,5 +36,34 @@
   "checkinFinish": "ٹھیک ہے",
   "levelLow": "کم",
   "levelModerate": "درمیانی",
-  "levelHigh": "زیادہ"
+  "levelHigh": "زیادہ",
+  "diaryTitle": "آج کی ڈائری",
+  "diaryIntro": "اپنے دن کے بارے میں چند سطریں لکھیں، انگریزی، اردو یا رومن اردو میں۔ یہ اختیاری ہے۔",
+  "diaryHint": "آپ کا دن کیسا گزرا؟ آپ کے ذہن میں کیا ہے؟",
+  "diaryLanguage": "زبان",
+  "diarySave": "ڈائری محفوظ کریں",
+  "diaryUpdate": "تبدیلیاں محفوظ کریں",
+  "diarySaved": "ڈائری محفوظ ہو گئی",
+  "diaryTopics": "جن موضوعات کا ذکر ہوا",
+  "diaryNoTopics": "کوئی واضح موضوع نہیں ملا۔",
+  "diaryContinue": "آگے",
+  "diarySkip": "ڈائری چھوڑ دیں",
+  "diaryPrivate": "آپ کی ڈائری نجی ہے۔ اسے صرف آپ پڑھ سکتے ہیں، جب تک آپ خود کسی کاؤنسلر کے ساتھ شیئر نہ کریں۔",
+  "helpTitle": "آپ اہم ہیں، اور آپ کو یہ اکیلے برداشت نہیں کرنا۔",
+  "helpTrusted": "ابھی کسی ایسے شخص سے بات کریں جس پر آپ بھروسہ کرتے ہیں، کوئی دوست یا گھر کا فرد۔",
+  "helpCounselor": "اپنی یونیورسٹی کے کاؤنسلر سے بات کریں۔",
+  "helpHelpline": "ذہنی صحت کی ہیلپ لائن پر کال کریں۔ (نمبر جانچنے کے بعد شامل کیے جائیں گے۔)",
+  "helpEmergency": "اگر آپ فوری خطرے میں ہیں تو ایمرجنسی سروس کو کال کریں۔",
+  "helpNotEmergency": "مائنڈ ایز ایمرجنسی سروس نہیں ہے۔",
+  "helpClose": "بند کریں",
+  "reviewDiaryTitle": "آج کی ڈائری",
+  "reviewDiaryEmpty": "ابھی کوئی ڈائری نہیں۔ آپ جمع کرنے کے بعد یا ابھی لکھ سکتے ہیں۔",
+  "reviewDiaryWrite": "ڈائری لکھیں",
+  "topic_studies": "پڑھائی",
+  "topic_exams": "امتحان",
+  "topic_sleep": "نیند",
+  "topic_family": "گھر والے",
+  "topic_friends": "دوست",
+  "topic_money": "پیسے",
+  "topic_health": "صحت"
 }

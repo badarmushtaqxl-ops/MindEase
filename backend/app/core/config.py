@@ -35,6 +35,10 @@ class Settings(BaseSettings):
     # Enables /api/v1/dev/* (reset today's check-in). Never set it elsewhere.
     dev_admin_database_url: str = ""
 
+    # Diary model file (ml/train_compare.py output). Empty = the default path
+    # backend/app/ml/models/stress_text_v1.joblib. Missing file → D is missing.
+    stress_model_path: str = ""
+
     # The "day" of a check-in (one check-in per student per local day).
     app_timezone: str = "Asia/Karachi"
 

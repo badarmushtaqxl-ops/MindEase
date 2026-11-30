@@ -32,23 +32,30 @@ def dev_tools_enabled(settings: Settings) -> bool:
 router = APIRouter(prefix="/api/v1/dev", tags=["dev"], dependencies=[Depends(student)])
 
 
-async def _delete_checkin(url: str, student_id, day: date) -> int:
+async def _delete_checkin(url: str, student_id, day: date) -> dict:
     engine = create_async_engine(url, poolclass=NullPool)
+    params = {"sid": student_id, "d": day}
     try:
         async with engine.begin() as conn:
-            result = await conn.execute(
+            checkins = await conn.execute(
                 text(
                     "delete from app.assessments where student_id = :sid and checkin_date = :d"
                 ),
-                {"sid": student_id, "d": day},
+                params,
             )
-            return result.rowcount
+            diaries = await conn.execute(
+                text(
+                    "delete from app.journal_entries "
+                    "where student_id = :sid and checkin_date = :d"
+                ),
+                params,
+            )
+            return {"deleted": checkins.rowcount, "diary_deleted": diaries.rowcount}
     finally:
         await engine.dispose()
 
 
 @router.post("/reset-today")
 async def reset_today(user: CurrentUser = Depends(student)) -> dict:
-    """Delete the CALLER's check-in for today (questions and answers go with it)."""
-    deleted = await _delete_checkin(get_settings().dev_admin_database_url, user.id, local_today())
-    return {"deleted": deleted}
+    """Delete the CALLER's check-in and diary for today (answers go with it)."""
+    return await _delete_checkin(get_settings().dev_admin_database_url, user.id, local_today())

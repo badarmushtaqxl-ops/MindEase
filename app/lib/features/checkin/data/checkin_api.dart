@@ -38,6 +38,13 @@ class CheckinApi {
         _map(await _api.post('$_base/$assessmentId/submit')),
       );
 
+  /// Today's diary for the review screen, or null (M2's API, read-only here).
+  Future<TodayDiaryPreview?> todayDiary() async {
+    final data = _map(await _api.get('/api/v1/diary'));
+    final entry = data['entry'];
+    return entry == null ? null : TodayDiaryPreview.fromJson(_map(entry));
+  }
+
   Future<QuestionnaireResult> questionnaire(String assessmentId) async =>
       QuestionnaireResult.fromJson(
         _map(await _api.get('$_base/$assessmentId/questionnaire')),

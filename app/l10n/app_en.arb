@@ -1,25 +1,36 @@
 {
   "@@locale": "en",
-
   "notDiagnosis": "MindEase gives general support and is not a medical diagnosis.",
   "commonRetry": "Try again",
   "commonLoading": "Loading…",
-
   "checkinTitle": "Today's check-in",
   "checkinIntro": "10 quick questions, about 2 minutes",
   "checkinStart": "Start",
   "checkinContinue": "Continue",
   "checkinProgressSoFar": "{answered} of {total} answered",
   "@checkinProgressSoFar": {
-    "placeholders": { "answered": { "type": "int" }, "total": { "type": "int" } }
+    "placeholders": {
+      "answered": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
   },
   "checkinDoneTitle": "Done for today",
   "checkinDoneBody": "You have finished today's questions. Come back tomorrow for a new set.",
   "checkinSeeResult": "See my result",
-
   "checkinProgress": "{current} / {total}",
   "@checkinProgress": {
-    "placeholders": { "current": { "type": "int" }, "total": { "type": "int" } }
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
   },
   "checkinInstruction": "Think about how you have felt recently.",
   "checkinLanguageLabel": "Question language",
@@ -32,16 +43,18 @@
   "checkinReviewAction": "Review answers",
   "checkinSaving": "Saving…",
   "checkinSaveFailed": "Your answer was not saved. Please check your connection and try again.",
-
   "checkinReviewTitle": "Review your answers",
   "checkinReviewHint": "Tap an answer to change it.",
   "checkinNotAnswered": "Not answered",
   "checkinSubmit": "Submit",
   "checkinSubmitBlocked": "Please answer all {total} questions first.",
   "@checkinSubmitBlocked": {
-    "placeholders": { "total": { "type": "int" } }
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
   },
-
   "checkinResultTitle": "Your questionnaire result",
   "checkinResultScore": "Questionnaire score",
   "checkinResultOutOf": "out of 100",
@@ -50,5 +63,34 @@
   "checkinFinish": "Done",
   "levelLow": "Low",
   "levelModerate": "Moderate",
-  "levelHigh": "High"
+  "levelHigh": "High",
+  "diaryTitle": "Today's diary",
+  "diaryIntro": "Write a few lines about your day, in English, Urdu or Roman Urdu. This is optional.",
+  "diaryHint": "How was your day? What is on your mind?",
+  "diaryLanguage": "Writing in",
+  "diarySave": "Save diary",
+  "diaryUpdate": "Save changes",
+  "diarySaved": "Diary saved",
+  "diaryTopics": "Topics we noticed",
+  "diaryNoTopics": "No clear topic found.",
+  "diaryContinue": "Continue",
+  "diarySkip": "Skip diary",
+  "diaryPrivate": "Your diary is private. Only you can read it, unless you choose to share it with a counselor.",
+  "helpTitle": "You matter, and you do not have to face this alone.",
+  "helpTrusted": "Talk to someone you trust right now, a friend or family member.",
+  "helpCounselor": "Talk to a counselor at your university.",
+  "helpHelpline": "Call a mental health helpline. (Numbers will be added after we check them.)",
+  "helpEmergency": "If you are in immediate danger, call emergency services.",
+  "helpNotEmergency": "MindEase is not an emergency service.",
+  "helpClose": "Close",
+  "reviewDiaryTitle": "Today's diary",
+  "reviewDiaryEmpty": "No diary yet. You can write one after you submit, or now.",
+  "reviewDiaryWrite": "Write diary",
+  "topic_studies": "Studies",
+  "topic_exams": "Exams",
+  "topic_sleep": "Sleep",
+  "topic_family": "Family",
+  "topic_friends": "Friends",
+  "topic_money": "Money",
+  "topic_health": "Health"
 }

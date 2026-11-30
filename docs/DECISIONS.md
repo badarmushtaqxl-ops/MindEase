@@ -31,3 +31,16 @@ Short log: date — decision — why.
 - 2026-11-30 — Question language switch also switches the screen's own words
   (Back, Next…) and direction (Urdu RTL). Noto Nastaliq Urdu is bundled in
   `app/assets/fonts` (OFL) so Urdu shows correctly offline.
+- 2026-11-30 — Diary model `stress_text_v1` = **TF-IDF + Logistic Regression**, not
+  the expected embeddings + LR. Five candidates on one split (ml/MODEL_CARD.md):
+  TF-IDF + LR scored 0.868 macro-F1 on our own Urdu + Roman Urdu test vs 0.697 for
+  embeddings + LR, which fails on Roman Urdu (0.574). Rules of MASTER-PLAN §9.8
+  decided. Own set is a small, unchecked draft — re-run when it is checked.
+- 2026-11-30 — One diary entry per student per day (unique index); editable only
+  on that day; deletable any time by the student. D is missing (null), never
+  invented, when the model file is absent or times out — the entry is still saved.
+- 2026-11-30 — Counselor diary read policy is in place now, behind
+  `app.is_verified_counselor()` / `app.has_active_share()` which return false
+  until Umayya's consents / counselors migration replaces them.
+- 2026-11-30 — Diary topics: keywords (EN / Urdu / Roman) + embedding similarity
+  when the model has an embedder. With the TF-IDF winner, keywords only.

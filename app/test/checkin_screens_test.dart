@@ -17,9 +17,10 @@ typedef SavedAnswer = ({String id, String qid, int option, String lang});
 
 /// Made-up check-in with 10 questions; records every saved answer.
 class FakeCheckinApi implements CheckinApi {
-  FakeCheckinApi({this.answers = const {}, this.failSaves = false});
+  FakeCheckinApi({this.answers = const {}, this.failSaves = false, this.diary});
 
   final Map<String, int> answers;
+  final TodayDiaryPreview? diary;
   bool failSaves;
   final saved = <SavedAnswer>[];
 
@@ -89,6 +90,9 @@ class FakeCheckinApi implements CheckinApi {
   @override
   Future<QuestionnaireResult> submit(String assessmentId) =>
       questionnaire(assessmentId);
+
+  @override
+  Future<TodayDiaryPreview?> todayDiary() async => diary;
 
   @override
   Future<TodayStatus> today() async => const TodayStatus(
@@ -298,6 +302,34 @@ void main() {
           .onPressed,
       isNull,
     );
+  });
+
+  testWidgets('review shows the diary of today with its topics', (
+    tester,
+  ) async {
+    final api = FakeCheckinApi(
+      answers: {for (var i = 1; i <= 10; i++) 'Q$i': 3},
+      diary: const TodayDiaryPreview(
+        text: 'Made-up diary: kal exam hai',
+        topics: ['exams', 'sleep'],
+      ),
+    );
+    await pumpScreen(tester, const ReviewScreen(), api);
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('review-diary')),
+      300,
+    );
+    expect(find.text('Made-up diary: kal exam hai'), findsOneWidget);
+    expect(find.text('Exams'), findsOneWidget);
+    expect(find.text('Sleep'), findsOneWidget);
+  });
+
+  testWidgets('review offers to write a diary when there is none', (
+    tester,
+  ) async {
+    await pumpScreen(tester, const ReviewScreen(), FakeCheckinApi());
+    await tester.scrollUntilVisible(find.text('Write diary'), 300);
+    expect(find.text('Write diary'), findsOneWidget);
   });
 
   testWidgets('result placeholder shows Q, the level and the note', (

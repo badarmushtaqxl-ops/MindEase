@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../core/auth/auth_service.dart';
 import '../features/checkin/checkin_routes.dart';
+import '../features/diary/diary_routes.dart';
 import 'home_screen.dart';
 import 'login_screen.dart';
 
@@ -26,6 +27,7 @@ GoRouter buildHostRouter(AuthService? auth) {
       GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
       GoRoute(path: '/home', builder: (_, _) => const HomeScreen()),
       ...checkinRoutes(homePath: '/home'),
+      ...diaryRoutes(homePath: '/home'),
     ],
   );
 }

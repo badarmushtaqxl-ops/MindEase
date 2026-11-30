@@ -129,4 +129,97 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get levelHigh => 'High';
+
+  @override
+  String get diaryTitle => 'Today\'s diary';
+
+  @override
+  String get diaryIntro =>
+      'Write a few lines about your day, in English, Urdu or Roman Urdu. This is optional.';
+
+  @override
+  String get diaryHint => 'How was your day? What is on your mind?';
+
+  @override
+  String get diaryLanguage => 'Writing in';
+
+  @override
+  String get diarySave => 'Save diary';
+
+  @override
+  String get diaryUpdate => 'Save changes';
+
+  @override
+  String get diarySaved => 'Diary saved';
+
+  @override
+  String get diaryTopics => 'Topics we noticed';
+
+  @override
+  String get diaryNoTopics => 'No clear topic found.';
+
+  @override
+  String get diaryContinue => 'Continue';
+
+  @override
+  String get diarySkip => 'Skip diary';
+
+  @override
+  String get diaryPrivate =>
+      'Your diary is private. Only you can read it, unless you choose to share it with a counselor.';
+
+  @override
+  String get helpTitle => 'You matter, and you do not have to face this alone.';
+
+  @override
+  String get helpTrusted =>
+      'Talk to someone you trust right now, a friend or family member.';
+
+  @override
+  String get helpCounselor => 'Talk to a counselor at your university.';
+
+  @override
+  String get helpHelpline =>
+      'Call a mental health helpline. (Numbers will be added after we check them.)';
+
+  @override
+  String get helpEmergency =>
+      'If you are in immediate danger, call emergency services.';
+
+  @override
+  String get helpNotEmergency => 'MindEase is not an emergency service.';
+
+  @override
+  String get helpClose => 'Close';
+
+  @override
+  String get reviewDiaryTitle => 'Today\'s diary';
+
+  @override
+  String get reviewDiaryEmpty =>
+      'No diary yet. You can write one after you submit, or now.';
+
+  @override
+  String get reviewDiaryWrite => 'Write diary';
+
+  @override
+  String get topic_studies => 'Studies';
+
+  @override
+  String get topic_exams => 'Exams';
+
+  @override
+  String get topic_sleep => 'Sleep';
+
+  @override
+  String get topic_family => 'Family';
+
+  @override
+  String get topic_friends => 'Friends';
+
+  @override
+  String get topic_money => 'Money';
+
+  @override
+  String get topic_health => 'Health';
 }

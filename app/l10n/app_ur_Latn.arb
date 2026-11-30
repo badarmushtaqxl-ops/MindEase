@@ -1,10 +1,8 @@
 {
   "@@locale": "ur_Latn",
-
   "notDiagnosis": "MindEase aam madad deta hai aur yeh koi tibbi tashkhees nahin hai.",
   "commonRetry": "Dobara koshish karein",
   "commonLoading": "Load ho raha hai…",
-
   "checkinTitle": "Aaj ka check-in",
   "checkinIntro": "10 mukhtasar sawalaat, taqreeban 2 minute",
   "checkinStart": "Shuru karein",
@@ -13,7 +11,6 @@
   "checkinDoneTitle": "Aaj ke liye mukammal",
   "checkinDoneBody": "Aap ne aaj ke sawalaat mukammal kar liye hain. Naye sawalaat ke liye kal dobara aayein.",
   "checkinSeeResult": "Mera natija dekhein",
-
   "checkinProgress": "{current} / {total}",
   "checkinInstruction": "Sochein ke haal hi mein aap ne kaisa mehsoos kiya hai.",
   "checkinLanguageLabel": "Sawal ki zaban",
@@ -26,13 +23,11 @@
   "checkinReviewAction": "Jawabaat dekhein",
   "checkinSaving": "Mehfooz ho raha hai…",
   "checkinSaveFailed": "Aap ka jawab mehfooz nahin hua. Barah-e-karam apna internet dekhein aur dobara koshish karein.",
-
   "checkinReviewTitle": "Apne jawabaat dekhein",
   "checkinReviewHint": "Jawab badalne ke liye us par tap karein.",
   "checkinNotAnswered": "Jawab nahin diya",
   "checkinSubmit": "Jama karein",
   "checkinSubmitBlocked": "Pehle tamam {total} sawalaat ke jawab dein.",
-
   "checkinResultTitle": "Aap ke sawalnamay ka natija",
   "checkinResultScore": "Sawalnamay ka score",
   "checkinResultOutOf": "100 mein se",
@@ -41,5 +36,34 @@
   "checkinFinish": "Theek hai",
   "levelLow": "Kam",
   "levelModerate": "Darmiyani",
-  "levelHigh": "Zyada"
+  "levelHigh": "Zyada",
+  "diaryTitle": "Aaj ki diary",
+  "diaryIntro": "Apne din ke baare mein chand lines likhein, English, Urdu ya Roman Urdu mein. Ye ikhtiyari hai.",
+  "diaryHint": "Aap ka din kaisa guzra? Aap ke zehan mein kya hai?",
+  "diaryLanguage": "Zaban",
+  "diarySave": "Diary mehfooz karein",
+  "diaryUpdate": "Tabdeeliyan mehfooz karein",
+  "diarySaved": "Diary mehfooz ho gayi",
+  "diaryTopics": "Jin mauzuaat ka zikr hua",
+  "diaryNoTopics": "Koi wazeh mauzu nahi mila.",
+  "diaryContinue": "Aage",
+  "diarySkip": "Diary chor dein",
+  "diaryPrivate": "Aap ki diary niji hai. Ise sirf aap parh sakte hain, jab tak aap khud kisi counselor ke saath share na karein.",
+  "helpTitle": "Aap ahem hain, aur aap ko ye akele bardasht nahi karna.",
+  "helpTrusted": "Abhi kisi aise shakhs se baat karein jis par aap bharosa karte hain, koi dost ya ghar ka fard.",
+  "helpCounselor": "Apni university ke counselor se baat karein.",
+  "helpHelpline": "Mental health helpline par call karein. (Numbers check karne ke baad shamil kiye jayenge.)",
+  "helpEmergency": "Agar aap foran khatre mein hain to emergency service ko call karein.",
+  "helpNotEmergency": "MindEase emergency service nahi hai.",
+  "helpClose": "Band karein",
+  "reviewDiaryTitle": "Aaj ki diary",
+  "reviewDiaryEmpty": "Abhi koi diary nahi. Aap jama karne ke baad ya abhi likh sakte hain.",
+  "reviewDiaryWrite": "Diary likhein",
+  "topic_studies": "Parhai",
+  "topic_exams": "Imtihan",
+  "topic_sleep": "Neend",
+  "topic_family": "Ghar wale",
+  "topic_friends": "Dost",
+  "topic_money": "Paise",
+  "topic_health": "Sehat"
 }

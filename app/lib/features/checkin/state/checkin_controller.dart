@@ -161,6 +161,11 @@ final checkinControllerProvider =
       CheckinController.new,
     );
 
+final todayDiaryPreviewProvider =
+    FutureProvider.autoDispose<TodayDiaryPreview?>(
+      (ref) => ref.watch(checkinApiProvider).todayDiary(),
+    );
+
 final todayStatusProvider = FutureProvider.autoDispose<TodayStatus>(
   (ref) => ref.watch(checkinApiProvider).today(),
 );

@@ -130,6 +130,99 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get levelHigh => 'زیادہ';
+
+  @override
+  String get diaryTitle => 'آج کی ڈائری';
+
+  @override
+  String get diaryIntro =>
+      'اپنے دن کے بارے میں چند سطریں لکھیں، انگریزی، اردو یا رومن اردو میں۔ یہ اختیاری ہے۔';
+
+  @override
+  String get diaryHint => 'آپ کا دن کیسا گزرا؟ آپ کے ذہن میں کیا ہے؟';
+
+  @override
+  String get diaryLanguage => 'زبان';
+
+  @override
+  String get diarySave => 'ڈائری محفوظ کریں';
+
+  @override
+  String get diaryUpdate => 'تبدیلیاں محفوظ کریں';
+
+  @override
+  String get diarySaved => 'ڈائری محفوظ ہو گئی';
+
+  @override
+  String get diaryTopics => 'جن موضوعات کا ذکر ہوا';
+
+  @override
+  String get diaryNoTopics => 'کوئی واضح موضوع نہیں ملا۔';
+
+  @override
+  String get diaryContinue => 'آگے';
+
+  @override
+  String get diarySkip => 'ڈائری چھوڑ دیں';
+
+  @override
+  String get diaryPrivate =>
+      'آپ کی ڈائری نجی ہے۔ اسے صرف آپ پڑھ سکتے ہیں، جب تک آپ خود کسی کاؤنسلر کے ساتھ شیئر نہ کریں۔';
+
+  @override
+  String get helpTitle => 'آپ اہم ہیں، اور آپ کو یہ اکیلے برداشت نہیں کرنا۔';
+
+  @override
+  String get helpTrusted =>
+      'ابھی کسی ایسے شخص سے بات کریں جس پر آپ بھروسہ کرتے ہیں، کوئی دوست یا گھر کا فرد۔';
+
+  @override
+  String get helpCounselor => 'اپنی یونیورسٹی کے کاؤنسلر سے بات کریں۔';
+
+  @override
+  String get helpHelpline =>
+      'ذہنی صحت کی ہیلپ لائن پر کال کریں۔ (نمبر جانچنے کے بعد شامل کیے جائیں گے۔)';
+
+  @override
+  String get helpEmergency =>
+      'اگر آپ فوری خطرے میں ہیں تو ایمرجنسی سروس کو کال کریں۔';
+
+  @override
+  String get helpNotEmergency => 'مائنڈ ایز ایمرجنسی سروس نہیں ہے۔';
+
+  @override
+  String get helpClose => 'بند کریں';
+
+  @override
+  String get reviewDiaryTitle => 'آج کی ڈائری';
+
+  @override
+  String get reviewDiaryEmpty =>
+      'ابھی کوئی ڈائری نہیں۔ آپ جمع کرنے کے بعد یا ابھی لکھ سکتے ہیں۔';
+
+  @override
+  String get reviewDiaryWrite => 'ڈائری لکھیں';
+
+  @override
+  String get topic_studies => 'پڑھائی';
+
+  @override
+  String get topic_exams => 'امتحان';
+
+  @override
+  String get topic_sleep => 'نیند';
+
+  @override
+  String get topic_family => 'گھر والے';
+
+  @override
+  String get topic_friends => 'دوست';
+
+  @override
+  String get topic_money => 'پیسے';
+
+  @override
+  String get topic_health => 'صحت';
 }
 
 /// The translations for Urdu, using the Latin script (`ur_Latn`).
@@ -257,4 +350,98 @@ class AppLocalizationsUrLatn extends AppLocalizationsUr {
 
   @override
   String get levelHigh => 'Zyada';
+
+  @override
+  String get diaryTitle => 'Aaj ki diary';
+
+  @override
+  String get diaryIntro =>
+      'Apne din ke baare mein chand lines likhein, English, Urdu ya Roman Urdu mein. Ye ikhtiyari hai.';
+
+  @override
+  String get diaryHint => 'Aap ka din kaisa guzra? Aap ke zehan mein kya hai?';
+
+  @override
+  String get diaryLanguage => 'Zaban';
+
+  @override
+  String get diarySave => 'Diary mehfooz karein';
+
+  @override
+  String get diaryUpdate => 'Tabdeeliyan mehfooz karein';
+
+  @override
+  String get diarySaved => 'Diary mehfooz ho gayi';
+
+  @override
+  String get diaryTopics => 'Jin mauzuaat ka zikr hua';
+
+  @override
+  String get diaryNoTopics => 'Koi wazeh mauzu nahi mila.';
+
+  @override
+  String get diaryContinue => 'Aage';
+
+  @override
+  String get diarySkip => 'Diary chor dein';
+
+  @override
+  String get diaryPrivate =>
+      'Aap ki diary niji hai. Ise sirf aap parh sakte hain, jab tak aap khud kisi counselor ke saath share na karein.';
+
+  @override
+  String get helpTitle =>
+      'Aap ahem hain, aur aap ko ye akele bardasht nahi karna.';
+
+  @override
+  String get helpTrusted =>
+      'Abhi kisi aise shakhs se baat karein jis par aap bharosa karte hain, koi dost ya ghar ka fard.';
+
+  @override
+  String get helpCounselor => 'Apni university ke counselor se baat karein.';
+
+  @override
+  String get helpHelpline =>
+      'Mental health helpline par call karein. (Numbers check karne ke baad shamil kiye jayenge.)';
+
+  @override
+  String get helpEmergency =>
+      'Agar aap foran khatre mein hain to emergency service ko call karein.';
+
+  @override
+  String get helpNotEmergency => 'MindEase emergency service nahi hai.';
+
+  @override
+  String get helpClose => 'Band karein';
+
+  @override
+  String get reviewDiaryTitle => 'Aaj ki diary';
+
+  @override
+  String get reviewDiaryEmpty =>
+      'Abhi koi diary nahi. Aap jama karne ke baad ya abhi likh sakte hain.';
+
+  @override
+  String get reviewDiaryWrite => 'Diary likhein';
+
+  @override
+  String get topic_studies => 'Parhai';
+
+  @override
+  String get topic_exams => 'Imtihan';
+
+  @override
+  String get topic_sleep => 'Neend';
+
+  @override
+  String get topic_family => 'Ghar wale';
+
+  @override
+  String get topic_friends => 'Dost';
+
+  @override
+  String get topic_money => 'Paise';
+
+  @override
+  String get topic_health => 'Sehat';
 }

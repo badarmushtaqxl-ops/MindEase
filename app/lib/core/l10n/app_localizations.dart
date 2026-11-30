@@ -320,6 +320,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'High'**
   String get levelHigh;
+
+  /// No description provided for @diaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s diary'**
+  String get diaryTitle;
+
+  /// No description provided for @diaryIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a few lines about your day, in English, Urdu or Roman Urdu. This is optional.'**
+  String get diaryIntro;
+
+  /// No description provided for @diaryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'How was your day? What is on your mind?'**
+  String get diaryHint;
+
+  /// No description provided for @diaryLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Writing in'**
+  String get diaryLanguage;
+
+  /// No description provided for @diarySave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save diary'**
+  String get diarySave;
+
+  /// No description provided for @diaryUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get diaryUpdate;
+
+  /// No description provided for @diarySaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Diary saved'**
+  String get diarySaved;
+
+  /// No description provided for @diaryTopics.
+  ///
+  /// In en, this message translates to:
+  /// **'Topics we noticed'**
+  String get diaryTopics;
+
+  /// No description provided for @diaryNoTopics.
+  ///
+  /// In en, this message translates to:
+  /// **'No clear topic found.'**
+  String get diaryNoTopics;
+
+  /// No description provided for @diaryContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get diaryContinue;
+
+  /// No description provided for @diarySkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip diary'**
+  String get diarySkip;
+
+  /// No description provided for @diaryPrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Your diary is private. Only you can read it, unless you choose to share it with a counselor.'**
+  String get diaryPrivate;
+
+  /// No description provided for @helpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You matter, and you do not have to face this alone.'**
+  String get helpTitle;
+
+  /// No description provided for @helpTrusted.
+  ///
+  /// In en, this message translates to:
+  /// **'Talk to someone you trust right now, a friend or family member.'**
+  String get helpTrusted;
+
+  /// No description provided for @helpCounselor.
+  ///
+  /// In en, this message translates to:
+  /// **'Talk to a counselor at your university.'**
+  String get helpCounselor;
+
+  /// No description provided for @helpHelpline.
+  ///
+  /// In en, this message translates to:
+  /// **'Call a mental health helpline. (Numbers will be added after we check them.)'**
+  String get helpHelpline;
+
+  /// No description provided for @helpEmergency.
+  ///
+  /// In en, this message translates to:
+  /// **'If you are in immediate danger, call emergency services.'**
+  String get helpEmergency;
+
+  /// No description provided for @helpNotEmergency.
+  ///
+  /// In en, this message translates to:
+  /// **'MindEase is not an emergency service.'**
+  String get helpNotEmergency;
+
+  /// No description provided for @helpClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get helpClose;
+
+  /// No description provided for @reviewDiaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s diary'**
+  String get reviewDiaryTitle;
+
+  /// No description provided for @reviewDiaryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No diary yet. You can write one after you submit, or now.'**
+  String get reviewDiaryEmpty;
+
+  /// No description provided for @reviewDiaryWrite.
+  ///
+  /// In en, this message translates to:
+  /// **'Write diary'**
+  String get reviewDiaryWrite;
+
+  /// No description provided for @topic_studies.
+  ///
+  /// In en, this message translates to:
+  /// **'Studies'**
+  String get topic_studies;
+
+  /// No description provided for @topic_exams.
+  ///
+  /// In en, this message translates to:
+  /// **'Exams'**
+  String get topic_exams;
+
+  /// No description provided for @topic_sleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep'**
+  String get topic_sleep;
+
+  /// No description provided for @topic_family.
+  ///
+  /// In en, this message translates to:
+  /// **'Family'**
+  String get topic_family;
+
+  /// No description provided for @topic_friends.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends'**
+  String get topic_friends;
+
+  /// No description provided for @topic_money.
+  ///
+  /// In en, this message translates to:
+  /// **'Money'**
+  String get topic_money;
+
+  /// No description provided for @topic_health.
+  ///
+  /// In en, this message translates to:
+  /// **'Health'**
+  String get topic_health;
 }
 
 class _AppLocalizationsDelegate

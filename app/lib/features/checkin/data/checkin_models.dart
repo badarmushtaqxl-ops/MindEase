@@ -151,6 +151,22 @@ class TodayStatus {
   final int total;
 }
 
+/// Today's diary as shown on the review screen (from GET /api/v1/diary).
+class TodayDiaryPreview {
+  const TodayDiaryPreview({required this.text, required this.topics});
+
+  factory TodayDiaryPreview.fromJson(Map<String, dynamic> j) =>
+      TodayDiaryPreview(
+        text: j['text'] as String,
+        topics: [
+          for (final t in (j['topics'] as List? ?? const [])) t as String,
+        ],
+      );
+
+  final String text;
+  final List<String> topics;
+}
+
 enum StressLevel { low, moderate, high }
 
 /// The questionnaire part of a submitted check-in. The level comes from the
