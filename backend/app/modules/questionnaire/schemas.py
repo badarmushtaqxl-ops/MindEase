@@ -62,6 +62,9 @@ class SuggestOut(BaseModel):
         description="1–5, or null when the model is unavailable → ask the student to pick"
     )
     model_version: str | None
+    limit_reached: bool = Field(
+        default=False, description="20 suggestions used in this check-in → pick an option"
+    )
 
 
 class AnswerSaved(BaseModel):

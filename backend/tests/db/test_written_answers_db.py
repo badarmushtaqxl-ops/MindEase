@@ -40,7 +40,10 @@ async def test_suggestion_is_shown_but_not_saved(api, make_user, model_p):
         headers=h,
     )
     assert r.status_code == 200, r.text
-    assert r.json() == {"safety_flag": False, "suggested_option": 4, "model_version": "fake_v1"}
+    assert r.json() == {
+        "safety_flag": False, "suggested_option": 4, "model_version": "fake_v1",
+        "limit_reached": False,
+    }  # fmt: skip
     today = (await api.post("/api/v1/checkins/today", headers=h)).json()
     assert today["answers"] == {}  # nothing saved until Confirm / Change
 
@@ -54,7 +57,10 @@ async def test_safety_words_flag_first_even_without_the_model(api, make_user, mo
         json={"text": "made-up: I want to end my life"},
         headers=h,
     )
-    assert r.json() == {"safety_flag": True, "suggested_option": None, "model_version": None}
+    assert r.json() == {
+        "safety_flag": True, "suggested_option": None, "model_version": None,
+        "limit_reached": False,
+    }  # fmt: skip
 
 
 async def test_score_uses_only_the_confirmed_option(api, make_user, model_p):
@@ -126,3 +132,20 @@ async def test_another_student_cannot_get_a_suggestion_on_my_checkin(api, make_u
     r = await api.post(f"/api/v1/checkins/{aid}/answers/{qids[0]}/suggest",
                        json={"text": "x"}, headers=b)  # fmt: skip
     assert r.status_code == 404
+
+
+async def test_twenty_suggestions_per_checkin_then_pick_an_option(api, make_user, model_p):
+    _, h = await make_user()
+    aid, qids = await _start(api, h)
+    url = f"/api/v1/checkins/{aid}/answers/{qids[0]}/suggest"
+    for _ in range(20):
+        r = (await api.post(url, json={"text": "tension hai"}, headers=h)).json()
+        assert (r["suggested_option"], r["limit_reached"]) == (4, False)
+    r = (await api.post(url, json={"text": "tension hai"}, headers=h)).json()
+    assert (r["suggested_option"], r["limit_reached"]) == (None, True)
+    # The safety check still runs after the limit (rule 3).
+    r = (await api.post(url, json={"text": "made-up: I want to end my life"}, headers=h)).json()
+    assert (r["safety_flag"], r["limit_reached"]) == (True, True)
+    # A limited check-in can still be answered by tapping an option.
+    r = await api.put(f"/api/v1/checkins/{aid}/answers/{qids[0]}", json={"option": 3}, headers=h)
+    assert r.status_code == 200

@@ -22,7 +22,11 @@ from app.core.errors import AppError
 from app.ml import text_model
 from app.modules.questionnaire.picking import pick_questions
 from app.scoring import pss10
-from app.scoring.constants import QUESTIONNAIRE_SCORING_VERSION, QUESTIONS_PER_CHECKIN
+from app.scoring.constants import (
+    QUESTIONNAIRE_SCORING_VERSION,
+    QUESTIONS_PER_CHECKIN,
+    SUGGESTIONS_PER_CHECKIN,
+)
 from app.scoring.levels import level_for
 from app.scoring.suggest import suggested_option
 
@@ -290,14 +294,32 @@ async def suggest(
     head = await _assessment(session, assessment_id)
     if head["status"] != "draft":
         raise AppError(409, "already_submitted", "This check-in is already submitted.")
-    flag = safety.check(written).flag
+    flag = safety.check(written).flag  # always, even after the limit
     if flag:
         log.info("safety_help_shown module=questionnaire")
+    # Rate limit (§9.6): count this suggestion, atomically, up to the maximum.
+    counted = (
+        await session.execute(
+            text(
+                "update app.assessments set suggestions_used = suggestions_used + 1 "
+                "where id = :id and suggestions_used < :max returning suggestions_used"
+            ),
+            {"id": assessment_id, "max": SUGGESTIONS_PER_CHECKIN},
+        )
+    ).first()
+    if counted is None:
+        return {
+            "safety_flag": flag,
+            "suggested_option": None,
+            "model_version": None,
+            "limit_reached": True,
+        }
     scored = await text_model.diary_score(written)
     return {
         "safety_flag": flag,
         "suggested_option": suggested_option(scored[1]) if scored else None,
         "model_version": scored[2] if scored else None,
+        "limit_reached": False,
     }
 
 

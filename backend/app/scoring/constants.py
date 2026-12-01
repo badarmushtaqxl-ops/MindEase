@@ -30,3 +30,4 @@ LEVEL_HIGH_FROM = 67.5
 # else 5 Very Often. Starting values; the student always confirms or changes it.
 SUGGEST_OPTION_BANDS = (0.2, 0.4, 0.6, 0.8)
 WRITTEN_ANSWER_MAX_CHARS = 1000
+SUGGESTIONS_PER_CHECKIN = 20  # §9.6 rate limit; after it: "Please pick an option"
