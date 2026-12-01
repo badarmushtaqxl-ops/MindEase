@@ -102,3 +102,7 @@ Short log: date — decision — why.
   `app.moderate()` (security definer, role checked inside); students can update
   only the `text` column of their own published posts. Counselors use the
   community only once verified (stub says no until M9).
+- 2026-12-01 — Pinned `permission_handler` to 12.0.1 (→ `permission_handler_android`
+  13.0.1, compileSdk 35). 13.x pulls android 14.x, which needs compileSdk 37;
+  our Android Gradle plugin 9.1 supports up to 36 and C: has no space for SDK 37.
+  Upgrade only together with AGP.
