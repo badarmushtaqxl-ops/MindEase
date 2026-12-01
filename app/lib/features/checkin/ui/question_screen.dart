@@ -11,9 +11,11 @@ import '../checkin_routes.dart';
 import '../data/checkin_models.dart';
 import '../state/checkin_controller.dart';
 import '../state/question_display.dart';
+import '../state/written_draft.dart';
 import 'widgets/language_switch.dart';
 import 'widgets/question_language_scope.dart';
 import 'widgets/question_text.dart';
+import 'widgets/written_answer_panel.dart';
 
 /// One question per page: language switch, "3 / 10" progress, the question,
 /// five answer buttons, Back / Next. Each tap is saved at once.
@@ -137,10 +139,33 @@ class _QuestionPage extends ConsumerWidget {
               label: o.label.of(language),
               language: language,
               selected: chosen == o.value,
-              onTap: () => controller.answer(q.id, o.value, language),
+              onTap: () {
+                // With own words written: the tap is the student's own choice
+                // ("Change" / no suggestion) and is saved WITH the words.
+                final draft = ref.read(writtenDraftsProvider.notifier).of(q.id);
+                final words = draft.open && draft.hasText
+                    ? draft.text.trim()
+                    : null;
+                controller.answer(q.id, o.value, language, writtenText: words);
+                if (words != null) {
+                  ref
+                      .read(writtenDraftsProvider.notifier)
+                      .update(
+                        q.id,
+                        (d) => d.copyWith(saved: true, changing: true),
+                      );
+                }
+              },
             ),
             const SizedBox(height: 10),
           ],
+          WrittenAnswerPanel(
+            key: ValueKey('written-${q.id}'),
+            assessmentId: session.checkin.assessmentId,
+            question: q,
+            options: session.checkin.options,
+            language: language,
+          ),
           SizedBox(
             height: 20,
             child: session.saving.contains(q.id)

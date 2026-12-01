@@ -28,9 +28,28 @@ class CheckinApi {
     required String questionId,
     required int option,
     required QuestionLanguage shownLanguage,
+    String? writtenText,
   }) => _api.put(
     '$_base/$assessmentId/answers/$questionId',
-    body: {'option': option, 'shown_language': shownLanguage.apiCode},
+    body: {
+      'option': option,
+      'shown_language': shownLanguage.apiCode,
+      'written_text': ?writtenText,
+    },
+  );
+
+  /// Safety check first, then a suggested option for the student's own words.
+  Future<OptionSuggestion> suggest(
+    String assessmentId,
+    String questionId,
+    String text,
+  ) async => OptionSuggestion.fromJson(
+    _map(
+      await _api.post(
+        '$_base/$assessmentId/answers/$questionId/suggest',
+        body: {'text': text},
+      ),
+    ),
   );
 
   Future<QuestionnaireResult> submit(String assessmentId) async =>

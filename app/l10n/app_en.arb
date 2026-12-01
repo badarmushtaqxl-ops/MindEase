@@ -100,5 +100,21 @@
   "explainLowered": "helped",
   "explainNoWords": "No single words stood out in your diary.",
   "explainPreviewTitle": "Your result (preview)",
-  "explainPreviewNote": "Dev preview: questionnaire and diary only, habits not added yet."
+  "explainPreviewNote": "Dev preview: questionnaire and diary only, habits not added yet.",
+  "checkinWriteInstead": "Write instead",
+  "checkinWriteHint": "Answer in your own words (English, Urdu or Roman Urdu)",
+  "checkinGetSuggestion": "Suggest an option",
+  "checkinSuggested": "Suggested: {option}",
+  "@checkinSuggested": {
+    "placeholders": {
+      "option": {
+        "type": "String"
+      }
+    }
+  },
+  "checkinSuggestionNote": "Only a suggestion from our text model. You decide.",
+  "checkinConfirm": "Confirm",
+  "checkinChange": "Change",
+  "checkinPickOption": "Please tap the option that fits best.",
+  "checkinWrittenSaved": "Saved with your own words."
 }

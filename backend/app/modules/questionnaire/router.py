@@ -12,6 +12,8 @@ from app.modules.questionnaire.schemas import (
     QuestionnaireView,
     SubmitIn,
     SubmitOut,
+    SuggestIn,
+    SuggestOut,
     TodayStatus,
 )
 
@@ -59,8 +61,25 @@ async def save_answer(
     session: AsyncSession = Depends(db_session),
 ) -> dict:
     return await service.save_answer(
-        session, user, assessment_id, question_id, body.option, body.shown_language
+        session,
+        user,
+        assessment_id,
+        question_id,
+        body.option,
+        body.shown_language,
+        body.written_text,
     )
+
+
+@router.post("/{assessment_id}/answers/{question_id}/suggest", response_model=SuggestOut)
+async def suggest(
+    body: SuggestIn,
+    assessment_id: UUID,
+    question_id: str = QuestionId,
+    session: AsyncSession = Depends(db_session),
+) -> dict:
+    """Written answer → safety check first, then a SUGGESTED option (not saved)."""
+    return await service.suggest(session, assessment_id, question_id, body.text.strip())
 
 
 @router.post("/{assessment_id}/submit", response_model=SubmitOut)

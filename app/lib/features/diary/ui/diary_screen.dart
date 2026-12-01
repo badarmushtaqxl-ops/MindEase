@@ -8,12 +8,12 @@ import '../../../core/l10n/topic_labels.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_card.dart';
+import '../../../core/widgets/help_sheet.dart';
 import '../../../core/widgets/not_diagnosis_note.dart';
 import '../../../core/widgets/primary_button.dart';
 import '../../../core/widgets/state_views.dart';
 import '../data/diary_api.dart';
 import '../data/diary_models.dart';
-import 'help_sheet.dart';
 
 /// M2 typed diary: text box, language chip, Save. If the backend's safety
 /// check fires, the help message is shown FIRST, before topics or anything else.
@@ -64,7 +64,13 @@ class _DiaryScreenState extends ConsumerState<DiaryScreen> {
       setState(() => _saving = false);
       // Danger signals win: the help message comes before anything else
       // (topics and "saved" appear only after it is closed).
-      if (entry.safetyFlag) await showHelpSheet(context, entry.language);
+      if (entry.safetyFlag) {
+        await showHelpSheet(
+          context,
+          locale: entry.language.locale,
+          direction: entry.language.direction,
+        );
+      }
       if (!mounted) return;
       setState(() => _saved = entry);
       ScaffoldMessenger.of(context).showSnackBar(

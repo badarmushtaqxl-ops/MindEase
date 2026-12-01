@@ -90,7 +90,10 @@ void main() {
     }
     // Never colour alone: each bar has a numbered row with a sign.
     expect(find.text('+6.0'), findsOneWidget); // diary
-    expect(find.text('−3.3'), findsOneWidget); // sleep 0 h: 0.2 × 1/3 × (0 − 50)
+    expect(
+      find.text('−3.3'),
+      findsOneWidget,
+    ); // sleep 0 h: 0.2 × 1/3 × (0 − 50)
   });
 
   testWidgets('"Why this diary score?" shows the word chips', (tester) async {

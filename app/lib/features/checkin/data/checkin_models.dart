@@ -93,6 +93,7 @@ class Checkin {
     required this.questions,
     required this.options,
     required this.answers,
+    this.written = const {},
   });
 
   factory Checkin.fromJson(Map<String, dynamic> j) => Checkin(
@@ -110,6 +111,10 @@ class Checkin {
       for (final e in (j['answers'] as Map).entries)
         e.key as String: e.value as int,
     },
+    written: {
+      for (final e in ((j['written'] ?? const {}) as Map).entries)
+        e.key as String: e.value as String,
+    },
   );
 
   final String assessmentId;
@@ -121,6 +126,9 @@ class Checkin {
 
   /// Answers saved earlier (when a check-in is resumed).
   final Map<String, int> answers;
+
+  /// Own words saved earlier with written answers (question id → text).
+  final Map<String, String> written;
 }
 
 enum CheckinStatus { notStarted, draft, submitted }
@@ -165,6 +173,22 @@ class TodayDiaryPreview {
 
   final String text;
   final List<String> topics;
+}
+
+/// POST …/answers/{qid}/suggest — nothing is saved by this call.
+class OptionSuggestion {
+  const OptionSuggestion({required this.safetyFlag, required this.option});
+
+  factory OptionSuggestion.fromJson(Map<String, dynamic> j) => OptionSuggestion(
+    safetyFlag: j['safety_flag'] as bool,
+    option: j['suggested_option'] as int?,
+  );
+
+  /// true → show the help message FIRST.
+  final bool safetyFlag;
+
+  /// 1–5, or null when the model is unavailable → the student picks.
+  final int? option;
 }
 
 enum StressLevel { low, moderate, high }

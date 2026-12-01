@@ -17,12 +17,22 @@ typedef SavedAnswer = ({String id, String qid, int option, String lang});
 
 /// Made-up check-in with 10 questions; records every saved answer.
 class FakeCheckinApi implements CheckinApi {
-  FakeCheckinApi({this.answers = const {}, this.failSaves = false, this.diary});
+  FakeCheckinApi({
+    this.answers = const {},
+    this.failSaves = false,
+    this.diary,
+    this.suggestion = const OptionSuggestion(safetyFlag: false, option: 4),
+  });
 
   final Map<String, int> answers;
   final TodayDiaryPreview? diary;
   bool failSaves;
+  OptionSuggestion suggestion;
   final saved = <SavedAnswer>[];
+
+  /// written_text sent with each save (null = a plain tap).
+  final writtenSent = <String?>[];
+  final suggestCalls = <String>[];
 
   static Texts q(int n) =>
       Texts(en: 'EN question $n', ur: 'اردو سوال $n', urLatn: 'Roman sawal $n');
@@ -66,7 +76,9 @@ class FakeCheckinApi implements CheckinApi {
     required String questionId,
     required int option,
     required QuestionLanguage shownLanguage,
+    String? writtenText,
   }) async {
+    writtenSent.add(writtenText);
     if (failSaves) {
       throw const ApiException(code: ApiException.network, message: 'offline');
     }
@@ -93,6 +105,16 @@ class FakeCheckinApi implements CheckinApi {
 
   @override
   Future<TodayDiaryPreview?> todayDiary() async => diary;
+
+  @override
+  Future<OptionSuggestion> suggest(
+    String assessmentId,
+    String questionId,
+    String text,
+  ) async {
+    suggestCalls.add(text);
+    return suggestion;
+  }
 
   @override
   Future<DevResultPreview> devResultPreview(String assessmentId) =>
@@ -287,6 +309,98 @@ void main() {
       final api = FakeCheckinApi(answers: {'Q1': 2, 'Q2': 5});
       await pumpScreen(tester, const QuestionScreen(), api);
       expect(find.text('3 / 10'), findsOneWidget);
+    });
+  });
+
+  group('written answers', () {
+    Future<void> writeAndAsk(WidgetTester tester, String words) async {
+      await tester.tap(find.byKey(const ValueKey('write-instead')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const ValueKey('written-text')), words);
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('get-suggestion')));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('Confirm saves the suggested option with the own words', (
+      tester,
+    ) async {
+      final api = FakeCheckinApi(); // suggests 4 Often
+      await pumpScreen(tester, const QuestionScreen(), api);
+      await writeAndAsk(tester, 'Har waqt tension rehti hai');
+      expect(api.suggestCalls, ['Har waqt tension rehti hai']);
+      expect(
+        api.saved,
+        isEmpty,
+        reason: 'a suggestion is never saved by itself',
+      );
+      expect(find.text('Suggested: Often'), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('suggest-confirm')));
+      await tester.pumpAndSettle();
+      expect(api.saved.single.option, 4);
+      expect(api.writtenSent.single, 'Har waqt tension rehti hai');
+      expect(find.byKey(const ValueKey('written-saved')), findsOneWidget);
+    });
+
+    testWidgets('Change lets the student pick; the CHOSEN option is saved', (
+      tester,
+    ) async {
+      final api = FakeCheckinApi();
+      await pumpScreen(tester, const QuestionScreen(), api);
+      await writeAndAsk(tester, 'kabhi kabhi');
+      await tester.tap(find.byKey(const ValueKey('suggest-change')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('pick-option')), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('answer-2')));
+      await tester.pumpAndSettle();
+      expect(api.saved.single.option, 2); // not the suggested 4
+      expect(api.writtenSent.single, 'kabhi kabhi');
+    });
+
+    testWidgets('safety words open the help sheet before the suggestion', (
+      tester,
+    ) async {
+      final api = FakeCheckinApi(
+        suggestion: const OptionSuggestion(safetyFlag: true, option: 5),
+      );
+      await pumpScreen(tester, const QuestionScreen(), api);
+      await writeAndAsk(tester, 'made-up sentence the backend flags');
+      expect(find.byKey(const ValueKey('help-sheet')), findsOneWidget);
+      expect(find.byKey(const ValueKey('suggested-text')), findsNothing);
+
+      await tester.tap(find.byKey(const ValueKey('help-close')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('help-sheet')), findsNothing);
+      expect(find.text('Suggested: Very Often'), findsOneWidget);
+    });
+
+    testWidgets('model missing: the student is asked to pick an option', (
+      tester,
+    ) async {
+      final api = FakeCheckinApi(
+        suggestion: const OptionSuggestion(safetyFlag: false, option: null),
+      );
+      await pumpScreen(tester, const QuestionScreen(), api);
+      await writeAndAsk(tester, 'pata nahi');
+      expect(
+        find.text('Please tap the option that fits best.'),
+        findsOneWidget,
+      );
+      expect(find.byKey(const ValueKey('suggest-confirm')), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('answer-3')));
+      await tester.pumpAndSettle();
+      expect(api.saved.single.option, 3);
+      expect(api.writtenSent.single, 'pata nahi');
+    });
+
+    testWidgets('a plain tap sends no written text', (tester) async {
+      final api = FakeCheckinApi();
+      await pumpScreen(tester, const QuestionScreen(), api);
+      await tester.tap(find.byKey(const ValueKey('answer-5')));
+      await tester.pumpAndSettle();
+      expect(api.writtenSent.single, isNull);
     });
   });
 

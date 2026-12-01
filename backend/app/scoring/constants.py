@@ -23,3 +23,10 @@ AREA_SCORE_FACTOR = 100 / ITEM_MAX  # average item × 25 → 0…100
 # (M3) and, until M3 is merged, for the questionnaire-only placeholder result.
 LEVEL_MODERATE_FROM = 35.0
 LEVEL_HIGH_FROM = 67.5
+
+# ---------------------------------------------------------------- M1 written answers
+# The trained text model's stress probability p → a SUGGESTED option (§9.3).
+# p < 0.2 → 1 Never, < 0.4 → 2 Rarely, < 0.6 → 3 Sometimes, < 0.8 → 4 Often,
+# else 5 Very Often. Starting values; the student always confirms or changes it.
+SUGGEST_OPTION_BANDS = (0.2, 0.4, 0.6, 0.8)
+WRITTEN_ANSWER_MAX_CHARS = 1000

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/checkin_api.dart';
 import '../data/checkin_models.dart';
+import 'written_draft.dart';
 
 /// Everything the question and review screens show.
 class CheckinSession {
@@ -69,6 +70,16 @@ class CheckinController extends AsyncNotifier<CheckinSession> {
     _taps.clear();
     final checkin = await ref.read(checkinApiProvider).startToday();
     _confirmed.addAll(checkin.answers);
+    // Resumed check-in: show the student's own words again.
+    ref.invalidate(writtenDraftsProvider);
+    for (final e in checkin.written.entries) {
+      ref
+          .read(writtenDraftsProvider.notifier)
+          .update(
+            e.key,
+            (d) => d.copyWith(open: true, text: e.value, saved: true),
+          );
+    }
     final firstOpen = checkin.questions.indexWhere(
       (q) => !checkin.answers.containsKey(q.id),
     );
@@ -87,7 +98,14 @@ class CheckinController extends AsyncNotifier<CheckinSession> {
   }
 
   /// Show [option] at once and save it in the background.
-  Future<void> answer(String questionId, int option, QuestionLanguage shownIn) {
+  /// [writtenText]: the student's own words, when they wrote instead of
+  /// tapping (only the confirmed [option] is scored).
+  Future<void> answer(
+    String questionId,
+    int option,
+    QuestionLanguage shownIn, {
+    String? writtenText,
+  }) {
     final s = _session;
     if (s == null) return Future.value();
     final tap = (_taps[questionId] ?? 0) + 1;
@@ -109,6 +127,7 @@ class CheckinController extends AsyncNotifier<CheckinSession> {
           questionId: questionId,
           option: option,
           shownLanguage: shownIn,
+          writtenText: writtenText,
         );
         _confirmed[questionId] = option;
       } catch (_) {

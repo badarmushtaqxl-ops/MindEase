@@ -4,7 +4,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field
 
-from app.scoring.constants import ANSWER_MAX, ANSWER_MIN
+from app.scoring.constants import ANSWER_MAX, ANSWER_MIN, WRITTEN_ANSWER_MAX_CHARS
 
 Language = Literal["en", "ur", "ur_latn"]
 
@@ -35,13 +35,33 @@ class CheckinToday(BaseModel):
     questions: list[CheckinQuestion]
     answer_options: list[AnswerOptionOut]
     answers: dict[str, int] = Field(description="question id → option already chosen (resume)")
+    written: dict[str, str] = Field(
+        default_factory=dict, description="question id → the student's own words (resume)"
+    )
 
 
 class AnswerIn(BaseModel):
-    option: int = Field(ge=ANSWER_MIN, le=ANSWER_MAX)
+    option: int = Field(ge=ANSWER_MIN, le=ANSWER_MAX, description="the CONFIRMED option")
     shown_language: Language | None = Field(
         default=None, description="language the question was shown in; default: check-in language"
     )
+    written_text: str | None = Field(
+        default=None,
+        max_length=WRITTEN_ANSWER_MAX_CHARS,
+        description="the student's own words, if they wrote instead of tapping",
+    )
+
+
+class SuggestIn(BaseModel):
+    text: str = Field(min_length=1, max_length=WRITTEN_ANSWER_MAX_CHARS)
+
+
+class SuggestOut(BaseModel):
+    safety_flag: bool = Field(description="true → show the help message FIRST")
+    suggested_option: int | None = Field(
+        description="1–5, or null when the model is unavailable → ask the student to pick"
+    )
+    model_version: str | None
 
 
 class AnswerSaved(BaseModel):

@@ -58,3 +58,9 @@ Short log: date — decision — why.
   any danger phrase are removed. The model file now also stores the training mean.
 - 2026-12-01 — Flutter: a feature may import another feature only through its
   public entry file `lib/features/<x>/<x>.dart` (first one: `result_explain`).
+- 2026-12-01 — M1 written answers: `POST …/answers/{qid}/suggest` runs the safety
+  keywords first, then our text model (p → option by `SUGGEST_OPTION_BANDS` in
+  constants.py); it saves nothing. On `PUT …/answers/{qid}` with `written_text` the
+  backend works the suggestion out again itself (never trusts the app) and stores
+  `ai_suggested_option` and `changed_by_student`. Only `confirmed_option` is scored.
+  The help sheet moved to `lib/core/widgets/help_sheet.dart` (used by M1 and M2).

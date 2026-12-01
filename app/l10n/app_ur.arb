@@ -73,5 +73,14 @@
   "explainLowered": "مدد",
   "explainNoWords": "آپ کی ڈائری میں کوئی خاص لفظ نمایاں نہیں تھا۔",
   "explainPreviewTitle": "آپ کا نتیجہ (پیش نظارہ)",
-  "explainPreviewNote": "ڈیو پیش نظارہ: صرف سوالنامہ اور ڈائری، عادات ابھی شامل نہیں۔"
+  "explainPreviewNote": "ڈیو پیش نظارہ: صرف سوالنامہ اور ڈائری، عادات ابھی شامل نہیں۔",
+  "checkinWriteInstead": "خود لکھیں",
+  "checkinWriteHint": "اپنے الفاظ میں جواب دیں (انگریزی، اردو یا رومن اردو)",
+  "checkinGetSuggestion": "جواب تجویز کریں",
+  "checkinSuggested": "تجویز: {option}",
+  "checkinSuggestionNote": "یہ ہمارے ٹیکسٹ ماڈل کی صرف ایک تجویز ہے۔ فیصلہ آپ کا ہے۔",
+  "checkinConfirm": "تصدیق کریں",
+  "checkinChange": "بدلیں",
+  "checkinPickOption": "براہِ کرم وہ جواب چنیں جو سب سے موزوں ہو۔",
+  "checkinWrittenSaved": "آپ کے الفاظ کے ساتھ محفوظ ہو گیا۔"
 }

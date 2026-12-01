@@ -249,6 +249,37 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get explainPreviewNote =>
       'ڈیو پیش نظارہ: صرف سوالنامہ اور ڈائری، عادات ابھی شامل نہیں۔';
+
+  @override
+  String get checkinWriteInstead => 'خود لکھیں';
+
+  @override
+  String get checkinWriteHint =>
+      'اپنے الفاظ میں جواب دیں (انگریزی، اردو یا رومن اردو)';
+
+  @override
+  String get checkinGetSuggestion => 'جواب تجویز کریں';
+
+  @override
+  String checkinSuggested(String option) {
+    return 'تجویز: $option';
+  }
+
+  @override
+  String get checkinSuggestionNote =>
+      'یہ ہمارے ٹیکسٹ ماڈل کی صرف ایک تجویز ہے۔ فیصلہ آپ کا ہے۔';
+
+  @override
+  String get checkinConfirm => 'تصدیق کریں';
+
+  @override
+  String get checkinChange => 'بدلیں';
+
+  @override
+  String get checkinPickOption => 'براہِ کرم وہ جواب چنیں جو سب سے موزوں ہو۔';
+
+  @override
+  String get checkinWrittenSaved => 'آپ کے الفاظ کے ساتھ محفوظ ہو گیا۔';
 }
 
 /// The translations for Urdu, using the Latin script (`ur_Latn`).
@@ -497,4 +528,36 @@ class AppLocalizationsUrLatn extends AppLocalizationsUr {
   @override
   String get explainPreviewNote =>
       'Dev preview: sirf sawalnama aur diary, aadaat abhi shamil nahi.';
+
+  @override
+  String get checkinWriteInstead => 'Khud likhein';
+
+  @override
+  String get checkinWriteHint =>
+      'Apne alfaaz mein jawab dein (English, Urdu ya Roman Urdu)';
+
+  @override
+  String get checkinGetSuggestion => 'Jawab tajweez karein';
+
+  @override
+  String checkinSuggested(String option) {
+    return 'Tajweez: $option';
+  }
+
+  @override
+  String get checkinSuggestionNote =>
+      'Ye hamare text model ki sirf ek tajweez hai. Faisla aap ka hai.';
+
+  @override
+  String get checkinConfirm => 'Tasdeeq karein';
+
+  @override
+  String get checkinChange => 'Badlein';
+
+  @override
+  String get checkinPickOption =>
+      'Barah-e-karam wo jawab chunein jo sab se mauzoon ho.';
+
+  @override
+  String get checkinWrittenSaved => 'Aap ke alfaaz ke saath mehfooz ho gaya.';
 }

@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/l10n/app_localizations.dart';
-import '../../../core/theme/app_colors.dart';
-import '../data/diary_models.dart';
+import '../l10n/app_localizations.dart';
+import '../theme/app_colors.dart';
 
 /// The help message (MASTER-PLAN §18.3). Shown as a full sheet that the
 /// student must close by hand — no tap outside, no swipe down. Shown BEFORE
-/// anything else when a diary entry raises the safety flag.
-Future<void> showHelpSheet(BuildContext context, DiaryLanguage language) {
+/// anything else when a diary entry or a written answer raises the safety
+/// flag. [locale] / [direction]: the language the student wrote in.
+Future<void> showHelpSheet(
+  BuildContext context, {
+  required Locale locale,
+  required TextDirection direction,
+}) {
   return showModalBottomSheet<void>(
     context: context,
     isDismissible: false,
@@ -20,11 +24,8 @@ Future<void> showHelpSheet(BuildContext context, DiaryLanguage language) {
     ),
     builder: (sheetContext) => Localizations.override(
       context: sheetContext,
-      locale: language.locale,
-      child: Directionality(
-        textDirection: language.direction,
-        child: const HelpSheet(),
-      ),
+      locale: locale,
+      child: Directionality(textDirection: direction, child: const HelpSheet()),
     ),
   );
 }

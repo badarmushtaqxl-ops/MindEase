@@ -542,6 +542,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dev preview: questionnaire and diary only, habits not added yet.'**
   String get explainPreviewNote;
+
+  /// No description provided for @checkinWriteInstead.
+  ///
+  /// In en, this message translates to:
+  /// **'Write instead'**
+  String get checkinWriteInstead;
+
+  /// No description provided for @checkinWriteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer in your own words (English, Urdu or Roman Urdu)'**
+  String get checkinWriteHint;
+
+  /// No description provided for @checkinGetSuggestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest an option'**
+  String get checkinGetSuggestion;
+
+  /// No description provided for @checkinSuggested.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested: {option}'**
+  String checkinSuggested(String option);
+
+  /// No description provided for @checkinSuggestionNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Only a suggestion from our text model. You decide.'**
+  String get checkinSuggestionNote;
+
+  /// No description provided for @checkinConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get checkinConfirm;
+
+  /// No description provided for @checkinChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get checkinChange;
+
+  /// No description provided for @checkinPickOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Please tap the option that fits best.'**
+  String get checkinPickOption;
+
+  /// No description provided for @checkinWrittenSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved with your own words.'**
+  String get checkinWrittenSaved;
 }
 
 class _AppLocalizationsDelegate

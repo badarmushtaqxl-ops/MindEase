@@ -248,4 +248,35 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get explainPreviewNote =>
       'Dev preview: questionnaire and diary only, habits not added yet.';
+
+  @override
+  String get checkinWriteInstead => 'Write instead';
+
+  @override
+  String get checkinWriteHint =>
+      'Answer in your own words (English, Urdu or Roman Urdu)';
+
+  @override
+  String get checkinGetSuggestion => 'Suggest an option';
+
+  @override
+  String checkinSuggested(String option) {
+    return 'Suggested: $option';
+  }
+
+  @override
+  String get checkinSuggestionNote =>
+      'Only a suggestion from our text model. You decide.';
+
+  @override
+  String get checkinConfirm => 'Confirm';
+
+  @override
+  String get checkinChange => 'Change';
+
+  @override
+  String get checkinPickOption => 'Please tap the option that fits best.';
+
+  @override
+  String get checkinWrittenSaved => 'Saved with your own words.';
 }

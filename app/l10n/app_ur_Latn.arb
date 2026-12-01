@@ -73,5 +73,14 @@
   "explainLowered": "madad",
   "explainNoWords": "Aap ki diary mein koi khaas lafz numayan nahi tha.",
   "explainPreviewTitle": "Aap ka natija (preview)",
-  "explainPreviewNote": "Dev preview: sirf sawalnama aur diary, aadaat abhi shamil nahi."
+  "explainPreviewNote": "Dev preview: sirf sawalnama aur diary, aadaat abhi shamil nahi.",
+  "checkinWriteInstead": "Khud likhein",
+  "checkinWriteHint": "Apne alfaaz mein jawab dein (English, Urdu ya Roman Urdu)",
+  "checkinGetSuggestion": "Jawab tajweez karein",
+  "checkinSuggested": "Tajweez: {option}",
+  "checkinSuggestionNote": "Ye hamare text model ki sirf ek tajweez hai. Faisla aap ka hai.",
+  "checkinConfirm": "Tasdeeq karein",
+  "checkinChange": "Badlein",
+  "checkinPickOption": "Barah-e-karam wo jawab chunein jo sab se mauzoon ho.",
+  "checkinWrittenSaved": "Aap ke alfaaz ke saath mehfooz ho gaya."
 }

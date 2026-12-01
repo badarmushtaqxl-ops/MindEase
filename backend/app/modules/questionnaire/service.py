@@ -6,6 +6,7 @@ rows — "not yours" and "does not exist" both come back as 404.
 """
 
 import json
+import logging
 import random
 from datetime import date, datetime
 from uuid import UUID
@@ -14,13 +15,18 @@ from zoneinfo import ZoneInfo
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.ai import safety
 from app.core.config import get_settings
 from app.core.deps import CurrentUser
 from app.core.errors import AppError
+from app.ml import text_model
 from app.modules.questionnaire.picking import pick_questions
 from app.scoring import pss10
 from app.scoring.constants import QUESTIONNAIRE_SCORING_VERSION, QUESTIONS_PER_CHECKIN
 from app.scoring.levels import level_for
+from app.scoring.suggest import suggested_option
+
+log = logging.getLogger(__name__)
 
 _rng = random.SystemRandom()
 
@@ -158,13 +164,15 @@ async def start_today(session: AsyncSession, user: CurrentUser) -> dict:
             )
         )
     ).mappings()
-    answers = await session.execute(
-        text(
-            "select question_id, confirmed_option from app.assessment_answers "
-            "where assessment_id = :aid"
-        ),
-        {"aid": assessment_id},
-    )
+    answers = (
+        await session.execute(
+            text(
+                "select question_id, confirmed_option, written_text from app.assessment_answers "
+                "where assessment_id = :aid"
+            ),
+            {"aid": assessment_id},
+        )
+    ).all()  # a list: it is read twice below
     return {
         "assessment_id": assessment_id,
         "checkin_date": today,
@@ -187,6 +195,7 @@ async def start_today(session: AsyncSession, user: CurrentUser) -> dict:
             for o in options
         ],
         "answers": {r[0]: r[1] for r in answers},
+        "written": {r[0]: r[2] for r in answers if r[2]},
     }
 
 
@@ -197,6 +206,7 @@ async def save_answer(
     question_id: str,
     option: int,
     shown_language: str | None,
+    written_text: str | None = None,
 ) -> dict:
     head = await _assessment(session, assessment_id)
     if head["status"] != "draft":
@@ -215,15 +225,28 @@ async def save_answer(
             404, "question_not_in_checkin", "This question is not part of this check-in."
         )
 
+    written = (written_text or "").strip() or None
+    suggested = None
+    if written:
+        # The suggestion is worked out again HERE, not taken from the app, so
+        # "how often students change it" (§15 M1) cannot be faked.
+        if safety.check(written).flag:
+            log.info("safety_help_shown module=questionnaire")  # never the text
+        suggested = await suggest_for(written)
     await session.execute(
         text(
             """
             insert into app.assessment_answers
-              (assessment_id, student_id, question_id, shown_language, confirmed_option)
-            values (:aid, :sid, :qid, :lang, :opt)
+              (assessment_id, student_id, question_id, shown_language, answer_type,
+               written_text, ai_suggested_option, confirmed_option, changed_by_student)
+            values (:aid, :sid, :qid, :lang, :type, :written, :suggested, :opt, :changed)
             on conflict (assessment_id, question_id) do update set
-              shown_language   = excluded.shown_language,
-              confirmed_option = excluded.confirmed_option
+              shown_language      = excluded.shown_language,
+              answer_type         = excluded.answer_type,
+              written_text        = excluded.written_text,
+              ai_suggested_option = excluded.ai_suggested_option,
+              confirmed_option    = excluded.confirmed_option,
+              changed_by_student  = excluded.changed_by_student
             """
         ),
         {
@@ -231,7 +254,11 @@ async def save_answer(
             "sid": user.id,
             "qid": question_id,
             "lang": shown_language or head["language"],
+            "type": "written" if written else "option",
+            "written": written,
+            "suggested": suggested,
             "opt": option,
+            "changed": suggested is not None and suggested != option,
         },
     )
     answered = (
@@ -249,9 +276,32 @@ async def save_answer(
     }
 
 
-async def submit(
-    session: AsyncSession, assessment_id: UUID, self_rating: int | None
+async def suggest_for(written: str) -> int | None:
+    """Option 1–5 from our trained text model, or None if it is unavailable."""
+    scored = await text_model.diary_score(written)  # (D, p, version) with timeout
+    return suggested_option(scored[1]) if scored else None
+
+
+async def suggest(
+    session: AsyncSession, assessment_id: UUID, question_id: str, written: str
 ) -> dict:
+    """Safety keywords FIRST (rule 3), then the suggestion. Saves nothing: the
+    student must Confirm or Change, then PUT …/answers/{qid} saves it."""
+    head = await _assessment(session, assessment_id)
+    if head["status"] != "draft":
+        raise AppError(409, "already_submitted", "This check-in is already submitted.")
+    flag = safety.check(written).flag
+    if flag:
+        log.info("safety_help_shown module=questionnaire")
+    scored = await text_model.diary_score(written)
+    return {
+        "safety_flag": flag,
+        "suggested_option": suggested_option(scored[1]) if scored else None,
+        "model_version": scored[2] if scored else None,
+    }
+
+
+async def submit(session: AsyncSession, assessment_id: UUID, self_rating: int | None) -> dict:
     """Score and lock the check-in, all in the request's one transaction."""
     head = await _assessment(session, assessment_id)
     if head["status"] != "draft":
@@ -268,19 +318,23 @@ async def submit(
         raise AppError(409, "already_submitted", "This check-in is already submitted.")
 
     rows = (
-        await session.execute(
-            text(
-                """
+        (
+            await session.execute(
+                text(
+                    """
                 select aq.question_id, aq.area, aa.confirmed_option
                 from app.assessment_questions aq
                 left join app.assessment_answers aa
                   on aa.assessment_id = aq.assessment_id and aa.question_id = aq.question_id
                 where aq.assessment_id = :aid
                 """
-            ),
-            {"aid": assessment_id},
+                ),
+                {"aid": assessment_id},
+            )
         )
-    ).mappings().all()
+        .mappings()
+        .all()
+    )
     missing = [r["question_id"] for r in rows if r["confirmed_option"] is None]
     if missing or len(rows) != QUESTIONS_PER_CHECKIN:
         raise AppError(
