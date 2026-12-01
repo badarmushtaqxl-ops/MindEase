@@ -20,7 +20,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.ai import safety, topics
 from app.core.deps import CurrentUser
 from app.core.errors import AppError
-from app.ml import text_model
+from app.ml import speech, text_model
 from app.modules.questionnaire.service import local_today
 
 log = logging.getLogger(__name__)
@@ -95,14 +95,16 @@ async def _get_own(session: AsyncSession, entry_id: UUID):
 
 
 async def create_today(
-    session: AsyncSession, user: CurrentUser, diary_text: str, language: str | None
+    session: AsyncSession,
+    user: CurrentUser,
+    diary_text: str,
+    language: str | None,
+    source: str = "text",
 ) -> dict:
     today = local_today()
     exists = (
         await session.execute(
-            text(
-                "select 1 from app.journal_entries where student_id = :sid and checkin_date = :d"
-            ),
+            text("select 1 from app.journal_entries where student_id = :sid and checkin_date = :d"),
             {"sid": user.id, "d": today},
         )
     ).first()
@@ -116,9 +118,9 @@ async def create_today(
                 text(
                     f"""
                     insert into app.journal_entries
-                      (student_id, checkin_date, source, text, language, topics,
-                       d_score, stress_prob, model_version, safety_flag, word_shap)
-                    values (:sid, :d, 'text', :text, :lang, cast(:topics as jsonb),
+                      (student_id, checkin_date, source, stt_model, text, language,
+                       topics, d_score, stress_prob, model_version, safety_flag, word_shap)
+                    values (:sid, :d, :source, :stt, :text, :lang, cast(:topics as jsonb),
                             :d_score, :p, :mv, :flag, cast(:ws as jsonb))
                     returning {_COLUMNS}
                     """  # noqa: S608
@@ -126,6 +128,8 @@ async def create_today(
                 {
                     "sid": user.id,
                     "d": today,
+                    "source": source,
+                    "stt": speech.stt_model_name() if source == "voice" else None,
                     "text": diary_text,
                     "lang": language or guess_language(diary_text),
                     "topics": json.dumps(a["topics"]),
@@ -144,7 +148,11 @@ async def create_today(
 
 
 async def update(
-    session: AsyncSession, entry_id: UUID, diary_text: str, language: str | None
+    session: AsyncSession,
+    entry_id: UUID,
+    diary_text: str,
+    language: str | None,
+    source: str = "text",
 ) -> dict:
     current = await _get_own(session, entry_id)
     if current["checkin_date"] != local_today():
@@ -158,13 +166,16 @@ async def update(
                     update app.journal_entries set
                       text = :text, language = :lang, topics = cast(:topics as jsonb),
                       d_score = :d_score, stress_prob = :p, model_version = :mv,
-                      safety_flag = :flag, word_shap = cast(:ws as jsonb)
+                      safety_flag = :flag, word_shap = cast(:ws as jsonb),
+                      source = :source, stt_model = :stt
                     where id = :id
                     returning {_COLUMNS}
                     """  # noqa: S608
                 ),
                 {
                     "id": entry_id,
+                    "source": source,
+                    "stt": speech.stt_model_name() if source == "voice" else None,
                     "text": diary_text,
                     "lang": language or guess_language(diary_text),
                     "topics": json.dumps(a["topics"]),
@@ -184,9 +195,7 @@ async def update(
 
 async def delete(session: AsyncSession, entry_id: UUID) -> None:
     await _get_own(session, entry_id)
-    await session.execute(
-        text("delete from app.journal_entries where id = :id"), {"id": entry_id}
-    )
+    await session.execute(text("delete from app.journal_entries where id = :id"), {"id": entry_id})
 
 
 async def for_day(session: AsyncSession, student_id: UUID, day: date) -> dict | None:

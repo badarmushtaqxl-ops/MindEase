@@ -280,6 +280,35 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get checkinWrittenSaved => 'آپ کے الفاظ کے ساتھ محفوظ ہو گیا۔';
+
+  @override
+  String get diaryRecord => 'آواز ریکارڈ کریں';
+
+  @override
+  String get diaryStop => 'روکیں';
+
+  @override
+  String diaryRecording(String time) {
+    return 'ریکارڈنگ… $time / 2:00';
+  }
+
+  @override
+  String get diaryConverting => 'متن میں بدل رہے ہیں…';
+
+  @override
+  String get diaryVoiceCheck =>
+      'محفوظ کرنے سے پہلے متن دیکھیں اور غلط الفاظ درست کر لیں۔';
+
+  @override
+  String get diaryMicDenied =>
+      'آواز کے لیے مائنڈ ایز کو مائیکروفون کی اجازت چاہیے۔ آپ پھر بھی ڈائری لکھ سکتے ہیں۔';
+
+  @override
+  String get diaryOpenSettings => 'سیٹنگز';
+
+  @override
+  String get diaryVoiceDown =>
+      'آواز ابھی دستیاب نہیں۔ براہ کرم اپنی ڈائری لکھ دیں۔';
 }
 
 /// The translations for Urdu, using the Latin script (`ur_Latn`).
@@ -560,4 +589,33 @@ class AppLocalizationsUrLatn extends AppLocalizationsUr {
 
   @override
   String get checkinWrittenSaved => 'Aap ke alfaaz ke saath mehfooz ho gaya.';
+
+  @override
+  String get diaryRecord => 'Awaaz record karein';
+
+  @override
+  String get diaryStop => 'Rokein';
+
+  @override
+  String diaryRecording(String time) {
+    return 'Recording… $time / 2:00';
+  }
+
+  @override
+  String get diaryConverting => 'Text mein badal rahe hain…';
+
+  @override
+  String get diaryVoiceCheck =>
+      'Mehfooz karne se pehle text dekhein aur ghalat alfaaz theek kar lein.';
+
+  @override
+  String get diaryMicDenied =>
+      'Awaaz ke liye MindEase ko microphone ki ijazat chahiye. Aap phir bhi diary likh sakte hain.';
+
+  @override
+  String get diaryOpenSettings => 'Settings';
+
+  @override
+  String get diaryVoiceDown =>
+      'Awaaz abhi dastiyab nahi. Baraye meherbani apni diary likh dein.';
 }

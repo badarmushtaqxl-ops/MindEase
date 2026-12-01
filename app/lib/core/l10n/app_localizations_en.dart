@@ -279,4 +279,33 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get checkinWrittenSaved => 'Saved with your own words.';
+
+  @override
+  String get diaryRecord => 'Record a voice note';
+
+  @override
+  String get diaryStop => 'Stop';
+
+  @override
+  String diaryRecording(String time) {
+    return 'Recording… $time / 2:00';
+  }
+
+  @override
+  String get diaryConverting => 'Converting…';
+
+  @override
+  String get diaryVoiceCheck =>
+      'Check the text and fix any words before you save.';
+
+  @override
+  String get diaryMicDenied =>
+      'MindEase needs the microphone for voice notes. You can still type your diary.';
+
+  @override
+  String get diaryOpenSettings => 'Settings';
+
+  @override
+  String get diaryVoiceDown =>
+      'Voice is not available right now. Please type your diary instead.';
 }

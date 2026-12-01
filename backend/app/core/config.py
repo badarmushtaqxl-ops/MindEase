@@ -39,6 +39,17 @@ class Settings(BaseSettings):
     # backend/app/ml/models/stress_text_v1.joblib. Missing file → D is missing.
     stress_model_path: str = ""
 
+    # Voice diary (faster-whisper, CPU). The model downloads once into HF_HOME.
+    whisper_model: str = "small"
+    whisper_compute_type: str = "int8"
+    audio_max_seconds: int = 120  # voice notes up to 2 minutes (§9.2)
+    audio_max_bytes: int = 10_000_000
+    audio_tmp_dir: str = ""  # empty = the system temp folder; files deleted at once
+    # Speech to text cannot meet the 10 s AI target on a CPU: measured real-time
+    # factor ≈ 1.2 for "small" on the dev laptop (ml/models/whisper_check_small.json),
+    # so a 2-minute note needs ≈ 2.5 min. See ml/MODEL_CARD.md.
+    stt_timeout_seconds: float = 180.0
+
     # The "day" of a check-in (one check-in per student per local day).
     app_timezone: str = "Asia/Karachi"
 

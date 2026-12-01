@@ -596,6 +596,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Saved with your own words.'**
   String get checkinWrittenSaved;
+
+  /// No description provided for @diaryRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Record a voice note'**
+  String get diaryRecord;
+
+  /// No description provided for @diaryStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get diaryStop;
+
+  /// No description provided for @diaryRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording… {time} / 2:00'**
+  String diaryRecording(String time);
+
+  /// No description provided for @diaryConverting.
+  ///
+  /// In en, this message translates to:
+  /// **'Converting…'**
+  String get diaryConverting;
+
+  /// No description provided for @diaryVoiceCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the text and fix any words before you save.'**
+  String get diaryVoiceCheck;
+
+  /// No description provided for @diaryMicDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'MindEase needs the microphone for voice notes. You can still type your diary.'**
+  String get diaryMicDenied;
+
+  /// No description provided for @diaryOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get diaryOpenSettings;
+
+  /// No description provided for @diaryVoiceDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice is not available right now. Please type your diary instead.'**
+  String get diaryVoiceDown;
 }
 
 class _AppLocalizationsDelegate

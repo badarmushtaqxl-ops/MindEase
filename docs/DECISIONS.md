@@ -64,3 +64,9 @@ Short log: date — decision — why.
   backend works the suggestion out again itself (never trusts the app) and stores
   `ai_suggested_option` and `changed_by_student`. Only `confirmed_option` is scored.
   The help sheet moved to `lib/core/widgets/help_sheet.dart` (used by M1 and M2).
+- 2026-12-01 — M2 voice diary: `POST /api/v1/diary/voice` (student only) turns a
+  voice note (≤ 2 min, ≤ 10 MB) into text with faster-whisper on the backend and
+  saves nothing; the audio is deleted on the server and the phone right after.
+  The student edits the text, then saves the diary with `source = voice` (and
+  `stt_model`). Own timeout 180 s (Whisper on CPU is slower than the 10 s AI
+  limit); on failure the app says "type instead". PyAV pinned below 15.

@@ -1,0 +1,83 @@
+{
+  "created_at": "2026-12-01T16:19:50+00:00",
+  "model": "faster-whisper small (int8, CPU)",
+  "model_load_seconds": 140.0,
+  "cpu": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+  "summary": {
+    "en": {
+      "clips": 6,
+      "synthetic_clips": 6,
+      "wer": 0.0132,
+      "median_transcribe_seconds": 4.97,
+      "real_time_factor": 1.21
+    }
+  },
+  "clips": [
+    {
+      "clip": "en_tts_01.wav",
+      "language": "en",
+      "synthetic": true,
+      "audio_seconds": 4.0,
+      "transcribe_seconds": 4.41,
+      "language_detected": "en",
+      "wer": 0.0,
+      "reference": "I have two exams this week and I could not sleep last night.",
+      "hypothesis": "I have two exams this week and I could not sleep last night."
+    },
+    {
+      "clip": "en_tts_02.wav",
+      "language": "en",
+      "synthetic": true,
+      "audio_seconds": 4.2,
+      "transcribe_seconds": 5.11,
+      "language_detected": "en",
+      "wer": 0.0,
+      "reference": "Today was a good day, I finished my assignment on time.",
+      "hypothesis": "Today was a good day, I finished my assignment on time."
+    },
+    {
+      "clip": "en_tts_03.wav",
+      "language": "en",
+      "synthetic": true,
+      "audio_seconds": 4.2,
+      "transcribe_seconds": 4.83,
+      "language_detected": "en",
+      "wer": 0.0,
+      "reference": "My parents keep asking about my grades and it makes me nervous.",
+      "hypothesis": "My parents keep asking about my grades and it makes me nervous."
+    },
+    {
+      "clip": "en_tts_04.wav",
+      "language": "en",
+      "synthetic": true,
+      "audio_seconds": 4.0,
+      "transcribe_seconds": 4.56,
+      "language_detected": "en",
+      "wer": 0.0,
+      "reference": "I went for a walk with my friends after class and felt better.",
+      "hypothesis": "I went for a walk with my friends after class and felt better."
+    },
+    {
+      "clip": "en_tts_05.wav",
+      "language": "en",
+      "synthetic": true,
+      "audio_seconds": 4.0,
+      "transcribe_seconds": 5.35,
+      "language_detected": "en",
+      "wer": 0.0909,
+      "reference": "The presentation is tomorrow and I have not practised it yet.",
+      "hypothesis": "The presentation is tomorrow and I have not practiced it yet."
+    },
+    {
+      "clip": "en_tts_06.wav",
+      "language": "en",
+      "synthetic": true,
+      "audio_seconds": 4.7,
+      "transcribe_seconds": 6.03,
+      "language_detected": "en",
+      "wer": 0.0,
+      "reference": "I spent too much time on my phone and now I am behind on my studies.",
+      "hypothesis": "I spent too much time on my phone and now I am behind on my studies."
+    }
+  ]
+}

@@ -279,7 +279,7 @@ prototype backend (FastAPI + SQLite, `mindease_v9`); approved SRDS with 11 diagr
 - [ ] Urdu and Roman Urdu versions of the 60 questions drafted and checked
 - [ ] M3: habits form, combine with re-balancing, level + tests
 - [ ] **Language-model spike:** 30 samples in three languages → provider chosen
-- [ ] **Whisper spike:** 20 clips → model chosen, WER written down
+- [ ] **Whisper spike:** 20 clips → model chosen, WER written down — **partial:** voice diary built (`POST /diary/voice`, app mic button); only 6 synthetic English clips checked (base vs small, `ml/MODEL_CARD.md`); 20 real phone clips incl. Urdu still to do
 - [x] **ML:** Dreaddit + own Urdu / Roman Urdu set → five candidates compared, model A chosen by measurement (v1: TF-IDF + LR); metrics per language in `ml/models/metrics_v1.json` — **partial:** own set is a draft, must be checked by both members and grown, then re-run
 - [ ] Day 7: full check-in on a phone, first deploy
 

@@ -9,7 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import get_settings
 from app.core.deps import CurrentUser, current_user
 from app.core.errors import install_error_handlers
-from app.ml import text_model
+from app.ml import speech, text_model
 from app.modules.dev.router import dev_tools_enabled
 from app.modules.dev.router import router as dev_router
 from app.modules.diary.router import router as diary_router
@@ -42,7 +42,9 @@ async def lifespan(_app: FastAPI):
     # Load the diary model in the background at start-up (§9.3) so the first
     # diary is not slow. Not in tests (they use a fake model).
     if get_settings().app_env != "test":
-        asyncio.get_running_loop().run_in_executor(None, text_model.get_model)
+        loop = asyncio.get_running_loop()
+        loop.run_in_executor(None, text_model.get_model)
+        loop.run_in_executor(None, speech.warm_up)  # Whisper too (if installed)
     yield
 
 

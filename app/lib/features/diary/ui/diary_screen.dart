@@ -14,6 +14,7 @@ import '../../../core/widgets/primary_button.dart';
 import '../../../core/widgets/state_views.dart';
 import '../data/diary_api.dart';
 import '../data/diary_models.dart';
+import 'voice_note_bar.dart';
 
 /// M2 typed diary: text box, language chip, Save. If the backend's safety
 /// check fires, the help message is shown FIRST, before topics or anything else.
@@ -34,6 +35,9 @@ class _DiaryScreenState extends ConsumerState<DiaryScreen> {
   DiaryEntry? _saved;
   bool _loadedOnce = false;
   bool _saving = false;
+
+  /// 'voice' once a voice note filled the text (the student may still edit it).
+  String _source = 'text';
 
   @override
   void dispose() {
@@ -58,8 +62,8 @@ class _DiaryScreenState extends ConsumerState<DiaryScreen> {
     final api = ref.read(diaryApiProvider);
     try {
       final entry = _saved == null
-          ? await api.create(text, _language)
-          : await api.update(_saved!.id, text, _language);
+          ? await api.create(text, _language, source: _source)
+          : await api.update(_saved!.id, text, _language, source: _source);
       if (!mounted) return;
       setState(() => _saving = false);
       // Danger signals win: the help message comes before anything else
@@ -201,7 +205,15 @@ class _DiaryScreenState extends ConsumerState<DiaryScreen> {
             onChanged: (_) => setState(() {}),
           ),
         ),
-        const SizedBox(height: 8),
+        VoiceNoteBar(
+          language: _language,
+          onTranscript: (spoken) => setState(() {
+            final before = _text.text.trim();
+            _text.text = before.isEmpty ? spoken : '$before $spoken';
+            _source = 'voice';
+          }),
+        ),
+        const SizedBox(height: 12),
         PrimaryButton(
           key: const ValueKey('diary-save'),
           label: _saved == null ? l10n.diarySave : l10n.diaryUpdate,

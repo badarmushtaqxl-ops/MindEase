@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mindease/core/api/api_client.dart';
 import 'package:mindease/core/l10n/app_localizations.dart';
 import 'package:mindease/core/theme/app_theme.dart';
 import 'package:mindease/features/diary/data/diary_api.dart';
 import 'package:mindease/features/diary/data/diary_models.dart';
+import 'package:mindease/features/diary/data/voice_recorder.dart';
 import 'package:mindease/features/diary/ui/diary_screen.dart';
 
 /// Records saves and answers like the backend would. Made-up text only.
@@ -20,6 +22,10 @@ class FakeDiaryApi implements DiaryApi {
   List<String> topics;
   final created = <(String, String)>[];
   final updated = <(String, String, String)>[];
+  final sources = <String>[];
+  String transcript = 'kal exam hai aur neend nahi aayi';
+  Object? transcribeError;
+  final transcribed = <String>[];
 
   DiaryEntry _entry(String text, DiaryLanguage lang) => DiaryEntry(
     id: 'd-1',
@@ -33,7 +39,12 @@ class FakeDiaryApi implements DiaryApi {
   Future<DiaryEntry?> today() async => existing;
 
   @override
-  Future<DiaryEntry> create(String text, DiaryLanguage language) async {
+  Future<DiaryEntry> create(
+    String text,
+    DiaryLanguage language, {
+    String source = 'text',
+  }) async {
+    sources.add(source);
     created.add((text, language.apiCode));
     return _entry(text, language);
   }
@@ -42,21 +53,67 @@ class FakeDiaryApi implements DiaryApi {
   Future<DiaryEntry> update(
     String id,
     String text,
-    DiaryLanguage language,
-  ) async {
+    DiaryLanguage language, {
+    String source = 'text',
+  }) async {
+    sources.add(source);
     updated.add((id, text, language.apiCode));
     return _entry(text, language);
   }
+
+  @override
+  Future<String> transcribe(String path, DiaryLanguage language) async {
+    transcribed.add(path);
+    await Future<void>.delayed(const Duration(milliseconds: 100)); // the server
+    if (transcribeError != null) throw transcribeError!;
+    return transcript;
+  }
 }
 
-Future<void> pumpDiary(WidgetTester tester, FakeDiaryApi api) async {
+class FakeRecorder implements VoiceRecorder {
+  FakeRecorder({this.permission = MicPermission.granted});
+
+  MicPermission permission;
+  bool recording = false;
+  final discarded = <String>[];
+
+  @override
+  Future<MicPermission> ensurePermission() async => permission;
+
+  @override
+  Future<void> start() async => recording = true;
+
+  @override
+  Future<String?> stop() async {
+    recording = false;
+    return '/tmp/voice-1.m4a';
+  }
+
+  @override
+  Future<void> cancel() async => recording = false;
+
+  @override
+  Future<void> discard(String path) async => discarded.add(path);
+
+  @override
+  Future<void> openSettings() async {}
+}
+
+Future<void> pumpDiary(
+  WidgetTester tester,
+  FakeDiaryApi api, {
+  FakeRecorder? recorder,
+}) async {
   tester.view.physicalSize = const Size(1080, 2400);
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     ProviderScope(
       retry: (_, _) => null,
-      overrides: [diaryApiProvider.overrideWithValue(api)],
+      overrides: [
+        diaryApiProvider.overrideWithValue(api),
+        voiceRecorderProvider.overrideWithValue(recorder ?? FakeRecorder()),
+      ],
       child: MaterialApp(
         theme: AppTheme.light(useGoogleFonts: false),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -160,5 +217,84 @@ void main() {
     await writeAndSave(tester, 'new text');
     expect(api.updated, [('d-1', 'new text', 'en')]);
     expect(api.created, isEmpty);
+  });
+
+  group('voice note', () {
+    testWidgets('record, timer, stop, converting, then editable text', (
+      tester,
+    ) async {
+      final api = FakeDiaryApi(topics: ['exams']);
+      final rec = FakeRecorder();
+      await pumpDiary(tester, api, recorder: rec);
+
+      await tester.tap(find.byKey(const ValueKey('diary-mic')));
+      await tester.pump();
+      expect(rec.recording, isTrue);
+      await tester.pump(const Duration(seconds: 3));
+      expect(find.text('Recording… 0:03 / 2:00'), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('diary-stop')));
+      await tester.pump(); // "Converting…" while the server works
+      expect(find.text('Converting…'), findsOneWidget);
+      await tester.pumpAndSettle();
+
+      expect(api.transcribed, ['/tmp/voice-1.m4a']);
+      expect(rec.discarded, ['/tmp/voice-1.m4a'], reason: 'audio never kept');
+      final field = tester.widget<TextField>(
+        find.byKey(const ValueKey('diary-text')),
+      );
+      expect(field.controller!.text, 'kal exam hai aur neend nahi aayi');
+
+      // The student fixes a word, then saves: the normal diary save runs.
+      await tester.enterText(
+        find.byKey(const ValueKey('diary-text')),
+        'kal paper hai aur neend nahi aayi',
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('diary-save')));
+      await tester.pumpAndSettle();
+      expect(api.created.single.$1, 'kal paper hai aur neend nahi aayi');
+      expect(api.sources.single, 'voice');
+    });
+
+    testWidgets('microphone refused: no recording, the student can type', (
+      tester,
+    ) async {
+      final rec = FakeRecorder(permission: MicPermission.denied);
+      await pumpDiary(tester, FakeDiaryApi(), recorder: rec);
+      await tester.tap(find.byKey(const ValueKey('diary-mic')));
+      await tester.pumpAndSettle();
+      expect(rec.recording, isFalse);
+      expect(
+        find.textContaining('You can still type your diary'),
+        findsOneWidget,
+      );
+      expect(find.byKey(const ValueKey('diary-text')), findsOneWidget);
+    });
+
+    testWidgets('Whisper down: clear message, file still deleted', (
+      tester,
+    ) async {
+      final api = FakeDiaryApi()
+        ..transcribeError = const ApiException(
+          code: 'stt_unavailable',
+          message: 'Voice is not available right now. Please type your diary instead.',
+          statusCode: 503,
+        );
+      final rec = FakeRecorder();
+      await pumpDiary(tester, api, recorder: rec);
+      await tester.tap(find.byKey(const ValueKey('diary-mic')));
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('diary-stop')));
+      await tester.pumpAndSettle();
+      expect(
+        find.text(
+          'Voice is not available right now. Please type your diary instead.',
+        ),
+        findsOneWidget,
+      );
+      expect(rec.discarded, ['/tmp/voice-1.m4a']);
+      expect(find.byKey(const ValueKey('diary-mic')), findsOneWidget);
+    });
   });
 }

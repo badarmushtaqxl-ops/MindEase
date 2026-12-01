@@ -84,6 +84,24 @@ class ApiClient {
   Future<dynamic> post(String path, {Object? body}) =>
       _send(() => _dio.post<dynamic>(path, data: body));
 
+  /// File upload (multipart). [timeout]: for slow server work, e.g. speech
+  /// to text of a 2-minute voice note on a CPU.
+  Future<dynamic> postForm(
+    String path,
+    FormData form, {
+    Duration timeout = const Duration(seconds: 200),
+  }) => _send(
+    () => _dio.post<dynamic>(
+      path,
+      data: form,
+      options: Options(
+        contentType: Headers.multipartFormDataContentType,
+        receiveTimeout: timeout,
+        sendTimeout: timeout,
+      ),
+    ),
+  );
+
   Future<dynamic> put(String path, {Object? body}) =>
       _send(() => _dio.put<dynamic>(path, data: body));
 

@@ -82,5 +82,13 @@
   "checkinConfirm": "تصدیق کریں",
   "checkinChange": "بدلیں",
   "checkinPickOption": "براہِ کرم وہ جواب چنیں جو سب سے موزوں ہو۔",
-  "checkinWrittenSaved": "آپ کے الفاظ کے ساتھ محفوظ ہو گیا۔"
+  "checkinWrittenSaved": "آپ کے الفاظ کے ساتھ محفوظ ہو گیا۔",
+  "diaryRecord": "آواز ریکارڈ کریں",
+  "diaryStop": "روکیں",
+  "diaryRecording": "ریکارڈنگ… {time} / 2:00",
+  "diaryConverting": "متن میں بدل رہے ہیں…",
+  "diaryVoiceCheck": "محفوظ کرنے سے پہلے متن دیکھیں اور غلط الفاظ درست کر لیں۔",
+  "diaryMicDenied": "آواز کے لیے مائنڈ ایز کو مائیکروفون کی اجازت چاہیے۔ آپ پھر بھی ڈائری لکھ سکتے ہیں۔",
+  "diaryOpenSettings": "سیٹنگز",
+  "diaryVoiceDown": "آواز ابھی دستیاب نہیں۔ براہ کرم اپنی ڈائری لکھ دیں۔"
 }

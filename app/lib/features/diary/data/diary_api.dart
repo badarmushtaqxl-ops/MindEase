@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_client.dart';
@@ -21,24 +22,41 @@ class DiaryApi {
     return data['entry'] == null ? null : _entry(data['entry']);
   }
 
-  Future<DiaryEntry> create(String text, DiaryLanguage language) async =>
-      _entry(
-        await _api.post(
-          _base,
-          body: {'text': text, 'language': language.apiCode},
-        ),
-      );
+  Future<DiaryEntry> create(
+    String text,
+    DiaryLanguage language, {
+    String source = 'text',
+  }) async => _entry(
+    await _api.post(
+      _base,
+      body: {'text': text, 'language': language.apiCode, 'source': source},
+    ),
+  );
 
   Future<DiaryEntry> update(
     String id,
     String text,
-    DiaryLanguage language,
-  ) async => _entry(
+    DiaryLanguage language, {
+    String source = 'text',
+  }) async => _entry(
     await _api.put(
       '$_base/$id',
-      body: {'text': text, 'language': language.apiCode},
+      body: {'text': text, 'language': language.apiCode, 'source': source},
     ),
   );
+
+  /// Voice note → editable text (Whisper on our server; the audio is deleted
+  /// there right after). Throws ApiException "stt_unavailable" → type instead.
+  Future<String> transcribe(String path, DiaryLanguage language) async {
+    final data = await _api.postForm(
+      '$_base/voice',
+      FormData.fromMap({
+        'file': await MultipartFile.fromFile(path, filename: 'voice.m4a'),
+        'language': language.apiCode,
+      }),
+    );
+    return (data as Map)['text'] as String;
+  }
 }
 
 final diaryApiProvider = Provider<DiaryApi>(

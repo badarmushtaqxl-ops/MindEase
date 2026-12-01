@@ -109,3 +109,26 @@ backend\.venv\Scripts\python ml\train_compare.py      # → metrics_v1.json + ba
 The model file `backend/app/ml/models/stress_text_v1.joblib` is **not** in git;
 each machine re-creates it with the commands above (about 3 minutes on CPU, most
 of it for the embeddings the first time).
+
+---
+
+# Speech to text — Whisper (M2 voice diary)
+
+`backend/app/ml/speech.py`: faster-whisper, CPU, int8, voice silence trimmed
+(VAD), notes up to 2 minutes. Audio is written to a temp file, transcribed and
+**deleted at once**; it is never stored. The student corrects the text before
+the diary is saved and scored. Roman Urdu speech is sent to Whisper as `ur`.
+
+First check (`ml/whisper_check.py`, numbers in `ml/models/whisper_check_*.json`):
+
+| Model | Clips | WER | Median time / clip | Real-time factor |
+|---|---|---|---|---|
+| base (int8, CPU) | 6 EN, synthetic | 0.013 | 1.29 s | 0.33 |
+| small (int8, CPU) | 6 EN, synthetic | 0.013 | 4.97 s | 1.21 |
+
+**Partial.** These clips are Windows text-to-speech voices in English only
+(`ml/make_tts_clips.ps1`) — a best case, not students, not Urdu, not a phone
+mic. `small` stays the default until the real spike (20 phone clips: 10 Urdu /
+Roman Urdu, 10 English) is run with both models; if Urdu WER is close, switch
+to `base` for speed. On this CPU `small` cannot meet the 10 s AI target, so
+speech to text has its own timeout (`STT_TIMEOUT_SECONDS`, 180 s).

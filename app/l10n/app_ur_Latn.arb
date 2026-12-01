@@ -82,5 +82,13 @@
   "checkinConfirm": "Tasdeeq karein",
   "checkinChange": "Badlein",
   "checkinPickOption": "Barah-e-karam wo jawab chunein jo sab se mauzoon ho.",
-  "checkinWrittenSaved": "Aap ke alfaaz ke saath mehfooz ho gaya."
+  "checkinWrittenSaved": "Aap ke alfaaz ke saath mehfooz ho gaya.",
+  "diaryRecord": "Awaaz record karein",
+  "diaryStop": "Rokein",
+  "diaryRecording": "Recording… {time} / 2:00",
+  "diaryConverting": "Text mein badal rahe hain…",
+  "diaryVoiceCheck": "Mehfooz karne se pehle text dekhein aur ghalat alfaaz theek kar lein.",
+  "diaryMicDenied": "Awaaz ke liye MindEase ko microphone ki ijazat chahiye. Aap phir bhi diary likh sakte hain.",
+  "diaryOpenSettings": "Settings",
+  "diaryVoiceDown": "Awaaz abhi dastiyab nahi. Baraye meherbani apni diary likh dein."
 }

@@ -116,5 +116,20 @@
   "checkinConfirm": "Confirm",
   "checkinChange": "Change",
   "checkinPickOption": "Please tap the option that fits best.",
-  "checkinWrittenSaved": "Saved with your own words."
+  "checkinWrittenSaved": "Saved with your own words.",
+  "diaryRecord": "Record a voice note",
+  "diaryStop": "Stop",
+  "diaryRecording": "Recording… {time} / 2:00",
+  "@diaryRecording": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "diaryConverting": "Converting…",
+  "diaryVoiceCheck": "Check the text and fix any words before you save.",
+  "diaryMicDenied": "MindEase needs the microphone for voice notes. You can still type your diary.",
+  "diaryOpenSettings": "Settings",
+  "diaryVoiceDown": "Voice is not available right now. Please type your diary instead."
 }
