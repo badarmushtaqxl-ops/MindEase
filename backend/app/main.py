@@ -10,6 +10,7 @@ from app.core.config import get_settings
 from app.core.deps import CurrentUser, current_user
 from app.core.errors import install_error_handlers
 from app.ml import speech, text_model
+from app.modules.chat.router import router as chat_router
 from app.modules.dev.router import dev_tools_enabled
 from app.modules.dev.router import router as dev_router
 from app.modules.diary.router import router as diary_router
@@ -69,6 +70,7 @@ def create_app() -> FastAPI:
     app.include_router(questionnaire_router)
     app.include_router(diary_router)
     app.include_router(explain_router)
+    app.include_router(chat_router)
     if dev_tools_enabled(settings):
         app.include_router(dev_router)
     return app

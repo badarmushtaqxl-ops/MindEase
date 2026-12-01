@@ -309,6 +309,53 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get diaryVoiceDown =>
       'آواز ابھی دستیاب نہیں۔ براہ کرم اپنی ڈائری لکھ دیں۔';
+
+  @override
+  String get chatTitle => 'بات کریں';
+
+  @override
+  String get chatNew => 'نئی بات چیت';
+
+  @override
+  String get chatHint => 'لکھیں آپ کیسا محسوس کر رہے ہیں…';
+
+  @override
+  String get chatSend => 'بھیجیں';
+
+  @override
+  String get chatAiLabel => 'اے آئی کا لکھا ہوا';
+
+  @override
+  String get chatEmpty =>
+      'السلام علیکم! میں مائنڈ ایز کا مددگار ہوں۔ مجھے اپنے دن کے بارے میں یا جو دل میں ہے وہ بتائیں۔';
+
+  @override
+  String get chatUseResult => 'میرا تازہ نتیجہ استعمال کریں';
+
+  @override
+  String get chatUseResultHelp =>
+      'مددگار کو صرف آپ کی سٹریس لیول اور اہم وجوہات بتائی جاتی ہیں، ڈائری کبھی نہیں۔';
+
+  @override
+  String get chatTalkCounselor => 'کاؤنسلر سے بات کریں';
+
+  @override
+  String get chatSuggestCounselor =>
+      'یونیورسٹی کا کاؤنسلر اس میں مدد کر سکتا ہے۔';
+
+  @override
+  String get chatTyping => 'مددگار لکھ رہا ہے…';
+
+  @override
+  String get chatBusy =>
+      'مددگار مصروف ہے، براہ کرم ایک منٹ بعد دوبارہ کوشش کریں۔';
+
+  @override
+  String get chatLimit =>
+      'آج کی بات چیت کی حد پوری ہو گئی۔ کل دوبارہ آئیں یا کاؤنسلر سے بات کریں۔';
+
+  @override
+  String get chatCounselorSoon => 'کاؤنسلر کی بکنگ جلد آ رہی ہے۔';
 }
 
 /// The translations for Urdu, using the Latin script (`ur_Latn`).
@@ -618,4 +665,51 @@ class AppLocalizationsUrLatn extends AppLocalizationsUr {
   @override
   String get diaryVoiceDown =>
       'Awaaz abhi dastiyab nahi. Baraye meherbani apni diary likh dein.';
+
+  @override
+  String get chatTitle => 'Baat karein';
+
+  @override
+  String get chatNew => 'Nayi chat';
+
+  @override
+  String get chatHint => 'Likhein aap kaisa mehsoos kar rahe hain…';
+
+  @override
+  String get chatSend => 'Bhejein';
+
+  @override
+  String get chatAiLabel => 'AI ka likha hua';
+
+  @override
+  String get chatEmpty =>
+      'Assalam o Alaikum! Main MindEase ka madadgar hoon. Mujhe apne din ke baare mein ya jo dil mein hai woh batayein.';
+
+  @override
+  String get chatUseResult => 'Mera taaza nateeja istemal karein';
+
+  @override
+  String get chatUseResultHelp =>
+      'Madadgar ko sirf aap ka stress level aur aham wajoohat batayi jati hain, diary kabhi nahi.';
+
+  @override
+  String get chatTalkCounselor => 'Counselor se baat karein';
+
+  @override
+  String get chatSuggestCounselor =>
+      'University ka counselor is mein madad kar sakta hai.';
+
+  @override
+  String get chatTyping => 'Madadgar likh raha hai…';
+
+  @override
+  String get chatBusy =>
+      'Madadgar masroof hai, baraye meherbani ek minute baad dobara koshish karein.';
+
+  @override
+  String get chatLimit =>
+      'Aaj ki chat ki hadd poori ho gayi. Kal dobara aayein ya counselor se baat karein.';
+
+  @override
+  String get chatCounselorSoon => 'Counselor ki booking jald aa rahi hai.';
 }

@@ -70,3 +70,19 @@ Short log: date — decision — why.
   The student edits the text, then saves the diary with `source = voice` (and
   `stt_model`). Own timeout 180 s (Whisper on CPU is slower than the 10 s AI
   limit); on failure the app says "type instead". PyAV pinned below 15.
+- 2026-12-01 — M7 chatbot: one `AIProvider` adapter (`app/ai/provider.py`) with
+  `fake` (default; dev and tests) and `gemini` (free tier, `AI_PROVIDER` /
+  `AI_API_KEY` / `AI_MODEL` in .env). Provider is **not final** until the
+  language-model spike, including whether its terms allow sending student text.
+- 2026-12-01 — M7 danger signals: if the safety keywords fire, the message is
+  saved with `safety_flag`, the help message is shown and the text is **not sent
+  to the AI at all** (stricter than master plan §15 M7, which still asked for a
+  general AI reply). Flagged messages are also left out of later history.
+- 2026-12-01 — M7 rate limit: **50 messages per student per local day**
+  (`CHAT_DAILY_LIMIT`, counted in the database so it survives restarts), instead
+  of §9.6's 30 per hour. Flagged messages do not count and always get the help message.
+- 2026-12-01 — M7 context: the latest level and top reason names go into the
+  prompt only when the session's `use_result` switch is on. Text is redacted
+  (email, phone, registration number, the student's own name) before it leaves.
+  "Talk to a counselor" shows always; the tip appears when the AI suggests it,
+  the AI safety flag is set, or the latest level is High.

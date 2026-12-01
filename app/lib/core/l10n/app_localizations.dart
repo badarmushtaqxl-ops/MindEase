@@ -644,6 +644,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Voice is not available right now. Please type your diary instead.'**
   String get diaryVoiceDown;
+
+  /// No description provided for @chatTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Talk it through'**
+  String get chatTitle;
+
+  /// No description provided for @chatNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New chat'**
+  String get chatNew;
+
+  /// No description provided for @chatHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write how you feel…'**
+  String get chatHint;
+
+  /// No description provided for @chatSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get chatSend;
+
+  /// No description provided for @chatAiLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'AI-generated'**
+  String get chatAiLabel;
+
+  /// No description provided for @chatEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Hi! I\'m the MindEase assistant. Tell me about your day, or what is on your mind.'**
+  String get chatEmpty;
+
+  /// No description provided for @chatUseResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Use my latest result'**
+  String get chatUseResult;
+
+  /// No description provided for @chatUseResultHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Only your stress level and top reasons are shared with the assistant, never your diary.'**
+  String get chatUseResultHelp;
+
+  /// No description provided for @chatTalkCounselor.
+  ///
+  /// In en, this message translates to:
+  /// **'Talk to a counselor'**
+  String get chatTalkCounselor;
+
+  /// No description provided for @chatSuggestCounselor.
+  ///
+  /// In en, this message translates to:
+  /// **'A university counselor may help with this.'**
+  String get chatSuggestCounselor;
+
+  /// No description provided for @chatTyping.
+  ///
+  /// In en, this message translates to:
+  /// **'The assistant is typing…'**
+  String get chatTyping;
+
+  /// No description provided for @chatBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'The assistant is busy, please try again in a minute.'**
+  String get chatBusy;
+
+  /// No description provided for @chatLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'You have reached today\'s chat limit. Please come back tomorrow, or talk to a counselor.'**
+  String get chatLimit;
+
+  /// No description provided for @chatCounselorSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking a counselor is coming soon.'**
+  String get chatCounselorSoon;
 }
 
 class _AppLocalizationsDelegate

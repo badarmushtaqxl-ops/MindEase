@@ -1,9 +1,13 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:flutter/material.dart';
+
 import '../core/auth/auth_service.dart';
+import '../core/l10n/app_localizations.dart';
+import '../core/routing/app_paths.dart';
+import '../features/chat/chat_routes.dart';
 import '../features/checkin/checkin_routes.dart';
 import '../features/diary/diary_routes.dart';
 import 'home_screen.dart';
@@ -28,6 +32,17 @@ GoRouter buildHostRouter(AuthService? auth) {
       GoRoute(path: '/home', builder: (_, _) => const HomeScreen()),
       ...checkinRoutes(homePath: '/home'),
       ...diaryRoutes(homePath: '/home'),
+      ...chatRoutes(),
+      // Placeholder until Umayya's M9 counselor list is merged.
+      GoRoute(
+        path: AppPaths.counselors,
+        builder: (context, _) => Scaffold(
+          appBar: AppBar(),
+          body: Center(
+            child: Text(AppLocalizations.of(context).chatCounselorSoon),
+          ),
+        ),
+      ),
     ],
   );
 }

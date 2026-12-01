@@ -90,5 +90,19 @@
   "diaryVoiceCheck": "Mehfooz karne se pehle text dekhein aur ghalat alfaaz theek kar lein.",
   "diaryMicDenied": "Awaaz ke liye MindEase ko microphone ki ijazat chahiye. Aap phir bhi diary likh sakte hain.",
   "diaryOpenSettings": "Settings",
-  "diaryVoiceDown": "Awaaz abhi dastiyab nahi. Baraye meherbani apni diary likh dein."
+  "diaryVoiceDown": "Awaaz abhi dastiyab nahi. Baraye meherbani apni diary likh dein.",
+  "chatTitle": "Baat karein",
+  "chatNew": "Nayi chat",
+  "chatHint": "Likhein aap kaisa mehsoos kar rahe hain…",
+  "chatSend": "Bhejein",
+  "chatAiLabel": "AI ka likha hua",
+  "chatEmpty": "Assalam o Alaikum! Main MindEase ka madadgar hoon. Mujhe apne din ke baare mein ya jo dil mein hai woh batayein.",
+  "chatUseResult": "Mera taaza nateeja istemal karein",
+  "chatUseResultHelp": "Madadgar ko sirf aap ka stress level aur aham wajoohat batayi jati hain, diary kabhi nahi.",
+  "chatTalkCounselor": "Counselor se baat karein",
+  "chatSuggestCounselor": "University ka counselor is mein madad kar sakta hai.",
+  "chatTyping": "Madadgar likh raha hai…",
+  "chatBusy": "Madadgar masroof hai, baraye meherbani ek minute baad dobara koshish karein.",
+  "chatLimit": "Aaj ki chat ki hadd poori ho gayi. Kal dobara aayein ya counselor se baat karein.",
+  "chatCounselorSoon": "Counselor ki booking jald aa rahi hai."
 }

@@ -9,4 +9,10 @@ class AppPaths {
   /// Diary, then go to [next] (an in-app path) on Continue / Skip.
   static String diaryThen(String next) =>
       '$diary?next=${Uri.encodeComponent(next)}';
+
+  /// M7 AI chatbot.
+  static const chat = '/chat';
+
+  /// M9 counselor list (Umayya). Until M9 is merged the host shows a placeholder.
+  static const counselors = '/counselors';
 }

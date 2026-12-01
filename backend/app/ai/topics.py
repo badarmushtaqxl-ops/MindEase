@@ -78,8 +78,7 @@ SIMILARITY_MIN = 0.45  # cosine; below this the embedding adds nothing
 MAX_TOPICS = 3
 
 _LATIN = {
-    t: [re.compile(rf"\b{re.escape(k)}\b") for k in ks if k.isascii()]
-    for t, ks in KEYWORDS.items()
+    t: [re.compile(rf"\b{re.escape(k)}\b") for k in ks if k.isascii()] for t, ks in KEYWORDS.items()
 }
 _URDU = {t: [k for k in ks if not k.isascii()] for t, ks in KEYWORDS.items()}
 

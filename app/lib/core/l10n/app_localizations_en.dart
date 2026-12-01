@@ -308,4 +308,50 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get diaryVoiceDown =>
       'Voice is not available right now. Please type your diary instead.';
+
+  @override
+  String get chatTitle => 'Talk it through';
+
+  @override
+  String get chatNew => 'New chat';
+
+  @override
+  String get chatHint => 'Write how you feel…';
+
+  @override
+  String get chatSend => 'Send';
+
+  @override
+  String get chatAiLabel => 'AI-generated';
+
+  @override
+  String get chatEmpty =>
+      'Hi! I\'m the MindEase assistant. Tell me about your day, or what is on your mind.';
+
+  @override
+  String get chatUseResult => 'Use my latest result';
+
+  @override
+  String get chatUseResultHelp =>
+      'Only your stress level and top reasons are shared with the assistant, never your diary.';
+
+  @override
+  String get chatTalkCounselor => 'Talk to a counselor';
+
+  @override
+  String get chatSuggestCounselor =>
+      'A university counselor may help with this.';
+
+  @override
+  String get chatTyping => 'The assistant is typing…';
+
+  @override
+  String get chatBusy => 'The assistant is busy, please try again in a minute.';
+
+  @override
+  String get chatLimit =>
+      'You have reached today\'s chat limit. Please come back tomorrow, or talk to a counselor.';
+
+  @override
+  String get chatCounselorSoon => 'Booking a counselor is coming soon.';
 }

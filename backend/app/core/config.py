@@ -56,6 +56,16 @@ class Settings(BaseSettings):
     # Every AI / ML call has a timeout (CLAUDE.md rule 7).
     ai_timeout_seconds: float = 10.0
 
+    # M7 chatbot (MASTER-PLAN §9.4). fake = canned replies, no network (dev, tests).
+    # gemini = Google AI Studio free tier. Model names change: set AI_MODEL in .env.
+    ai_provider: str = "fake"
+    ai_api_key: str = ""
+    ai_model: str = ""
+    # Messages a student may send to the chatbot per local day (safety-flagged
+    # messages are never sent to the AI and are not counted). Starting value.
+    chat_daily_limit: int = 50
+    chat_history_messages: int = 10  # last N messages of the session sent as context
+
     @property
     def cors_origin_list(self) -> list[str]:
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]

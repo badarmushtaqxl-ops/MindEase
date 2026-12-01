@@ -9,6 +9,7 @@ import '../core/theme/app_colors.dart';
 import '../core/widgets/app_card.dart';
 import '../core/widgets/primary_button.dart';
 import '../core/widgets/state_views.dart';
+import '../core/routing/app_paths.dart';
 import '../features/checkin/checkin_routes.dart';
 
 /// GET /api/v1/me — proves login + backend JWT check + database work end to end.
@@ -73,6 +74,30 @@ class HomeScreen extends ConsumerWidget {
                     label: 'Start check-in',
                     onPressed: user['role'] == 'student'
                         ? () => context.push(CheckinRoutes.start)
+                        : null,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            AppCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text('Talk it through', style: text.titleLarge),
+                  const SizedBox(height: 6),
+                  Text(
+                    'Chat with the MindEase assistant (AI). Not a diagnosis.',
+                    style: text.bodyMedium?.copyWith(
+                      color: AppColors.textMuted,
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  PrimaryButton(
+                    key: const ValueKey('home-chat'),
+                    label: 'Open chat',
+                    onPressed: user['role'] == 'student'
+                        ? () => context.push(AppPaths.chat)
                         : null,
                   ),
                 ],

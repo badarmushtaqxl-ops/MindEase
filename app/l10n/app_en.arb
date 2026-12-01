@@ -131,5 +131,19 @@
   "diaryVoiceCheck": "Check the text and fix any words before you save.",
   "diaryMicDenied": "MindEase needs the microphone for voice notes. You can still type your diary.",
   "diaryOpenSettings": "Settings",
-  "diaryVoiceDown": "Voice is not available right now. Please type your diary instead."
+  "diaryVoiceDown": "Voice is not available right now. Please type your diary instead.",
+  "chatTitle": "Talk it through",
+  "chatNew": "New chat",
+  "chatHint": "Write how you feel…",
+  "chatSend": "Send",
+  "chatAiLabel": "AI-generated",
+  "chatEmpty": "Hi! I'm the MindEase assistant. Tell me about your day, or what is on your mind.",
+  "chatUseResult": "Use my latest result",
+  "chatUseResultHelp": "Only your stress level and top reasons are shared with the assistant, never your diary.",
+  "chatTalkCounselor": "Talk to a counselor",
+  "chatSuggestCounselor": "A university counselor may help with this.",
+  "chatTyping": "The assistant is typing…",
+  "chatBusy": "The assistant is busy, please try again in a minute.",
+  "chatLimit": "You have reached today's chat limit. Please come back tomorrow, or talk to a counselor.",
+  "chatCounselorSoon": "Booking a counselor is coming soon."
 }
