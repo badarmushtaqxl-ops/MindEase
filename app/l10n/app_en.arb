@@ -19,7 +19,7 @@
     }
   },
   "checkinDoneTitle": "Done for today",
-  "checkinDoneBody": "You have finished today's questions. Come back tomorrow for a new set.",
+  "checkinDoneBody": "You have finished today's questions. You can take it again with new questions; your latest attempt counts for today.",
   "checkinSeeResult": "See my result",
   "checkinProgress": "{current} / {total}",
   "@checkinProgress": {
@@ -183,6 +183,26 @@
     "placeholders": {
       "alias": {
         "type": "String"
+      }
+    }
+  },
+  "checkinAgain": "Take it again",
+  "checkinAttemptsToday": "Finished today: {count}",
+  "checkinHistory": "My past check-ins",
+  "checkinHistoryEmpty": "No finished check-ins yet.",
+  "checkinAttempt": "Attempt {n}",
+  "checkinCountsForDay": "Counts for this day",
+  "@checkinAttemptsToday": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@checkinAttempt": {
+    "placeholders": {
+      "n": {
+        "type": "int"
       }
     }
   }

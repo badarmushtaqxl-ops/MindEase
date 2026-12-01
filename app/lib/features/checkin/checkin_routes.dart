@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 
 import 'ui/checkin_start_screen.dart';
+import 'ui/history_screen.dart';
 import 'ui/question_screen.dart';
 import 'ui/result_placeholder_screen.dart';
 import 'ui/review_screen.dart';
@@ -14,6 +15,7 @@ class CheckinRoutes {
   static const start = '/checkin';
   static const questions = '/checkin/questions';
   static const review = '/checkin/review';
+  static const history = '/checkin/history';
   static String result(String assessmentId) => '/checkin/result/$assessmentId';
 }
 
@@ -28,6 +30,10 @@ List<RouteBase> checkinRoutes({required String homePath}) => [
     builder: (_, _) => const QuestionScreen(),
   ),
   GoRoute(path: CheckinRoutes.review, builder: (_, _) => const ReviewScreen()),
+  GoRoute(
+    path: CheckinRoutes.history,
+    builder: (_, _) => const HistoryScreen(),
+  ),
   GoRoute(
     path: '/checkin/result/:id',
     builder: (_, state) => ResultPlaceholderScreen(

@@ -140,6 +140,8 @@ class TodayStatus {
     required this.assessmentId,
     required this.answered,
     required this.total,
+    this.submittedToday = 0,
+    this.dayResultId,
   });
 
   factory TodayStatus.fromJson(Map<String, dynamic> j) => TodayStatus(
@@ -151,12 +153,52 @@ class TodayStatus {
     assessmentId: j['assessment_id'] as String?,
     answered: j['answered'] as int,
     total: j['total'] as int,
+    submittedToday: j['submitted_today'] as int? ?? 0,
+    dayResultId: j['day_result_id'] as String?,
   );
 
   final CheckinStatus status;
+
+  /// Today's LATEST attempt (may be an unfinished one).
   final String? assessmentId;
   final int answered;
   final int total;
+
+  /// Attempts finished today.
+  final int submittedToday;
+
+  /// The attempt that counts for today: the latest finished one.
+  final String? dayResultId;
+}
+
+/// One finished attempt in "My past check-ins".
+class HistoryItem {
+  const HistoryItem({
+    required this.assessmentId,
+    required this.submittedAt,
+    required this.attempt,
+    required this.qScore,
+    required this.level,
+    required this.countsForDay,
+  });
+
+  factory HistoryItem.fromJson(Map<String, dynamic> j) => HistoryItem(
+    assessmentId: j['assessment_id'] as String,
+    submittedAt: DateTime.parse(j['submitted_at'] as String).toLocal(),
+    attempt: j['attempt'] as int,
+    qScore: (j['q_score'] as num).toDouble(),
+    level: StressLevel.values.byName(j['level'] as String),
+    countsForDay: j['counts_for_day'] as bool,
+  );
+
+  final String assessmentId;
+  final DateTime submittedAt;
+  final int attempt;
+  final double qScore;
+  final StressLevel level;
+
+  /// The latest attempt of its day: the one used for that day's result.
+  final bool countsForDay;
 }
 
 /// Today's diary as shown on the review screen (from GET /api/v1/diary).

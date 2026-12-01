@@ -227,3 +227,62 @@ async def test_today_status_and_saved_result_with_level(api, make_user):
     assert (await api.get("/api/v1/checkins/today", headers=other)).json()["status"] == (
         "not_started"
     )
+
+
+async def _submit(api, h, c, option=3) -> dict:
+    await _answer_all(api, h, c, option)
+    r = await api.post(f"/api/v1/checkins/{c['assessment_id']}/submit", headers=h)
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
+async def test_take_it_again_new_set_all_saved_latest_counts(api, make_user):
+    uid, h = await make_user()
+    first = await _start(api, h)
+    assert first["attempt"] == 1
+    await _submit(api, h, first, 1)  # Q = 0
+
+    # Plain start after finishing: still "already checked in".
+    r = await api.post("/api/v1/checkins/today", headers=h)
+    assert (r.status_code, r.json()["error"]["code"]) == (409, "already_checked_in")
+
+    second = (await api.post("/api/v1/checkins/today/again", headers=h)).json()
+    assert second["attempt"] == 2 and second["assessment_id"] != first["assessment_id"]
+    assert len(second["questions"]) == 10
+    assert {q["area"] for q in second["questions"]} == set("ABCDEF")
+    ids1 = {q["question_id"] for q in first["questions"]}
+    ids2 = {q["question_id"] for q in second["questions"]}
+    assert len(ids1 & ids2) <= 3
+
+    # "Again" while an attempt is open resumes it, never a second draft.
+    again = (await api.post("/api/v1/checkins/today/again", headers=h)).json()
+    assert again["assessment_id"] == second["assessment_id"]
+    status = (await api.get("/api/v1/checkins/today", headers=h)).json()
+    assert (status["status"], status["attempt"], status["submitted_today"]) == ("draft", 2, 1)
+    assert status["day_result_id"] == first["assessment_id"]  # until #2 is finished
+
+    await _submit(api, h, second, 5)  # Q = 100
+    status = (await api.get("/api/v1/checkins/today", headers=h)).json()
+    assert (status["status"], status["submitted_today"]) == ("submitted", 2)
+    assert status["day_result_id"] == second["assessment_id"]
+
+    hist = (await api.get("/api/v1/checkins/history", headers=h)).json()
+    assert [(x["attempt"], x["q_score"], x["counts_for_day"]) for x in hist] == [
+        (2, 100.0, True),
+        (1, 0.0, False),
+    ]
+    async with db.user_session(Claims(sub=uid)) as s:
+        latest = await service.latest_for_day(s, uid, service.local_today())
+        assert str(latest) == second["assessment_id"]
+        from sqlalchemy import text
+
+        n = (await s.execute(text("select count(*) from app.daily_checkins"))).scalar()
+        assert n == 1
+
+
+async def test_history_is_only_mine(api, make_user):
+    _, h1 = await make_user()
+    _, h2 = await make_user()
+    await _submit(api, h1, await _start(api, h1))
+    assert (await api.get("/api/v1/checkins/history", headers=h2)).json() == []
+    assert len((await api.get("/api/v1/checkins/history", headers=h1)).json()) == 1

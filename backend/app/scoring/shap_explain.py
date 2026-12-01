@@ -180,6 +180,7 @@ def explain(
 
     return {
         "final_score": final,
+        "final_score_exact": s,  # Σ phi_exact = final_score_exact − reference, exactly
         "level": level,
         "reference": s_ref,
         "reference_kind": reference_kind,

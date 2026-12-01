@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/api/api_client.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
@@ -9,11 +10,13 @@ import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/primary_button.dart';
 import '../../../core/widgets/state_views.dart';
 import '../checkin_routes.dart';
+import '../data/checkin_api.dart';
 import '../data/checkin_models.dart';
 import '../state/checkin_controller.dart';
 
 /// "Today's check-in" card: Start / Continue, or "Done for today" with a
-/// button to the result.
+/// button to the result and "Take it again" (a new attempt with new questions;
+/// the latest finished attempt counts for the day). Link to "My past check-ins".
 class CheckinStartScreen extends ConsumerWidget {
   const CheckinStartScreen({super.key});
 
@@ -22,6 +25,28 @@ class CheckinStartScreen extends ConsumerWidget {
     ref.invalidate(checkinControllerProvider);
     await context.push(CheckinRoutes.questions);
     ref.invalidate(todayStatusProvider);
+  }
+
+  Future<void> _takeAgain(BuildContext context, WidgetRef ref) async {
+    try {
+      // Creates the new attempt (new set of 10); the questions screen then
+      // resumes it like any unfinished check-in.
+      await ref.read(checkinApiProvider).startAgain();
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              e is ApiException
+                  ? e.message
+                  : 'Something went wrong. Please try again.',
+            ),
+          ),
+        );
+      }
+      return;
+    }
+    if (context.mounted) await _openQuestions(context, ref);
   }
 
   @override
@@ -66,12 +91,30 @@ class CheckinStartScreen extends ConsumerWidget {
                       ),
                       textAlign: TextAlign.center,
                     ),
+                    const SizedBox(height: 8),
+                    Text(
+                      l10n.checkinAttemptsToday(today.submittedToday),
+                      key: const ValueKey('checkin-attempts'),
+                      style: text.bodySmall?.copyWith(
+                        color: AppColors.textMuted,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
                     const SizedBox(height: 20),
                     PrimaryButton(
                       label: l10n.checkinSeeResult,
                       onPressed: () => context.push(
-                        CheckinRoutes.result(today.assessmentId!),
+                        CheckinRoutes.result(
+                          today.dayResultId ?? today.assessmentId!,
+                        ),
                       ),
+                    ),
+                    const SizedBox(height: 10),
+                    OutlinedButton.icon(
+                      key: const ValueKey('checkin-again'),
+                      onPressed: () => _takeAgain(context, ref),
+                      icon: const Icon(Icons.replay_rounded),
+                      label: Text(l10n.checkinAgain),
                     ),
                   ],
                 ),
@@ -120,6 +163,13 @@ class CheckinStartScreen extends ConsumerWidget {
                   ],
                 ),
               ),
+            const SizedBox(height: 12),
+            TextButton.icon(
+              key: const ValueKey('checkin-history'),
+              onPressed: () => context.push(CheckinRoutes.history),
+              icon: const Icon(Icons.history_rounded),
+              label: Text(l10n.checkinHistory),
+            ),
           ],
         ),
       ),

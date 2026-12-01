@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Path
+from fastapi import APIRouter, Depends, Path, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.deps import CurrentUser, db_session, require_role
@@ -9,6 +9,7 @@ from app.modules.questionnaire.schemas import (
     AnswerIn,
     AnswerSaved,
     CheckinToday,
+    HistoryItem,
     QuestionnaireView,
     SubmitIn,
     SubmitOut,
@@ -34,6 +35,16 @@ async def today_status(
     return await service.today_status(session, user)
 
 
+@router.get("/history", response_model=list[HistoryItem])
+async def history(
+    limit: int = Query(default=30, ge=1, le=200),
+    user: CurrentUser = Depends(student),
+    session: AsyncSession = Depends(db_session),
+) -> list[dict]:
+    """My past check-ins: every finished attempt, newest first."""
+    return await service.history(session, user, limit)
+
+
 @router.get("/{assessment_id}/questionnaire", response_model=QuestionnaireView)
 async def questionnaire(
     assessment_id: UUID,
@@ -50,6 +61,16 @@ async def start_today(
 ) -> dict:
     """Start today's check-in (10 questions picked from all 60) or resume it."""
     return await service.start_today(session, user)
+
+
+@router.post("/today/again", response_model=CheckinToday)
+async def start_again(
+    user: CurrentUser = Depends(student),
+    session: AsyncSession = Depends(db_session),
+) -> dict:
+    """ "Take it again": a new attempt with a NEW set of 10 from all 60. All
+    attempts are kept; the latest finished one counts for the day."""
+    return await service.start_again(session, user)
 
 
 @router.put("/{assessment_id}/answers/{question_id}", response_model=AnswerSaved)

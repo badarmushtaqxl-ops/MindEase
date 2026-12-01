@@ -20,7 +20,7 @@ from app.core.config import get_settings
 from app.core.deps import CurrentUser
 from app.core.errors import AppError
 from app.ml import text_model
-from app.modules.questionnaire.picking import pick_questions
+from app.modules.questionnaire.picking import pick_questions, seen_in_cycle
 from app.scoring import pss10
 from app.scoring.constants import (
     QUESTIONNAIRE_SCORING_VERSION,
@@ -44,33 +44,50 @@ def _not_found() -> AppError:
 
 
 async def _assessment(session: AsyncSession, assessment_id: UUID):
-    sql = "select id, status, language from app.assessments where id = :id"
+    sql = "select id, status, language, attempt from app.assessments where id = :id"
     row = (await session.execute(text(sql), {"id": assessment_id})).mappings().first()
     if row is None:
         raise _not_found()
     return row
 
 
-async def _previous_question_ids(session: AsyncSession, student_id: UUID, today: date) -> set[str]:
+async def _recent_question_sets(session: AsyncSession, student_id: UUID) -> list[set[str]]:
+    """Question ids of the student's recent check-in attempts, NEWEST first
+    (enough to find the current rotation cycle)."""
     rows = await session.execute(
         text(
             """
-            select aq.question_id
-            from app.assessment_questions aq
-            where aq.assessment_id = (
-              select a.id from app.assessments a
-              where a.student_id = :sid and a.checkin_date < :today
-              order by a.checkin_date desc
-              limit 1
-            )
+            select a.id, aq.question_id
+            from (select id, checkin_date, attempt from app.assessments
+                  where student_id = :sid
+                  order by checkin_date desc, attempt desc limit 20) a
+            join app.assessment_questions aq on aq.assessment_id = a.id
+            order by a.checkin_date desc, a.attempt desc
             """
         ),
-        {"sid": student_id, "today": today},
+        {"sid": student_id},
     )
-    return {r[0] for r in rows}
+    sets: dict[UUID, set[str]] = {}
+    for aid, qid in rows:
+        sets.setdefault(aid, set()).add(qid)
+    return list(sets.values())  # dicts keep insertion order = newest first
 
 
-async def _create_today(session: AsyncSession, user: CurrentUser, today: date) -> UUID:
+async def _today_draft(session: AsyncSession, user: CurrentUser, today: date) -> UUID | None:
+    return (
+        await session.execute(
+            text(
+                "select id from app.assessments "
+                "where student_id = :sid and checkin_date = :d and status = 'draft'"
+            ),
+            {"sid": user.id, "d": today},
+        )
+    ).scalar_one_or_none()
+
+
+async def _create_attempt(session: AsyncSession, user: CurrentUser, today: date) -> UUID:
+    """A NEW attempt for today with a fresh set of 10 from all 60. If an
+    unfinished attempt appeared at the same moment, that one is used."""
     bank = [
         (r[0], r[1])
         for r in await session.execute(
@@ -79,17 +96,21 @@ async def _create_today(session: AsyncSession, user: CurrentUser, today: date) -
     ]
     if not bank:
         raise AppError(503, "question_bank_empty", "Questions are not loaded yet.")
-    previous = await _previous_question_ids(session, user.id, today)
-    picked = pick_questions(bank, previous, _rng)
+    history = await _recent_question_sets(session, user.id)
+    previous = history[0] if history else set()  # the previous attempt (§11.1)
+    seen = seen_in_cycle(history, [qid for qid, _ in bank])
+    picked = pick_questions(bank, previous, _rng, seen)
     area_of = dict(bank)
 
     new_id = (
         await session.execute(
             text(
                 """
-                insert into app.assessments (student_id, checkin_date, language)
-                values (:sid, :today, :lang)
-                on conflict (student_id, checkin_date) do nothing
+                insert into app.assessments (student_id, checkin_date, language, attempt)
+                values (:sid, :today, :lang,
+                        coalesce((select max(attempt) from app.assessments
+                                  where student_id = :sid and checkin_date = :today), 0) + 1)
+                on conflict do nothing
                 returning id
                 """
             ),
@@ -97,15 +118,11 @@ async def _create_today(session: AsyncSession, user: CurrentUser, today: date) -
         )
     ).scalar_one_or_none()
     if new_id is None:
-        # Another request created today's check-in at the same moment: use that one.
-        return (
-            await session.execute(
-                text(
-                    "select id from app.assessments where student_id = :sid and checkin_date = :d"
-                ),
-                {"sid": user.id, "d": today},
-            )
-        ).scalar_one()
+        # Another request created an attempt at the same moment: use that one.
+        draft = await _today_draft(session, user, today)
+        if draft is None:
+            raise AppError(409, "checkin_busy", "Please try again.")
+        return draft
 
     await session.execute(
         text(
@@ -123,27 +140,39 @@ async def _create_today(session: AsyncSession, user: CurrentUser, today: date) -
     return new_id
 
 
-async def start_today(session: AsyncSession, user: CurrentUser) -> dict:
-    """Today's check-in: created with 10 freshly picked questions, or the
-    unfinished one resumed (same questions, answers kept)."""
-    today = local_today()
-    existing = (
-        (
-            await session.execute(
-                text(
-                    "select id, status from app.assessments "
-                    "where student_id = :sid and checkin_date = :d"
-                ),
-                {"sid": user.id, "d": today},
-            )
+async def _submitted_today(session: AsyncSession, user: CurrentUser, today: date) -> int:
+    return (
+        await session.execute(
+            text(
+                "select count(*) from app.assessments "
+                "where student_id = :sid and checkin_date = :d and status = 'submitted'"
+            ),
+            {"sid": user.id, "d": today},
         )
-        .mappings()
-        .first()
-    )
-    if existing and existing["status"] == "submitted":
-        raise AppError(409, "already_checked_in", "You have already checked in today.")
-    assessment_id = existing["id"] if existing else await _create_today(session, user, today)
+    ).scalar_one()
 
+
+async def start_today(session: AsyncSession, user: CurrentUser) -> dict:
+    """Today's check-in: the unfinished attempt resumed (same questions, answers
+    kept), or the first attempt created. 409 if today is already done - use
+    start_again() for "Take it again"."""
+    today = local_today()
+    draft = await _today_draft(session, user, today)
+    if draft is None and await _submitted_today(session, user, today):
+        raise AppError(409, "already_checked_in", "You have already checked in today.")
+    return await _open(session, draft or await _create_attempt(session, user, today), today)
+
+
+async def start_again(session: AsyncSession, user: CurrentUser) -> dict:
+    """ "Take it again": a NEW attempt with a new set of 10 (same picking rules).
+    Earlier attempts stay saved; the latest submitted one counts for the day.
+    An unfinished attempt is resumed instead of starting a second one."""
+    today = local_today()
+    draft = await _today_draft(session, user, today)
+    return await _open(session, draft or await _create_attempt(session, user, today), today)
+
+
+async def _open(session: AsyncSession, assessment_id: UUID, today: date) -> dict:
     head = await _assessment(session, assessment_id)
     questions = (
         await session.execute(
@@ -181,6 +210,7 @@ async def start_today(session: AsyncSession, user: CurrentUser) -> dict:
         "assessment_id": assessment_id,
         "checkin_date": today,
         "status": "draft",
+        "attempt": head["attempt"],
         "language": head["language"],
         "questions": [
             {
@@ -401,19 +431,21 @@ async def submit(session: AsyncSession, assessment_id: UUID, self_rating: int | 
 
 
 async def today_status(session: AsyncSession, user: CurrentUser) -> dict:
-    """Read-only: has the student started / finished today's check-in?
-    Creates nothing (the start screen calls this on every open)."""
+    """Read-only: the state of today's LATEST attempt, and how many attempts
+    were finished today. Creates nothing (the start screen calls it on every open)."""
     today = local_today()
     row = (
         (
             await session.execute(
                 text(
                     """
-                    select a.id, a.status,
+                    select a.id, a.status, a.attempt,
                            (select count(*) from app.assessment_answers aa
                             where aa.assessment_id = a.id) as answered
                     from app.assessments a
                     where a.student_id = :sid and a.checkin_date = :d
+                    order by a.attempt desc
+                    limit 1
                     """
                 ),
                 {"sid": user.id, "d": today},
@@ -426,9 +458,53 @@ async def today_status(session: AsyncSession, user: CurrentUser) -> dict:
         "checkin_date": today,
         "status": row["status"] if row else "not_started",
         "assessment_id": row["id"] if row else None,
+        "attempt": row["attempt"] if row else 0,
+        "submitted_today": await _submitted_today(session, user, today),
+        "day_result_id": await latest_for_day(session, user.id, today),
         "answered": int(row["answered"]) if row else 0,
         "total": QUESTIONS_PER_CHECKIN,
     }
+
+
+async def latest_for_day(session: AsyncSession, student_id: UUID, day: date) -> UUID | None:
+    """THE check-in of a day = its latest submitted attempt (DECISIONS
+    2026-12-01). M3 combine and M4 trends must use this (or the view
+    app.daily_checkins), never "any assessment of that day"."""
+    return (
+        await session.execute(
+            text(
+                "select assessment_id from app.daily_checkins "
+                "where student_id = :sid and checkin_date = :d"
+            ),
+            {"sid": student_id, "d": day},
+        )
+    ).scalar_one_or_none()
+
+
+async def history(session: AsyncSession, user: CurrentUser, limit: int = 30) -> list[dict]:
+    """My past check-ins (every submitted attempt), newest first. counts_for_day
+    marks the attempt used for that day's result."""
+    rows = (
+        await session.execute(
+            text(
+                """
+                select a.id as assessment_id, a.checkin_date, a.attempt, a.submitted_at,
+                       a.q_score, a.raw,
+                       a.id = d.assessment_id as counts_for_day
+                from app.assessments a
+                join app.daily_checkins d
+                  on d.student_id = a.student_id and d.checkin_date = a.checkin_date
+                where a.student_id = :sid and a.status = 'submitted'
+                order by a.checkin_date desc, a.attempt desc
+                limit :n
+                """
+            ),
+            {"sid": user.id, "n": limit},
+        )
+    ).mappings()
+    return [
+        {**r, "q_score": float(r["q_score"]), "level": level_for(float(r["q_score"]))} for r in rows
+    ]
 
 
 async def questionnaire_view(session: AsyncSession, assessment_id: UUID) -> dict:

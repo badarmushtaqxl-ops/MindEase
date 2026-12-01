@@ -23,6 +23,16 @@ class CheckinApi {
   Future<Checkin> startToday() async =>
       Checkin.fromJson(_map(await _api.post('$_base/today')));
 
+  /// "Take it again": a NEW attempt with a new set of 10 (or the open one).
+  Future<Checkin> startAgain() async =>
+      Checkin.fromJson(_map(await _api.post('$_base/today/again')));
+
+  /// Every finished attempt, newest first.
+  Future<List<HistoryItem>> history() async => [
+    for (final h in await _api.get('$_base/history') as List)
+      HistoryItem.fromJson(_map(h)),
+  ];
+
   Future<void> saveAnswer({
     required String assessmentId,
     required String questionId,

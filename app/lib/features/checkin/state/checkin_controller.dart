@@ -196,6 +196,10 @@ final todayStatusProvider = FutureProvider.autoDispose<TodayStatus>(
   (ref) => ref.watch(checkinApiProvider).today(),
 );
 
+final checkinHistoryProvider = FutureProvider.autoDispose<List<HistoryItem>>(
+  (ref) => ref.watch(checkinApiProvider).history(),
+);
+
 final questionnaireResultProvider = FutureProvider.autoDispose
     .family<QuestionnaireResult, String>(
       (ref, assessmentId) =>

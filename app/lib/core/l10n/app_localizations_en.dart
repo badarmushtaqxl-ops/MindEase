@@ -41,7 +41,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get checkinDoneBody =>
-      'You have finished today\'s questions. Come back tomorrow for a new set.';
+      'You have finished today\'s questions. You can take it again with new questions; your latest attempt counts for today.';
 
   @override
   String get checkinSeeResult => 'See my result';
@@ -457,4 +457,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get communityStatusRemoved => 'Removed';
+
+  @override
+  String get checkinAgain => 'Take it again';
+
+  @override
+  String checkinAttemptsToday(int count) {
+    return 'Finished today: $count';
+  }
+
+  @override
+  String get checkinHistory => 'My past check-ins';
+
+  @override
+  String get checkinHistoryEmpty => 'No finished check-ins yet.';
+
+  @override
+  String checkinAttempt(int n) {
+    return 'Attempt $n';
+  }
+
+  @override
+  String get checkinCountsForDay => 'Counts for this day';
 }

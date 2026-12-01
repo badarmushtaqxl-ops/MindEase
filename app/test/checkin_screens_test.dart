@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mindease/core/api/api_client.dart';
 import 'package:mindease/core/l10n/app_localizations.dart';
 import 'package:mindease/core/providers.dart';
 import 'package:mindease/core/theme/app_theme.dart';
+import 'package:mindease/features/checkin/checkin_routes.dart';
 import 'package:mindease/features/checkin/data/checkin_api.dart';
 import 'package:mindease/features/checkin/data/checkin_models.dart';
 import 'package:mindease/features/checkin/state/question_display.dart';
+import 'package:mindease/features/checkin/ui/checkin_start_screen.dart';
+import 'package:mindease/features/checkin/ui/history_screen.dart';
 import 'package:mindease/features/checkin/ui/question_screen.dart';
 import 'package:mindease/features/checkin/ui/result_placeholder_screen.dart';
 import 'package:mindease/features/checkin/ui/review_screen.dart';
@@ -120,13 +124,28 @@ class FakeCheckinApi implements CheckinApi {
   Future<DevResultPreview> devResultPreview(String assessmentId) =>
       throw UnimplementedError('dev only');
 
-  @override
-  Future<TodayStatus> today() async => const TodayStatus(
+  TodayStatus todayStatus = const TodayStatus(
     status: CheckinStatus.notStarted,
     assessmentId: null,
     answered: 0,
     total: 10,
   );
+
+  @override
+  Future<TodayStatus> today() async => todayStatus;
+
+  int againCalls = 0;
+
+  @override
+  Future<Checkin> startAgain() async {
+    againCalls++;
+    return startToday();
+  }
+
+  List<HistoryItem> historyItems = const [];
+
+  @override
+  Future<List<HistoryItem>> history() async => historyItems;
 }
 
 Future<SharedPreferences> prefsWith(Map<String, Object> values) async {
@@ -466,6 +485,91 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  testWidgets('done for today: Take it again starts a new attempt', (
+    tester,
+  ) async {
+    final api = FakeCheckinApi()
+      ..todayStatus = const TodayStatus(
+        status: CheckinStatus.submitted,
+        assessmentId: 'a-2',
+        answered: 10,
+        total: 10,
+        submittedToday: 2,
+        dayResultId: 'a-2',
+      );
+    tester.view.physicalSize = const Size(1080, 2600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final p = await prefsWith({});
+    final router = GoRouter(
+      initialLocation: CheckinRoutes.start,
+      routes: [
+        GoRoute(
+          path: CheckinRoutes.start,
+          builder: (_, _) => const CheckinStartScreen(),
+        ),
+        GoRoute(
+          path: CheckinRoutes.questions,
+          builder: (_, _) => const Scaffold(body: Text('questions page')),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      ProviderScope(
+        retry: (_, _) => null,
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(p),
+          checkinApiProvider.overrideWithValue(api),
+        ],
+        child: MaterialApp.router(
+          theme: AppTheme.light(useGoogleFonts: false),
+          routerConfig: router,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Done for today'), findsOneWidget);
+    expect(find.text('Finished today: 2'), findsOneWidget);
+    expect(find.byKey(const ValueKey('checkin-history')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('checkin-again')));
+    await tester.pumpAndSettle();
+    expect(api.againCalls, 1);
+    expect(find.text('questions page'), findsOneWidget);
+  });
+
+  testWidgets('my past check-ins lists every attempt and marks the one that '
+      'counts', (tester) async {
+    final api = FakeCheckinApi()
+      ..historyItems = [
+        HistoryItem(
+          assessmentId: 'a-2',
+          submittedAt: DateTime(2026, 12, 1, 15, 30),
+          attempt: 2,
+          qScore: 72.5,
+          level: StressLevel.high,
+          countsForDay: true,
+        ),
+        HistoryItem(
+          assessmentId: 'a-1',
+          submittedAt: DateTime(2026, 12, 1, 9, 5),
+          attempt: 1,
+          qScore: 25,
+          level: StressLevel.low,
+          countsForDay: false,
+        ),
+      ];
+    await pumpScreen(tester, const HistoryScreen(), api);
+    expect(find.text('Attempt 2 · Q 72.5'), findsOneWidget);
+    expect(find.text('Attempt 1 · Q 25'), findsOneWidget);
+    expect(find.text('Counts for this day'), findsOneWidget);
+    expect(find.text('High'), findsOneWidget);
+    expect(find.text('Low'), findsOneWidget);
+    expect(find.textContaining('3:30'), findsOneWidget);
   });
 
   test('scores show without a needless .0', () {

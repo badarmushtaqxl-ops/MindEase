@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, datetime
 from typing import Literal
 from uuid import UUID
 
@@ -31,6 +31,7 @@ class CheckinToday(BaseModel):
     assessment_id: UUID
     checkin_date: date
     status: Literal["draft"]
+    attempt: int = Field(description="1 = first check-in today, 2 = taken again, …")
     language: Language
     questions: list[CheckinQuestion]
     answer_options: list[AnswerOptionOut]
@@ -100,9 +101,25 @@ class SubmitOut(QuestionnaireResult):
 class TodayStatus(BaseModel):
     checkin_date: date
     status: Literal["not_started", "draft", "submitted"]
-    assessment_id: UUID | None
+    assessment_id: UUID | None = Field(description="today's LATEST attempt")
+    attempt: int = Field(description="number of today's latest attempt (0 = none)")
+    submitted_today: int = Field(description="attempts finished today")
+    day_result_id: UUID | None = Field(
+        description="the attempt that counts for today (latest submitted)"
+    )
     answered: int
     total: int
+
+
+class HistoryItem(BaseModel):
+    assessment_id: UUID
+    checkin_date: date
+    attempt: int
+    submitted_at: datetime
+    q_score: float
+    raw: int
+    level: Level = Field(description="level from Q alone (placeholder until M3 combines)")
+    counts_for_day: bool = Field(description="the latest attempt of that day: used for results")
 
 
 class QuestionnaireView(QuestionnaireResult):

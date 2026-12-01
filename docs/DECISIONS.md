@@ -106,3 +106,26 @@ Short log: date — decision — why.
   13.0.1, compileSdk 35). 13.x pulls android 14.x, which needs compileSdk 37;
   our Android Gradle plugin 9.1 supports up to 36 and C: has no space for SDK 37.
   Upgrade only together with AGP.
+- 2026-12-01 — **Take the check-in again (M1).** After "Done for today" the
+  student may take it again: `POST /api/v1/checkins/today/again` creates a new
+  attempt (`assessments.attempt` 1, 2, …) with a NEW set of 10 from all 60 (same
+  picking rules; ≤3 repeats from the previous attempt). At most one unfinished
+  attempt per day. All attempts are saved. **The latest submitted attempt of a
+  day is the one used for the day's result and for trends** (view
+  `app.daily_checkins`, `questionnaire.service.latest_for_day()`) — Umayya: use
+  this in combine (M3) and baseline / trends (M4). The diary stays one per day.
+  `GET /api/v1/checkins/history` lists every finished attempt ("My past check-ins").
+- 2026-12-01 — **Question rotation (M1, §11.1 extension).** Pure random picking
+  showed all 60 questions within 30 check-ins only ~75% of the time (simulation,
+  2,000 students). Now every random choice is made first among the questions
+  the student has not seen in the current cycle (a cycle ends once all 60 were
+  seen). All §11.1 rules stay: 1 per area + 4 extra, ≤3 repeats, shuffled.
+  Result: all 60 within at most 7 check-ins (2,000-student simulation and the
+  e2e run). **Needs the supervisor's OK** as a change to the picking rule.
+- 2026-12-01 — M5: the saved explanation also stores `final_score_exact` (the
+  unrounded S). `final_score` stays rounded to 2 decimals for display; with the
+  exact S the saved φ values prove Σφ = S − reference exactly (rule 19).
+- 2026-12-01 — `scripts/e2e_check.py`: repeatable end-to-end check of M1, M2, M5
+  against the dev backend + local dev database (new test student each run).
+  `scripts/dev_db.ps1` now applies new migrations on start (tracked in
+  `public.dev_migrations`) instead of needing -Reset.

@@ -156,7 +156,7 @@ abstract class AppLocalizations {
   /// No description provided for @checkinDoneBody.
   ///
   /// In en, this message translates to:
-  /// **'You have finished today\'s questions. Come back tomorrow for a new set.'**
+  /// **'You have finished today\'s questions. You can take it again with new questions; your latest attempt counts for today.'**
   String get checkinDoneBody;
 
   /// No description provided for @checkinSeeResult.
@@ -926,6 +926,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Removed'**
   String get communityStatusRemoved;
+
+  /// No description provided for @checkinAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Take it again'**
+  String get checkinAgain;
+
+  /// No description provided for @checkinAttemptsToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished today: {count}'**
+  String checkinAttemptsToday(int count);
+
+  /// No description provided for @checkinHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'My past check-ins'**
+  String get checkinHistory;
+
+  /// No description provided for @checkinHistoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No finished check-ins yet.'**
+  String get checkinHistoryEmpty;
+
+  /// No description provided for @checkinAttempt.
+  ///
+  /// In en, this message translates to:
+  /// **'Attempt {n}'**
+  String checkinAttempt(int n);
+
+  /// No description provided for @checkinCountsForDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Counts for this day'**
+  String get checkinCountsForDay;
 }
 
 class _AppLocalizationsDelegate

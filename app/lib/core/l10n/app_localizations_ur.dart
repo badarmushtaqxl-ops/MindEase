@@ -41,7 +41,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get checkinDoneBody =>
-      'آپ نے آج کے سوالات مکمل کر لیے ہیں۔ نئے سوالات کے لیے کل دوبارہ آئیں۔';
+      'آپ نے آج کے سوالات مکمل کر لیے۔ آپ نئے سوالات کے ساتھ دوبارہ دے سکتے ہیں؛ آج کے لیے آخری کوشش گنی جائے گی۔';
 
   @override
   String get checkinSeeResult => 'میرا نتیجہ دیکھیں';
@@ -458,6 +458,28 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get communityStatusRemoved => 'ہٹا دی گئی';
+
+  @override
+  String get checkinAgain => 'دوبارہ دیں';
+
+  @override
+  String checkinAttemptsToday(int count) {
+    return 'آج مکمل: $count';
+  }
+
+  @override
+  String get checkinHistory => 'میرے پچھلے چیک اِن';
+
+  @override
+  String get checkinHistoryEmpty => 'ابھی کوئی مکمل چیک اِن نہیں۔';
+
+  @override
+  String checkinAttempt(int n) {
+    return 'کوشش $n';
+  }
+
+  @override
+  String get checkinCountsForDay => 'اس دن کے لیے گنا گیا';
 }
 
 /// The translations for Urdu, using the Latin script (`ur_Latn`).
@@ -496,7 +518,7 @@ class AppLocalizationsUrLatn extends AppLocalizationsUr {
 
   @override
   String get checkinDoneBody =>
-      'Aap ne aaj ke sawalaat mukammal kar liye hain. Naye sawalaat ke liye kal dobara aayein.';
+      'Aap ne aaj ke sawalaat mukammal kar liye. Aap naye sawalaat ke saath dobara de sakte hain; aaj ke liye aakhri koshish gini jaye gi.';
 
   @override
   String get checkinSeeResult => 'Mera natija dekhein';
@@ -917,4 +939,26 @@ class AppLocalizationsUrLatn extends AppLocalizationsUr {
 
   @override
   String get communityStatusRemoved => 'Hata di gayi';
+
+  @override
+  String get checkinAgain => 'Dobara dein';
+
+  @override
+  String checkinAttemptsToday(int count) {
+    return 'Aaj mukammal: $count';
+  }
+
+  @override
+  String get checkinHistory => 'Mere pichhle check-ins';
+
+  @override
+  String get checkinHistoryEmpty => 'Abhi koi mukammal check-in nahi.';
+
+  @override
+  String checkinAttempt(int n) {
+    return 'Koshish $n';
+  }
+
+  @override
+  String get checkinCountsForDay => 'Is din ke liye gina gaya';
 }

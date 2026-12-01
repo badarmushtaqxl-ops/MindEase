@@ -55,6 +55,11 @@ def test_missing_parts_still_add_up(d, h, present, s):
     e = explain(AYESHA_Q, d, h, rebalanced(present), 50)
     assert e["final_score"] == s
     assert abs(sum(p["phi_exact"] for p in e["pieces"]) - (e["final_score"] - 50)) < 0.006
+    # The SAVED result proves the SHAP sum exactly (rule 19): unrounded S is kept.
+    assert sum(p["phi_exact"] for p in e["pieces"]) == pytest.approx(
+        e["final_score_exact"] - e["reference"], abs=1e-9
+    )
+    assert round(e["final_score_exact"], 2) == e["final_score"]
     keys = {p["key"] for p in e["pieces"]}
     assert ("diary" in keys) == (d is not None)
     assert bool(keys & {"sleep", "screen", "steps"}) == (h is not None)

@@ -9,7 +9,7 @@
   "checkinContinue": "جاری رکھیں",
   "checkinProgressSoFar": "{total} میں سے {answered} کے جواب دیے",
   "checkinDoneTitle": "آج کے لیے مکمل",
-  "checkinDoneBody": "آپ نے آج کے سوالات مکمل کر لیے ہیں۔ نئے سوالات کے لیے کل دوبارہ آئیں۔",
+  "checkinDoneBody": "آپ نے آج کے سوالات مکمل کر لیے۔ آپ نئے سوالات کے ساتھ دوبارہ دے سکتے ہیں؛ آج کے لیے آخری کوشش گنی جائے گی۔",
   "checkinSeeResult": "میرا نتیجہ دیکھیں",
   "checkinProgress": "{current} / {total}",
   "checkinInstruction": "سوچیں کہ حال ہی میں آپ نے کیسا محسوس کیا ہے۔",
@@ -137,5 +137,11 @@
   "communityCounselor": "کاؤنسلر",
   "communityStatusHeld": "شائع نہیں ہوئی",
   "communityStatusReview": "جائزے میں",
-  "communityStatusRemoved": "ہٹا دی گئی"
+  "communityStatusRemoved": "ہٹا دی گئی",
+  "checkinAgain": "دوبارہ دیں",
+  "checkinAttemptsToday": "آج مکمل: {count}",
+  "checkinHistory": "میرے پچھلے چیک اِن",
+  "checkinHistoryEmpty": "ابھی کوئی مکمل چیک اِن نہیں۔",
+  "checkinAttempt": "کوشش {n}",
+  "checkinCountsForDay": "اس دن کے لیے گنا گیا"
 }

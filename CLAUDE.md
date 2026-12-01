@@ -190,8 +190,18 @@ Break none of these. If a task seems to need breaking one, stop and ask.
    required for a result.
 21a. Every check-in, for every student, picks 10 questions **from all 60**: one
    from each of the 6 areas plus 4 more, at most 3 repeats from that student's
-   previous check-in, in shuffled order. Score: item = answer − 1 (0–4), raw =
+   previous check-in, in shuffled order; questions not yet seen in the
+   student's current cycle are preferred (rotation, DECISIONS 2026-12-01). Score: item = answer − 1 (0–4), raw =
    sum (0–40), Q = raw / 40 × 100 — the PSS-10 method. No item is reversed.
+
+21b. **Taking the check-in again.** A student may take the check-in again on the
+   same day ("Take it again"). Every attempt is its own assessment with a NEW set
+   of 10 (rule 21a; "previous check-in" = the previous attempt, even the same
+   day). All attempts are saved and never changed. **The LATEST submitted attempt
+   of a day is THE check-in of that day**: the day's result, M3 combine, M4
+   baseline and trends use only it (view `app.daily_checkins`, or
+   `questionnaire.service.latest_for_day()`), never "any assessment of that
+   day". The diary stays one per day and belongs to every attempt of that day.
 
 **Honesty**
 22. "Done" means: tests pass **and** it was run end-to-end on a real phone or
@@ -253,7 +263,7 @@ cloudflared tunnel --url http://localhost:8000  # public URL for Polar webhooks 
 
 ## 8. Current status
 
-**Phase:** 0 — Setup. **For the next 2 days follow `docs/TWO-DAY-PLAN.md`**
+**Phase:** 0 — Setup. **Focus now: M1, M2, M5 until perfect (chatbot later).** `scripts/e2e_check.py` checks them end to end against the dev backend. **For the next 2 days follow `docs/TWO-DAY-PLAN.md`**
 (one working check-in flow for the demo). Rehan's step-by-step prompts are in
 `docs/REHAN-PROMPTS.md`. After the demo, continue with master plan §23.3–23.4.
 

@@ -2,7 +2,8 @@
 # A Postgres 17 container that keeps its data, with our migrations, the
 # 60 questions and one dev student. Needs Docker Desktop. From the repo root:
 #   powershell -ExecutionPolicy Bypass -File scripts\dev_db.ps1          # start (create on first run)
-#   powershell -ExecutionPolicy Bypass -File scripts\dev_db.ps1 -Reset   # wipe and rebuild (after new migrations)
+#   powershell -ExecutionPolicy Bypass -File scripts\dev_db.ps1 -Reset   # wipe and rebuild
+# New migrations are applied on every start (tracked in public.dev_migrations).
 # Then: backend\.venv\Scripts\python scripts\dev_token.py   (token for the app)
 # Local only — never the real Supabase project.
 
@@ -45,11 +46,31 @@ function Invoke-Sql($file) {
     if ($LASTEXITCODE -ne 0) { throw "FAILED: $file" }
 }
 
+function Invoke-Psql($sql) {
+    $out = docker exec $name psql -U postgres -tA -v ON_ERROR_STOP=1 -c $sql
+    if ($LASTEXITCODE -ne 0) { throw "FAILED: $sql" }
+    return $out
+}
+
 if ($fresh) {
     Invoke-Sql "/sql/tests/supabase_shim.sql"
-    Get-ChildItem "$root\supabase\migrations\*.sql" | Sort-Object Name | ForEach-Object {
+}
+# Migrations are tracked in public.dev_migrations, so new ones are applied on
+# the next start WITHOUT wiping the data.
+Invoke-Psql "create table if not exists public.dev_migrations (name text primary key, applied_at timestamptz not null default now())" | Out-Null
+$tracked = Invoke-Psql "select count(*) from public.dev_migrations"
+$hasApp = Invoke-Psql "select to_regclass('app.users') is not null"
+if (-not $fresh -and $tracked -eq "0" -and $hasApp -eq "t") {
+    throw "This dev database was made before migrations were tracked: insert the names of the migrations it already has into public.dev_migrations, or run once with -Reset (wipes it)."
+}
+$applied = @(Invoke-Psql "select name from public.dev_migrations")
+Get-ChildItem "$root\supabase\migrations\*.sql" | Sort-Object Name | ForEach-Object {
+    if ($applied -notcontains $_.Name) {
         Invoke-Sql "/sql/migrations/$($_.Name)"
+        Invoke-Psql "insert into public.dev_migrations (name) values ('$($_.Name)')" | Out-Null
     }
+}
+if ($fresh) {
     docker exec $name psql -U postgres -q -c "alter role mindease_api with password 'dev'"
     docker exec $name psql -U postgres -q -c "insert into auth.users (id) values ('$devStudent'); insert into app.users (id, role, full_name) values ('$devStudent', 'student', 'Dev Student');"
 }
