@@ -356,6 +356,108 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get chatCounselorSoon => 'کاؤنسلر کی بکنگ جلد آ رہی ہے۔';
+
+  @override
+  String get communityTitle => 'کمیونٹی';
+
+  @override
+  String get communityNewPost => 'نئی پوسٹ';
+
+  @override
+  String get communityMyPosts => 'میری پوسٹس';
+
+  @override
+  String get communityEmpty => 'ابھی کوئی پوسٹ نہیں۔ سب سے پہلے آپ لکھیں۔';
+
+  @override
+  String get communityMyEmpty => 'آپ نے ابھی کوئی پوسٹ نہیں کی۔';
+
+  @override
+  String communityPostAs(String alias) {
+    return 'آپ $alias کے نام سے لکھیں گے۔ آپ کا اصل نام کبھی نہیں دکھایا جاتا۔';
+  }
+
+  @override
+  String get communityRules =>
+      'مہربانی سے بات کریں۔ نام، فون نمبر یا ذاتی معلومات نہ لکھیں۔ نامناسب پوسٹ رپورٹ کی جا سکتی ہے۔';
+
+  @override
+  String get communityHint => 'جو دل میں ہے وہ لکھیں…';
+
+  @override
+  String get communityPublish => 'پوسٹ کریں';
+
+  @override
+  String get communitySave => 'محفوظ کریں';
+
+  @override
+  String get communityEdit => 'تبدیل کریں';
+
+  @override
+  String get communityDelete => 'حذف کریں';
+
+  @override
+  String get communityDeleteConfirm => 'یہ پوسٹ حذف کریں؟';
+
+  @override
+  String get communityCancel => 'منسوخ';
+
+  @override
+  String get communityNotPublished => 'آپ کی پوسٹ شائع نہیں ہوئی۔';
+
+  @override
+  String get communityEditNotSaved => 'آپ کی تبدیلی محفوظ نہیں ہوئی۔';
+
+  @override
+  String get communityPosted => 'پوسٹ ہو گئی۔';
+
+  @override
+  String get communityReport => 'رپورٹ کریں';
+
+  @override
+  String get communityReportTitle => 'آپ اسے کیوں رپورٹ کر رہے ہیں؟';
+
+  @override
+  String get communityReportSent => 'شکریہ۔ جائزے تک یہ چھپا دیا گیا ہے۔';
+
+  @override
+  String get communityReasonUnkind => 'بدتمیزی یا تنگ کرنا';
+
+  @override
+  String get communityReasonHarmful => 'نقصان دہ یا خطرناک';
+
+  @override
+  String get communityReasonSpam => 'اسپام یا اشتہار';
+
+  @override
+  String get communityReasonPrivate => 'ذاتی معلومات';
+
+  @override
+  String get communityReasonOther => 'کچھ اور';
+
+  @override
+  String get communityReplies => 'جوابات';
+
+  @override
+  String get communityReplyHint => 'مہربان جواب لکھیں…';
+
+  @override
+  String get communityReplySend => 'جواب دیں';
+
+  @override
+  String get communitySupport => 'حمایت';
+
+  @override
+  String get communityCounselor => 'کاؤنسلر';
+
+  @override
+  String get communityStatusHeld => 'شائع نہیں ہوئی';
+
+  @override
+  String get communityStatusReview => 'جائزے میں';
+
+  @override
+  String get communityStatusRemoved => 'ہٹا دی گئی';
 }
 
 /// The translations for Urdu, using the Latin script (`ur_Latn`).
@@ -712,4 +814,107 @@ class AppLocalizationsUrLatn extends AppLocalizationsUr {
 
   @override
   String get chatCounselorSoon => 'Counselor ki booking jald aa rahi hai.';
+
+  @override
+  String get communityTitle => 'Community';
+
+  @override
+  String get communityNewPost => 'Nayi post';
+
+  @override
+  String get communityMyPosts => 'Meri posts';
+
+  @override
+  String get communityEmpty => 'Abhi koi post nahi. Sab se pehle aap likhein.';
+
+  @override
+  String get communityMyEmpty => 'Aap ne abhi koi post nahi ki.';
+
+  @override
+  String communityPostAs(String alias) {
+    return 'Aap $alias ke naam se likhein ge. Aap ka asal naam kabhi nahi dikhaya jata.';
+  }
+
+  @override
+  String get communityRules =>
+      'Meherbani se baat karein. Naam, phone number ya zaati maloomat na likhein. Na-munasib post report ki ja sakti hai.';
+
+  @override
+  String get communityHint => 'Jo dil mein hai woh likhein…';
+
+  @override
+  String get communityPublish => 'Post karein';
+
+  @override
+  String get communitySave => 'Mehfooz karein';
+
+  @override
+  String get communityEdit => 'Tabdeel karein';
+
+  @override
+  String get communityDelete => 'Delete karein';
+
+  @override
+  String get communityDeleteConfirm => 'Yeh post delete karein?';
+
+  @override
+  String get communityCancel => 'Cancel';
+
+  @override
+  String get communityNotPublished => 'Aap ki post publish nahi hui.';
+
+  @override
+  String get communityEditNotSaved => 'Aap ki tabdeeli mehfooz nahi hui.';
+
+  @override
+  String get communityPosted => 'Post ho gayi.';
+
+  @override
+  String get communityReport => 'Report karein';
+
+  @override
+  String get communityReportTitle => 'Aap ise kyun report kar rahe hain?';
+
+  @override
+  String get communityReportSent =>
+      'Shukriya. Jaaize tak yeh chhupa diya gaya hai.';
+
+  @override
+  String get communityReasonUnkind => 'Badtameezi ya tang karna';
+
+  @override
+  String get communityReasonHarmful => 'Nuqsan deh ya khatarnak';
+
+  @override
+  String get communityReasonSpam => 'Spam ya ishtehar';
+
+  @override
+  String get communityReasonPrivate => 'Zaati maloomat';
+
+  @override
+  String get communityReasonOther => 'Kuch aur';
+
+  @override
+  String get communityReplies => 'Jawabat';
+
+  @override
+  String get communityReplyHint => 'Meherban jawab likhein…';
+
+  @override
+  String get communityReplySend => 'Jawab dein';
+
+  @override
+  String get communitySupport => 'Himayat';
+
+  @override
+  String get communityCounselor => 'Counselor';
+
+  @override
+  String get communityStatusHeld => 'Publish nahi hui';
+
+  @override
+  String get communityStatusReview => 'Jaaize mein';
+
+  @override
+  String get communityStatusRemoved => 'Hata di gayi';
 }

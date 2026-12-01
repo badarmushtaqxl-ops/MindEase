@@ -728,6 +728,204 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Booking a counselor is coming soon.'**
   String get chatCounselorSoon;
+
+  /// No description provided for @communityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Community'**
+  String get communityTitle;
+
+  /// No description provided for @communityNewPost.
+  ///
+  /// In en, this message translates to:
+  /// **'New post'**
+  String get communityNewPost;
+
+  /// No description provided for @communityMyPosts.
+  ///
+  /// In en, this message translates to:
+  /// **'My posts'**
+  String get communityMyPosts;
+
+  /// No description provided for @communityEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No posts yet. Be the first to share.'**
+  String get communityEmpty;
+
+  /// No description provided for @communityMyEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'You have not posted yet.'**
+  String get communityMyEmpty;
+
+  /// No description provided for @communityPostAs.
+  ///
+  /// In en, this message translates to:
+  /// **'You post as {alias}. Your real name is never shown.'**
+  String communityPostAs(String alias);
+
+  /// No description provided for @communityRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Be kind. Do not share names, phone numbers or private details. Unkind posts can be reported.'**
+  String get communityRules;
+
+  /// No description provided for @communityHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Share what is on your mind…'**
+  String get communityHint;
+
+  /// No description provided for @communityPublish.
+  ///
+  /// In en, this message translates to:
+  /// **'Post'**
+  String get communityPublish;
+
+  /// No description provided for @communitySave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get communitySave;
+
+  /// No description provided for @communityEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get communityEdit;
+
+  /// No description provided for @communityDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get communityDelete;
+
+  /// No description provided for @communityDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this post?'**
+  String get communityDeleteConfirm;
+
+  /// No description provided for @communityCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get communityCancel;
+
+  /// No description provided for @communityNotPublished.
+  ///
+  /// In en, this message translates to:
+  /// **'Your post was not published.'**
+  String get communityNotPublished;
+
+  /// No description provided for @communityEditNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your change was not saved.'**
+  String get communityEditNotSaved;
+
+  /// No description provided for @communityPosted.
+  ///
+  /// In en, this message translates to:
+  /// **'Posted.'**
+  String get communityPosted;
+
+  /// No description provided for @communityReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Report'**
+  String get communityReport;
+
+  /// No description provided for @communityReportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Why are you reporting this?'**
+  String get communityReportTitle;
+
+  /// No description provided for @communityReportSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you. It is hidden while it is reviewed.'**
+  String get communityReportSent;
+
+  /// No description provided for @communityReasonUnkind.
+  ///
+  /// In en, this message translates to:
+  /// **'Unkind or bullying'**
+  String get communityReasonUnkind;
+
+  /// No description provided for @communityReasonHarmful.
+  ///
+  /// In en, this message translates to:
+  /// **'Harmful or unsafe'**
+  String get communityReasonHarmful;
+
+  /// No description provided for @communityReasonSpam.
+  ///
+  /// In en, this message translates to:
+  /// **'Spam or advertising'**
+  String get communityReasonSpam;
+
+  /// No description provided for @communityReasonPrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Shares private details'**
+  String get communityReasonPrivate;
+
+  /// No description provided for @communityReasonOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Something else'**
+  String get communityReasonOther;
+
+  /// No description provided for @communityReplies.
+  ///
+  /// In en, this message translates to:
+  /// **'Replies'**
+  String get communityReplies;
+
+  /// No description provided for @communityReplyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a kind reply…'**
+  String get communityReplyHint;
+
+  /// No description provided for @communityReplySend.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply'**
+  String get communityReplySend;
+
+  /// No description provided for @communitySupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Support'**
+  String get communitySupport;
+
+  /// No description provided for @communityCounselor.
+  ///
+  /// In en, this message translates to:
+  /// **'Counselor'**
+  String get communityCounselor;
+
+  /// No description provided for @communityStatusHeld.
+  ///
+  /// In en, this message translates to:
+  /// **'Not published'**
+  String get communityStatusHeld;
+
+  /// No description provided for @communityStatusReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Under review'**
+  String get communityStatusReview;
+
+  /// No description provided for @communityStatusRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed'**
+  String get communityStatusRemoved;
 }
 
 class _AppLocalizationsDelegate

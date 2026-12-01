@@ -354,4 +354,107 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatCounselorSoon => 'Booking a counselor is coming soon.';
+
+  @override
+  String get communityTitle => 'Community';
+
+  @override
+  String get communityNewPost => 'New post';
+
+  @override
+  String get communityMyPosts => 'My posts';
+
+  @override
+  String get communityEmpty => 'No posts yet. Be the first to share.';
+
+  @override
+  String get communityMyEmpty => 'You have not posted yet.';
+
+  @override
+  String communityPostAs(String alias) {
+    return 'You post as $alias. Your real name is never shown.';
+  }
+
+  @override
+  String get communityRules =>
+      'Be kind. Do not share names, phone numbers or private details. Unkind posts can be reported.';
+
+  @override
+  String get communityHint => 'Share what is on your mind…';
+
+  @override
+  String get communityPublish => 'Post';
+
+  @override
+  String get communitySave => 'Save';
+
+  @override
+  String get communityEdit => 'Edit';
+
+  @override
+  String get communityDelete => 'Delete';
+
+  @override
+  String get communityDeleteConfirm => 'Delete this post?';
+
+  @override
+  String get communityCancel => 'Cancel';
+
+  @override
+  String get communityNotPublished => 'Your post was not published.';
+
+  @override
+  String get communityEditNotSaved => 'Your change was not saved.';
+
+  @override
+  String get communityPosted => 'Posted.';
+
+  @override
+  String get communityReport => 'Report';
+
+  @override
+  String get communityReportTitle => 'Why are you reporting this?';
+
+  @override
+  String get communityReportSent =>
+      'Thank you. It is hidden while it is reviewed.';
+
+  @override
+  String get communityReasonUnkind => 'Unkind or bullying';
+
+  @override
+  String get communityReasonHarmful => 'Harmful or unsafe';
+
+  @override
+  String get communityReasonSpam => 'Spam or advertising';
+
+  @override
+  String get communityReasonPrivate => 'Shares private details';
+
+  @override
+  String get communityReasonOther => 'Something else';
+
+  @override
+  String get communityReplies => 'Replies';
+
+  @override
+  String get communityReplyHint => 'Write a kind reply…';
+
+  @override
+  String get communityReplySend => 'Reply';
+
+  @override
+  String get communitySupport => 'Support';
+
+  @override
+  String get communityCounselor => 'Counselor';
+
+  @override
+  String get communityStatusHeld => 'Not published';
+
+  @override
+  String get communityStatusReview => 'Under review';
+
+  @override
+  String get communityStatusRemoved => 'Removed';
 }

@@ -9,6 +9,7 @@ import '../core/l10n/app_localizations.dart';
 import '../core/routing/app_paths.dart';
 import '../features/chat/chat_routes.dart';
 import '../features/checkin/checkin_routes.dart';
+import '../features/community/community_routes.dart';
 import '../features/diary/diary_routes.dart';
 import 'home_screen.dart';
 import 'login_screen.dart';
@@ -33,6 +34,7 @@ GoRouter buildHostRouter(AuthService? auth) {
       ...checkinRoutes(homePath: '/home'),
       ...diaryRoutes(homePath: '/home'),
       ...chatRoutes(),
+      ...communityRoutes(),
       // Placeholder until Umayya's M9 counselor list is merged.
       GoRoute(
         path: AppPaths.counselors,

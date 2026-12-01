@@ -86,3 +86,19 @@ Short log: date — decision — why.
   (email, phone, registration number, the student's own name) before it leaves.
   "Talk to a counselor" shows always; the tip appears when the AI suggests it,
   the AI safety flag is set, or the latest level is High.
+- 2026-12-01 — M11 community: every post and reply shows a stable anonymous
+  alias ("Calm Owl 42"), copied into the row when written; there is no "show my
+  name" option and the real name is never read. `author_id` stays in the table
+  for ownership and safety and is never in a response (also not for the admin).
+- 2026-12-01 — M11 safety: the keywords run before publishing; a match saves
+  the post or reply as `held` (only the writer sees it, as "Not published") and
+  shows the help message. An edit that matches is not saved. Held items are not
+  in the admin queue (a safety matter, not moderation).
+- 2026-12-01 — M11 moderation: one report hides a post or reply at once
+  (`under_review`); max 5 reports per user per day; own items cannot be
+  reported. Admin API for Umayya's M10 screen: `GET /api/v1/admin/community/reports`,
+  `POST /api/v1/admin/community/{posts|replies}/{id}/hide|restore` (hide →
+  `removed`). Status changes go only through `app.report_content()` /
+  `app.moderate()` (security definer, role checked inside); students can update
+  only the `text` column of their own published posts. Counselors use the
+  community only once verified (stub says no until M9).

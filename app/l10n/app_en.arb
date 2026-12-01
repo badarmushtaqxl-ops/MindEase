@@ -145,5 +145,45 @@
   "chatTyping": "The assistant is typing…",
   "chatBusy": "The assistant is busy, please try again in a minute.",
   "chatLimit": "You have reached today's chat limit. Please come back tomorrow, or talk to a counselor.",
-  "chatCounselorSoon": "Booking a counselor is coming soon."
+  "chatCounselorSoon": "Booking a counselor is coming soon.",
+  "communityTitle": "Community",
+  "communityNewPost": "New post",
+  "communityMyPosts": "My posts",
+  "communityEmpty": "No posts yet. Be the first to share.",
+  "communityMyEmpty": "You have not posted yet.",
+  "communityPostAs": "You post as {alias}. Your real name is never shown.",
+  "communityRules": "Be kind. Do not share names, phone numbers or private details. Unkind posts can be reported.",
+  "communityHint": "Share what is on your mind…",
+  "communityPublish": "Post",
+  "communitySave": "Save",
+  "communityEdit": "Edit",
+  "communityDelete": "Delete",
+  "communityDeleteConfirm": "Delete this post?",
+  "communityCancel": "Cancel",
+  "communityNotPublished": "Your post was not published.",
+  "communityEditNotSaved": "Your change was not saved.",
+  "communityPosted": "Posted.",
+  "communityReport": "Report",
+  "communityReportTitle": "Why are you reporting this?",
+  "communityReportSent": "Thank you. It is hidden while it is reviewed.",
+  "communityReasonUnkind": "Unkind or bullying",
+  "communityReasonHarmful": "Harmful or unsafe",
+  "communityReasonSpam": "Spam or advertising",
+  "communityReasonPrivate": "Shares private details",
+  "communityReasonOther": "Something else",
+  "communityReplies": "Replies",
+  "communityReplyHint": "Write a kind reply…",
+  "communityReplySend": "Reply",
+  "communitySupport": "Support",
+  "communityCounselor": "Counselor",
+  "communityStatusHeld": "Not published",
+  "communityStatusReview": "Under review",
+  "communityStatusRemoved": "Removed",
+  "@communityPostAs": {
+    "placeholders": {
+      "alias": {
+        "type": "String"
+      }
+    }
+  }
 }
