@@ -27,6 +27,10 @@ class AppConfig {
       bool.fromEnvironment('DEV_FAKE_LOGIN') && !kReleaseMode;
   static const devStudentToken = String.fromEnvironment('DEV_STUDENT_TOKEN');
 
+  /// M11 community: hidden for now (DECISIONS 2026-12-06). Off unless built
+  /// with FEATURE_COMMUNITY=true; the backend routes are off too.
+  static const featureCommunity = bool.fromEnvironment('FEATURE_COMMUNITY');
+
   static bool get isConfigured => devFakeLogin
       ? devStudentToken.isNotEmpty
       : supabaseUrl.isNotEmpty && supabasePublishableKey.isNotEmpty;

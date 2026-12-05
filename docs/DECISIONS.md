@@ -141,3 +141,20 @@ Short log: date — decision — why.
   future, loneliness, and "other" (shown as "General stress"); keywords in EN /
   Urdu / Roman Urdu first, then multilingual embedding similarity as a second
   step. Old entries keep their old codes (exams, friends) and still show.
+- 2026-12-06 — **Community (M11) hidden for now.** Feature flag
+  `FEATURE_COMMUNITY` (default false) in the backend (`.env`: no community or
+  admin-community routes) and in the app (`--dart-define FEATURE_COMMUNITY=true`
+  to show it: home button and routes). Code, tests and tables stay; its tests
+  turn the flag on. Why: focus on M1, M2, M5 and M7 for the demo.
+- 2026-12-06 — **Chatbot (M7) completed.** The reply follows the language and
+  script of the student's message (Urdu script / Roman Urdu / English, plain
+  keyword rules in `backend/app/ai/language.py`; the app language is only the
+  fallback). The system prompt now covers student life in general (studies,
+  exams, time management, healthy habits, relationships, career, general
+  questions) with the same limits (no diagnosis, no medicine, politely decline
+  harmful or clearly unrelated requests). Memory: the last 12 messages of the
+  chat (`CHAT_HISTORY_MESSAGES`). Voice message: `POST /api/v1/chat/voice`
+  (Whisper, same checks as the diary; nothing goes to the AI until the student
+  sends the edited text, which gets the safety check first). Read-aloud uses
+  the PHONE's text-to-speech (`flutter_tts`), so reply text does not leave the
+  phone for it; an Urdu voice exists only if the phone has one installed.

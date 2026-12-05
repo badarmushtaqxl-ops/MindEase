@@ -334,7 +334,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatNew => 'New chat';
 
   @override
-  String get chatHint => 'Write how you feel…';
+  String get chatHint => 'Ask anything or write how you feel…';
 
   @override
   String get chatSend => 'Send';
@@ -344,7 +344,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatEmpty =>
-      'Hi! I\'m the MindEase assistant. Tell me about your day, or what is on your mind.';
+      'Hi! I\'m the MindEase assistant. Ask me about studies, exams, planning your time, health habits, relationships or your career — or just tell me how your day went.';
 
   @override
   String get chatUseResult => 'Use my latest result';
@@ -497,4 +497,61 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get checkinCountsForDay => 'Counts for this day';
+
+  @override
+  String get chatMyChats => 'My chats';
+
+  @override
+  String get chatNoChats => 'No chats yet. Start a new one.';
+
+  @override
+  String get chatUntitled => 'New chat';
+
+  @override
+  String get chatDelete => 'Delete chat';
+
+  @override
+  String get chatDeleteConfirm =>
+      'Delete this chat? Its messages are removed for good.';
+
+  @override
+  String get chatDeleteYes => 'Delete';
+
+  @override
+  String get chatCancel => 'Cancel';
+
+  @override
+  String get chatRecord => 'Speak your message';
+
+  @override
+  String get chatStopRecording => 'Stop and convert';
+
+  @override
+  String chatRecording(String time) {
+    return 'Recording… $time / 2:00';
+  }
+
+  @override
+  String get chatConverting => 'Converting…';
+
+  @override
+  String get chatVoiceCheck => 'Check the text and fix any words, then send.';
+
+  @override
+  String get chatMicDenied =>
+      'MindEase needs the microphone for voice messages. You can still type.';
+
+  @override
+  String get chatVoiceDown =>
+      'Voice is not available right now. Please type your message instead.';
+
+  @override
+  String get chatListen => 'Read aloud';
+
+  @override
+  String get chatStopListening => 'Stop reading';
+
+  @override
+  String get chatNoVoice =>
+      'This phone has no voice for this language. Install one in the phone\'s text-to-speech settings.';
 }

@@ -314,7 +314,8 @@ def check_written(
             q1: confirm,
             q2: change,
         },
-        f"suggested {s1['suggested_option']}→confirmed, {s2['suggested_option']}→changed to {change}",
+        f"suggested {s1['suggested_option']}→confirmed, "
+        f"{s2['suggested_option']}→changed to {change}",
     )
 
 

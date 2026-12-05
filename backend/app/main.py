@@ -74,8 +74,9 @@ def create_app() -> FastAPI:
     app.include_router(diary_router)
     app.include_router(explain_router)
     app.include_router(chat_router)
-    app.include_router(community_router)
-    app.include_router(community_admin_router)
+    if settings.feature_community:  # hidden for now; code and tables stay
+        app.include_router(community_router)
+        app.include_router(community_admin_router)
     if dev_tools_enabled(settings):
         app.include_router(dev_router)
     return app

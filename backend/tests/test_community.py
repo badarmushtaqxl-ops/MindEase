@@ -10,6 +10,15 @@ from app.modules.community import schemas, service
 IDENTITY = {"author_id", "user_id", "reporter_id", "full_name", "name", "email", "decided_by"}
 
 
+@pytest.fixture(autouse=True)
+def _community_on(monkeypatch):
+    """M11 is hidden by default (FEATURE_COMMUNITY=false); these tests turn it on."""
+    from app.core.config import get_settings
+
+    monkeypatch.setenv("FEATURE_COMMUNITY", "true")
+    get_settings.cache_clear()
+
+
 @pytest.mark.parametrize(
     "model",
     [schemas.Post, schemas.Reply, schemas.PostDetail, schemas.ReportedItem, schemas.Me],
@@ -33,3 +42,16 @@ def test_routes_by_role(client, as_user):
         headers=as_user("student"),
     )
     assert r.status_code == 422
+
+
+def test_community_is_hidden_when_the_flag_is_off(monkeypatch, as_user):
+    from fastapi.testclient import TestClient
+
+    from app.core.config import get_settings
+    from app.main import create_app
+
+    monkeypatch.setenv("FEATURE_COMMUNITY", "false")
+    get_settings.cache_clear()
+    c = TestClient(create_app())
+    assert c.get("/api/v1/community/posts", headers=as_user("student")).status_code == 404
+    assert c.get("/api/v1/admin/community/reports", headers=as_user("admin")).status_code == 404

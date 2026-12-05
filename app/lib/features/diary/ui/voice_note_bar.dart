@@ -8,7 +8,7 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../data/diary_api.dart';
 import '../data/diary_models.dart';
-import '../data/voice_recorder.dart';
+import '../../../core/voice/voice_recorder.dart';
 
 /// Microphone for the diary (M2, MASTER-PLAN §9.2): tap to record (timer,
 /// stops by itself at 2:00), tap Stop → "Converting…" → the text goes into the

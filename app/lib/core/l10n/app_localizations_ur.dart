@@ -335,7 +335,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get chatNew => 'نئی بات چیت';
 
   @override
-  String get chatHint => 'لکھیں آپ کیسا محسوس کر رہے ہیں…';
+  String get chatHint => 'کچھ بھی پوچھیں یا لکھیں آپ کیسا محسوس کر رہے ہیں…';
 
   @override
   String get chatSend => 'بھیجیں';
@@ -345,7 +345,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get chatEmpty =>
-      'السلام علیکم! میں مائنڈ ایز کا مددگار ہوں۔ مجھے اپنے دن کے بارے میں یا جو دل میں ہے وہ بتائیں۔';
+      'السلام علیکم! میں مائنڈ ایز کا مددگار ہوں۔ پڑھائی، امتحان، وقت کی منصوبہ بندی، صحت مند عادات، رشتوں یا کیریئر کے بارے میں پوچھیں — یا بس بتائیں آپ کا دن کیسا گزرا۔';
 
   @override
   String get chatUseResult => 'میرا تازہ نتیجہ استعمال کریں';
@@ -498,6 +498,64 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get checkinCountsForDay => 'اس دن کے لیے گنا گیا';
+
+  @override
+  String get chatMyChats => 'میری بات چیت';
+
+  @override
+  String get chatNoChats => 'ابھی کوئی بات چیت نہیں۔ نئی شروع کریں۔';
+
+  @override
+  String get chatUntitled => 'نئی بات چیت';
+
+  @override
+  String get chatDelete => 'بات چیت حذف کریں';
+
+  @override
+  String get chatDeleteConfirm =>
+      'یہ بات چیت حذف کریں؟ اس کے پیغامات ہمیشہ کے لیے مٹ جائیں گے۔';
+
+  @override
+  String get chatDeleteYes => 'حذف کریں';
+
+  @override
+  String get chatCancel => 'منسوخ';
+
+  @override
+  String get chatRecord => 'بول کر پیغام لکھیں';
+
+  @override
+  String get chatStopRecording => 'روکیں اور متن بنائیں';
+
+  @override
+  String chatRecording(String time) {
+    return 'ریکارڈنگ… $time / 2:00';
+  }
+
+  @override
+  String get chatConverting => 'متن میں بدل رہے ہیں…';
+
+  @override
+  String get chatVoiceCheck =>
+      'بھیجنے سے پہلے متن دیکھیں اور غلط الفاظ درست کر لیں۔';
+
+  @override
+  String get chatMicDenied =>
+      'آواز کے پیغام کے لیے مائنڈ ایز کو مائیکروفون کی اجازت چاہیے۔ آپ پھر بھی لکھ سکتے ہیں۔';
+
+  @override
+  String get chatVoiceDown =>
+      'آواز ابھی دستیاب نہیں۔ براہ کرم اپنا پیغام لکھ دیں۔';
+
+  @override
+  String get chatListen => 'پڑھ کر سنائیں';
+
+  @override
+  String get chatStopListening => 'سنانا روکیں';
+
+  @override
+  String get chatNoVoice =>
+      'اس فون میں اس زبان کی آواز نہیں ہے۔ فون کی ٹیکسٹ ٹو اسپیچ سیٹنگز میں انسٹال کریں۔';
 }
 
 /// The translations for Urdu, using the Latin script (`ur_Latn`).
@@ -833,7 +891,8 @@ class AppLocalizationsUrLatn extends AppLocalizationsUr {
   String get chatNew => 'Nayi chat';
 
   @override
-  String get chatHint => 'Likhein aap kaisa mehsoos kar rahe hain…';
+  String get chatHint =>
+      'Kuch bhi poochein ya likhein aap kaisa mehsoos kar rahe hain…';
 
   @override
   String get chatSend => 'Bhejein';
@@ -843,7 +902,7 @@ class AppLocalizationsUrLatn extends AppLocalizationsUr {
 
   @override
   String get chatEmpty =>
-      'Assalam o Alaikum! Main MindEase ka madadgar hoon. Mujhe apne din ke baare mein ya jo dil mein hai woh batayein.';
+      'Assalam o Alaikum! Main MindEase ka madadgar hoon. Parhai, imtihan, waqt ki planning, sehatmand aadaat, rishton ya career ke baare mein poochein — ya bas batayein aap ka din kaisa guzra.';
 
   @override
   String get chatUseResult => 'Mera taaza nateeja istemal karein';
@@ -997,4 +1056,62 @@ class AppLocalizationsUrLatn extends AppLocalizationsUr {
 
   @override
   String get checkinCountsForDay => 'Is din ke liye gina gaya';
+
+  @override
+  String get chatMyChats => 'Meri chats';
+
+  @override
+  String get chatNoChats => 'Abhi koi chat nahi. Nayi shuru karein.';
+
+  @override
+  String get chatUntitled => 'Nayi chat';
+
+  @override
+  String get chatDelete => 'Chat delete karein';
+
+  @override
+  String get chatDeleteConfirm =>
+      'Yeh chat delete karein? Is ke messages hamesha ke liye mit jayenge.';
+
+  @override
+  String get chatDeleteYes => 'Delete';
+
+  @override
+  String get chatCancel => 'Cancel';
+
+  @override
+  String get chatRecord => 'Bol kar message likhein';
+
+  @override
+  String get chatStopRecording => 'Rokein aur text banayein';
+
+  @override
+  String chatRecording(String time) {
+    return 'Recording… $time / 2:00';
+  }
+
+  @override
+  String get chatConverting => 'Text mein badal rahe hain…';
+
+  @override
+  String get chatVoiceCheck =>
+      'Bhejne se pehle text dekhein aur ghalat alfaaz theek kar lein.';
+
+  @override
+  String get chatMicDenied =>
+      'Awaaz ke message ke liye MindEase ko microphone ki ijazat chahiye. Aap phir bhi likh sakte hain.';
+
+  @override
+  String get chatVoiceDown =>
+      'Awaaz abhi dastiyab nahi. Baraye meherbani apna message likh dein.';
+
+  @override
+  String get chatListen => 'Parh kar sunayein';
+
+  @override
+  String get chatStopListening => 'Sunana rokein';
+
+  @override
+  String get chatNoVoice =>
+      'Is phone mein is zaban ki awaaz nahi hai. Phone ki text-to-speech settings mein install karein.';
 }

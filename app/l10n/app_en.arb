@@ -140,10 +140,10 @@
   "diaryVoiceDown": "Voice is not available right now. Please type your diary instead.",
   "chatTitle": "Talk it through",
   "chatNew": "New chat",
-  "chatHint": "Write how you feel…",
+  "chatHint": "Ask anything or write how you feel…",
   "chatSend": "Send",
   "chatAiLabel": "AI-generated",
-  "chatEmpty": "Hi! I'm the MindEase assistant. Tell me about your day, or what is on your mind.",
+  "chatEmpty": "Hi! I'm the MindEase assistant. Ask me about studies, exams, planning your time, health habits, relationships or your career — or just tell me how your day went.",
   "chatUseResult": "Use my latest result",
   "chatUseResultHelp": "Only your stress level and top reasons are shared with the assistant, never your diary.",
   "chatTalkCounselor": "Talk to a counselor",
@@ -211,5 +211,29 @@
         "type": "int"
       }
     }
-  }
+  },
+  "chatMyChats": "My chats",
+  "chatNoChats": "No chats yet. Start a new one.",
+  "chatUntitled": "New chat",
+  "chatDelete": "Delete chat",
+  "chatDeleteConfirm": "Delete this chat? Its messages are removed for good.",
+  "chatDeleteYes": "Delete",
+  "chatCancel": "Cancel",
+  "chatRecord": "Speak your message",
+  "chatStopRecording": "Stop and convert",
+  "chatRecording": "Recording… {time} / 2:00",
+  "@chatRecording": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "chatConverting": "Converting…",
+  "chatVoiceCheck": "Check the text and fix any words, then send.",
+  "chatMicDenied": "MindEase needs the microphone for voice messages. You can still type.",
+  "chatVoiceDown": "Voice is not available right now. Please type your message instead.",
+  "chatListen": "Read aloud",
+  "chatStopListening": "Stop reading",
+  "chatNoVoice": "This phone has no voice for this language. Install one in the phone's text-to-speech settings."
 }

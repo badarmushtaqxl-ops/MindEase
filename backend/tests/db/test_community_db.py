@@ -14,6 +14,15 @@ C = "/api/v1/community"
 A = "/api/v1/admin/community"
 
 
+@pytest.fixture(autouse=True)
+def _community_on(monkeypatch):
+    """M11 is hidden by default (FEATURE_COMMUNITY=false); these tests turn it on."""
+    from app.core.config import get_settings
+
+    monkeypatch.setenv("FEATURE_COMMUNITY", "true")
+    get_settings.cache_clear()
+
+
 async def post(api, h, words="Exams are close and I feel stuck. Any tips?"):
     r = await api.post(f"{C}/posts", json={"text": words}, headers=h)
     assert r.status_code == 201, r.text

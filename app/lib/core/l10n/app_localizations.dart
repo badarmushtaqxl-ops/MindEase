@@ -696,7 +696,7 @@ abstract class AppLocalizations {
   /// No description provided for @chatHint.
   ///
   /// In en, this message translates to:
-  /// **'Write how you feel…'**
+  /// **'Ask anything or write how you feel…'**
   String get chatHint;
 
   /// No description provided for @chatSend.
@@ -714,7 +714,7 @@ abstract class AppLocalizations {
   /// No description provided for @chatEmpty.
   ///
   /// In en, this message translates to:
-  /// **'Hi! I\'m the MindEase assistant. Tell me about your day, or what is on your mind.'**
+  /// **'Hi! I\'m the MindEase assistant. Ask me about studies, exams, planning your time, health habits, relationships or your career — or just tell me how your day went.'**
   String get chatEmpty;
 
   /// No description provided for @chatUseResult.
@@ -998,6 +998,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Counts for this day'**
   String get checkinCountsForDay;
+
+  /// No description provided for @chatMyChats.
+  ///
+  /// In en, this message translates to:
+  /// **'My chats'**
+  String get chatMyChats;
+
+  /// No description provided for @chatNoChats.
+  ///
+  /// In en, this message translates to:
+  /// **'No chats yet. Start a new one.'**
+  String get chatNoChats;
+
+  /// No description provided for @chatUntitled.
+  ///
+  /// In en, this message translates to:
+  /// **'New chat'**
+  String get chatUntitled;
+
+  /// No description provided for @chatDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete chat'**
+  String get chatDelete;
+
+  /// No description provided for @chatDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this chat? Its messages are removed for good.'**
+  String get chatDeleteConfirm;
+
+  /// No description provided for @chatDeleteYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get chatDeleteYes;
+
+  /// No description provided for @chatCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get chatCancel;
+
+  /// No description provided for @chatRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Speak your message'**
+  String get chatRecord;
+
+  /// No description provided for @chatStopRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop and convert'**
+  String get chatStopRecording;
+
+  /// No description provided for @chatRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording… {time} / 2:00'**
+  String chatRecording(String time);
+
+  /// No description provided for @chatConverting.
+  ///
+  /// In en, this message translates to:
+  /// **'Converting…'**
+  String get chatConverting;
+
+  /// No description provided for @chatVoiceCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the text and fix any words, then send.'**
+  String get chatVoiceCheck;
+
+  /// No description provided for @chatMicDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'MindEase needs the microphone for voice messages. You can still type.'**
+  String get chatMicDenied;
+
+  /// No description provided for @chatVoiceDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice is not available right now. Please type your message instead.'**
+  String get chatVoiceDown;
+
+  /// No description provided for @chatListen.
+  ///
+  /// In en, this message translates to:
+  /// **'Read aloud'**
+  String get chatListen;
+
+  /// No description provided for @chatStopListening.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop reading'**
+  String get chatStopListening;
+
+  /// No description provided for @chatNoVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone has no voice for this language. Install one in the phone\'s text-to-speech settings.'**
+  String get chatNoVoice;
 }
 
 class _AppLocalizationsDelegate

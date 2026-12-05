@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter/material.dart';
 
 import '../core/auth/auth_service.dart';
+import '../core/config/app_config.dart';
 import '../core/l10n/app_localizations.dart';
 import '../core/routing/app_paths.dart';
 import '../features/chat/chat_routes.dart';
@@ -34,7 +35,7 @@ GoRouter buildHostRouter(AuthService? auth) {
       ...checkinRoutes(homePath: '/home'),
       ...diaryRoutes(homePath: '/home'),
       ...chatRoutes(),
-      ...communityRoutes(),
+      if (AppConfig.featureCommunity) ...communityRoutes(),
       // Placeholder until Umayya's M9 counselor list is merged.
       GoRoute(
         path: AppPaths.counselors,

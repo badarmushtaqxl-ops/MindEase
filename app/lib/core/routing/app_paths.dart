@@ -16,6 +16,6 @@ class AppPaths {
   /// M9 counselor list (Umayya). Until M9 is merged the host shows a placeholder.
   static const counselors = '/counselors';
 
-  /// M11 community feed.
+  /// M11 community feed (hidden unless AppConfig.featureCommunity).
   static const community = '/community';
 }

@@ -100,15 +100,17 @@ class HomeScreen extends ConsumerWidget {
                         ? () => context.push(AppPaths.chat)
                         : null,
                   ),
-                  const SizedBox(height: 10),
-                  OutlinedButton.icon(
-                    key: const ValueKey('home-community'),
-                    onPressed: user['role'] == 'student'
-                        ? () => context.push(AppPaths.community)
-                        : null,
-                    icon: const Icon(Icons.forum_outlined),
-                    label: const Text('Community'),
-                  ),
+                  if (AppConfig.featureCommunity) ...[
+                    const SizedBox(height: 10),
+                    OutlinedButton.icon(
+                      key: const ValueKey('home-community'),
+                      onPressed: user['role'] == 'student'
+                          ? () => context.push(AppPaths.community)
+                          : null,
+                      icon: const Icon(Icons.forum_outlined),
+                      label: const Text('Community'),
+                    ),
+                  ],
                 ],
               ),
             ),

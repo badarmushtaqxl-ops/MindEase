@@ -6,7 +6,7 @@ import 'package:mindease/core/l10n/app_localizations.dart';
 import 'package:mindease/core/theme/app_theme.dart';
 import 'package:mindease/features/diary/data/diary_api.dart';
 import 'package:mindease/features/diary/data/diary_models.dart';
-import 'package:mindease/features/diary/data/voice_recorder.dart';
+import 'package:mindease/core/voice/voice_recorder.dart';
 import 'package:mindease/features/diary/ui/diary_screen.dart';
 
 /// Records saves and answers like the backend would. Made-up text only.

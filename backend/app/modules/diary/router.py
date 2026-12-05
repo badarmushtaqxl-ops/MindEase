@@ -4,9 +4,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, File, Form, Query, Response, UploadFile
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.config import get_settings
 from app.core.deps import CurrentUser, db_session, require_role
-from app.core.errors import AppError
 from app.ml import speech
 from app.modules.diary import service
 from app.modules.diary.schemas import DiaryDay, DiaryEntry, DiaryIn, Transcript, VoiceLanguage
@@ -55,7 +53,6 @@ async def delete(entry_id: UUID, session: AsyncSession = Depends(db_session)) ->
     return Response(status_code=204)
 
 
-AUDIO_SUFFIXES = {".m4a", ".aac", ".mp4", ".wav", ".mp3", ".ogg", ".opus", ".webm", ".3gp", ".amr"}
 VOICE_DOWN = "Voice is not available right now. Please type your diary instead."
 
 
@@ -67,25 +64,4 @@ async def voice(
     """Voice note → text with Whisper. Nothing is saved: the student corrects
     the text, then saves the diary as usual (POST /diary with source=voice).
     The audio is deleted right after transcribing."""
-    suffix = "." + (file.filename or "").rsplit(".", 1)[-1].lower() if file.filename else ""
-    if suffix not in AUDIO_SUFFIXES:
-        raise AppError(415, "audio_type", "Please send an audio file (for example .m4a or .wav).")
-    limit = get_settings().audio_max_bytes
-    data = await file.read(limit + 1)
-    if len(data) > limit:
-        raise AppError(
-            413, "audio_too_large", "The voice note is too large. Please keep it under 2 minutes."
-        )
-    if not data:
-        raise AppError(422, "audio_empty", "The voice note is empty. Please try again.")
-    try:
-        result = await speech.transcribe_upload(data, suffix, language)
-    except speech.AudioTooLong:
-        raise AppError(413, "audio_too_long", "Voice notes can be up to 2 minutes.") from None
-    except speech.SpeechUnavailable:
-        raise AppError(503, "stt_unavailable", VOICE_DOWN) from None
-    if not result["text"]:
-        raise AppError(
-            422, "no_speech", "We could not hear any words. Please try again or type instead."
-        )
-    return result
+    return await speech.transcribe_request(file, language, VOICE_DOWN)

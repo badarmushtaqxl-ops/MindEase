@@ -5,6 +5,7 @@ from uuid import UUID
 from pydantic import BaseModel, Field, field_validator
 
 ChatLanguage = Literal["en", "ur", "ur_latn"]
+VoiceLanguage = Literal["auto", "en", "ur", "ur_latn"]
 
 
 class SessionIn(BaseModel):
@@ -20,7 +21,11 @@ class SessionPatch(BaseModel):
 
 class MessageIn(BaseModel):
     text: str = Field(min_length=1, max_length=2000)
-    language: ChatLanguage = Field(default="en", description="the app's language")
+    language: ChatLanguage = Field(
+        default="en",
+        description="the app's language; the reply follows the language and script the "
+        "message is written in, this is only the fallback",
+    )
     source: Literal["text", "voice"] = "text"
 
     @field_validator("text")
@@ -30,6 +35,13 @@ class MessageIn(BaseModel):
         if not v:
             raise ValueError("empty")
         return v
+
+
+class ChatTranscript(BaseModel):
+    text: str = Field(description="editable: the student corrects it, then sends it")
+    language_detected: str | None
+    duration_seconds: float
+    stt_model: str
 
 
 class ChatMessage(BaseModel):

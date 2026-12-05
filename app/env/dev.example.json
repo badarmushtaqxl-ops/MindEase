@@ -3,5 +3,6 @@
   "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_...",
   "API_BASE_URL": "http://10.0.2.2:8000",
   "DEV_FAKE_LOGIN": false,
-  "DEV_STUDENT_TOKEN": ""
+  "DEV_STUDENT_TOKEN": "",
+  "FEATURE_COMMUNITY": false
 }

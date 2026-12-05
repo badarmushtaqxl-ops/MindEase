@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_client.dart';
@@ -34,15 +35,36 @@ class ChatApi {
         _map(await _api.patch('$_base/$id', body: {'use_result': useResult})),
       );
 
-  Future<SendResult> send(String id, String text, String language) async =>
-      SendResult.fromJson(
-        _map(
-          await _api.post(
-            '$_base/$id/messages',
-            body: {'text': text, 'language': language},
-          ),
-        ),
-      );
+  /// [language] is the app's language: only the fallback — the backend
+  /// replies in the language and script the message is written in.
+  Future<SendResult> send(
+    String id,
+    String text,
+    String language, {
+    String source = 'text',
+  }) async => SendResult.fromJson(
+    _map(
+      await _api.post(
+        '$_base/$id/messages',
+        body: {'text': text, 'language': language, 'source': source},
+      ),
+    ),
+  );
+
+  Future<void> delete(String id) => _api.delete('$_base/$id');
+
+  /// Voice message → editable text (Whisper on our server, like the diary;
+  /// the audio is deleted there right after). Nothing is sent to the AI here.
+  Future<String> transcribe(String path, String language) async {
+    final data = await _api.postForm(
+      '/api/v1/chat/voice',
+      FormData.fromMap({
+        'file': await MultipartFile.fromFile(path, filename: 'voice.m4a'),
+        'language': language,
+      }),
+    );
+    return (data as Map)['text'] as String;
+  }
 }
 
 final chatApiProvider = Provider<ChatApi>(
@@ -57,3 +79,8 @@ final currentChatProvider = FutureProvider.autoDispose<ChatSession>((
   final all = await api.sessions();
   return all.isEmpty ? api.create() : api.open(all.first.id);
 });
+
+/// "My chats": every chat of the student, newest first.
+final chatListProvider = FutureProvider.autoDispose<List<ChatSession>>(
+  (ref) => ref.watch(chatApiProvider).sessions(),
+);

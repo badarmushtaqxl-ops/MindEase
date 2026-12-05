@@ -9,14 +9,21 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/help_sheet.dart';
 import '../../../core/widgets/not_diagnosis_note.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../../core/voice/speaker.dart';
+import '../chat_routes.dart';
 import '../data/chat_api.dart';
 import '../data/chat_models.dart';
+import 'chat_list_screen.dart';
+import 'chat_mic_button.dart';
 import 'typing_dots.dart';
 
 /// M7 AI chatbot (MASTER-PLAN §15 M7). Bubbles, typing indicator, the consent
 /// switch at the top, "AI-generated" on every reply, and "Talk to a counselor".
-/// The reply language follows the app's language. If the backend's safety
-/// check fires, the help message is shown BEFORE anything else.
+/// The backend replies in the language and script the student wrote in (the
+/// app's language is only the fallback). "My chats" opens old chats to
+/// continue them; the mic turns speech into editable text (Whisper); the
+/// speaker reads a reply aloud with the phone's text-to-speech. If the
+/// backend's safety check fires, the help message is shown BEFORE anything else.
 class ChatScreen extends ConsumerStatefulWidget {
   const ChatScreen({super.key});
 
@@ -31,8 +38,16 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   bool _waiting = false;
   bool _suggestCounselor = false;
 
+  /// The text in the box came from the mic (sent with source=voice).
+  bool _fromVoice = false;
+
+  /// The reply being read aloud (its speaker shows "stop").
+  String? _speakingId;
+  late final Speaker _speaker = ref.read(speakerProvider);
+
   @override
   void dispose() {
+    if (_speakingId != null) _speaker.stop();
     _input.dispose();
     _scroll.dispose();
     super.dispose();
@@ -74,9 +89,19 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     _input.clear();
     _toBottom();
     try {
-      final r = await ref.read(chatApiProvider).send(chat.id, text, _language);
+      final r = await ref
+          .read(chatApiProvider)
+          .send(
+            chat.id,
+            text,
+            _language,
+            source: _fromVoice ? 'voice' : 'text',
+          );
       if (!mounted) return;
-      setState(() => _waiting = false);
+      setState(() {
+        _waiting = false;
+        _fromVoice = false;
+      });
       // Danger signals win: the help message comes before the bubbles.
       if (r.showHelp) {
         await showHelpSheet(context, locale: locale, direction: direction);
@@ -126,6 +151,55 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   void _counselor() => context.push(AppPaths.counselors);
 
+  void _onTranscript(String words) {
+    final now = _input.text.trim();
+    _input.text = now.isEmpty ? words : '$now $words';
+    _input.selection = TextSelection.collapsed(offset: _input.text.length);
+    setState(() => _fromVoice = true);
+  }
+
+  Future<void> _listen(ChatMessage m) async {
+    if (_speakingId == m.id) {
+      await _speaker.stop();
+      if (mounted) setState(() => _speakingId = null);
+      return;
+    }
+    setState(() => _speakingId = m.id);
+    final result = await _speaker.speak(m.content);
+    if (!mounted) return;
+    if (result == SpeakResult.noVoice) {
+      setState(() => _speakingId = null);
+      _snack(AppLocalizations.of(context).chatNoVoice);
+    }
+  }
+
+  /// "My chats": open an old chat to continue it, start a new one, or come
+  /// back after deleting (a deleted open chat is replaced by the latest one).
+  Future<void> _openList() async {
+    final r = await context.push<ChatListResult>(ChatRoutes.list);
+    if (!mounted || r == null) return;
+    if (r.newChat) return _newChat();
+    final open = r.openId;
+    if (open != null && open != _chat?.id) {
+      try {
+        final chat = await ref.read(chatApiProvider).open(open);
+        if (!mounted) return;
+        setState(() {
+          _chat = chat;
+          _suggestCounselor = false;
+        });
+        _toBottom();
+      } catch (e) {
+        if (mounted) _snack(_errorText(e, AppLocalizations.of(context)));
+      }
+      return;
+    }
+    if (r.deleted.contains(_chat?.id)) {
+      setState(() => _chat = null);
+      ref.invalidate(currentChatProvider);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -134,6 +208,12 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       appBar: AppBar(
         title: Text(l10n.chatTitle),
         actions: [
+          IconButton(
+            key: const ValueKey('chat-my-chats'),
+            tooltip: l10n.chatMyChats,
+            icon: const Icon(Icons.forum_outlined),
+            onPressed: _waiting ? null : _openList,
+          ),
           IconButton(
             key: const ValueKey('chat-new'),
             tooltip: l10n.chatNew,
@@ -191,6 +271,13 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                     text: m.content,
                     fromStudent: m.fromStudent,
                     aiLabel: m.aiGenerated ? l10n.chatAiLabel : null,
+                    listen: m.fromStudent
+                        ? null
+                        : _ListenButton(
+                            key: ValueKey('chat-listen-${m.id}'),
+                            speaking: _speakingId == m.id,
+                            onPressed: () => _listen(m),
+                          ),
                   ),
                 if (_waiting)
                   Align(
@@ -227,10 +314,15 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 8, 4),
+            padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
+                ChatMicButton(
+                  language: _language,
+                  enabled: !_waiting,
+                  onTranscript: _onTranscript,
+                ),
                 Expanded(
                   child: TextField(
                     key: const ValueKey('chat-input'),
@@ -242,8 +334,12 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                     decoration: InputDecoration(
                       hintText: l10n.chatHint,
                       counterText: '',
+                      helperText: _fromVoice ? l10n.chatVoiceCheck : null,
+                      helperMaxLines: 2,
                     ),
-                    onChanged: (_) => setState(() {}),
+                    onChanged: (_) => setState(() {
+                      if (_input.text.trim().isEmpty) _fromVoice = false;
+                    }),
                   ),
                 ),
                 const SizedBox(width: 4),
@@ -278,10 +374,14 @@ class _Bubble extends StatelessWidget {
     required this.text,
     required this.fromStudent,
     required this.aiLabel,
+    this.listen,
   });
 
   final String text;
   final bool fromStudent;
+
+  /// Speaker button under a chatbot reply (null for the student's messages).
+  final Widget? listen;
 
   /// "AI-generated" under every chatbot reply (rule 7); null for the student.
   final String? aiLabel;
@@ -321,16 +421,53 @@ class _Bubble extends StatelessWidget {
                   color: fromStudent ? Colors.white : AppColors.text,
                 ),
               ),
-              if (aiLabel != null) ...[
+              if (aiLabel != null || listen != null) ...[
                 const SizedBox(height: 4),
-                Text(
-                  aiLabel!,
-                  style: style.labelSmall?.copyWith(color: AppColors.textMuted),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (aiLabel != null)
+                      Flexible(
+                        child: Text(
+                          aiLabel!,
+                          style: style.labelSmall?.copyWith(
+                            color: AppColors.textMuted,
+                          ),
+                        ),
+                      ),
+                    ?listen,
+                  ],
                 ),
               ],
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _ListenButton extends StatelessWidget {
+  const _ListenButton({
+    super.key,
+    required this.speaking,
+    required this.onPressed,
+  });
+
+  final bool speaking;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return IconButton(
+      tooltip: speaking ? l10n.chatStopListening : l10n.chatListen,
+      visualDensity: VisualDensity.compact,
+      iconSize: 20,
+      color: AppColors.primary,
+      onPressed: onPressed,
+      icon: Icon(
+        speaking ? Icons.stop_circle_outlined : Icons.volume_up_rounded,
       ),
     );
   }

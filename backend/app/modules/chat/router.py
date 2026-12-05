@@ -1,17 +1,20 @@
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Response
+from fastapi import APIRouter, Depends, File, Form, Response, UploadFile
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.deps import CurrentUser, db_session, require_role
+from app.ml import speech
 from app.modules.chat import service
 from app.modules.chat.schemas import (
     ChatSession,
     ChatSessionDetail,
+    ChatTranscript,
     MessageIn,
     SendResult,
     SessionIn,
     SessionPatch,
+    VoiceLanguage,
 )
 
 student = require_role("student")
@@ -78,3 +81,18 @@ async def delete_session(
 ) -> Response:
     await service.delete_session(session, user, session_id)
     return Response(status_code=204)
+
+
+VOICE_DOWN = "Voice is not available right now. Please type your message instead."
+
+
+@router.post("/voice", response_model=ChatTranscript)
+async def voice(
+    file: UploadFile = File(description="voice message, at most 2 minutes"),
+    language: VoiceLanguage = Form(default="auto"),
+) -> dict:
+    """Voice message → text with Whisper (same as the diary). Nothing is saved
+    and nothing goes to the AI: the student edits the text, then sends it as a
+    normal message (source=voice), which gets the safety check first. The audio
+    is deleted right after transcribing."""
+    return await speech.transcribe_request(file, language, VOICE_DOWN)

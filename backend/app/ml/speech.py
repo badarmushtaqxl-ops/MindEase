@@ -132,3 +132,37 @@ def warm_up() -> None:
         get_model()
     except SpeechUnavailable as exc:
         log.warning("voice diary off: %s", exc)
+
+
+AUDIO_SUFFIXES = {".m4a", ".aac", ".mp4", ".wav", ".mp3", ".ogg", ".opus", ".webm", ".3gp", ".amr"}
+
+
+async def transcribe_request(file, language: str, unavailable_message: str) -> dict:
+    """One uploaded voice note → {"text", ...} for a route (diary and chat).
+    Same checks everywhere: type, size, empty, length, Whisper down, no words.
+    The audio is deleted right after (transcribe_upload). Raises AppError."""
+    from app.core.errors import AppError
+
+    name = file.filename or ""
+    suffix = "." + name.rsplit(".", 1)[-1].lower() if "." in name else ""
+    if suffix not in AUDIO_SUFFIXES:
+        raise AppError(415, "audio_type", "Please send an audio file (for example .m4a or .wav).")
+    limit = get_settings().audio_max_bytes
+    data = await file.read(limit + 1)
+    if len(data) > limit:
+        raise AppError(
+            413, "audio_too_large", "The voice note is too large. Please keep it under 2 minutes."
+        )
+    if not data:
+        raise AppError(422, "audio_empty", "The voice note is empty. Please try again.")
+    try:
+        result = await transcribe_upload(data, suffix, language)
+    except AudioTooLong:
+        raise AppError(413, "audio_too_long", "Voice notes can be up to 2 minutes.") from None
+    except SpeechUnavailable:
+        raise AppError(503, "stt_unavailable", unavailable_message) from None
+    if not result["text"]:
+        raise AppError(
+            422, "no_speech", "We could not hear any words. Please try again or type instead."
+        )
+    return result

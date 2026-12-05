@@ -39,6 +39,10 @@ class Settings(BaseSettings):
     # backend/app/ml/models/stress_text_v1.joblib. Missing file → D is missing.
     stress_model_path: str = ""
 
+    # M11 community is hidden for now (DECISIONS 2026-12-06): no routes unless true.
+    # The code and tables stay.
+    feature_community: bool = False
+
     # Diary topics, second step after the keywords (multilingual embeddings).
     # Downloads once into HF_HOME. Empty = keywords only.
     topic_embedder: str = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
@@ -68,7 +72,7 @@ class Settings(BaseSettings):
     # Messages a student may send to the chatbot per local day (safety-flagged
     # messages are never sent to the AI and are not counted). Starting value.
     chat_daily_limit: int = 50
-    chat_history_messages: int = 10  # last N messages of the session sent as context
+    chat_history_messages: int = 12  # last N messages of the session sent as context
 
     @property
     def cors_origin_list(self) -> list[str]:

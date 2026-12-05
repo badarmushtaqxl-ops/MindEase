@@ -325,8 +325,8 @@ async def test_diagnosis_reply_is_replaced(stubbed, monkeypatch):
             return ChatReply(text="You have depression, take some pills.")
 
     monkeypatch.setattr(service, "get_provider", lambda: Bad())
-    r = await service.send(None, STUDENT, CHAT["id"], "hello", "ur")
-    assert r["reply"]["content"] == prompts.SAFE_REPLY["ur"]
+    r = await service.send(None, STUDENT, CHAT["id"], "مجھے کیا ہوا ہے؟", "en")
+    assert r["reply"]["content"] == prompts.SAFE_REPLY["ur"]  # the message's language
 
 
 async def test_ai_safety_flag_shows_help_and_counselor(stubbed, monkeypatch):

@@ -31,12 +31,14 @@ class ChatSession {
     required this.title,
     required this.useResult,
     this.messages = const [],
+    this.updatedAt,
   });
 
   factory ChatSession.fromJson(Map<String, dynamic> j) => ChatSession(
     id: j['id'] as String,
     title: j['title'] as String? ?? '',
     useResult: j['use_result'] as bool? ?? false,
+    updatedAt: DateTime.tryParse(j['updated_at'] as String? ?? '')?.toLocal(),
     messages: [
       for (final m in (j['messages'] as List? ?? const []))
         ChatMessage.fromJson(Map<String, dynamic>.from(m as Map)),
@@ -48,12 +50,16 @@ class ChatSession {
   final bool useResult;
   final List<ChatMessage> messages;
 
+  /// Last activity (for "My chats"); null in tests that do not set it.
+  final DateTime? updatedAt;
+
   ChatSession copyWith({bool? useResult, List<ChatMessage>? messages}) =>
       ChatSession(
         id: id,
         title: title,
         useResult: useResult ?? this.useResult,
         messages: messages ?? this.messages,
+        updatedAt: updatedAt,
       );
 }
 

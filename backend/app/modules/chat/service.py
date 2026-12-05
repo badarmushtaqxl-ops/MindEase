@@ -4,8 +4,10 @@ Order for every student message:
   1. safety keywords FIRST. If they fire: save the message, show the help
      message, and do NOT send the text to the AI (no AI call at all).
   2. daily limit (only messages that would go to the AI count).
-  3. context: last N messages of this session (never safety-flagged ones),
-     and the latest level + top reason names ONLY if the student consented.
+  3. context: last N messages of this session (never safety-flagged ones) so
+     the assistant remembers the chat, the language of THIS message (the reply
+     uses the same language and script), and the latest level + top reason
+     names ONLY if the student consented.
   4. redact (email, phone, ID numbers, the student's own name) → chat() with a
      10-second limit. Failure → 503 "busy"; nothing is saved, the app keeps the text.
   5. reply check (diagnosis / medicine words → safe general reply).
@@ -20,6 +22,7 @@ from uuid import UUID
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.ai import language as lang_detect
 from app.ai import prompts, reply_check, safety
 from app.ai.provider import AIUnavailable, Msg, get_provider
 from app.ai.redaction import redact
@@ -251,7 +254,8 @@ async def send(
         Msg(m.role, redact(m.content, name))
         for m in await _history(session, chat["id"], settings.chat_history_messages)
     ]
-    system = prompts.chat_system(language, latest if chat["use_result"] else None)
+    reply_language = lang_detect.detect(msg_text, fallback=language)
+    system = prompts.chat_system(reply_language, latest if chat["use_result"] else None)
 
     # 4. The AI call, with the 10-second limit (rule 7).
     provider = get_provider()
@@ -270,7 +274,7 @@ async def send(
     reply_text = reply.text
     if reply_check.breaks_rules(reply_text):
         log.warning("chat reply replaced by the safe reply")  # never the text
-        reply_text = prompts.SAFE_REPLY.get(language, prompts.SAFE_REPLY["en"])
+        reply_text = prompts.SAFE_REPLY[reply_language]
 
     # 6. Save both.
     saved = await _insert(session, chat["id"], user, role="user", content=msg_text, source=source)

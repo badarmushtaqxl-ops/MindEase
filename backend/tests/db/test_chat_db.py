@@ -169,3 +169,43 @@ async def test_name_never_reaches_the_ai(api, make_user, admin, fake_ai):
     for call in fake_ai.calls:
         sent = " ".join(m.content for m in call["history"]) + call["user_msg"] + call["system"]
         assert "zainab" not in sent.lower() and str(uid) not in sent
+
+
+async def test_my_chats_continue_voice_source_and_delete(api, make_user, fake_ai):
+    owner, h = await make_user()
+    first = await new_chat(api, h)
+    await say(api, h, first, "How do I plan my exam week?")
+    second = await new_chat(api, h)
+    r = await api.post(
+        f"{BASE}/{second}/messages",
+        json={"text": "kal presentation hai", "language": "en", "source": "voice"},
+        headers=h,
+    )
+    assert r.status_code == 201, r.text
+    assert r.json()["message"]["source"] == "voice"
+    assert r.json()["reply"]["content"] == fake_ai_reply("ur_latn")  # the message's language
+
+    # "My chats": newest activity first; continuing the first chat moves it up
+    # and sends its earlier messages as context.
+    assert [c["id"] for c in (await api.get(BASE, headers=h)).json()] == [second, first]
+    await say(api, h, first, "And on the day before?")
+    assert [c["id"] for c in (await api.get(BASE, headers=h)).json()] == [first, second]
+    assert [m.content for m in fake_ai.calls[-1]["history"]][0] == "How do I plan my exam week?"
+
+    # Delete removes the chat and its messages.
+    assert (await api.delete(f"{BASE}/{second}", headers=h)).status_code == 204
+    assert (await api.get(f"{BASE}/{second}", headers=h)).status_code == 404
+    async with db.user_session(Claims(sub=owner)) as s:
+        left = (
+            await s.execute(
+                text("select count(*) from app.chat_messages where session_id = :id"),
+                {"id": second},
+            )
+        ).scalar()
+    assert left == 0
+
+
+def fake_ai_reply(lang: str) -> str:
+    from app.ai.provider import FAKE_REPLIES
+
+    return FAKE_REPLIES[lang]

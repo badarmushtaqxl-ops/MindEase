@@ -36,7 +36,7 @@ class Msg:
 
 
 class ChatReply(BaseModel):
-    text: str = Field(min_length=1, max_length=2000)
+    text: str = Field(min_length=1, max_length=4000)  # = the database limit
     suggest_counselor: bool = False
     safety_flag: bool = False
 
@@ -127,7 +127,7 @@ class GeminiProvider(AIProvider):
             "generationConfig": {
                 "responseMimeType": "application/json",
                 "temperature": 0.6,
-                "maxOutputTokens": 500,
+                "maxOutputTokens": 1024,
             },
         }
 
