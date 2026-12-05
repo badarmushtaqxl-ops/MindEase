@@ -166,5 +166,8 @@
   "chatVoiceDown": "Awaaz abhi dastiyab nahi. Baraye meherbani apna message likh dein.",
   "chatListen": "Parh kar sunayein",
   "chatStopListening": "Sunana rokein",
-  "chatNoVoice": "Is phone mein is zaban ki awaaz nahi hai. Phone ki text-to-speech settings mein install karein."
+  "chatNoVoice": "Is phone mein is zaban ki awaaz nahi hai. Phone ki text-to-speech settings mein install karein.",
+  "commonError": "Kuch ghalat ho gaya. Baraye meherbani dobara koshish karein.",
+  "chatDeleted": "Chat delete ho gayi",
+  "checkinHistoryStart": "Check-in shuru karein"
 }

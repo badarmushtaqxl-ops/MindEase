@@ -554,4 +554,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get chatNoVoice =>
       'This phone has no voice for this language. Install one in the phone\'s text-to-speech settings.';
+
+  @override
+  String get commonError => 'Something went wrong. Please try again.';
+
+  @override
+  String get chatDeleted => 'Chat deleted';
+
+  @override
+  String get checkinHistoryStart => 'Start a check-in';
 }

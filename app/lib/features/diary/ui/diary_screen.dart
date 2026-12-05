@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/widgets/app_snack.dart';
 import '../../../core/api/api_client.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/l10n/topic_labels.dart';
@@ -77,20 +78,20 @@ class _DiaryScreenState extends ConsumerState<DiaryScreen> {
       }
       if (!mounted) return;
       setState(() => _saved = entry);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context).diarySaved)),
+      showAppSnack(
+        context,
+        AppLocalizations.of(context).diarySaved,
+        kind: SnackKind.success,
       );
     } catch (e) {
       if (!mounted) return;
       setState(() => _saving = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            e is ApiException
-                ? e.message
-                : 'Something went wrong. Please try again.',
-          ),
-        ),
+      showAppSnack(
+        context,
+        e is ApiException
+            ? e.message
+            : AppLocalizations.of(context).commonError,
+        kind: SnackKind.error,
       );
     }
   }
@@ -151,7 +152,9 @@ class _DiaryScreenState extends ConsumerState<DiaryScreen> {
     final fieldStyle = isUrdu ? AppTheme.urdu(text.bodyLarge) : text.bodyLarge;
 
     return ListView(
-      padding: AppTheme.pagePadding,
+      // Extra room at the bottom: every button can be scrolled clear of
+      // anything floating over the page (phone overlays, debug tools).
+      padding: AppTheme.pagePadding.copyWith(bottom: 96),
       children: [
         Text(
           l10n.diaryIntro,

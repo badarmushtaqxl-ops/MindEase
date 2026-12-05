@@ -1100,6 +1100,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This phone has no voice for this language. Install one in the phone\'s text-to-speech settings.'**
   String get chatNoVoice;
+
+  /// No description provided for @commonError.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please try again.'**
+  String get commonError;
+
+  /// No description provided for @chatDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat deleted'**
+  String get chatDeleted;
+
+  /// No description provided for @checkinHistoryStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a check-in'**
+  String get checkinHistoryStart;
 }
 
 class _AppLocalizationsDelegate

@@ -556,6 +556,15 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get chatNoVoice =>
       'اس فون میں اس زبان کی آواز نہیں ہے۔ فون کی ٹیکسٹ ٹو اسپیچ سیٹنگز میں انسٹال کریں۔';
+
+  @override
+  String get commonError => 'کچھ غلط ہو گیا۔ براہ کرم دوبارہ کوشش کریں۔';
+
+  @override
+  String get chatDeleted => 'بات چیت حذف ہو گئی';
+
+  @override
+  String get checkinHistoryStart => 'چیک اِن شروع کریں';
 }
 
 /// The translations for Urdu, using the Latin script (`ur_Latn`).
@@ -1114,4 +1123,14 @@ class AppLocalizationsUrLatn extends AppLocalizationsUr {
   @override
   String get chatNoVoice =>
       'Is phone mein is zaban ki awaaz nahi hai. Phone ki text-to-speech settings mein install karein.';
+
+  @override
+  String get commonError =>
+      'Kuch ghalat ho gaya. Baraye meherbani dobara koshish karein.';
+
+  @override
+  String get chatDeleted => 'Chat delete ho gayi';
+
+  @override
+  String get checkinHistoryStart => 'Check-in shuru karein';
 }

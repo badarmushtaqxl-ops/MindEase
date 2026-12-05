@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/l10n/date_text.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/state_views.dart';
 import '../checkin_routes.dart';
@@ -22,9 +23,6 @@ class HistoryScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final items = ref.watch(checkinHistoryProvider);
     final text = Theme.of(context).textTheme;
-    final locale = Localizations.localeOf(context).toLanguageTag();
-    final dateFmt = DateFormat.yMMMd(locale);
-    final timeFmt = DateFormat.jm(locale);
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.checkinHistory)),
@@ -35,18 +33,28 @@ class HistoryScreen extends ConsumerWidget {
           onRetry: () => ref.invalidate(checkinHistoryProvider),
         ),
         data: (list) => list.isEmpty
-            ? Center(child: Text(l10n.checkinHistoryEmpty))
+            ? EmptyView(
+                key: const ValueKey('history-empty'),
+                icon: Icons.history_rounded,
+                message: l10n.checkinHistoryEmpty,
+                action: OutlinedButton(
+                  onPressed: () => context.go(CheckinRoutes.start),
+                  child: Text(l10n.checkinHistoryStart),
+                ),
+              )
             : RefreshIndicator(
                 onRefresh: () => ref.refresh(checkinHistoryProvider.future),
                 child: ListView(
-                  padding: const EdgeInsets.all(16),
+                  padding: AppTheme.pagePadding,
                   children: [
                     for (final h in list)
                       Padding(
                         key: ValueKey('history-${h.assessmentId}'),
                         padding: const EdgeInsets.only(bottom: 10),
                         child: InkWell(
-                          borderRadius: BorderRadius.circular(20),
+                          borderRadius: BorderRadius.circular(
+                            AppTheme.radiusCard,
+                          ),
                           onTap: () => context.push(
                             CheckinRoutes.result(h.assessmentId),
                           ),
@@ -61,8 +69,7 @@ class HistoryScreen extends ConsumerWidget {
                                         CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        '${dateFmt.format(h.submittedAt)} · '
-                                        '${timeFmt.format(h.submittedAt)}',
+                                        dateTimeText(context, h.submittedAt),
                                         style: text.titleSmall,
                                       ),
                                       const SizedBox(height: 4),

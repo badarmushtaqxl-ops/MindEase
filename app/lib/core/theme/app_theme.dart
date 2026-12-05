@@ -34,6 +34,9 @@ class AppTheme {
             .apply(
               bodyColor: AppColors.text,
               displayColor: AppColors.primaryDark,
+              // Urdu letters always use the bundled Urdu font, also in app
+              // bars and buttons (not every phone has an Urdu font).
+              fontFamilyFallback: const [urduFontFamily],
             );
 
     final fieldBorder = OutlineInputBorder(

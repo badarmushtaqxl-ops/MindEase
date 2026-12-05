@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/widgets/app_snack.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
@@ -31,10 +32,10 @@ class QuestionScreen extends ConsumerWidget {
       checkinControllerProvider.select((s) => s.value?.saveFailures ?? 0),
       (before, now) {
         if (now > (before ?? 0)) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(AppLocalizations.of(context).checkinSaveFailed),
-            ),
+          showAppSnack(
+            context,
+            AppLocalizations.of(context).checkinSaveFailed,
+            kind: SnackKind.error,
           );
         }
       },

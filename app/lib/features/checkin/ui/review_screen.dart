@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/widgets/app_snack.dart';
 import '../../../core/api/api_client.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/l10n/topic_labels.dart';
@@ -43,16 +44,14 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
       if (!mounted) return;
       setState(() => _submitting = false);
       final l10n = AppLocalizations.of(context);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            e is ApiException
-                ? e.message
-                : l10n.checkinSubmitBlocked(
-                    ref.read(checkinControllerProvider).value?.total ?? 10,
-                  ),
-          ),
-        ),
+      showAppSnack(
+        context,
+        e is ApiException
+            ? e.message
+            : l10n.checkinSubmitBlocked(
+                ref.read(checkinControllerProvider).value?.total ?? 10,
+              ),
+        kind: SnackKind.error,
       );
     }
   }

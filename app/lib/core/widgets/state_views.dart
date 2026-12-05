@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../api/api_client.dart';
+import '../l10n/app_localizations.dart';
 import '../theme/app_colors.dart';
 
 /// MASTER-PLAN §20.4: every screen has a loading state, an empty state that
@@ -49,9 +50,21 @@ class EmptyView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 48, color: AppColors.primarySoft),
-            const SizedBox(height: 12),
-            Text(message, textAlign: TextAlign.center),
+            Container(
+              padding: const EdgeInsets.all(18),
+              decoration: const BoxDecoration(
+                color: AppColors.mint,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(icon, size: 40, color: AppColors.primarySoft),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodyLarge
+                  ?.copyWith(color: AppColors.textMuted),
+            ),
             if (action != null) ...[const SizedBox(height: 16), action!],
           ],
         ),
@@ -66,12 +79,12 @@ class ErrorView extends StatelessWidget {
   final Object error;
   final VoidCallback? onRetry;
 
-  String get message => error is ApiException
-      ? (error as ApiException).message
-      : 'Something went wrong. Please try again.';
-
   @override
   Widget build(BuildContext context) {
+    final l10n = Localizations.of<AppLocalizations>(context, AppLocalizations);
+    final message = error is ApiException
+        ? (error as ApiException).message
+        : l10n?.commonError ?? 'Something went wrong. Please try again.';
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
@@ -87,9 +100,10 @@ class ErrorView extends StatelessWidget {
             Text(message, textAlign: TextAlign.center),
             if (onRetry != null) ...[
               const SizedBox(height: 16),
-              OutlinedButton(
+              OutlinedButton.icon(
                 onPressed: onRetry,
-                child: const Text('Try again'),
+                icon: const Icon(Icons.refresh_rounded),
+                label: Text(l10n?.commonRetry ?? 'Try again'),
               ),
             ],
           ],

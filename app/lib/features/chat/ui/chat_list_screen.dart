@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 
+import '../../../core/widgets/app_snack.dart';
 import '../../../core/api/api_client.dart';
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/l10n/date_text.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/state_views.dart';
 import '../data/chat_api.dart';
 import '../data/chat_models.dart';
@@ -68,10 +71,15 @@ class _ChatListScreenState extends ConsumerState<ChatListScreen> {
       await ref.read(chatApiProvider).delete(chat.id);
       _deleted.add(chat.id);
       ref.invalidate(chatListProvider);
+      if (mounted) {
+        showAppSnack(context, l10n.chatDeleted, kind: SnackKind.success);
+      }
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e is ApiException ? e.message : l10n.chatBusy)),
+      showAppSnack(
+        context,
+        e is ApiException ? e.message : l10n.commonError,
+        kind: SnackKind.error,
       );
     }
   }
@@ -80,7 +88,6 @@ class _ChatListScreenState extends ConsumerState<ChatListScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final list = ref.watch(chatListProvider);
-    final locale = Localizations.localeOf(context).languageCode;
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
@@ -107,42 +114,48 @@ class _ChatListScreenState extends ConsumerState<ChatListScreen> {
             onRetry: () => ref.invalidate(chatListProvider),
           ),
           data: (chats) => chats.isEmpty
-              ? Center(
-                  child: Text(
-                    l10n.chatNoChats,
-                    key: const ValueKey('chat-list-empty'),
-                  ),
+              ? EmptyView(
+                  key: const ValueKey('chat-list-empty'),
+                  icon: Icons.forum_outlined,
+                  message: l10n.chatNoChats,
                 )
               : ListView.separated(
                   key: const ValueKey('chat-list-items'),
-                  padding: const EdgeInsets.fromLTRB(8, 8, 8, 96),
+                  // Room at the bottom so the last chat is never under the button.
+                  padding: AppTheme.pagePadding.copyWith(bottom: 96),
                   itemCount: chats.length,
-                  separatorBuilder: (_, _) => const Divider(height: 1),
+                  separatorBuilder: (_, _) => const SizedBox(height: 10),
                   itemBuilder: (context, i) {
                     final c = chats[i];
-                    return ListTile(
-                      key: ValueKey('chat-item-${c.id}'),
-                      leading: const Icon(Icons.chat_bubble_outline_rounded),
-                      title: Text(
-                        c.title.isEmpty ? l10n.chatUntitled : c.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      subtitle: c.updatedAt == null
-                          ? null
-                          : Text(
-                              DateFormat.yMMMd(locale)
-                                  .add_jm()
-                                  .format(c.updatedAt!),
-                            ),
-                      onTap: () => _close(
-                        ChatListResult(openId: c.id, deleted: {..._deleted}),
-                      ),
-                      trailing: IconButton(
-                        key: ValueKey('chat-delete-${c.id}'),
-                        tooltip: l10n.chatDelete,
-                        icon: const Icon(Icons.delete_outline_rounded),
-                        onPressed: () => _delete(c),
+                    return AppCard(
+                      padding: EdgeInsets.zero,
+                      child: ListTile(
+                        key: ValueKey('chat-item-${c.id}'),
+                        contentPadding: const EdgeInsetsDirectional.only(
+                          start: 16,
+                          end: 4,
+                        ),
+                        leading: const Icon(
+                          Icons.chat_bubble_outline_rounded,
+                          color: AppColors.primarySoft,
+                        ),
+                        title: Text(
+                          c.title.isEmpty ? l10n.chatUntitled : c.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        subtitle: c.updatedAt == null
+                            ? null
+                            : Text(dateTimeText(context, c.updatedAt!)),
+                        onTap: () => _close(
+                          ChatListResult(openId: c.id, deleted: {..._deleted}),
+                        ),
+                        trailing: IconButton(
+                          key: ValueKey('chat-delete-${c.id}'),
+                          tooltip: l10n.chatDelete,
+                          icon: const Icon(Icons.delete_outline_rounded),
+                          onPressed: () => _delete(c),
+                        ),
                       ),
                     );
                   },

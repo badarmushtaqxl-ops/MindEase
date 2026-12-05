@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/widgets/app_snack.dart';
 import '../../../../core/api/api_client.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -87,14 +88,12 @@ class _WrittenAnswerPanelState extends ConsumerState<WrittenAnswerPanel> {
     } catch (e) {
       if (!mounted) return;
       _drafts.update(_qid, (d) => d.copyWith(loading: false));
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            e is ApiException
-                ? e.message
-                : 'Something went wrong. Please try again.',
-          ),
-        ),
+      showAppSnack(
+        context,
+        e is ApiException
+            ? e.message
+            : AppLocalizations.of(context).commonError,
+        kind: SnackKind.error,
       );
     }
   }

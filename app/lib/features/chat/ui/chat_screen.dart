@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/widgets/app_snack.dart';
 import '../../../core/api/api_client.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/routing/app_paths.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/help_sheet.dart';
 import '../../../core/widgets/not_diagnosis_note.dart';
 import '../../../core/widgets/state_views.dart';
@@ -69,7 +71,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   });
 
   void _snack(String text) =>
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+      showAppSnack(context, text, kind: SnackKind.error);
 
   String _errorText(Object e, AppLocalizations l10n) => switch (e) {
     ApiException(code: 'ai_busy') => l10n.chatBusy,
@@ -209,6 +211,12 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         title: Text(l10n.chatTitle),
         actions: [
           IconButton(
+            key: const ValueKey('chat-counselor'),
+            tooltip: l10n.chatTalkCounselor,
+            icon: const Icon(Icons.support_agent_rounded),
+            onPressed: _counselor,
+          ),
+          IconButton(
             key: const ValueKey('chat-my-chats'),
             tooltip: l10n.chatMyChats,
             icon: const Icon(Icons.forum_outlined),
@@ -238,6 +246,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   Widget _body(BuildContext context, AppLocalizations l10n, ChatSession chat) {
     final text = Theme.of(context).textTheme;
+    final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
     return SafeArea(
       child: Column(
         children: [
@@ -245,13 +254,24 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             color: AppColors.mint,
             child: SwitchListTile(
               key: const ValueKey('chat-use-result'),
+              dense: true,
+              visualDensity: VisualDensity.compact,
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16),
               value: chat.useResult,
               onChanged: _setUseResult,
               title: Text(l10n.chatUseResult, style: text.titleSmall),
-              subtitle: Text(
-                l10n.chatUseResultHelp,
-                style: text.bodySmall?.copyWith(color: AppColors.textMuted),
-              ),
+              // While typing (keyboard open) the help line steps aside so
+              // the messages keep room on a small phone.
+              subtitle: keyboardOpen
+                  ? null
+                  : Text(
+                      l10n.chatUseResultHelp,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.bodySmall?.copyWith(
+                        color: AppColors.textMuted,
+                      ),
+                    ),
             ),
           ),
           Expanded(
@@ -279,6 +299,15 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                             onPressed: () => _listen(m),
                           ),
                   ),
+                // Shown inside the chat (it scrolls), so the box stays big
+                // enough to type in on a small phone with the keyboard open.
+                if (_suggestCounselor)
+                  _CounselorTip(
+                    key: const ValueKey('chat-suggest-counselor'),
+                    text: l10n.chatSuggestCounselor,
+                    button: l10n.chatTalkCounselor,
+                    onPressed: _counselor,
+                  ),
                 if (_waiting)
                   Align(
                     alignment: AlignmentDirectional.centerStart,
@@ -291,26 +320,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                     ),
                   ),
               ],
-            ),
-          ),
-          if (_suggestCounselor)
-            Container(
-              key: const ValueKey('chat-suggest-counselor'),
-              width: double.infinity,
-              color: AppColors.mint,
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
-              child: Text(l10n.chatSuggestCounselor, style: text.bodyMedium),
-            ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-            child: SizedBox(
-              width: double.infinity,
-              child: OutlinedButton.icon(
-                key: const ValueKey('chat-counselor'),
-                onPressed: _counselor,
-                icon: const Icon(Icons.support_agent_rounded),
-                label: Text(l10n.chatTalkCounselor),
-              ),
             ),
           ),
           Padding(
@@ -359,7 +368,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
             child: NotDiagnosisNote(text: l10n.notDiagnosis),
           ),
         ],
@@ -367,6 +376,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     );
   }
 }
+
+final _urduLetter = RegExp(r'[\u0600-\u06FF]');
 
 class _Bubble extends StatelessWidget {
   const _Bubble({
@@ -417,6 +428,11 @@ class _Bubble extends StatelessWidget {
             children: [
               Text(
                 text,
+                // Roman Urdu / English stay left-to-right even in the Urdu
+                // app, and Urdu stays right-to-left in the English app.
+                textDirection: _urduLetter.hasMatch(text)
+                    ? TextDirection.rtl
+                    : TextDirection.ltr,
                 style: style.bodyLarge?.copyWith(
                   color: fromStudent ? Colors.white : AppColors.text,
                 ),
@@ -468,6 +484,46 @@ class _ListenButton extends StatelessWidget {
       onPressed: onPressed,
       icon: Icon(
         speaking ? Icons.stop_circle_outlined : Icons.volume_up_rounded,
+      ),
+    );
+  }
+}
+
+class _CounselorTip extends StatelessWidget {
+  const _CounselorTip({
+    super.key,
+    required this.text,
+    required this.button,
+    required this.onPressed,
+  });
+
+  final String text;
+  final String button;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+      decoration: BoxDecoration(
+        color: AppColors.mint,
+        borderRadius: BorderRadius.circular(AppTheme.radiusField),
+        border: Border.all(color: AppColors.mintBorder),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(text, style: Theme.of(context).textTheme.bodyMedium),
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: TextButton.icon(
+              onPressed: onPressed,
+              icon: const Icon(Icons.support_agent_rounded),
+              label: Text(button),
+            ),
+          ),
+        ],
       ),
     );
   }
