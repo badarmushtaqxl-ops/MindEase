@@ -10,8 +10,9 @@ Never log the text that matched — only that the check fired.
 """
 
 import re
-import unicodedata
 from dataclasses import dataclass
+
+from app.ai.normalise import clean, normalise_text
 
 # --- English (lower case, matched on word boundaries) -------------------------
 ENGLISH = [
@@ -59,18 +60,22 @@ _PATTERNS = {
     "ur_latn": [re.compile(rf"\b{p}") for p in ROMAN],
 }
 
-# Arabic-script letters that look alike → the Urdu form.
-_URDU_LETTERS = str.maketrans({"ي": "ی", "ى": "ی", "ك": "ک", "ه": "ہ", "ۀ": "ہ", "ة": "ہ"})
-# Zero-width joiners / marks people paste by accident.
-_INVISIBLE = dict.fromkeys(map(ord, "‌‍‎‏﻿"), None)
-
 
 def normalise(text: str) -> str:
-    text = unicodedata.normalize("NFC", text).translate(_INVISIBLE).translate(_URDU_LETTERS)
-    # drop Arabic diacritics (zer, zabar, pesh, …)
-    text = "".join(ch for ch in text if not ("ً" <= ch <= "ٟ" or ch == "ٰ"))
-    text = text.lower().replace("’", "'")
-    return re.sub(r"\s+", " ", text).strip()
+    """Spelling-neutral cleaning (letters unified, lower case, one space)."""
+    return clean(text)
+
+
+def _variants(text: str) -> tuple[str, ...]:
+    """The cleaned raw text AND the normalised copy (short forms expanded,
+    e.g. "wanna die" → "want to die"). Checking both can only ADD a match:
+    normalising never hides a danger phrase."""
+    raw = clean(text)
+    try:
+        expanded = normalise_text(text)
+    except Exception:  # the raw check must never be lost because of the normaliser
+        return (raw,)
+    return (raw,) if expanded == raw else (raw, expanded)
 
 
 @dataclass(frozen=True)
@@ -82,23 +87,25 @@ class SafetyResult:
 def matched_terms(text: str) -> set[str]:
     """The (normalised) words inside any danger match — so explanations never
     show them back to the student (M5)."""
-    clean = normalise(text)
     terms: set[str] = set()
-    for pats in _PATTERNS.values():
-        for p in pats:
-            for m in p.finditer(clean):
-                terms.update(m.group(0).split())
+    for variant in _variants(text):
+        for pats in _PATTERNS.values():
+            for p in pats:
+                for m in p.finditer(variant):
+                    terms.update(m.group(0).split())
     return terms
 
 
 def is_safety_word(word: str, terms: set[str]) -> bool:
     w = normalise(word)
-    return w in terms or check(w).flag
+    return w in terms or normalise_text(word) in terms or check(w).flag
 
 
 def check(text: str) -> SafetyResult:
     """True if the text may signal danger. Checks ALL three lists, whatever
     language the student picked (people mix languages)."""
-    clean = normalise(text)
-    hits = tuple(lang for lang, pats in _PATTERNS.items() if any(p.search(clean) for p in pats))
+    variants = _variants(text)
+    hits = tuple(
+        lang for lang, pats in _PATTERNS.items() if any(p.search(v) for v in variants for p in pats)
+    )
     return SafetyResult(flag=bool(hits), languages=hits)

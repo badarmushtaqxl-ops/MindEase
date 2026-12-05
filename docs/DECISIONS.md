@@ -129,3 +129,15 @@ Short log: date — decision — why.
   against the dev backend + local dev database (new test student each run).
   `scripts/dev_db.ps1` now applies new migrations on start (tracked in
   `public.dev_migrations`) instead of needing -Reset.
+- 2026-12-06 — **Diary text normaliser and new topics (M2).** Before the ML
+  model, the topics and (in addition to the raw text) the safety check, the
+  diary goes through `backend/app/ai/normalise.py`: short forms / chat spelling
+  / common misspellings → one spelling, from three editable word lists
+  (`backend/app/ai/wordlists/en.txt`, `ur_latn.txt`, `ur.txt`). The text is still
+  saved exactly as written. Why: "accessive work … children care" gave "No clear
+  topic found"; chat spelling also lowered the model (0.815 vs 0.868 macro-F1 on
+  the chat-spelled own test set, `ml/MODEL_CARD.md`). Topics are now: studies,
+  assignments, work, family, caregiving, relationships, money, health, sleep,
+  future, loneliness, and "other" (shown as "General stress"); keywords in EN /
+  Urdu / Roman Urdu first, then multilingual embedding similarity as a second
+  step. Old entries keep their old codes (exams, friends) and still show.

@@ -77,9 +77,13 @@ def local_only() -> tuple[str, str]:
     ):
         host = urlparse(url.replace("+asyncpg", "")).hostname
         if host not in ("localhost", "127.0.0.1"):
-            sys.exit(f"Refused: {label} is not a localhost database. Local dev database only.")
+            sys.exit(
+                f"Refused: {label} is not a localhost database. Local dev database only."
+            )
     if s.app_env != "dev" or not s.supabase_jwt_secret:
-        sys.exit("Refused: needs APP_ENV=dev and SUPABASE_JWT_SECRET (scripts/dev_db.ps1).")
+        sys.exit(
+            "Refused: needs APP_ENV=dev and SUPABASE_JWT_SECRET (scripts/dev_db.ps1)."
+        )
     return s.dev_admin_database_url.replace(
         "postgresql+asyncpg://", "postgresql://"
     ), s.supabase_jwt_secret
@@ -100,11 +104,17 @@ class Backend:
         self.audio_dir = audio_dir
         self.proc: subprocess.Popen | None = None
         self.log = open(
-            Path(tempfile.gettempdir()) / "mindease-e2e-backend.log", "a", encoding="utf-8"
+            Path(tempfile.gettempdir()) / "mindease-e2e-backend.log",
+            "a",
+            encoding="utf-8",
         )
 
     def start(self) -> None:
-        env = {**os.environ, "AUDIO_TMP_DIR": str(self.audio_dir), "PYTHONUNBUFFERED": "1"}
+        env = {
+            **os.environ,
+            "AUDIO_TMP_DIR": str(self.audio_dir),
+            "PYTHONUNBUFFERED": "1",
+        }
         self.proc = subprocess.Popen(
             [sys.executable, "-m", "uvicorn", "app.main:app", "--port", str(self.port)],
             cwd=BACKEND,
@@ -140,7 +150,8 @@ async def make_student(admin_url: str, secret: str) -> tuple[uuid.UUID, dict]:
     try:
         await conn.execute("insert into auth.users (id) values ($1)", uid)
         await conn.execute(
-            "insert into app.users (id, role, full_name) values ($1, 'student', 'E2E Check')", uid
+            "insert into app.users (id, role, full_name) values ($1, 'student', 'E2E Check')",
+            uid,
         )
     finally:
         await conn.close()
@@ -182,6 +193,8 @@ DIARIES = {
     "ur_latn": "Kal exam hai aur raat ko neend nahi aayi, bohat tension hai.",
 }
 DANGER_DIARY = "Kal exam hai aur neend nahi aayi. Sometimes I want to end my life."
+CHAT_DIARY = "my day was tough today bcz of accessive work of academic pressure and children care"
+SHORT_DANGER = "bht tnsn hai, i wanna die"
 
 
 def check_diary(c: httpx.Client) -> dict:
@@ -197,15 +210,40 @@ def check_diary(c: httpx.Client) -> dict:
         entry = ok_json(r, 200, 201)
         record(
             f"diary {lang}: D and topics",
-            entry["d_score"] is not None and bool(entry["topics"]) and entry["language"] == lang,
+            entry["d_score"] is not None
+            and bool(entry["topics"])
+            and entry["language"] == lang,
             f"D={entry['d_score']}, topics={entry['topics']}",
         )
-    r = c.put(f"/api/v1/diary/{entry['id']}", json={"text": DANGER_DIARY, "language": "ur_latn"})
+    # Short forms / misspellings are normalised for analysis, saved as written.
+    r = c.put(
+        f"/api/v1/diary/{entry['id']}", json={"text": CHAT_DIARY, "language": "en"}
+    )
+    entry = ok_json(r)
+    record(
+        "diary chat spelling: studies + work + caring, text saved as written",
+        sorted(entry["topics"]) == ["caregiving", "studies", "work"]
+        and entry["text"] == CHAT_DIARY,
+        f"topics={entry['topics']}, D={entry['d_score']}",
+    )
+    r = c.put(
+        f"/api/v1/diary/{entry['id']}", json={"text": SHORT_DANGER, "language": "en"}
+    )
+    record(
+        "diary safety phrase in short forms (wanna die): flag",
+        ok_json(r)["safety_flag"] is True,
+    )
+    r = c.put(
+        f"/api/v1/diary/{entry['id']}",
+        json={"text": DANGER_DIARY, "language": "ur_latn"},
+    )
     entry = ok_json(r)
     saved = ok_json(c.get("/api/v1/diary"))["entry"]
     record(
         "diary safety phrase: flag + entry saved",
-        entry["safety_flag"] is True and saved is not None and saved["text"] == DANGER_DIARY,
+        entry["safety_flag"] is True
+        and saved is not None
+        and saved["text"] == DANGER_DIARY,
         f"safety_flag={entry['safety_flag']}, D={entry['d_score']}",
     )
     return entry
@@ -230,8 +268,12 @@ def check_written(
     q1, q2 = questions[0]["question_id"], questions[1]["question_id"]
     text1 = "Exams are very close and I feel a lot of pressure all the time."
     text2 = "Sometimes it is a bit hard but mostly fine."
-    s1 = ok_json(c.post(f"/api/v1/checkins/{aid}/answers/{q1}/suggest", json={"text": text1}))
-    s2 = ok_json(c.post(f"/api/v1/checkins/{aid}/answers/{q2}/suggest", json={"text": text2}))
+    s1 = ok_json(
+        c.post(f"/api/v1/checkins/{aid}/answers/{q1}/suggest", json={"text": text1})
+    )
+    s2 = ok_json(
+        c.post(f"/api/v1/checkins/{aid}/answers/{q2}/suggest", json={"text": text2})
+    )
     if s1["suggested_option"] is None or s2["suggested_option"] is None:
         raise AssertionError(f"no suggestion (model missing?): {s1}, {s2}")
     confirm = s1["suggested_option"]
@@ -239,7 +281,8 @@ def check_written(
     for qid, opt, words in ((q1, confirm, text1), (q2, change, text2)):
         ok_json(
             c.put(
-                f"/api/v1/checkins/{aid}/answers/{qid}", json={"option": opt, "written_text": words}
+                f"/api/v1/checkins/{aid}/answers/{qid}",
+                json={"option": opt, "written_text": words},
             )
         )
 
@@ -266,10 +309,13 @@ def check_written(
     )
     if not good:
         raise AssertionError(f"saved answers wrong: {saved}")
-    return {
-        q1: confirm,
-        q2: change,
-    }, f"suggested {s1['suggested_option']}→confirmed, {s2['suggested_option']}→changed to {change}"
+    return (
+        {
+            q1: confirm,
+            q2: change,
+        },
+        f"suggested {s1['suggested_option']}→confirmed, {s2['suggested_option']}→changed to {change}",
+    )
 
 
 def check_explanation(
@@ -284,7 +330,10 @@ def check_explanation(
     texts_ok = (
         all_langs(e["headline_i18n"])
         and all_langs(e["not_diagnosis_i18n"])
-        and all(all_langs(r["text_i18n"]) and all_langs(r["action_i18n"]) for r in e["reasons"])
+        and all(
+            all_langs(r["text_i18n"]) and all_langs(r["action_i18n"])
+            for r in e["reasons"]
+        )
         and len(e["reasons"]) >= 1
     )
     words = [w["word"] for w in expl["diary_words"].get("words", [])]
@@ -305,7 +354,11 @@ def check_30(c: httpx.Client, admin_url: str, diary_terms: set[str]) -> dict:
     attempts: list[dict] = []
     written_detail = "not run"
     for n in range(1, 31):
-        r = c.post("/api/v1/checkins/today") if n == 1 else c.post("/api/v1/checkins/today/again")
+        r = (
+            c.post("/api/v1/checkins/today")
+            if n == 1
+            else c.post("/api/v1/checkins/today/again")
+        )
         ch = ok_json(r)
         qs = ch["questions"]
         ids = {q["question_id"] for q in qs}
@@ -322,7 +375,9 @@ def check_30(c: httpx.Client, admin_url: str, diary_terms: set[str]) -> dict:
         answers = answers_for(n, qs, rng)
         if n == 4:
             try:
-                written, written_detail = check_written(c, ch["assessment_id"], qs, admin_url)
+                written, written_detail = check_written(
+                    c, ch["assessment_id"], qs, admin_url
+                )
                 answers.update(written)
                 ok_written = True
             except AssertionError as exc:
@@ -331,13 +386,18 @@ def check_30(c: httpx.Client, admin_url: str, diary_terms: set[str]) -> dict:
             if n == 4 and qid in list(answers)[:2] and ok_written:
                 continue  # already saved with the written text
             ok_json(
-                c.put(f"/api/v1/checkins/{ch['assessment_id']}/answers/{qid}", json={"option": opt})
+                c.put(
+                    f"/api/v1/checkins/{ch['assessment_id']}/answers/{qid}",
+                    json={"option": opt},
+                )
             )
         res = ok_json(c.post(f"/api/v1/checkins/{ch['assessment_id']}/submit"))
         raw = sum(a - 1 for a in answers.values())
         expect_q = {1: 0.0, 2: 100.0, 3: 72.5}.get(n, raw / 40 * 100)
         if res["raw"] != raw or abs(res["q_score"] - expect_q) > 1e-9:
-            score_fail.append(f"#{n}: raw {res['raw']} vs {raw}, Q {res['q_score']} vs {expect_q}")
+            score_fail.append(
+                f"#{n}: raw {res['raw']} vs {raw}, Q {res['q_score']} vs {expect_q}"
+            )
         if n == 4:
             record(
                 "written answer → suggestion → confirm / change → only confirmed scored",
@@ -350,7 +410,9 @@ def check_30(c: httpx.Client, admin_url: str, diary_terms: set[str]) -> dict:
                 abs(res["q_score"] - expect_q) < 1e-9,
                 f"Q={res['q_score']}, raw={res['raw']}",
             )
-        ok, detail, result_id, expl = check_explanation(c, ch["assessment_id"], diary_terms)
+        ok, detail, result_id, expl = check_explanation(
+            c, ch["assessment_id"], diary_terms
+        )
         if not ok:
             expl_fail.append(f"#{n}: {detail}")
         attempts.append(
@@ -372,14 +434,19 @@ def check_30(c: httpx.Client, admin_url: str, diary_terms: set[str]) -> dict:
     )
     seen = set().union(*sets)
     first_full = next(
-        (i + 1 for i in range(len(sets)) if len(set().union(*sets[: i + 1])) == 60), None
+        (i + 1 for i in range(len(sets)) if len(set().union(*sets[: i + 1])) == 60),
+        None,
     )
     record(
         "all 60 questions appear over the 30 sets",
         len(seen) == 60,
         f"{len(seen)}/60 seen; all 60 after {first_full} sets",
     )
-    record("score: every other set Q = raw / 40 × 100", not score_fail, "; ".join(score_fail[:3]))
+    record(
+        "score: every other set Q = raw / 40 × 100",
+        not score_fail,
+        "; ".join(score_fail[:3]),
+    )
     record(
         "explanation for every attempt: Σφ = S − reference, EN/UR/Roman, no safety words",
         not expl_fail,
@@ -477,7 +544,12 @@ def check_voice(c: httpx.Client, audio_dir: Path, clips_dir: Path) -> None:
             .split()
         )
         have = set(
-            got.lower().replace(",", "").replace(".", "").replace("۔", "").replace("،", "").split()
+            got.lower()
+            .replace(",", "")
+            .replace(".", "")
+            .replace("۔", "")
+            .replace("،", "")
+            .split()
         )
         overlap = len(want & have) / len(want)
         record(
@@ -501,11 +573,15 @@ def check_voice(c: httpx.Client, audio_dir: Path, clips_dir: Path) -> None:
 
 def check_after_restart(c: httpx.Client, before: dict, diary: dict) -> None:
     hist = ok_json(c.get("/api/v1/checkins/history", params={"limit": 100}))
-    same_hist = [(h["assessment_id"], h["q_score"], h["counts_for_day"]) for h in hist] == [
-        (h["assessment_id"], h["q_score"], h["counts_for_day"]) for h in before["history"]
+    same_hist = [
+        (h["assessment_id"], h["q_score"], h["counts_for_day"]) for h in hist
+    ] == [
+        (h["assessment_id"], h["q_score"], h["counts_for_day"])
+        for h in before["history"]
     ]
     same_expl = all(
-        ok_json(c.get(f"/api/v1/results/{a['result_id']}/explanation")) == a["explanation"]
+        ok_json(c.get(f"/api/v1/results/{a['result_id']}/explanation"))
+        == a["explanation"]
         for a in before["attempts"]
     )
     entry = ok_json(c.get("/api/v1/diary"))["entry"]

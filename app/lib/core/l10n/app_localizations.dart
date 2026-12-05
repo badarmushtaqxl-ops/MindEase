@@ -369,12 +369,6 @@ abstract class AppLocalizations {
   /// **'Topics we noticed'**
   String get diaryTopics;
 
-  /// No description provided for @diaryNoTopics.
-  ///
-  /// In en, this message translates to:
-  /// **'No clear topic found.'**
-  String get diaryNoTopics;
-
   /// No description provided for @diaryContinue.
   ///
   /// In en, this message translates to:
@@ -456,7 +450,7 @@ abstract class AppLocalizations {
   /// No description provided for @topic_studies.
   ///
   /// In en, this message translates to:
-  /// **'Studies'**
+  /// **'Studies / exams'**
   String get topic_studies;
 
   /// No description provided for @topic_exams.
@@ -492,8 +486,50 @@ abstract class AppLocalizations {
   /// No description provided for @topic_health.
   ///
   /// In en, this message translates to:
-  /// **'Health'**
+  /// **'Health / body'**
   String get topic_health;
+
+  /// No description provided for @topic_assignments.
+  ///
+  /// In en, this message translates to:
+  /// **'Assignments / deadlines'**
+  String get topic_assignments;
+
+  /// No description provided for @topic_work.
+  ///
+  /// In en, this message translates to:
+  /// **'Work / job'**
+  String get topic_work;
+
+  /// No description provided for @topic_caregiving.
+  ///
+  /// In en, this message translates to:
+  /// **'Caring for children or relatives'**
+  String get topic_caregiving;
+
+  /// No description provided for @topic_relationships.
+  ///
+  /// In en, this message translates to:
+  /// **'Relationships / friends'**
+  String get topic_relationships;
+
+  /// No description provided for @topic_future.
+  ///
+  /// In en, this message translates to:
+  /// **'Future / career'**
+  String get topic_future;
+
+  /// No description provided for @topic_loneliness.
+  ///
+  /// In en, this message translates to:
+  /// **'Loneliness'**
+  String get topic_loneliness;
+
+  /// No description provided for @topic_other.
+  ///
+  /// In en, this message translates to:
+  /// **'General stress'**
+  String get topic_other;
 
   /// No description provided for @explainTitle.
   ///

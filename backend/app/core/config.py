@@ -39,6 +39,10 @@ class Settings(BaseSettings):
     # backend/app/ml/models/stress_text_v1.joblib. Missing file → D is missing.
     stress_model_path: str = ""
 
+    # Diary topics, second step after the keywords (multilingual embeddings).
+    # Downloads once into HF_HOME. Empty = keywords only.
+    topic_embedder: str = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+
     # Voice diary (faster-whisper, CPU). The model downloads once into HF_HOME.
     whisper_model: str = "small"
     whisper_compute_type: str = "int8"

@@ -16,6 +16,7 @@ import json
 import platform
 import random
 import statistics
+import sys
 import time
 from datetime import UTC, datetime
 from pathlib import Path
@@ -41,6 +42,13 @@ CACHE = ML / "cache"
 METRICS = ML / "models" / "metrics_v1.json"
 MODEL_OUT = ROOT / "backend" / "app" / "ml" / "models" / "stress_text_v1.joblib"
 
+# The backend's text normaliser (short forms, chat spelling, misspellings):
+# training and the app must see text the same way.
+sys.path.insert(0, str(ROOT / "backend"))
+from app.ai.normalise import normalise_text  # noqa: E402
+
+NORMALISE = True
+
 VERSION = "stress_text_v1"
 EMBEDDER = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 SEED = 42
@@ -62,6 +70,31 @@ WINNER_RULES = [
 SIMPLICITY = ["tfidf_lr", "emb_lr", "tfidf_svm", "emb_mlp", "emb_rf"]
 
 
+# Chat-spelling check: the own test set rewritten with typical short forms
+# (fixed list, written before measuring). Shows what the normaliser is for.
+CHAT_SPELLING = {
+    "bohot": "bht", "nahi": "nhi", "hai": "h", "mujhe": "mjhe", "tension": "tnsn",
+    "ghar": "ghr", "zyada": "zyda", "theek": "thk", "kya": "ky", "yaar": "yr", "pata": "pta",
+    "parhai": "prhai", "imtihan": "imthan", "paise": "pese", "neend": "nend",
+    "tabiyat": "tbiyat", "university": "uni", "because": "bcz", "exam": "exm",
+    "assignment": "assgnmnt", "بہت": "بہوت", "نہیں": "نہی", "ہے": "ھے",
+}  # fmt: skip
+
+
+def chat_spelling_check(model, o_test: pd.DataFrame) -> dict:
+    """Winner on the own test set in chat spelling: raw vs normalised."""
+    chat = [" ".join(CHAT_SPELLING.get(w, w) for w in t.split()) for t in o_test["text"]]
+    y = o_test["label"].to_numpy()
+    raw = model.predict(chat)
+    norm = model.predict([normalise_text(t) for t in chat])
+    return {
+        "sentences_changed": sum(a != b for a, b in zip(chat, o_test["text"], strict=True)),
+        "sentences": len(chat),
+        "macro_f1_without_normaliser": round(float(f1_score(y, raw, average="macro")), 4),
+        "macro_f1_with_normaliser": round(float(f1_score(y, norm, average="macro")), 4),
+    }
+
+
 def set_seeds() -> None:
     random.seed(SEED)
     np.random.seed(SEED)
@@ -78,10 +111,17 @@ def load_dreaddit() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     gss = GroupShuffleSplit(n_splits=1, test_size=DREADDIT_VAL_SHARE, random_state=SEED)
     tr_idx, val_idx = next(gss.split(train, groups=train["post_id"]))
     return (
-        train.iloc[tr_idx][["text", "label", "language"]].reset_index(drop=True),
-        train.iloc[val_idx][["text", "label", "language"]].reset_index(drop=True),
-        test[["text", "label", "language"]].reset_index(drop=True),
+        _norm(train.iloc[tr_idx][["text", "label", "language"]].reset_index(drop=True)),
+        _norm(train.iloc[val_idx][["text", "label", "language"]].reset_index(drop=True)),
+        _norm(test[["text", "label", "language"]].reset_index(drop=True)),
     )
+
+
+def _norm(df: pd.DataFrame) -> pd.DataFrame:
+    if NORMALISE:
+        df = df.copy()
+        df["text"] = df["text"].map(normalise_text)
+    return df
 
 
 def load_own() -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -98,8 +138,9 @@ def load_own() -> tuple[pd.DataFrame, pd.DataFrame]:
         test_groups |= set(groups[: round(len(groups) * OWN_TEST_SHARE)])
     is_test = own["group"].isin(test_groups)
     cols = ["text", "label", "language"]
-    return own.loc[~is_test, cols].reset_index(drop=True), own.loc[is_test, cols].reset_index(
-        drop=True
+    return (
+        _norm(own.loc[~is_test, cols].reset_index(drop=True)),
+        _norm(own.loc[is_test, cols].reset_index(drop=True)),
     )
 
 
@@ -332,6 +373,10 @@ def main() -> None:
 
     winner, notes = pick_winner(results)
     print("\n".join(notes))
+    chat_check = None
+    if not results[winner]["uses_embeddings"]:
+        chat_check = chat_spelling_check(fitted[winner], o_test)
+        print(f"chat-spelling check ({winner}): {chat_check}")
 
     # Exact linear SHAP for a TF-IDF winner (MASTER-PLAN §12.5) needs the
     # background = the mean feature vector of the training data.
@@ -348,6 +393,7 @@ def main() -> None:
             "embedder": EMBEDDER if results[winner]["uses_embeddings"] else None,
             "model": fitted[winner],
             "background_mean": background,
+            "normalised": NORMALISE,
             "trained_at": datetime.now(UTC).isoformat(timespec="seconds"),
         },
         MODEL_OUT,
@@ -362,6 +408,7 @@ def main() -> None:
                 "winner_rules": WINNER_RULES,
                 "decision_notes": notes,
                 "embedder": EMBEDDER,
+                "text_normaliser": "backend/app/ai/normalise.py" if NORMALISE else None,
                 "data": {
                     "dreaddit_train": len(d_train),
                     "dreaddit_val": len(d_val),
@@ -378,6 +425,7 @@ def main() -> None:
                     "cpu": platform.processor(),
                     "seed": SEED,
                 },
+                "chat_spelling_check": chat_check,
                 "labels": {"0": "not stress", "1": "stress"},
                 "candidates": results,
             },

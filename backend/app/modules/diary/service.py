@@ -1,13 +1,17 @@
 """M2 — typed diary (MASTER-PLAN §15 M2, §18; contract in docs/TWO-DAY-PLAN.md).
 
 Order for every save (CLAUDE.md rule 3):
-  1. safety keywords — plain Python, instant, never skipped
-  2. ML diary score D — with a timeout; if it fails D is missing, entry still saved
-  3. topics — keywords (+ embedding similarity when the model is loaded)
-  4. save (RLS: only the student's own row)
+  1. safety keywords — plain Python, instant, never skipped; on the raw text
+     AND the normalised copy (app/ai/normalise.py)
+  2. ML diary score D — on the normalised copy, with a timeout; if it fails D
+     is missing, entry still saved
+  3. topics — keywords on the normalised copy, then embedding similarity when
+     the embedder is loaded; ["other"] ("General stress") when nothing matches
+  4. save (RLS: only the student's own row) — the text EXACTLY as written
 The diary text is never logged.
 """
 
+import asyncio
 import json
 import logging
 import re
@@ -18,9 +22,10 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.ai import safety, topics
+from app.core.config import get_settings
 from app.core.deps import CurrentUser
 from app.core.errors import AppError
-from app.ml import speech, text_model
+from app.ml import embedder, speech, text_model
 from app.modules.questionnaire.service import local_today
 
 log = logging.getLogger(__name__)
@@ -50,16 +55,29 @@ async def _analyse(diary_text: str) -> dict:
     if flag:
         log.info("safety_help_shown module=diary")  # never the text
     scored = await text_model.diary_score(diary_text)  # 2. may be None
-    model = text_model.get_model() if scored else None
-    embed = model.embed if model is not None and model.can_embed else None
     return {
         "safety_flag": flag,
         "d_score": scored[0] if scored else None,
         "stress_prob": scored[1] if scored else None,
         "model_version": scored[2] if scored else None,
-        "topics": topics.find_topics(diary_text, embed),  # 3.
+        "topics": await _topics(diary_text),  # 3.
         "word_shap": await _word_shap(diary_text) if scored else None,  # M5 §12.5
     }
+
+
+async def _topics(diary_text: str) -> list[str]:
+    """Keywords + embeddings with the AI/ML timeout; keywords alone if the
+    embedder is missing, fails or is too slow. Never raises."""
+    embed = embedder.get_embed()
+    if embed is not None:
+        try:
+            return await asyncio.wait_for(
+                asyncio.to_thread(topics.find_topics, diary_text, embed),
+                timeout=get_settings().ai_timeout_seconds,
+            )
+        except Exception as exc:
+            log.warning("topic embeddings skipped: %s", type(exc).__name__)
+    return topics.find_topics(diary_text)
 
 
 WORDS_UP, WORDS_DOWN = 5, 3

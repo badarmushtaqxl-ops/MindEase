@@ -156,9 +156,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diaryTopics => 'Topics we noticed';
 
   @override
-  String get diaryNoTopics => 'No clear topic found.';
-
-  @override
   String get diaryContinue => 'Continue';
 
   @override
@@ -203,7 +200,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reviewDiaryWrite => 'Write diary';
 
   @override
-  String get topic_studies => 'Studies';
+  String get topic_studies => 'Studies / exams';
 
   @override
   String get topic_exams => 'Exams';
@@ -221,7 +218,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get topic_money => 'Money';
 
   @override
-  String get topic_health => 'Health';
+  String get topic_health => 'Health / body';
+
+  @override
+  String get topic_assignments => 'Assignments / deadlines';
+
+  @override
+  String get topic_work => 'Work / job';
+
+  @override
+  String get topic_caregiving => 'Caring for children or relatives';
+
+  @override
+  String get topic_relationships => 'Relationships / friends';
+
+  @override
+  String get topic_future => 'Future / career';
+
+  @override
+  String get topic_loneliness => 'Loneliness';
+
+  @override
+  String get topic_other => 'General stress';
 
   @override
   String get explainTitle => 'Why this result?';

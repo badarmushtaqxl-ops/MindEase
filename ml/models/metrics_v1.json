@@ -1,6 +1,6 @@
 {
   "version": "stress_text_v1",
-  "created_at": "2026-11-30T19:56:01+00:00",
+  "created_at": "2026-12-05T22:06:05+00:00",
   "winner": "tfidf_lr",
   "winner_rules": [
     "1. Main measure: macro-F1 on our own Urdu + Roman Urdu test set, then macro-F1 on Dreaddit test.",
@@ -14,6 +14,7 @@
     "winner = tfidf_lr (simplest of those within 0.02)"
   ],
   "embedder": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+  "text_normaliser": "backend/app/ai/normalise.py",
   "data": {
     "dreaddit_train": 2393,
     "dreaddit_val": 445,
@@ -33,6 +34,12 @@
     "cpu": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
     "seed": 42
   },
+  "chat_spelling_check": {
+    "sentences_changed": 34,
+    "sentences": 76,
+    "macro_f1_without_normaliser": 0.8146,
+    "macro_f1_with_normaliser": 0.8683
+  },
   "labels": {
     "0": "not stress",
     "1": "stress"
@@ -41,47 +48,47 @@
     "tfidf_lr": {
       "uses_embeddings": false,
       "has_probability": true,
-      "train_seconds": 18.3,
-      "latency_ms": 3.0,
+      "train_seconds": 10.9,
+      "latency_ms": 1.5,
       "params": {
         "logisticregression__C": 1
       },
       "test": {
         "all": {
           "n": 791,
-          "macro_f1": 0.74,
+          "macro_f1": 0.7428,
           "macro_f1_ci95": [
-            0.7096,
-            0.7711
+            0.7106,
+            0.775
           ],
-          "accuracy": 0.7421,
+          "accuracy": 0.7446,
           "confusion_matrix": [
             [
-              258,
-              126
+              261,
+              123
             ],
             [
-              78,
-              329
+              79,
+              328
             ]
           ]
         },
         "en": {
           "n": 715,
-          "macro_f1": 0.7258,
+          "macro_f1": 0.7289,
           "macro_f1_ci95": [
-            0.6909,
-            0.7562
+            0.6969,
+            0.7592
           ],
-          "accuracy": 0.7287,
+          "accuracy": 0.7315,
           "confusion_matrix": [
             [
-              224,
-              122
+              227,
+              119
             ],
             [
-              72,
-              297
+              73,
+              296
             ]
           ]
         },
@@ -147,47 +154,47 @@
     "tfidf_svm": {
       "uses_embeddings": false,
       "has_probability": false,
-      "train_seconds": 16.3,
-      "latency_ms": 1.5,
+      "train_seconds": 7.3,
+      "latency_ms": 1.4,
       "params": {
-        "linearsvc__C": 0.05
+        "linearsvc__C": 0.1
       },
       "test": {
         "all": {
           "n": 791,
-          "macro_f1": 0.7225,
+          "macro_f1": 0.7429,
           "macro_f1_ci95": [
-            0.6928,
-            0.7535
+            0.7121,
+            0.7741
           ],
-          "accuracy": 0.7257,
+          "accuracy": 0.7446,
           "confusion_matrix": [
             [
-              245,
-              139
+              262,
+              122
             ],
             [
-              78,
-              329
+              80,
+              327
             ]
           ]
         },
         "en": {
           "n": 715,
-          "macro_f1": 0.7076,
+          "macro_f1": 0.7291,
           "macro_f1_ci95": [
-            0.6726,
-            0.7388
+            0.6955,
+            0.7601
           ],
-          "accuracy": 0.7119,
+          "accuracy": 0.7315,
           "confusion_matrix": [
             [
-              211,
-              135
+              228,
+              118
             ],
             [
-              71,
-              298
+              74,
+              295
             ]
           ]
         },
@@ -212,39 +219,39 @@
         },
         "ur_latn": {
           "n": 38,
-          "macro_f1": 0.8417,
+          "macro_f1": 0.8683,
           "macro_f1_ci95": [
-            0.7087,
-            0.9472
+            0.7415,
+            0.9732
           ],
-          "accuracy": 0.8421,
+          "accuracy": 0.8684,
           "confusion_matrix": [
             [
               17,
               2
             ],
             [
-              4,
-              15
+              3,
+              16
             ]
           ]
         },
         "own": {
           "n": 76,
-          "macro_f1": 0.855,
+          "macro_f1": 0.8683,
           "macro_f1_ci95": [
-            0.7731,
-            0.9328
+            0.7882,
+            0.9342
           ],
-          "accuracy": 0.8553,
+          "accuracy": 0.8684,
           "confusion_matrix": [
             [
               34,
               4
             ],
             [
-              7,
-              31
+              6,
+              32
             ]
           ]
         }
@@ -253,81 +260,81 @@
     "emb_lr": {
       "uses_embeddings": true,
       "has_probability": true,
-      "train_seconds": 0.5,
-      "latency_ms": 55.0,
+      "train_seconds": 0.1,
+      "latency_ms": 24.3,
       "params": {
-        "C": 2
+        "C": 1
       },
       "test": {
         "all": {
           "n": 791,
-          "macro_f1": 0.7477,
+          "macro_f1": 0.7443,
           "macro_f1_ci95": [
-            0.7156,
-            0.7776
+            0.7126,
+            0.7729
           ],
-          "accuracy": 0.7497,
+          "accuracy": 0.7459,
           "confusion_matrix": [
             [
-              261,
-              123
+              264,
+              120
             ],
             [
-              75,
-              332
+              81,
+              326
             ]
           ]
         },
         "en": {
           "n": 715,
-          "macro_f1": 0.7529,
+          "macro_f1": 0.7476,
           "macro_f1_ci95": [
-            0.7196,
-            0.7826
+            0.7146,
+            0.7764
           ],
-          "accuracy": 0.7552,
+          "accuracy": 0.7497,
           "confusion_matrix": [
             [
-              235,
-              111
+              236,
+              110
             ],
             [
-              64,
-              305
+              69,
+              300
             ]
           ]
         },
         "ur": {
           "n": 38,
-          "macro_f1": 0.8146,
+          "macro_f1": 0.7871,
           "macro_f1_ci95": [
-            0.6761,
-            0.9212
+            0.6376,
+            0.9164
           ],
-          "accuracy": 0.8158,
+          "accuracy": 0.7895,
           "confusion_matrix": [
             [
               17,
               2
             ],
             [
-              5,
-              14
+              6,
+              13
             ]
           ]
         },
         "ur_latn": {
           "n": 38,
-          "macro_f1": 0.5742,
+          "macro_f1": 0.6306,
           "macro_f1_ci95": [
-            0.4194,
-            0.7103
+            0.4702,
+            0.7798
           ],
-          "accuracy": 0.5789,
+          "accuracy": 0.6316,
           "confusion_matrix": [
             [
-              9,
-              10
+              11,
+              8
             ],
             [
               6,
@@ -337,20 +344,20 @@
         },
         "own": {
           "n": 76,
-          "macro_f1": 0.6973,
+          "macro_f1": 0.7103,
           "macro_f1_ci95": [
-            0.5798,
-            0.7999
+            0.5982,
+            0.8023
           ],
-          "accuracy": 0.6974,
+          "accuracy": 0.7105,
           "confusion_matrix": [
             [
-              26,
-              12
+              28,
+              10
             ],
             [
-              11,
-              27
+              12,
+              26
             ]
           ]
         }
@@ -359,66 +366,66 @@
     "emb_rf": {
       "uses_embeddings": true,
       "has_probability": true,
-      "train_seconds": 3.9,
-      "latency_ms": 104.6,
+      "train_seconds": 2.0,
+      "latency_ms": 97.0,
       "params": {
-        "n_estimators": 200
+        "n_estimators": 400
       },
       "test": {
         "all": {
           "n": 791,
-          "macro_f1": 0.7311,
+          "macro_f1": 0.7381,
           "macro_f1_ci95": [
-            0.7009,
-            0.7613
+            0.7065,
+            0.7668
           ],
-          "accuracy": 0.7332,
+          "accuracy": 0.7396,
           "confusion_matrix": [
             [
-              255,
-              129
+              263,
+              121
             ],
             [
-              82,
-              325
+              85,
+              322
             ]
           ]
         },
         "en": {
           "n": 715,
-          "macro_f1": 0.7376,
+          "macro_f1": 0.7428,
           "macro_f1_ci95": [
-            0.7028,
-            0.7662
+            0.7073,
+            0.7729
           ],
-          "accuracy": 0.7413,
+          "accuracy": 0.7455,
           "confusion_matrix": [
             [
-              223,
-              123
+              230,
+              116
             ],
             [
-              62,
-              307
+              66,
+              303
             ]
           ]
         },
         "ur": {
           "n": 38,
-          "macro_f1": 0.7301,
+          "macro_f1": 0.7841,
           "macro_f1_ci95": [
-            0.5741,
-            0.8638
+            0.6346,
+            0.9106
           ],
-          "accuracy": 0.7368,
+          "accuracy": 0.7895,
           "confusion_matrix": [
             [
-              17,
-              2
+              18,
+              1
             ],
             [
-              8,
-              11
+              7,
+              12
             ]
           ]
         },
@@ -426,8 +433,8 @@
           "n": 38,
           "macro_f1": 0.5594,
           "macro_f1_ci95": [
-            0.3968,
-            0.7087
+            0.3942,
+            0.7173
           ],
           "accuracy": 0.5789,
           "confusion_matrix": [
@@ -443,20 +450,20 @@
         },
         "own": {
           "n": 76,
-          "macro_f1": 0.6459,
+          "macro_f1": 0.6731,
           "macro_f1_ci95": [
-            0.526,
-            0.7425
+            0.5529,
+            0.7716
           ],
-          "accuracy": 0.6579,
+          "accuracy": 0.6842,
           "confusion_matrix": [
             [
-              32,
-              6
+              33,
+              5
             ],
             [
-              20,
-              18
+              19,
+              19
             ]
           ]
         }
@@ -465,47 +472,47 @@
     "emb_mlp": {
       "uses_embeddings": true,
       "has_probability": true,
-      "train_seconds": 5.5,
-      "latency_ms": 36.1,
+      "train_seconds": 1.3,
+      "latency_ms": 16.3,
       "params": {
-        "alpha": 0.01
+        "alpha": 0.0001
       },
       "test": {
         "all": {
           "n": 791,
-          "macro_f1": 0.7614,
+          "macro_f1": 0.7395,
           "macro_f1_ci95": [
-            0.7305,
-            0.79
+            0.7069,
+            0.7694
           ],
-          "accuracy": 0.7623,
+          "accuracy": 0.7446,
           "confusion_matrix": [
             [
-              277,
-              107
+              239,
+              145
             ],
             [
-              81,
-              326
+              57,
+              350
             ]
           ]
         },
         "en": {
           "n": 715,
-          "macro_f1": 0.7667,
+          "macro_f1": 0.7406,
           "macro_f1_ci95": [
-            0.7348,
-            0.7963
+            0.7065,
+            0.769
           ],
-          "accuracy": 0.7678,
+          "accuracy": 0.7483,
           "confusion_matrix": [
             [
-              250,
-              96
+              206,
+              140
             ],
             [
-              70,
-              299
+              40,
+              329
             ]
           ]
         },
@@ -514,7 +521,7 @@
           "macro_f1": 0.8146,
           "macro_f1_ci95": [
             0.6761,
-            0.9212
+            0.921
           ],
           "accuracy": 0.8158,
           "confusion_matrix": [
@@ -530,39 +537,39 @@
         },
         "ur_latn": {
           "n": 38,
-          "macro_f1": 0.6028,
+          "macro_f1": 0.5818,
           "macro_f1_ci95": [
-            0.447,
-            0.737
+            0.4194,
+            0.7318
           ],
           "accuracy": 0.6053,
           "confusion_matrix": [
             [
-              10,
-              9
+              16,
+              3
             ],
             [
-              6,
-              13
+              12,
+              7
             ]
           ]
         },
         "own": {
           "n": 76,
-          "macro_f1": 0.7105,
+          "macro_f1": 0.7031,
           "macro_f1_ci95": [
-            0.5982,
-            0.8137
+            0.593,
+            0.8021
           ],
           "accuracy": 0.7105,
           "confusion_matrix": [
             [
-              27,
-              11
+              33,
+              5
             ],
             [
-              11,
-              27
+              17,
+              21
             ]
           ]
         }

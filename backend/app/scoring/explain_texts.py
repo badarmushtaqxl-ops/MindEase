@@ -135,6 +135,14 @@ TOPIC = {
     "friends": {"en": "friends", "ur": "دوستوں", "ur_latn": "doston"},
     "money": {"en": "money", "ur": "پیسوں", "ur_latn": "paison"},
     "health": {"en": "health", "ur": "صحت", "ur_latn": "sehat"},
+    # Topic set of 2026-12-06 (studies now includes exams; "other" has no words
+    # here, so it is left out of the sentence). "exams" / "friends" stay for old entries.
+    "assignments": {"en": "assignments", "ur": "اسائنمنٹس", "ur_latn": "assignments"},
+    "work": {"en": "work", "ur": "کام", "ur_latn": "kaam"},
+    "caregiving": {"en": "caring for others", "ur": "دیکھ بھال", "ur_latn": "dekh bhaal"},
+    "relationships": {"en": "relationships", "ur": "رشتوں", "ur_latn": "rishton"},
+    "future": {"en": "the future", "ur": "مستقبل", "ur_latn": "mustaqbil"},
+    "loneliness": {"en": "loneliness", "ur": "تنہائی", "ur_latn": "tanhai"},
 }
 AND = {"en": " and ", "ur": " اور ", "ur_latn": " aur "}
 TOPICS_WRAP = {

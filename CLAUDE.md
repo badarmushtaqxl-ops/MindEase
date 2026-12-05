@@ -293,6 +293,7 @@ prototype backend (FastAPI + SQLite, `mindease_v9`); approved SRDS with 11 diagr
 - [x] **M11 community (first version):** posts, replies, support, report → hidden, anonymous aliases, safety hold, RLS, admin moderation API for M10 — **partial:** not yet run on a phone; activity log for admin decisions waits for `activity_log.py`
 - [ ] **Whisper spike:** 20 clips → model chosen, WER written down — **partial:** voice diary built (`POST /diary/voice`, app mic button); only 6 synthetic English clips checked (base vs small, `ml/MODEL_CARD.md`); 20 real phone clips incl. Urdu still to do
 - [x] **ML:** Dreaddit + own Urdu / Roman Urdu set → five candidates compared, model A chosen by measurement (v1: TF-IDF + LR); metrics per language in `ml/models/metrics_v1.json` — **partial:** own set is a draft, must be checked by both members and grown, then re-run
+- [x] **M2 text normaliser + 11 diary topics** (2026-12-06): short forms / chat spelling / misspellings from `backend/app/ai/wordlists/*.txt` before model, topics and safety; topics by keywords then multilingual embeddings; "General stress" when none — **partial:** word lists and embedding thresholds hand-made, to be reviewed by both members; not yet clicked through on a phone
 - [ ] Day 7: full check-in on a phone, first deploy
 
 **Known open problems (to settle with the supervisor):**

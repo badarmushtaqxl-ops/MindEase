@@ -157,9 +157,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String get diaryTopics => 'جن موضوعات کا ذکر ہوا';
 
   @override
-  String get diaryNoTopics => 'کوئی واضح موضوع نہیں ملا۔';
-
-  @override
   String get diaryContinue => 'آگے';
 
   @override
@@ -204,7 +201,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get reviewDiaryWrite => 'ڈائری لکھیں';
 
   @override
-  String get topic_studies => 'پڑھائی';
+  String get topic_studies => 'پڑھائی / امتحان';
 
   @override
   String get topic_exams => 'امتحان';
@@ -222,7 +219,28 @@ class AppLocalizationsUr extends AppLocalizations {
   String get topic_money => 'پیسے';
 
   @override
-  String get topic_health => 'صحت';
+  String get topic_health => 'صحت / جسم';
+
+  @override
+  String get topic_assignments => 'اسائنمنٹس / ڈیڈ لائن';
+
+  @override
+  String get topic_work => 'کام / نوکری';
+
+  @override
+  String get topic_caregiving => 'بچوں یا رشتہ داروں کی دیکھ بھال';
+
+  @override
+  String get topic_relationships => 'رشتے / دوست';
+
+  @override
+  String get topic_future => 'مستقبل / کیریئر';
+
+  @override
+  String get topic_loneliness => 'تنہائی';
+
+  @override
+  String get topic_other => 'عمومی دباؤ';
 
   @override
   String get explainTitle => 'یہ نتیجہ کیوں؟';
@@ -634,9 +652,6 @@ class AppLocalizationsUrLatn extends AppLocalizationsUr {
   String get diaryTopics => 'Jin mauzuaat ka zikr hua';
 
   @override
-  String get diaryNoTopics => 'Koi wazeh mauzu nahi mila.';
-
-  @override
   String get diaryContinue => 'Aage';
 
   @override
@@ -682,7 +697,7 @@ class AppLocalizationsUrLatn extends AppLocalizationsUr {
   String get reviewDiaryWrite => 'Diary likhein';
 
   @override
-  String get topic_studies => 'Parhai';
+  String get topic_studies => 'Parhai / imtihan';
 
   @override
   String get topic_exams => 'Imtihan';
@@ -700,7 +715,28 @@ class AppLocalizationsUrLatn extends AppLocalizationsUr {
   String get topic_money => 'Paise';
 
   @override
-  String get topic_health => 'Sehat';
+  String get topic_health => 'Sehat / jism';
+
+  @override
+  String get topic_assignments => 'Assignments / deadline';
+
+  @override
+  String get topic_work => 'Kaam / naukri';
+
+  @override
+  String get topic_caregiving => 'Bachon ya rishtedaron ki dekh bhaal';
+
+  @override
+  String get topic_relationships => 'Rishte / dost';
+
+  @override
+  String get topic_future => 'Mustaqbil / career';
+
+  @override
+  String get topic_loneliness => 'Tanhai';
+
+  @override
+  String get topic_other => 'Aam dabao';
 
   @override
   String get explainTitle => 'Ye natija kyun?';

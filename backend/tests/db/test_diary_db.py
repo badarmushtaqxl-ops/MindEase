@@ -47,7 +47,7 @@ async def test_write_read_edit_delete_own_diary(api, make_user):
     assert r.status_code == 201, r.text
     e = r.json()
     assert (e["d_score"], e["model_version"], e["safety_flag"]) == (70.0, "fake_v1", False)
-    assert "exams" in e["topics"] and "sleep" in e["topics"]
+    assert "studies" in e["topics"] and "sleep" in e["topics"]
 
     # The contract function for M3 / M5.
     async with db.user_session(Claims(sub=uid)) as s:

@@ -16,6 +16,7 @@ from pathlib import Path
 
 import numpy as np
 
+from app.ai.normalise import normalise_text
 from app.core.config import get_settings
 
 log = logging.getLogger(__name__)
@@ -42,6 +43,8 @@ class StressTextModel:
         self._model = artifact["model"]
         self._embedder_name: str | None = artifact.get("embedder")
         self._background = artifact.get("background_mean")
+        # Trained on normalised text (ml/train_compare.py) → normalise here too.
+        self.normalised: bool = bool(artifact.get("normalised", False))
         self._feature_names = None
         if not self.kind.startswith("emb_") and self._background is not None:
             # Built once at load (a few seconds), not inside a request.
@@ -61,7 +64,11 @@ class StressTextModel:
             raise RuntimeError("this model has no embedder")
         return self._embedder.encode(texts, normalize_embeddings=True)
 
+    def prepare(self, text: str) -> str:
+        return normalise_text(text) if self.normalised else text
+
     def stress_probability(self, text: str) -> float:
+        text = self.prepare(text)
         x = self.embed([text]) if self.kind.startswith("emb_") else [text]
         return float(self._model.predict_proba(x)[0][1])
 
@@ -76,6 +83,7 @@ class StressTextModel:
         THIS text, biggest |φ| first. Empty for embedding models (not yet)."""
         if not self.can_explain_words:
             return []
+        text = self.prepare(text)  # the words shown are the normalised words
         features, clf = self._model.steps[0][1], self._model.steps[-1][1]
         x = features.transform([text])
         cols = x.nonzero()[1]

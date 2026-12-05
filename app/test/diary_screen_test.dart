@@ -156,6 +156,32 @@ void main() {
     expect(find.text('Continue'), findsOneWidget);
   });
 
+  testWidgets('new topics get labels; no topic shows General stress', (
+    tester,
+  ) async {
+    final api = FakeDiaryApi(topics: ['studies', 'work', 'caregiving']);
+    await pumpDiary(tester, api);
+    await writeAndSave(tester, 'Too much work and children care');
+    expect(find.text('Studies / exams'), findsOneWidget);
+    expect(find.text('Work / job'), findsOneWidget);
+    expect(find.text('Caring for children or relatives'), findsOneWidget);
+    expect(find.text('No clear topic found.'), findsNothing);
+  });
+
+  testWidgets('a diary with no topic shows General stress', (tester) async {
+    await pumpDiary(tester, FakeDiaryApi(topics: ['other']));
+    await writeAndSave(tester, 'Just a long day');
+    expect(find.text('General stress'), findsOneWidget);
+  });
+
+  testWidgets('an old diary with an empty topic list shows General stress', (
+    tester,
+  ) async {
+    await pumpDiary(tester, FakeDiaryApi());
+    await writeAndSave(tester, 'Just a long day');
+    expect(find.text('General stress'), findsOneWidget);
+  });
+
   testWidgets(
     'safety flag shows the help message first; only Close closes it',
     (tester) async {

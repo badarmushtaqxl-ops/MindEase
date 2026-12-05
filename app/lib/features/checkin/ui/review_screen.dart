@@ -223,20 +223,18 @@ class _TodayDiaryCard extends ConsumerWidget {
                   overflow: TextOverflow.ellipsis,
                   style: text.bodyMedium,
                 ),
-                if (d.topics.isNotEmpty) ...[
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
-                    children: [
-                      for (final t in d.topics)
-                        Chip(
-                          label: Text(topicLabel(l10n, t)),
-                          visualDensity: VisualDensity.compact,
-                        ),
-                    ],
-                  ),
-                ],
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    for (final t in shownTopics(d.topics))
+                      Chip(
+                        label: Text(topicLabel(l10n, t)),
+                        visualDensity: VisualDensity.compact,
+                      ),
+                  ],
+                ),
               ],
             ),
             AsyncData() => Column(

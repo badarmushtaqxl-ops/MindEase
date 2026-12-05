@@ -230,22 +230,14 @@ class _DiaryScreenState extends ConsumerState<DiaryScreen> {
               children: [
                 Text(l10n.diaryTopics, style: text.titleMedium),
                 const SizedBox(height: 10),
-                if (_saved!.topics.isEmpty)
-                  Text(
-                    l10n.diaryNoTopics,
-                    style: text.bodyMedium?.copyWith(
-                      color: AppColors.textMuted,
-                    ),
-                  )
-                else
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      for (final t in _saved!.topics)
-                        Chip(label: Text(topicLabel(l10n, t))),
-                    ],
-                  ),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final t in shownTopics(_saved!.topics))
+                      Chip(label: Text(topicLabel(l10n, t))),
+                  ],
+                ),
               ],
             ),
           ),

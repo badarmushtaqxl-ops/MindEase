@@ -31,23 +31,42 @@ the script reproduces them exactly (fixed seed 42).
   results), otherwise 180 rows would be lost next to 2,393 English rows.
 - Hyper-parameters (C, alpha, trees) were tuned on the **Dreaddit validation
   split only**; the test sets were used once, at the end.
+- **Text normaliser (since 2026-12-06).** Every text (train, validation, test
+  and in the app) first goes through `backend/app/ai/normalise.py`: lower case,
+  Urdu letters unified, short forms and chat spelling expanded
+  (bcz → because, bht → bohot, tnsn → tension, nhi → nahi, exm → exam) and common
+  misspellings fixed (accessive → excessive). The word lists are plain text,
+  one per language: `backend/app/ai/wordlists/en.txt`, `ur_latn.txt`, `ur.txt`.
+  The model file stores `normalised: true`, so the backend normalises before
+  scoring and before word-level SHAP. The diary is still **saved as written**.
 
 ## Candidates and results (test sets, macro-F1, 95% bootstrap interval)
 
 | Candidate | Own set (Urdu + Roman) | Urdu | Roman Urdu | English (Dreaddit) | All | Probability | CPU time / entry |
 |---|---|---|---|---|---|---|---|
-| **1. TF-IDF + Logistic Regression** ✅ | **0.868** [0.788, 0.934] | 0.868 | **0.868** | 0.726 [0.691, 0.756] | 0.740 | yes | 2 ms |
-| 2. TF-IDF + Linear SVM | 0.855 [0.773, 0.933] | 0.868 | 0.842 | 0.708 [0.673, 0.739] | 0.723 | **no** | 2 ms |
-| 3. Multilingual MiniLM embeddings + LR | 0.697 [0.580, 0.800] | 0.815 | 0.574 | 0.753 [0.720, 0.783] | 0.748 | yes | 33 ms |
-| 4. Embeddings + Random Forest | 0.646 [0.526, 0.743] | 0.730 | 0.559 | 0.738 [0.703, 0.766] | 0.731 | yes | 86 ms |
-| 5. Embeddings + MLP (1 hidden layer) | 0.711 [0.598, 0.814] | 0.815 | 0.603 | **0.767** [0.735, 0.796] | **0.761** | yes | 29 ms |
+| **1. TF-IDF + Logistic Regression** ✅ | **0.868** [0.788, 0.934] | **0.868** | **0.868** | 0.729 [0.697, 0.759] | 0.743 | yes | 2 ms |
+| 2. TF-IDF + Linear SVM | 0.868 [0.788, 0.934] | 0.868 | 0.868 | 0.729 [0.696, 0.760] | 0.743 | **no** | 1 ms |
+| 3. Multilingual MiniLM embeddings + LR | 0.710 [0.598, 0.802] | 0.787 | 0.631 | **0.748** [0.715, 0.776] | **0.744** | yes | 24 ms |
+| 4. Embeddings + Random Forest | 0.673 [0.553, 0.772] | 0.784 | 0.559 | 0.743 [0.707, 0.773] | 0.738 | yes | 97 ms |
+| 5. Embeddings + MLP (1 hidden layer) | 0.703 [0.593, 0.802] | 0.815 | 0.582 | 0.741 [0.707, 0.769] | 0.740 | yes | 16 ms |
+
+All rows are with the text normaliser. Compared with the run before the
+normaliser (2026-11-30), the winner is unchanged: own set 0.868 → 0.868,
+Dreaddit 0.726 → 0.729.
+
+**Chat-spelling check** (`chat_spelling_check` in the metrics file): the own
+test set rewritten with a fixed list of short forms (bohot → bht, nahi → nhi,
+hai → h, ghar → ghr, بہت → بہوت, …; 34 of the 76 sentences change). The winner
+gets **0.815 without the normaliser and 0.868 with it**: the normaliser
+brings chat-style text back to the clean-text score. This is a made-up
+rewrite, not real student text.
 
 Embeddings: `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` (Urdu is
 in its language list). TF-IDF: word 1–2-grams + character 2–5-grams. Times are
 the median for one entry on our development laptop CPU, embedding included.
 
 Winner confusion matrices (rows = true not-stress / stress, columns = predicted):
-own test `[[34, 4], [6, 32]]`, Dreaddit test `[[224, 122], [72, 297]]`.
+own test `[[34, 4], [6, 32]]`, Dreaddit test `[[227, 119], [73, 296]]`.
 
 ## Decision
 
@@ -66,14 +85,15 @@ Rules written **before** the results (MASTER-PLAN §9.8, also in the metrics fil
   explains it **exactly** (`LinearExplainer`): every word has its own weight.
 
 **Why the others lost**
-- **TF-IDF + SVM:** almost the same scores but no probability (rule 2), so no D.
+- **TF-IDF + SVM:** the same scores (with the normaliser) but no probability
+  (rule 2), so no D.
 - **Embeddings + LR** (the model the plan expected to win): best on paper for
-  meaning across languages, and better on English (+0.03), but it **fails on
-  Roman Urdu** (0.574). The multilingual model was trained on Urdu script, not
+  meaning across languages, and better on English (+0.02), but it **fails on
+  Roman Urdu** (0.631). The multilingual model was trained on Urdu script, not
   Urdu in English letters, so "neend nahi aayi" does not land near "could not
-  sleep". It is also 15× slower.
+  sleep". It is also about 15× slower.
 - **Embeddings + Random Forest:** worst on our own set; bigger and slower.
-- **Embeddings + MLP:** best on English (0.767) but weak on Roman Urdu (0.603);
+- **Embeddings + MLP:** good on English (0.741) but weak on Roman Urdu (0.582);
   our users write Urdu / Roman Urdu, so rule 1 puts it behind.
 - **Not tried** (§9.8): fine-tuned XLM-R / mBERT (needs a GPU, overfits small
   data) and an LLM "rate this text" (sends student text out, not our own model).
@@ -91,8 +111,16 @@ Rules written **before** the results (MASTER-PLAN §9.8, also in the metrics fil
   problems; short calm English entries can still get a middle score
   (e.g. a made-up "Had a lovely day with my friends, feeling relaxed" gave D = 57).
 - **Mixed-language entries** (English + Roman Urdu in one entry) were not tested separately.
-- **No topic similarity** with this model: the winner has no embedder, so diary
-  topics use keywords only (`app/ai/topics.py`).
+- **Diary topics are not this model.** Topics use keywords (on the normalised
+  text) and then the multilingual MiniLM embedder as a second step
+  (`app/ai/topics.py`, `app/ml/embedder.py`). The embedding thresholds
+  (similarity ≥ 0.50 and ≥ 0.20 above the text's average) were set by hand on
+  a few made-up sentences — not measured on a labelled topic set. Roman Urdu
+  text is close to every Roman example by style alone, which the margin rule
+  works around; keywords carry Roman Urdu.
+- **The normaliser word lists are hand-made.** A wrong rule can change meaning
+  (e.g. Urdu نئی "new" ≠ نہیں "not"; Roman kiya "did" ≠ kya "what" — both were
+  caught and removed). Both members should review the lists.
 - Next step: re-run when the checked own set is bigger. If Roman Urdu
   transliteration to Urdu script is added (AI adapter), the embedding models
   should be compared again.
