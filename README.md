@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # MindEase Flutter Apps
 
 This Flutter source contains both the Student and Counsellor mobile experiences. Role is verified against the Supabase `profiles` table after login; the Admin portal is a separate React web app.
@@ -38,3 +39,6 @@ flutter run
 ```
 
 Student registration is public. Counsellor accounts are provisioned/promoted and activated by an administrator. Admin accounts must use the web portal.
+=======
+# MindEase
+>>>>>>> e19cb05256c616ca49e4a2c3a5de967c388b7ca9
