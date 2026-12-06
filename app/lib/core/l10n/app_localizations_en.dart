@@ -738,4 +738,272 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get authResetSent =>
       'If an account exists for this email, a reset link is on its way.';
+
+  @override
+  String get tabHome => 'Home';
+
+  @override
+  String get tabHabits => 'Habits';
+
+  @override
+  String get tabLibrary => 'Library';
+
+  @override
+  String get tabCare => 'Care';
+
+  @override
+  String get tabProfile => 'Profile';
+
+  @override
+  String get homeHello => 'Hello';
+
+  @override
+  String get homeHelloSub => 'Take a slow breath. How are you today?';
+
+  @override
+  String get tabHabitsTitle => 'Your habits';
+
+  @override
+  String get tabHabitsSub => 'Sleep, screen time and steps';
+
+  @override
+  String get tabLibraryTitle => 'Wellness library';
+
+  @override
+  String get tabLibrarySub =>
+      'Short exercises, articles and sounds to feel calmer';
+
+  @override
+  String get tabCareTitle => 'Care and support';
+
+  @override
+  String get tabCareSub => 'Talk to a university counselor';
+
+  @override
+  String get tabProfileTitle => 'Profile and privacy';
+
+  @override
+  String get tabProfileSub => 'Your account, language and sharing';
+
+  @override
+  String get homeCheckinTitle => 'Daily check-in';
+
+  @override
+  String get homeCheckinBody =>
+      '10 short questions, your diary and your habits. About 5 minutes.';
+
+  @override
+  String get homeStartCheckin => 'Start check-in';
+
+  @override
+  String get homeYourLevel => 'Your stress level';
+
+  @override
+  String get homeWhy => 'Why?';
+
+  @override
+  String get homeNoResult =>
+      'No result yet. Your first check-in will show your estimated stress level here.';
+
+  @override
+  String homeLevelFrom(String date) {
+    return 'From your check-in on $date';
+  }
+
+  @override
+  String get homeDiary => 'Private diary';
+
+  @override
+  String get homeDiarySub =>
+      'Write or speak about your day — only you can read it';
+
+  @override
+  String get homeChat => 'Talk it through';
+
+  @override
+  String get homeChatSub => 'Chat with the MindEase assistant (AI)';
+
+  @override
+  String get homeBreathing => 'Quick calm: 4-7-8 breathing';
+
+  @override
+  String get homeBreathingSub => 'Breathe in 4 · hold 7 · breathe out 8';
+
+  @override
+  String get homeCare => 'Talk to a counselor';
+
+  @override
+  String get homeCareSub => 'Book a private session';
+
+  @override
+  String get homeCommunity => 'Community';
+
+  @override
+  String get homeCommunitySub => 'Anonymous support from other students';
+
+  @override
+  String get notifTitle => 'Notifications';
+
+  @override
+  String get notifEmpty => 'Nothing new.';
+
+  @override
+  String get notifBooked => 'Your appointment request was sent.';
+
+  @override
+  String get notifConfirmed => 'Your appointment is confirmed.';
+
+  @override
+  String get notifRejected =>
+      'The counselor could not take this appointment. Please choose another time.';
+
+  @override
+  String get notifCancelled => 'An appointment was cancelled.';
+
+  @override
+  String get notifCompleted => 'An appointment is marked as done.';
+
+  @override
+  String get notifOther => 'You have an update.';
+
+  @override
+  String get counselorPortalTitle => 'Counselor portal';
+
+  @override
+  String get counselorPortalSub => 'Thank you for supporting students';
+
+  @override
+  String get counselorPortalSoon =>
+      'The counselor screens are being moved into this app. Please check back soon.';
+
+  @override
+  String get profileLogout => 'Log out';
+
+  @override
+  String get resultOutOf100 => '/ 100';
+
+  @override
+  String trendsTitle(int days) {
+    return 'Last $days days';
+  }
+
+  @override
+  String get trends7d => '7d';
+
+  @override
+  String get trends30d => '30d';
+
+  @override
+  String get trendsEmpty => 'Your progress shows here after your check-ins.';
+
+  @override
+  String trendsAverage(String score) {
+    return 'Average: $score';
+  }
+
+  @override
+  String get habitsTitle => 'Today\'s habits';
+
+  @override
+  String get habitsStep => 'Check-in · habits';
+
+  @override
+  String get habitsIntro =>
+      'Add today\'s sleep, screen time and steps. Skip any you don\'t know.';
+
+  @override
+  String get habitsSleep => 'Sleep';
+
+  @override
+  String get habitsSleepHint => 'Hours slept last night (e.g. 6.5)';
+
+  @override
+  String get habitsSleepField => 'Sleep hours';
+
+  @override
+  String get habitsScreen => 'Screen time';
+
+  @override
+  String get habitsScreenHint => 'Phone and computer, not for study';
+
+  @override
+  String get habitsHours => 'Hours';
+
+  @override
+  String get habitsMinutes => 'Minutes';
+
+  @override
+  String get habitsSteps => 'Steps';
+
+  @override
+  String get habitsStepsHint => 'From your phone or watch';
+
+  @override
+  String get habitsStepsField => 'Steps today';
+
+  @override
+  String get habitsSkipped => 'Skipped';
+
+  @override
+  String get habitsClear => 'Clear';
+
+  @override
+  String get habitsPhoneNote =>
+      'Your habits are one part of your result. Skipped habits are simply left out.';
+
+  @override
+  String get habitsSleepInvalid => 'Sleep must be between 0 and 24 hours.';
+
+  @override
+  String get habitsScreenInvalid =>
+      'Screen time must be up to 24 hours, minutes 0–59.';
+
+  @override
+  String get habitsStepsInvalid =>
+      'Steps must be a whole number up to 100,000.';
+
+  @override
+  String get habitsSaveFailed =>
+      'Could not save. Check your internet and try again.';
+
+  @override
+  String get habitsSave => 'Save habits';
+
+  @override
+  String get habitsSaveContinue => 'Save and see my result';
+
+  @override
+  String get habitsSkipAll => 'Skip habits for today';
+
+  @override
+  String get habitsToday => 'Today\'s habits';
+
+  @override
+  String get habitsLog => 'Add';
+
+  @override
+  String get habitsEdit => 'Edit';
+
+  @override
+  String habitsHoursShort(String hours) {
+    return '$hours h';
+  }
+
+  @override
+  String get habitsSleepShort => 'Sleep';
+
+  @override
+  String get habitsScreenShort => 'Screen';
+
+  @override
+  String get habitsStepsShort => 'Steps';
+
+  @override
+  String get habitsLast7 => 'Last 7 days';
+
+  @override
+  String get habitsNoData => 'No data';
+
+  @override
+  String get habitsNoneYet => 'No habits saved in the last 7 days.';
 }

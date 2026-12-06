@@ -1430,6 +1430,504 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'If an account exists for this email, a reset link is on its way.'**
   String get authResetSent;
+
+  /// No description provided for @tabHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get tabHome;
+
+  /// No description provided for @tabHabits.
+  ///
+  /// In en, this message translates to:
+  /// **'Habits'**
+  String get tabHabits;
+
+  /// No description provided for @tabLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Library'**
+  String get tabLibrary;
+
+  /// No description provided for @tabCare.
+  ///
+  /// In en, this message translates to:
+  /// **'Care'**
+  String get tabCare;
+
+  /// No description provided for @tabProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get tabProfile;
+
+  /// No description provided for @homeHello.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello'**
+  String get homeHello;
+
+  /// No description provided for @homeHelloSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a slow breath. How are you today?'**
+  String get homeHelloSub;
+
+  /// No description provided for @tabHabitsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your habits'**
+  String get tabHabitsTitle;
+
+  /// No description provided for @tabHabitsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep, screen time and steps'**
+  String get tabHabitsSub;
+
+  /// No description provided for @tabLibraryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Wellness library'**
+  String get tabLibraryTitle;
+
+  /// No description provided for @tabLibrarySub.
+  ///
+  /// In en, this message translates to:
+  /// **'Short exercises, articles and sounds to feel calmer'**
+  String get tabLibrarySub;
+
+  /// No description provided for @tabCareTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Care and support'**
+  String get tabCareTitle;
+
+  /// No description provided for @tabCareSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Talk to a university counselor'**
+  String get tabCareSub;
+
+  /// No description provided for @tabProfileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile and privacy'**
+  String get tabProfileTitle;
+
+  /// No description provided for @tabProfileSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account, language and sharing'**
+  String get tabProfileSub;
+
+  /// No description provided for @homeCheckinTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily check-in'**
+  String get homeCheckinTitle;
+
+  /// No description provided for @homeCheckinBody.
+  ///
+  /// In en, this message translates to:
+  /// **'10 short questions, your diary and your habits. About 5 minutes.'**
+  String get homeCheckinBody;
+
+  /// No description provided for @homeStartCheckin.
+  ///
+  /// In en, this message translates to:
+  /// **'Start check-in'**
+  String get homeStartCheckin;
+
+  /// No description provided for @homeYourLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your stress level'**
+  String get homeYourLevel;
+
+  /// No description provided for @homeWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Why?'**
+  String get homeWhy;
+
+  /// No description provided for @homeNoResult.
+  ///
+  /// In en, this message translates to:
+  /// **'No result yet. Your first check-in will show your estimated stress level here.'**
+  String get homeNoResult;
+
+  /// No description provided for @homeLevelFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From your check-in on {date}'**
+  String homeLevelFrom(String date);
+
+  /// No description provided for @homeDiary.
+  ///
+  /// In en, this message translates to:
+  /// **'Private diary'**
+  String get homeDiary;
+
+  /// No description provided for @homeDiarySub.
+  ///
+  /// In en, this message translates to:
+  /// **'Write or speak about your day — only you can read it'**
+  String get homeDiarySub;
+
+  /// No description provided for @homeChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Talk it through'**
+  String get homeChat;
+
+  /// No description provided for @homeChatSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat with the MindEase assistant (AI)'**
+  String get homeChatSub;
+
+  /// No description provided for @homeBreathing.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick calm: 4-7-8 breathing'**
+  String get homeBreathing;
+
+  /// No description provided for @homeBreathingSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Breathe in 4 · hold 7 · breathe out 8'**
+  String get homeBreathingSub;
+
+  /// No description provided for @homeCare.
+  ///
+  /// In en, this message translates to:
+  /// **'Talk to a counselor'**
+  String get homeCare;
+
+  /// No description provided for @homeCareSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Book a private session'**
+  String get homeCareSub;
+
+  /// No description provided for @homeCommunity.
+  ///
+  /// In en, this message translates to:
+  /// **'Community'**
+  String get homeCommunity;
+
+  /// No description provided for @homeCommunitySub.
+  ///
+  /// In en, this message translates to:
+  /// **'Anonymous support from other students'**
+  String get homeCommunitySub;
+
+  /// No description provided for @notifTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notifTitle;
+
+  /// No description provided for @notifEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing new.'**
+  String get notifEmpty;
+
+  /// No description provided for @notifBooked.
+  ///
+  /// In en, this message translates to:
+  /// **'Your appointment request was sent.'**
+  String get notifBooked;
+
+  /// No description provided for @notifConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your appointment is confirmed.'**
+  String get notifConfirmed;
+
+  /// No description provided for @notifRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'The counselor could not take this appointment. Please choose another time.'**
+  String get notifRejected;
+
+  /// No description provided for @notifCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'An appointment was cancelled.'**
+  String get notifCancelled;
+
+  /// No description provided for @notifCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'An appointment is marked as done.'**
+  String get notifCompleted;
+
+  /// No description provided for @notifOther.
+  ///
+  /// In en, this message translates to:
+  /// **'You have an update.'**
+  String get notifOther;
+
+  /// No description provided for @counselorPortalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Counselor portal'**
+  String get counselorPortalTitle;
+
+  /// No description provided for @counselorPortalSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you for supporting students'**
+  String get counselorPortalSub;
+
+  /// No description provided for @counselorPortalSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'The counselor screens are being moved into this app. Please check back soon.'**
+  String get counselorPortalSoon;
+
+  /// No description provided for @profileLogout.
+  ///
+  /// In en, this message translates to:
+  /// **'Log out'**
+  String get profileLogout;
+
+  /// No description provided for @resultOutOf100.
+  ///
+  /// In en, this message translates to:
+  /// **'/ 100'**
+  String get resultOutOf100;
+
+  /// No description provided for @trendsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Last {days} days'**
+  String trendsTitle(int days);
+
+  /// No description provided for @trends7d.
+  ///
+  /// In en, this message translates to:
+  /// **'7d'**
+  String get trends7d;
+
+  /// No description provided for @trends30d.
+  ///
+  /// In en, this message translates to:
+  /// **'30d'**
+  String get trends30d;
+
+  /// No description provided for @trendsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Your progress shows here after your check-ins.'**
+  String get trendsEmpty;
+
+  /// No description provided for @trendsAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Average: {score}'**
+  String trendsAverage(String score);
+
+  /// No description provided for @habitsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s habits'**
+  String get habitsTitle;
+
+  /// No description provided for @habitsStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Check-in · habits'**
+  String get habitsStep;
+
+  /// No description provided for @habitsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Add today\'s sleep, screen time and steps. Skip any you don\'t know.'**
+  String get habitsIntro;
+
+  /// No description provided for @habitsSleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep'**
+  String get habitsSleep;
+
+  /// No description provided for @habitsSleepHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hours slept last night (e.g. 6.5)'**
+  String get habitsSleepHint;
+
+  /// No description provided for @habitsSleepField.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep hours'**
+  String get habitsSleepField;
+
+  /// No description provided for @habitsScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen time'**
+  String get habitsScreen;
+
+  /// No description provided for @habitsScreenHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone and computer, not for study'**
+  String get habitsScreenHint;
+
+  /// No description provided for @habitsHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Hours'**
+  String get habitsHours;
+
+  /// No description provided for @habitsMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Minutes'**
+  String get habitsMinutes;
+
+  /// No description provided for @habitsSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps'**
+  String get habitsSteps;
+
+  /// No description provided for @habitsStepsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'From your phone or watch'**
+  String get habitsStepsHint;
+
+  /// No description provided for @habitsStepsField.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps today'**
+  String get habitsStepsField;
+
+  /// No description provided for @habitsSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped'**
+  String get habitsSkipped;
+
+  /// No description provided for @habitsClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get habitsClear;
+
+  /// No description provided for @habitsPhoneNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your habits are one part of your result. Skipped habits are simply left out.'**
+  String get habitsPhoneNote;
+
+  /// No description provided for @habitsSleepInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep must be between 0 and 24 hours.'**
+  String get habitsSleepInvalid;
+
+  /// No description provided for @habitsScreenInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen time must be up to 24 hours, minutes 0–59.'**
+  String get habitsScreenInvalid;
+
+  /// No description provided for @habitsStepsInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps must be a whole number up to 100,000.'**
+  String get habitsStepsInvalid;
+
+  /// No description provided for @habitsSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save. Check your internet and try again.'**
+  String get habitsSaveFailed;
+
+  /// No description provided for @habitsSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save habits'**
+  String get habitsSave;
+
+  /// No description provided for @habitsSaveContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Save and see my result'**
+  String get habitsSaveContinue;
+
+  /// No description provided for @habitsSkipAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip habits for today'**
+  String get habitsSkipAll;
+
+  /// No description provided for @habitsToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s habits'**
+  String get habitsToday;
+
+  /// No description provided for @habitsLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get habitsLog;
+
+  /// No description provided for @habitsEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get habitsEdit;
+
+  /// No description provided for @habitsHoursShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h'**
+  String habitsHoursShort(String hours);
+
+  /// No description provided for @habitsSleepShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep'**
+  String get habitsSleepShort;
+
+  /// No description provided for @habitsScreenShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen'**
+  String get habitsScreenShort;
+
+  /// No description provided for @habitsStepsShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps'**
+  String get habitsStepsShort;
+
+  /// No description provided for @habitsLast7.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7 days'**
+  String get habitsLast7;
+
+  /// No description provided for @habitsNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'No data'**
+  String get habitsNoData;
+
+  /// No description provided for @habitsNoneYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No habits saved in the last 7 days.'**
+  String get habitsNoneYet;
 }
 
 class _AppLocalizationsDelegate

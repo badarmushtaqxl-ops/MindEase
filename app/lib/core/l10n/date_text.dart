@@ -8,3 +8,10 @@ String dateTimeText(BuildContext context, DateTime t) {
   final code = l.languageCode == 'ur' && l.scriptCode != 'Latn' ? 'ur' : 'en';
   return '${DateFormat.yMMMd(code).format(t)} · ${DateFormat.jm(code).format(t)}';
 }
+
+/// A date only ("Dec 7, 2026"), in the app's language.
+String dateText(BuildContext context, DateTime t) {
+  final l = Localizations.localeOf(context);
+  final code = l.languageCode == 'ur' && l.scriptCode != 'Latn' ? 'ur' : 'en';
+  return DateFormat.yMMMEd(code).format(t);
+}

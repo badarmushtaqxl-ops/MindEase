@@ -15,9 +15,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:go_router/go_router.dart';
-import 'package:mindease/core/api/api_client.dart';
-import 'package:mindease/core/auth/dev_token_source.dart';
 import 'package:mindease/core/l10n/app_localizations.dart';
 import 'package:mindease/core/providers.dart';
 import 'package:mindease/core/routing/app_paths.dart';
@@ -31,13 +28,13 @@ import 'package:mindease/features/checkin/checkin_routes.dart';
 import 'package:mindease/features/checkin/data/checkin_api.dart';
 import 'package:mindease/features/checkin/data/checkin_models.dart';
 import 'package:mindease/features/diary/data/diary_api.dart';
-import 'package:mindease/features/diary/diary_routes.dart';
 import 'package:mindease/features/result_explain/data/explanation_api.dart';
-import 'package:mindease/host/home_screen.dart';
+import 'package:mindease/host/host_router.dart';
 
 import 'chat_screen_test.dart' show FakeChatApi, FakeRecorder, FakeSpeaker;
 import 'checkin_screens_test.dart' show FakeCheckinApi, prefsWith;
 import 'diary_screen_test.dart' show FakeDiaryApi;
+import 'support/demo_backend.dart';
 import 'why_this_result_test.dart' show FakeExplanationApi;
 
 const screenshots = bool.fromEnvironment('SCREENSHOTS');
@@ -54,17 +51,6 @@ const locales = {
   'ur': Locale('ur'),
   'ur_latn': Locale.fromSubtags(languageCode: 'ur', scriptCode: 'Latn'),
 };
-
-class FakeApiClient extends ApiClient {
-  FakeApiClient()
-    : super(baseUrl: 'http://test', tokens: const DevTokenSource('t'));
-
-  @override
-  Future<dynamic> get(String path, {Map<String, dynamic>? query}) async => {
-    'role': 'student',
-    'id': 'u-1',
-  };
-}
 
 ChatMessage _msg(String id, String role, String text) => ChatMessage(
   id: id,
@@ -142,7 +128,23 @@ class ScreenCase {
 }
 
 final screens = [
-  const ScreenCase('home', '/home'),
+  const ScreenCase('intro', AppPaths.intro),
+  const ScreenCase('login', AppPaths.login),
+  ScreenCase(
+    'login_form',
+    AppPaths.login,
+    after: (tester) async {
+      await tester.tap(find.byKey(const ValueKey('role-student')));
+      await tester.pumpAndSettle();
+    },
+    textField: 'login-password',
+  ),
+  const ScreenCase('sign_up', AppPaths.signUp, textField: 'sign-up-password'),
+  const ScreenCase('reset_password', AppPaths.resetPassword),
+  const ScreenCase('home', AppPaths.home),
+  const ScreenCase('habits_tab', AppPaths.habits),
+  const ScreenCase('habit_log', AppPaths.habitsLog, textField: 'habit-steps'),
+  ScreenCase('habit_log_flow', AppPaths.habitsLogThen('/result/a-1')),
   const ScreenCase('checkin_start', CheckinRoutes.start),
   const ScreenCase('question', CheckinRoutes.questions),
   const ScreenCase('review', CheckinRoutes.review),
@@ -211,18 +213,10 @@ Future<void> pumpApp(
   tester.view.devicePixelRatio = 2.0;
   addTearDown(tester.view.reset);
   final prefs = await prefsWith({});
-  final router = GoRouter(
+  // The real app router, as in DEV fake-login mode (no login redirect).
+  final router = buildHostRouter(
+    RouterGate(isLoggedIn: null, introSeen: () => true, me: () => null),
     initialLocation: path,
-    routes: [
-      GoRoute(path: '/home', builder: (_, _) => const HomeScreen()),
-      ...checkinRoutes(homePath: '/home'),
-      ...diaryRoutes(homePath: '/home'),
-      ...chatRoutes(),
-      GoRoute(
-        path: AppPaths.counselors,
-        builder: (_, _) => const Scaffold(body: Text('counselors')),
-      ),
-    ],
   );
   addTearDown(router.dispose);
   final base = AppTheme.light(useGoogleFonts: false);
@@ -231,7 +225,7 @@ Future<void> pumpApp(
       retry: (_, _) => null,
       overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
-        apiClientProvider.overrideWithValue(FakeApiClient()),
+        apiClientProvider.overrideWithValue(demoBackend()),
         checkinApiProvider.overrideWithValue(checkinApi()),
         diaryApiProvider.overrideWithValue(
           FakeDiaryApi(topics: ['studies', 'work', 'caregiving']),
@@ -387,6 +381,7 @@ void main() {
           size: phones['small']!,
           locale: locales['ur']!,
         );
+        await s.after?.call(tester);
         final field = find.byKey(ValueKey<String>(s.textField!));
         await tester.showKeyboard(field);
         // A 280 dp keyboard on a 568 dp phone.

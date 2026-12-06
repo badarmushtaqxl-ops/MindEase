@@ -237,7 +237,6 @@ class OptionSuggestion {
   final int? option;
 }
 
-
 /// The combined result of a check-in (POST /api/v1/checkins/{id}/result):
 /// questionnaire + diary + habits, level by the backend's fixed rules.
 class CombinedResult {

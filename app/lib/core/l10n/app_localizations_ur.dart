@@ -737,6 +737,271 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get authResetSent =>
       'اگر اس ای میل کا اکاؤنٹ ہے تو لنک بھیج دیا گیا ہے۔';
+
+  @override
+  String get tabHome => 'ہوم';
+
+  @override
+  String get tabHabits => 'عادتیں';
+
+  @override
+  String get tabLibrary => 'لائبریری';
+
+  @override
+  String get tabCare => 'مدد';
+
+  @override
+  String get tabProfile => 'پروفائل';
+
+  @override
+  String get homeHello => 'السلام علیکم';
+
+  @override
+  String get homeHelloSub => 'آہستہ سے سانس لیں۔ آج آپ کیسے ہیں؟';
+
+  @override
+  String get tabHabitsTitle => 'آپ کی عادتیں';
+
+  @override
+  String get tabHabitsSub => 'نیند، اسکرین ٹائم اور قدم';
+
+  @override
+  String get tabLibraryTitle => 'ویلنیس لائبریری';
+
+  @override
+  String get tabLibrarySub => 'سکون کے لیے مختصر مشقیں، مضامین اور آوازیں';
+
+  @override
+  String get tabCareTitle => 'مدد اور سہارا';
+
+  @override
+  String get tabCareSub => 'یونیورسٹی کاؤنسلر سے بات کریں';
+
+  @override
+  String get tabProfileTitle => 'پروفائل اور رازداری';
+
+  @override
+  String get tabProfileSub => 'آپ کا اکاؤنٹ، زبان اور شیئرنگ';
+
+  @override
+  String get homeCheckinTitle => 'روزانہ کا جائزہ';
+
+  @override
+  String get homeCheckinBody =>
+      '10 مختصر سوال، آپ کی ڈائری اور عادتیں۔ تقریباً 5 منٹ۔';
+
+  @override
+  String get homeStartCheckin => 'جائزہ شروع کریں';
+
+  @override
+  String get homeYourLevel => 'آپ کے دباؤ کی سطح';
+
+  @override
+  String get homeWhy => 'کیوں؟';
+
+  @override
+  String get homeNoResult =>
+      'ابھی کوئی نتیجہ نہیں۔ پہلے جائزے کے بعد آپ کے دباؤ کی اندازاً سطح یہاں نظر آئے گی۔';
+
+  @override
+  String homeLevelFrom(String date) {
+    return '$date کے جائزے سے';
+  }
+
+  @override
+  String get homeDiary => 'نجی ڈائری';
+
+  @override
+  String get homeDiarySub =>
+      'اپنے دن کے بارے میں لکھیں یا بولیں — صرف آپ پڑھ سکتے ہیں';
+
+  @override
+  String get homeChat => 'بات کریں';
+
+  @override
+  String get homeChatSub => 'MindEase اسسٹنٹ (AI) سے بات کریں';
+
+  @override
+  String get homeBreathing => 'فوری سکون: 4-7-8 سانس';
+
+  @override
+  String get homeBreathingSub => '4 سیکنڈ سانس اندر · 7 روکیں · 8 باہر';
+
+  @override
+  String get homeCare => 'کاؤنسلر سے بات کریں';
+
+  @override
+  String get homeCareSub => 'نجی سیشن بک کریں';
+
+  @override
+  String get homeCommunity => 'کمیونٹی';
+
+  @override
+  String get homeCommunitySub => 'دوسرے طلبہ سے گمنام سہارا';
+
+  @override
+  String get notifTitle => 'اطلاعات';
+
+  @override
+  String get notifEmpty => 'کوئی نئی اطلاع نہیں۔';
+
+  @override
+  String get notifBooked => 'آپ کی ملاقات کی درخواست بھیج دی گئی۔';
+
+  @override
+  String get notifConfirmed => 'آپ کی ملاقات کی تصدیق ہو گئی۔';
+
+  @override
+  String get notifRejected => 'کاؤنسلر یہ وقت نہیں لے سکے۔ کوئی اور وقت چنیں۔';
+
+  @override
+  String get notifCancelled => 'ایک ملاقات منسوخ ہو گئی۔';
+
+  @override
+  String get notifCompleted => 'ایک ملاقات مکمل ہو گئی۔';
+
+  @override
+  String get notifOther => 'آپ کے لیے ایک اطلاع ہے۔';
+
+  @override
+  String get counselorPortalTitle => 'کاؤنسلر پورٹل';
+
+  @override
+  String get counselorPortalSub => 'طلبہ کی مدد کرنے کا شکریہ';
+
+  @override
+  String get counselorPortalSoon =>
+      'کاؤنسلر کی اسکرینیں اس ایپ میں لائی جا رہی ہیں۔ جلد دوبارہ دیکھیں۔';
+
+  @override
+  String get profileLogout => 'لاگ آؤٹ';
+
+  @override
+  String get resultOutOf100 => '/ 100';
+
+  @override
+  String trendsTitle(int days) {
+    return 'پچھلے $days دن';
+  }
+
+  @override
+  String get trends7d => '7 دن';
+
+  @override
+  String get trends30d => '30 دن';
+
+  @override
+  String get trendsEmpty => 'آپ کے جائزوں کے بعد پیش رفت یہاں نظر آئے گی۔';
+
+  @override
+  String trendsAverage(String score) {
+    return 'اوسط: $score';
+  }
+
+  @override
+  String get habitsTitle => 'آج کی عادتیں';
+
+  @override
+  String get habitsStep => 'جائزہ · عادتیں';
+
+  @override
+  String get habitsIntro =>
+      'آج کی نیند، اسکرین ٹائم اور قدم لکھیں۔ جو معلوم نہ ہو وہ چھوڑ دیں۔';
+
+  @override
+  String get habitsSleep => 'نیند';
+
+  @override
+  String get habitsSleepHint => 'پچھلی رات کتنے گھنٹے سوئے (مثلاً 6.5)';
+
+  @override
+  String get habitsSleepField => 'نیند کے گھنٹے';
+
+  @override
+  String get habitsScreen => 'اسکرین ٹائم';
+
+  @override
+  String get habitsScreenHint => 'فون اور کمپیوٹر، پڑھائی کے علاوہ';
+
+  @override
+  String get habitsHours => 'گھنٹے';
+
+  @override
+  String get habitsMinutes => 'منٹ';
+
+  @override
+  String get habitsSteps => 'قدم';
+
+  @override
+  String get habitsStepsHint => 'اپنے فون یا گھڑی سے';
+
+  @override
+  String get habitsStepsField => 'آج کے قدم';
+
+  @override
+  String get habitsSkipped => 'چھوڑ دیا';
+
+  @override
+  String get habitsClear => 'مٹائیں';
+
+  @override
+  String get habitsPhoneNote =>
+      'عادتیں آپ کے نتیجے کا ایک حصہ ہیں۔ چھوڑی گئی عادتیں شامل نہیں ہوتیں۔';
+
+  @override
+  String get habitsSleepInvalid => 'نیند 0 سے 24 گھنٹے کے درمیان ہونی چاہیے۔';
+
+  @override
+  String get habitsScreenInvalid =>
+      'اسکرین ٹائم زیادہ سے زیادہ 24 گھنٹے، منٹ 0 سے 59۔';
+
+  @override
+  String get habitsStepsInvalid => 'قدم 100,000 تک کا پورا عدد ہونا چاہیے۔';
+
+  @override
+  String get habitsSaveFailed =>
+      'محفوظ نہیں ہو سکا۔ انٹرنیٹ دیکھیں اور دوبارہ کوشش کریں۔';
+
+  @override
+  String get habitsSave => 'عادتیں محفوظ کریں';
+
+  @override
+  String get habitsSaveContinue => 'محفوظ کریں اور نتیجہ دیکھیں';
+
+  @override
+  String get habitsSkipAll => 'آج عادتیں چھوڑ دیں';
+
+  @override
+  String get habitsToday => 'آج کی عادتیں';
+
+  @override
+  String get habitsLog => 'شامل کریں';
+
+  @override
+  String get habitsEdit => 'بدلیں';
+
+  @override
+  String habitsHoursShort(String hours) {
+    return '$hours گھنٹے';
+  }
+
+  @override
+  String get habitsSleepShort => 'نیند';
+
+  @override
+  String get habitsScreenShort => 'اسکرین';
+
+  @override
+  String get habitsStepsShort => 'قدم';
+
+  @override
+  String get habitsLast7 => 'پچھلے 7 دن';
+
+  @override
+  String get habitsNoData => 'کوئی ڈیٹا نہیں';
+
+  @override
+  String get habitsNoneYet => 'پچھلے 7 دنوں میں کوئی عادت محفوظ نہیں۔';
 }
 
 /// The translations for Urdu, using the Latin script (`ur_Latn`).
@@ -1482,4 +1747,274 @@ class AppLocalizationsUrLatn extends AppLocalizationsUr {
   @override
   String get authResetSent =>
       'Agar is email ka account hai to link bhej diya gaya hai.';
+
+  @override
+  String get tabHome => 'Home';
+
+  @override
+  String get tabHabits => 'Aadatein';
+
+  @override
+  String get tabLibrary => 'Library';
+
+  @override
+  String get tabCare => 'Madad';
+
+  @override
+  String get tabProfile => 'Profile';
+
+  @override
+  String get homeHello => 'Assalam o Alaikum';
+
+  @override
+  String get homeHelloSub => 'Aahista se saans lein. Aaj aap kaise hain?';
+
+  @override
+  String get tabHabitsTitle => 'Aap ki aadatein';
+
+  @override
+  String get tabHabitsSub => 'Neend, screen time aur qadam';
+
+  @override
+  String get tabLibraryTitle => 'Wellness library';
+
+  @override
+  String get tabLibrarySub =>
+      'Sukoon ke liye mukhtasar mashqein, articles aur awazein';
+
+  @override
+  String get tabCareTitle => 'Madad aur sahara';
+
+  @override
+  String get tabCareSub => 'University counselor se baat karein';
+
+  @override
+  String get tabProfileTitle => 'Profile aur privacy';
+
+  @override
+  String get tabProfileSub => 'Aap ka account, zubaan aur sharing';
+
+  @override
+  String get homeCheckinTitle => 'Rozana check-in';
+
+  @override
+  String get homeCheckinBody =>
+      '10 mukhtasar sawal, aap ki diary aur aadatein. Taqreeban 5 minute.';
+
+  @override
+  String get homeStartCheckin => 'Check-in shuru karein';
+
+  @override
+  String get homeYourLevel => 'Aap ke stress ka level';
+
+  @override
+  String get homeWhy => 'Kyun?';
+
+  @override
+  String get homeNoResult =>
+      'Abhi koi result nahi. Pehle check-in ke baad aap ke stress ka andaazan level yahan nazar aaye ga.';
+
+  @override
+  String homeLevelFrom(String date) {
+    return '$date ke check-in se';
+  }
+
+  @override
+  String get homeDiary => 'Private diary';
+
+  @override
+  String get homeDiarySub =>
+      'Apne din ke baare mein likhein ya bolein — sirf aap parh sakte hain';
+
+  @override
+  String get homeChat => 'Baat karein';
+
+  @override
+  String get homeChatSub => 'MindEase assistant (AI) se baat karein';
+
+  @override
+  String get homeBreathing => 'Fori sukoon: 4-7-8 saans';
+
+  @override
+  String get homeBreathingSub => '4 second saans andar · 7 rokein · 8 bahar';
+
+  @override
+  String get homeCare => 'Counselor se baat karein';
+
+  @override
+  String get homeCareSub => 'Private session book karein';
+
+  @override
+  String get homeCommunity => 'Community';
+
+  @override
+  String get homeCommunitySub => 'Doosre students se gumnaam sahara';
+
+  @override
+  String get notifTitle => 'Notifications';
+
+  @override
+  String get notifEmpty => 'Koi nayi notification nahi.';
+
+  @override
+  String get notifBooked => 'Aap ki appointment ki darkhwast bhej di gayi.';
+
+  @override
+  String get notifConfirmed => 'Aap ki appointment confirm ho gayi.';
+
+  @override
+  String get notifRejected =>
+      'Counselor yeh waqt nahi le sake. Koi aur waqt chunein.';
+
+  @override
+  String get notifCancelled => 'Aik appointment cancel ho gayi.';
+
+  @override
+  String get notifCompleted => 'Aik appointment mukammal ho gayi.';
+
+  @override
+  String get notifOther => 'Aap ke liye aik update hai.';
+
+  @override
+  String get counselorPortalTitle => 'Counselor portal';
+
+  @override
+  String get counselorPortalSub => 'Students ki madad karne ka shukriya';
+
+  @override
+  String get counselorPortalSoon =>
+      'Counselor ki screens is app mein laayi ja rahi hain. Jald dobara dekhein.';
+
+  @override
+  String get profileLogout => 'Log out';
+
+  @override
+  String get resultOutOf100 => '/ 100';
+
+  @override
+  String trendsTitle(int days) {
+    return 'Pichle $days din';
+  }
+
+  @override
+  String get trends7d => '7d';
+
+  @override
+  String get trends30d => '30d';
+
+  @override
+  String get trendsEmpty =>
+      'Aap ke check-ins ke baad progress yahan nazar aaye gi.';
+
+  @override
+  String trendsAverage(String score) {
+    return 'Average: $score';
+  }
+
+  @override
+  String get habitsTitle => 'Aaj ki aadatein';
+
+  @override
+  String get habitsStep => 'Check-in · aadatein';
+
+  @override
+  String get habitsIntro =>
+      'Aaj ki neend, screen time aur qadam likhein. Jo maloom na ho woh chhor dein.';
+
+  @override
+  String get habitsSleep => 'Neend';
+
+  @override
+  String get habitsSleepHint => 'Pichli raat kitne ghante soye (maslan 6.5)';
+
+  @override
+  String get habitsSleepField => 'Neend ke ghante';
+
+  @override
+  String get habitsScreen => 'Screen time';
+
+  @override
+  String get habitsScreenHint => 'Phone aur computer, parhai ke ilawa';
+
+  @override
+  String get habitsHours => 'Ghante';
+
+  @override
+  String get habitsMinutes => 'Minute';
+
+  @override
+  String get habitsSteps => 'Qadam';
+
+  @override
+  String get habitsStepsHint => 'Apne phone ya ghari se';
+
+  @override
+  String get habitsStepsField => 'Aaj ke qadam';
+
+  @override
+  String get habitsSkipped => 'Chhor diya';
+
+  @override
+  String get habitsClear => 'Mitayein';
+
+  @override
+  String get habitsPhoneNote =>
+      'Aadatein aap ke result ka aik hissa hain. Chhori gayi aadatein shamil nahi hotin.';
+
+  @override
+  String get habitsSleepInvalid =>
+      'Neend 0 se 24 ghante ke darmiyan honi chahiye.';
+
+  @override
+  String get habitsScreenInvalid =>
+      'Screen time zyada se zyada 24 ghante, minute 0 se 59.';
+
+  @override
+  String get habitsStepsInvalid =>
+      'Qadam 100,000 tak ka poora adad hona chahiye.';
+
+  @override
+  String get habitsSaveFailed =>
+      'Save nahi ho saka. Internet check karein aur dobara koshish karein.';
+
+  @override
+  String get habitsSave => 'Aadatein save karein';
+
+  @override
+  String get habitsSaveContinue => 'Save karein aur result dekhein';
+
+  @override
+  String get habitsSkipAll => 'Aaj aadatein chhor dein';
+
+  @override
+  String get habitsToday => 'Aaj ki aadatein';
+
+  @override
+  String get habitsLog => 'Shamil karein';
+
+  @override
+  String get habitsEdit => 'Badlein';
+
+  @override
+  String habitsHoursShort(String hours) {
+    return '$hours ghante';
+  }
+
+  @override
+  String get habitsSleepShort => 'Neend';
+
+  @override
+  String get habitsScreenShort => 'Screen';
+
+  @override
+  String get habitsStepsShort => 'Qadam';
+
+  @override
+  String get habitsLast7 => 'Pichle 7 din';
+
+  @override
+  String get habitsNoData => 'Koi data nahi';
+
+  @override
+  String get habitsNoneYet => 'Pichle 7 dinon mein koi aadat save nahi.';
 }

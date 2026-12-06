@@ -80,9 +80,8 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                     labelText: l10n.authEmail,
                     prefixIcon: const Icon(Icons.mail_outline_rounded),
                   ),
-                  validator: (v) => looksLikeEmail(v ?? '')
-                      ? null
-                      : l10n.authEmailInvalid,
+                  validator: (v) =>
+                      looksLikeEmail(v ?? '') ? null : l10n.authEmailInvalid,
                 ),
                 const SizedBox(height: 20),
                 PrimaryButton(

@@ -9,7 +9,13 @@ abstract class TokenSource {
 }
 
 /// Why a login action failed, in words the screens can translate.
-enum AuthFailure { wrongPassword, emailNotConfirmed, weakPassword, emailTaken, other }
+enum AuthFailure {
+  wrongPassword,
+  emailNotConfirmed,
+  weakPassword,
+  emailTaken,
+  other,
+}
 
 class AuthError implements Exception {
   const AuthError(this.failure);

@@ -297,5 +297,116 @@
   "authResetTitle": "Reset your password",
   "authResetSubtitle": "We will email you a link to choose a new password.",
   "authResetSend": "Send link",
-  "authResetSent": "If an account exists for this email, a reset link is on its way."
+  "authResetSent": "If an account exists for this email, a reset link is on its way.",
+  "tabHome": "Home",
+  "tabHabits": "Habits",
+  "tabLibrary": "Library",
+  "tabCare": "Care",
+  "tabProfile": "Profile",
+  "homeHello": "Hello",
+  "homeHelloSub": "Take a slow breath. How are you today?",
+  "tabHabitsTitle": "Your habits",
+  "tabHabitsSub": "Sleep, screen time and steps",
+  "tabLibraryTitle": "Wellness library",
+  "tabLibrarySub": "Short exercises, articles and sounds to feel calmer",
+  "tabCareTitle": "Care and support",
+  "tabCareSub": "Talk to a university counselor",
+  "tabProfileTitle": "Profile and privacy",
+  "tabProfileSub": "Your account, language and sharing",
+  "homeCheckinTitle": "Daily check-in",
+  "homeCheckinBody": "10 short questions, your diary and your habits. About 5 minutes.",
+  "homeStartCheckin": "Start check-in",
+  "homeYourLevel": "Your stress level",
+  "homeWhy": "Why?",
+  "homeNoResult": "No result yet. Your first check-in will show your estimated stress level here.",
+  "homeLevelFrom": "From your check-in on {date}",
+  "@homeLevelFrom": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "homeDiary": "Private diary",
+  "homeDiarySub": "Write or speak about your day — only you can read it",
+  "homeChat": "Talk it through",
+  "homeChatSub": "Chat with the MindEase assistant (AI)",
+  "homeBreathing": "Quick calm: 4-7-8 breathing",
+  "homeBreathingSub": "Breathe in 4 · hold 7 · breathe out 8",
+  "homeCare": "Talk to a counselor",
+  "homeCareSub": "Book a private session",
+  "homeCommunity": "Community",
+  "homeCommunitySub": "Anonymous support from other students",
+  "notifTitle": "Notifications",
+  "notifEmpty": "Nothing new.",
+  "notifBooked": "Your appointment request was sent.",
+  "notifConfirmed": "Your appointment is confirmed.",
+  "notifRejected": "The counselor could not take this appointment. Please choose another time.",
+  "notifCancelled": "An appointment was cancelled.",
+  "notifCompleted": "An appointment is marked as done.",
+  "notifOther": "You have an update.",
+  "counselorPortalTitle": "Counselor portal",
+  "counselorPortalSub": "Thank you for supporting students",
+  "counselorPortalSoon": "The counselor screens are being moved into this app. Please check back soon.",
+  "profileLogout": "Log out",
+  "resultOutOf100": "/ 100",
+  "trendsTitle": "Last {days} days",
+  "@trendsTitle": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "trends7d": "7d",
+  "trends30d": "30d",
+  "trendsEmpty": "Your progress shows here after your check-ins.",
+  "trendsAverage": "Average: {score}",
+  "@trendsAverage": {
+    "placeholders": {
+      "score": {
+        "type": "String"
+      }
+    }
+  },
+  "habitsTitle": "Today's habits",
+  "habitsStep": "Check-in · habits",
+  "habitsIntro": "Add today's sleep, screen time and steps. Skip any you don't know.",
+  "habitsSleep": "Sleep",
+  "habitsSleepHint": "Hours slept last night (e.g. 6.5)",
+  "habitsSleepField": "Sleep hours",
+  "habitsScreen": "Screen time",
+  "habitsScreenHint": "Phone and computer, not for study",
+  "habitsHours": "Hours",
+  "habitsMinutes": "Minutes",
+  "habitsSteps": "Steps",
+  "habitsStepsHint": "From your phone or watch",
+  "habitsStepsField": "Steps today",
+  "habitsSkipped": "Skipped",
+  "habitsClear": "Clear",
+  "habitsPhoneNote": "Your habits are one part of your result. Skipped habits are simply left out.",
+  "habitsSleepInvalid": "Sleep must be between 0 and 24 hours.",
+  "habitsScreenInvalid": "Screen time must be up to 24 hours, minutes 0–59.",
+  "habitsStepsInvalid": "Steps must be a whole number up to 100,000.",
+  "habitsSaveFailed": "Could not save. Check your internet and try again.",
+  "habitsSave": "Save habits",
+  "habitsSaveContinue": "Save and see my result",
+  "habitsSkipAll": "Skip habits for today",
+  "habitsToday": "Today's habits",
+  "habitsLog": "Add",
+  "habitsEdit": "Edit",
+  "habitsHoursShort": "{hours} h",
+  "@habitsHoursShort": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "habitsSleepShort": "Sleep",
+  "habitsScreenShort": "Screen",
+  "habitsStepsShort": "Steps",
+  "habitsLast7": "Last 7 days",
+  "habitsNoData": "No data",
+  "habitsNoneYet": "No habits saved in the last 7 days."
 }

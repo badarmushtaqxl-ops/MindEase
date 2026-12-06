@@ -26,7 +26,10 @@ class DevAuthGateway implements AuthGateway {
   String? get email => null;
 
   @override
-  Future<void> signIn({required String email, required String password}) async {}
+  Future<void> signIn({
+    required String email,
+    required String password,
+  }) async {}
 
   @override
   Future<bool> signUp({

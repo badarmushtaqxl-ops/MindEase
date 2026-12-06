@@ -76,7 +76,10 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
       return AuthPage(
         onBack: () => context.go(AppPaths.login),
         children: [
-          AuthTitle(title: l10n.authSignUpDone, subtitle: l10n.authSignUpDoneBody),
+          AuthTitle(
+            title: l10n.authSignUpDone,
+            subtitle: l10n.authSignUpDoneBody,
+          ),
           PrimaryButton(
             key: const ValueKey('sign-up-to-login'),
             label: l10n.authBackToLogin,
@@ -88,7 +91,10 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
     return AuthPage(
       onBack: () => context.pop(),
       children: [
-        AuthTitle(title: l10n.authSignUpTitle, subtitle: l10n.authSignUpSubtitle),
+        AuthTitle(
+          title: l10n.authSignUpTitle,
+          subtitle: l10n.authSignUpSubtitle,
+        ),
         Form(
           key: _form,
           child: Column(
@@ -117,9 +123,8 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                   labelText: l10n.authEmail,
                   prefixIcon: const Icon(Icons.mail_outline_rounded),
                 ),
-                validator: (v) => looksLikeEmail(v ?? '')
-                    ? null
-                    : l10n.authEmailInvalid,
+                validator: (v) =>
+                    looksLikeEmail(v ?? '') ? null : l10n.authEmailInvalid,
               ),
               const SizedBox(height: 12),
               TextFormField(

@@ -34,10 +34,12 @@ class RoutedApiClient extends ApiClient {
   }
 
   @override
-  Future<dynamic> get(String path, {Map<String, dynamic>? query}) =>
-      _answer('GET', query == null || query.isEmpty
-          ? path
-          : '$path?${Uri(queryParameters: query.map((k, v) => MapEntry(k, '$v'))).query}');
+  Future<dynamic> get(String path, {Map<String, dynamic>? query}) => _answer(
+    'GET',
+    query == null || query.isEmpty
+        ? path
+        : '$path?${Uri(queryParameters: query.map((k, v) => MapEntry(k, '$v'))).query}',
+  );
 
   @override
   Future<dynamic> post(String path, {Object? body}) =>

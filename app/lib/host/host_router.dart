@@ -12,8 +12,10 @@ import '../features/chat/chat_routes.dart';
 import '../features/checkin/checkin_routes.dart';
 import '../features/community/community_routes.dart';
 import '../features/diary/diary_routes.dart';
+import '../features/habits/habits.dart';
+import '../features/home/home.dart';
 import '../features/onboarding/onboarding.dart';
-import 'home_screen.dart';
+import '../features/trends/trends.dart';
 
 /// What the router needs to know to send the user to the right place.
 class RouterGate {
@@ -34,9 +36,13 @@ class RouterGate {
 const _openPaths = {AppPaths.intro, AppPaths.login};
 
 /// The app's routes: every feature's route list in one GoRouter.
-GoRouter buildHostRouter(RouterGate gate, {Listenable? refresh}) {
+GoRouter buildHostRouter(
+  RouterGate gate, {
+  Listenable? refresh,
+  String initialLocation = AppPaths.home,
+}) {
   return GoRouter(
-    initialLocation: AppPaths.home,
+    initialLocation: initialLocation,
     refreshListenable: refresh,
     redirect: (context, state) {
       final loggedIn = gate.isLoggedIn;
@@ -60,22 +66,40 @@ GoRouter buildHostRouter(RouterGate gate, {Listenable? refresh}) {
     routes: [
       ...onboardingRoutes(),
       ...authRoutes(),
-      GoRoute(path: AppPaths.home, builder: (_, _) => const HomeScreen()),
+      StatefulShellRoute.indexedStack(
+        builder: (_, _, shell) => StudentShell(shell: shell),
+        branches: [
+          _tab(AppPaths.home, const HomeTab()),
+          _tab(AppPaths.habits, const HabitsTab(trend: TrendChartCard())),
+          _tab(AppPaths.library, const _NotYet()),
+          _tab(AppPaths.care, const _NotYet()),
+          _tab(AppPaths.profile, const _NotYet()),
+        ],
+      ),
+      GoRoute(
+        path: AppPaths.counselorHome,
+        builder: (_, _) => const CounselorPlaceholderScreen(),
+      ),
+      ...habitsRoutes(),
       ...checkinRoutes(homePath: AppPaths.home),
       ...diaryRoutes(homePath: AppPaths.home),
       ...chatRoutes(),
       if (AppConfig.featureCommunity) ...communityRoutes(),
-      GoRoute(
-        path: AppPaths.counselors,
-        builder: (context, _) => Scaffold(
-          appBar: AppBar(),
-          body: Center(
-            child: Text(AppLocalizations.of(context).chatCounselorSoon),
-          ),
-        ),
-      ),
     ],
   );
+}
+
+StatefulShellBranch _tab(String path, Widget page) => StatefulShellBranch(
+  routes: [GoRoute(path: path, builder: (_, _) => page)],
+);
+
+/// TEMPORARY: tabs whose screens are being moved in.
+class _NotYet extends StatelessWidget {
+  const _NotYet();
+
+  @override
+  Widget build(BuildContext context) =>
+      Center(child: Text(AppLocalizations.of(context).commonLoading));
 }
 
 /// Pings the router when login or the backend profile changes.

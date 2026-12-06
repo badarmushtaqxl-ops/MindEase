@@ -112,9 +112,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   labelText: l10n.authEmail,
                   prefixIcon: const Icon(Icons.mail_outline_rounded),
                 ),
-                validator: (v) => looksLikeEmail(v ?? '')
-                    ? null
-                    : l10n.authEmailInvalid,
+                validator: (v) =>
+                    looksLikeEmail(v ?? '') ? null : l10n.authEmailInvalid,
               ),
               const SizedBox(height: 12),
               TextFormField(
@@ -262,7 +261,10 @@ class _RoleCard extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   subtitle,
-                  style: const TextStyle(fontSize: 13, color: AppColors.textMid),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: AppColors.textMid,
+                  ),
                 ),
               ],
             ),

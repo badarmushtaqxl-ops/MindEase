@@ -30,7 +30,8 @@ class MindEaseBrandLogo extends StatelessWidget {
     final heart = light ? '#EAF1E8' : '#315F56';
     final glow = light ? 'rgba(255,255,255,0.10)' : 'rgba(168,197,174,0.22)';
 
-    final svg = '''
+    final svg =
+        '''
 <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
   <circle cx="50" cy="50" r="42" fill="$glow" />
   <path d="M62 30 C 65 20, 78 18, 82 22 C 84 27, 76 34, 66 32" fill="$leaf" stroke="$primary" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
@@ -182,10 +183,7 @@ class StudentMeditationIllustration extends StatelessWidget {
       constraints: BoxConstraints(maxWidth: maxWidth),
       child: AspectRatio(
         aspectRatio: 320 / 280,
-        child: SvgPicture.string(
-          _svg,
-          excludeFromSemantics: true,
-        ),
+        child: SvgPicture.string(_svg, excludeFromSemantics: true),
       ),
     );
   }
@@ -240,10 +238,7 @@ class SleepingCatIllustration extends StatelessWidget {
       constraints: BoxConstraints(maxWidth: maxWidth),
       child: AspectRatio(
         aspectRatio: 340 / 220,
-        child: SvgPicture.string(
-          _svg,
-          excludeFromSemantics: true,
-        ),
+        child: SvgPicture.string(_svg, excludeFromSemantics: true),
       ),
     );
   }
@@ -276,11 +271,13 @@ class BotanicalCornerDecoration extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final sx = (corner == BotanicalCorner.topRight ||
+    final sx =
+        (corner == BotanicalCorner.topRight ||
             corner == BotanicalCorner.bottomRight)
         ? -1.0
         : 1.0;
-    final sy = (corner == BotanicalCorner.bottomLeft ||
+    final sy =
+        (corner == BotanicalCorner.bottomLeft ||
             corner == BotanicalCorner.bottomRight)
         ? -1.0
         : 1.0;

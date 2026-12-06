@@ -30,8 +30,7 @@ Future<GoRouter> pumpRoutes(
   final router = GoRouter(
     initialLocation: initial,
     routes: routes,
-    errorBuilder: (_, state) =>
-        Scaffold(body: Text('went to ${state.uri}')),
+    errorBuilder: (_, state) => Scaffold(body: Text('went to ${state.uri}')),
   );
   addTearDown(router.dispose);
   await tester.pumpWidget(
@@ -58,6 +57,19 @@ Future<GoRouter> pumpRoutes(
 /// Taps [key] after scrolling it into view.
 Future<void> tapKey(WidgetTester tester, String key) async {
   final f = find.byKey(ValueKey(key));
+  if (f.evaluate().isEmpty) {
+    // Not built yet: further down a lazy list.
+    await tester.scrollUntilVisible(
+      f,
+      200,
+      // The page's list (text fields have their own sideways Scrollable).
+      scrollable: find
+          .byWidgetPredicate(
+            (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+          )
+          .last,
+    );
+  }
   await tester.ensureVisible(f);
   await tester.pumpAndSettle();
   await tester.tap(f);

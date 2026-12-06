@@ -3,9 +3,8 @@
 class AppPaths {
   const AppPaths._();
 
-  static String _then(String path, String? next) => next == null
-      ? path
-      : '$path?next=${Uri.encodeComponent(next)}';
+  static String _then(String path, String? next) =>
+      next == null ? path : '$path?next=${Uri.encodeComponent(next)}';
 
   // ── Onboarding + login ──────────────────────────────────────────────
   static const intro = '/intro';
@@ -34,11 +33,14 @@ class AppPaths {
   static String diaryThen(String next) => _then(diary, next);
 
   /// M3 habit form for today; then [next] on Save / Skip.
-  static const habitsLog = '/habits/log';
+  static const habitsLog = '/habit-log';
   static String habitsLogThen(String? next) => _then(habitsLog, next);
 
   /// Combined result (Q + D + H → level by the backend) with "Why this result?".
   static String result(String assessmentId) => '/result/$assessmentId';
+
+  /// A saved result, opened later (home card, trends): shown exactly as saved.
+  static String savedResult(String resultId) => '/results/$resultId';
 
   /// The whole daily flow after the questions: diary → habits → result.
   static String afterQuestions(String assessmentId) =>
@@ -46,7 +48,7 @@ class AppPaths {
 
   // ── Support ─────────────────────────────────────────────────────────
   /// M6 content item.
-  static String content(String id) => '$library/item/$id';
+  static String content(String id) => '/content/$id';
 
   /// M6 4-7-8 breathing exercise.
   static const breathing = '/breathing';

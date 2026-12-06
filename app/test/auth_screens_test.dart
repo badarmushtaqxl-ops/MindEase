@@ -74,9 +74,7 @@ void main() {
     expect(auth.actions, isEmpty);
   });
 
-  testWidgets('student login with a student account goes home', (
-    tester,
-  ) async {
+  testWidgets('student login with a student account goes home', (tester) async {
     final api = RoutedApiClient();
     final auth = await openLogin(tester, api: api);
     await fillLogin(tester);
