@@ -17,8 +17,8 @@ from tests.test_shap_explain import AYESHA_H, AYESHA_Q, BASE
 pytestmark = needs_db
 
 
-async def _save(uid) -> uuid.UUID:
-    rid = uuid.uuid4()
+async def _save(uid, make_result) -> uuid.UUID:
+    rid = await make_result(uid)
     expl = explain(AYESHA_Q, 70, AYESHA_H, BASE, 50, diary_topics=["exams"])
     async with db.user_session(Claims(sub=uid)) as s:
         await explain_service.save_explanation(
@@ -33,9 +33,9 @@ async def _save(uid) -> uuid.UUID:
     return rid
 
 
-async def test_saved_explanation_is_read_back_exactly(api, make_user):
+async def test_saved_explanation_is_read_back_exactly(api, make_user, make_result):
     uid, h = await make_user()
-    rid = await _save(uid)
+    rid = await _save(uid, make_result)
     r = await api.get(f"/api/v1/results/{rid}/explanation", headers=h)
     assert r.status_code == 200, r.text
     body = r.json()
@@ -45,9 +45,9 @@ async def test_saved_explanation_is_read_back_exactly(api, make_user):
     assert body["diary_words"]["words"] == [{"word": "exam", "effect": "raised", "value": 1.0}]
 
 
-async def test_other_student_counselor_and_admin_cannot_read_it(api, make_user):
+async def test_other_student_counselor_and_admin_cannot_read_it(api, make_user, make_result):
     uid, _ = await make_user()
-    rid = await _save(uid)
+    rid = await _save(uid, make_result)
     other_id, other = await make_user()
     assert (await api.get(f"/api/v1/results/{rid}/explanation", headers=other)).status_code == 404
     for role in ("counselor", "admin"):
@@ -61,10 +61,10 @@ async def test_other_student_counselor_and_admin_cannot_read_it(api, make_user):
         assert n == 0
 
 
-async def test_no_update_and_no_saving_for_another_student(make_user):
+async def test_no_update_and_no_saving_for_another_student(make_user, make_result):
     """Rule 19: never changed in place. And nobody saves for someone else."""
     uid, _ = await make_user()
-    rid = await _save(uid)
+    rid = await _save(uid, make_result)
     other_id, _ = await make_user()
     with pytest.raises(DBAPIError):
         async with db.user_session(Claims(sub=uid)) as s:

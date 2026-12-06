@@ -63,3 +63,44 @@ async def api():
     transport = httpx.ASGITransport(app=create_app())
     async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
         yield client
+
+
+@pytest.fixture
+def make_result(admin):
+    """A submitted check-in + its combined result for `uid`, written as the
+    database owner (for tests that need an existing analysis_results row)."""
+
+    async def _make(uid: uuid.UUID, day=None, level: str = "high", score: float = 69.75):
+        import datetime as dt
+
+        day = day or dt.date(2026, 12, 1)
+        aid, rid = uuid.uuid4(), uuid.uuid4()
+        attempt = await admin.fetchval(
+            "select coalesce(max(attempt), 0) + 1 from app.assessments "
+            "where student_id = $1 and checkin_date = $2",
+            uid,
+            day,
+        )
+        await admin.execute(
+            "insert into app.assessments (id, student_id, checkin_date, attempt, raw, q_score, "
+            "area_scores, status, submitted_at, scoring_version) "
+            "values ($1, $2, $3, $4, 20, 50, '{\"A\": 50}', 'submitted', now(), 'test')",
+            aid,
+            uid,
+            day,
+            attempt,
+        )
+        await admin.execute(
+            "insert into app.analysis_results (id, student_id, assessment_id, checkin_date, "
+            "q_score, weights_used, final_score, level, scoring_version) "
+            "values ($1, $2, $3, $4, 50, '{\"q\": 1}', $5, $6, 'test')",
+            rid,
+            uid,
+            aid,
+            day,
+            score,
+            level,
+        )
+        return rid
+
+    return _make

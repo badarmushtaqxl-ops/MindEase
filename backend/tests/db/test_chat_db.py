@@ -2,7 +2,6 @@
 The AI is the fake provider. Made-up chat text only."""
 
 import json
-import uuid
 
 import pytest
 from sqlalchemy import text
@@ -133,7 +132,9 @@ async def test_daily_limit(api, make_user, monkeypatch, fake_ai):
     assert r.status_code == 201 and r.json()["show_help"] is True
 
 
-async def test_result_goes_to_the_prompt_only_with_consent(api, make_user, admin, fake_ai):
+async def test_result_goes_to_the_prompt_only_with_consent(
+    api, make_user, admin, fake_ai, make_result
+):
     uid, h = await make_user()
     explanation = {
         "level": "high",
@@ -144,7 +145,7 @@ async def test_result_goes_to_the_prompt_only_with_consent(api, make_user, admin
         "insert into app.result_explanations "
         "(result_id, student_id, checkin_date, explanation, scoring_version) "
         "values ($1, $2, $3, $4::jsonb, 'test')",
-        uuid.uuid4(),
+        await make_result(uid, local_today()),
         uid,
         local_today(),
         json.dumps(explanation),
