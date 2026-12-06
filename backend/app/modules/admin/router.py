@@ -1,7 +1,7 @@
 from typing import Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query, Response
+from fastapi import APIRouter, Depends, File, Query, Response, UploadFile
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.deps import CurrentUser, db_session, require_role
@@ -12,6 +12,7 @@ from app.modules.admin.schemas import (
     ActiveStudents,
     ActivityItem,
     AdminAppointment,
+    AppointmentCounts,
     ContentStat,
     Counts,
     DayCount,
@@ -20,7 +21,7 @@ from app.modules.admin.schemas import (
 from app.modules.community import service as community_service
 from app.modules.community.schemas import ModerationResult, ReportedItem
 from app.modules.content import service as content_service
-from app.modules.content.schemas import ContentItem, ContentWrite
+from app.modules.content.schemas import ContentItem, ContentWrite, Thumbnail
 
 admin = require_role("admin")
 
@@ -70,6 +71,11 @@ async def content_stats(session: AsyncSession = Depends(db_session)) -> list[dic
 @router.get("/appointments", response_model=list[AdminAppointment])
 async def appointments(session: AsyncSession = Depends(db_session)) -> list[dict]:
     return await service.appointments_panel(session)
+
+
+@router.get("/appointment-counts", response_model=AppointmentCounts)
+async def appointment_counts(session: AsyncSession = Depends(db_session)) -> dict:
+    return await service.appointment_counts(session)
 
 
 # ---------------------------------------------------------------- accounts
@@ -146,6 +152,39 @@ async def deactivate_content(
     """Soft delete (ratings and favourites keep their item)."""
     await content_service.admin_deactivate(session, content_id)
     await service.log(session, "content_deactivated", "content", "content", content_id)
+    return Response(status_code=204)
+
+
+@router.put("/content/{content_id}/thumbnail", response_model=Thumbnail)
+async def upload_thumbnail(
+    content_id: UUID,
+    file: UploadFile = File(description="PNG, JPEG or WebP, at most 1 MB"),
+    session: AsyncSession = Depends(db_session),
+) -> dict:
+    # Read one byte more than allowed, so a too-big file is refused without
+    # keeping all of it in memory.
+    data = await file.read(content_service.THUMBNAIL_MAX_BYTES + 1)
+    result = await content_service.set_thumbnail(session, content_id, data)
+    await service.log(session, "content_thumbnail_set", "content", "content", content_id)
+    return result
+
+
+@router.get("/content/{content_id}/thumbnail")
+async def thumbnail(content_id: UUID, session: AsyncSession = Depends(db_session)) -> Response:
+    mime, data = await content_service.get_thumbnail(session, content_id)
+    return Response(
+        content=data,
+        media_type=mime,
+        headers={"X-Content-Type-Options": "nosniff", "Cache-Control": "private, max-age=60"},
+    )
+
+
+@router.delete("/content/{content_id}/thumbnail", status_code=204)
+async def delete_thumbnail(
+    content_id: UUID, session: AsyncSession = Depends(db_session)
+) -> Response:
+    await content_service.delete_thumbnail(session, content_id)
+    await service.log(session, "content_thumbnail_removed", "content", "content", content_id)
     return Response(status_code=204)
 
 

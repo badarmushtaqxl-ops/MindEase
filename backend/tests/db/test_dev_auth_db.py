@@ -80,3 +80,38 @@ async def test_dev_counselor_seed_is_safe_to_run_twice(admin):
         assert found is not None and found.role == "counselor"
         assert service.check_password(service.DEV_COUNSELOR_PASSWORD, found.password_hash)
     await admin.execute("delete from auth.users where id = any($1::uuid[])", ids)
+
+
+async def test_dev_admin_and_demo_seed_fill_the_admin_counts(admin, api, make_user):
+    store = DevAuthStore(STORE_URL)
+    await store.seed_dev_counselors()
+    await store.seed_dev_admin_and_demo()
+    await store.seed_dev_admin_and_demo()  # safe to run twice
+    demo = [service.demo_student_id(i) for i in range(len(service.DEMO_LEVELS))]
+    try:
+        found = await store.find(service.DEV_ADMIN_EMAIL)
+        assert found is not None and found.role == "admin"
+        assert service.check_password(service.DEV_ADMIN_PASSWORD, found.password_hash)
+        today_rows = await admin.fetchval(
+            "select count(*) from app.analysis_results "
+            "where student_id = any($1::uuid[]) and checkin_date = current_date",
+            demo,
+        )
+        assert today_rows == len(demo)  # one per student per day, not doubled
+        assert await admin.fetchval(
+            "select count(*) from app.appointments where student_id = any($1::uuid[])", demo
+        ) == len(service.DEMO_APPOINTMENTS)
+
+        _, ah = await make_user("admin")
+        totals = (await api.get("/api/v1/admin/level-totals?days=7", headers=ah)).json()
+        assert all(totals[k] is not None and totals[k] >= 5 for k in ("low", "moderate", "high"))
+        active = (await api.get("/api/v1/admin/active-students", headers=ah)).json()
+        assert all(v is None or v >= 5 for v in active.values())
+        reports = (await api.get("/api/v1/admin/reports", headers=ah)).json()
+        assert {r["id"] for r in reports} >= {
+            str(service.DEMO_POST_ID),
+            str(service.DEMO_REPLY_ID),
+        }
+    finally:
+        ids = [*demo, service.DEV_ADMIN_ID, *(c.id for c in service.DEV_COUNSELORS)]
+        await admin.execute("delete from auth.users where id = any($1::uuid[])", ids)

@@ -164,5 +164,32 @@ async def appointments_panel(session: AsyncSession, limit: int = 20) -> list[dic
     return [dict(r) for r in rows]
 
 
+async def appointment_counts(session: AsyncSession) -> dict:
+    row = (
+        (
+            await session.execute(
+                text(
+                    """
+                    select
+                      count(*) filter (where status = 'pending') as pending,
+                      count(*) filter (where status = 'confirmed') as confirmed,
+                      count(*) filter (where status = 'completed') as completed,
+                      count(*) filter (where status = 'rejected') as rejected,
+                      count(*) filter (where status = 'cancelled') as cancelled,
+                      count(*) filter (where status in ('pending', 'confirmed')
+                                         and starts_at > now()) as upcoming,
+                      count(*) filter (where payment_status = 'unpaid'
+                                         and status in ('pending', 'confirmed')) as unpaid
+                    from app.appointments
+                    """
+                )
+            )
+        )
+        .mappings()
+        .one()
+    )
+    return dict(row)
+
+
 async def log(session: AsyncSession, action: str, category: str, kind=None, target=None) -> None:
     await _log(session, action, category, kind, target)

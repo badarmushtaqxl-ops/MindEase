@@ -283,3 +283,23 @@ def test_in_dev_only_the_dev_auth_routes_are_extra_open_doors(dev_app):
         for method in ops.keys() & HTTP_METHODS:
             r = client.request(method.upper(), _fill_path(path))
             assert r.status_code == 401, f"{method.upper()} {path} answered {r.status_code}"
+
+
+def test_demo_checkins_are_fixed_and_end_on_the_planned_level():
+    import datetime as dt
+    from collections import Counter
+
+    from app.modules.dev_auth.service import DEMO_LEVELS, demo_checkins
+    from app.scoring.levels import level_for
+
+    today = dt.date(2026, 12, 7)
+    rows = demo_checkins(today)
+    assert rows == demo_checkins(today)  # same every run
+    last = {i: (day, lv) for i, day, _, lv in rows}  # rows are oldest first per student
+    assert all(day == today for day, _ in last.values())
+    totals = Counter(lv for _, lv in last.values())
+    assert min(totals.values()) >= 5  # no group hidden on the dashboard
+    assert len(last) == len(DEMO_LEVELS)
+    assert all(level_for(score) == lv for _, _, score, lv in rows)
+    per_day = Counter(day for _, day, _, _ in rows)
+    assert min(per_day.values()) >= 5  # daily active never hidden

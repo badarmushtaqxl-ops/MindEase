@@ -21,6 +21,7 @@ class ContentItem(BaseModel):
     target_levels: list[LevelName]
     topics: list[str]
     is_active: bool
+    has_thumbnail: bool = False
     is_favourite: bool = False
     avg_improvement: float | None = Field(
         default=None, description="average before − after rating; null below 5 ratings"
@@ -49,6 +50,12 @@ class RatingOut(BaseModel):
     before: int
     after: int
     improvement: int
+
+
+class Thumbnail(BaseModel):
+    content_id: UUID
+    mime: Literal["image/png", "image/jpeg", "image/webp"]
+    size: int
 
 
 class ContentWrite(BaseModel):

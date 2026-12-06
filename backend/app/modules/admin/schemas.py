@@ -68,6 +68,18 @@ class ActivityItem(BaseModel):
     created_at: datetime
 
 
+class AppointmentCounts(BaseModel):
+    """How many bookings are in each state (no names, no notes)."""
+
+    pending: int
+    confirmed: int
+    completed: int
+    rejected: int
+    cancelled: int
+    upcoming: int = Field(description="pending or confirmed, still in the future")
+    unpaid: int = Field(description="paid sessions still waiting for payment")
+
+
 class AdminAppointment(BaseModel):
     """The appointments panel (§17.1): no student name, no notes, no results."""
 

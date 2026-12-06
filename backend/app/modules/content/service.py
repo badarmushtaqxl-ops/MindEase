@@ -17,6 +17,7 @@ from app.modules.diary import service as diary_service
 from app.modules.results import service as results_service
 
 MAX_SUGGESTIONS = 5
+THUMBNAIL_MAX_BYTES = 1024 * 1024
 _COLS = (
     "c.id, c.slug, c.type, c.title, c.description, c.body, c.url, c.app_route, "
     "c.duration_minutes, c.tags, c.target_levels, c.topics, c.is_active"
@@ -40,6 +41,8 @@ def _select(where: str = "") -> str:
     return f"""
         select {_COLS},
                (f.content_id is not null) as is_favourite,
+               exists (select 1 from app.content_thumbnails t where t.content_id = c.id)
+                 as has_thumbnail,
                i.avg_improvement
         from app.content_items c
         left join app.content_favourites f
@@ -243,6 +246,70 @@ async def admin_deactivate(session: AsyncSession, content_id: UUID) -> None:
     ).scalar_one_or_none()
     if found is None:
         raise AppError(404, "content_not_found", "This item is not available.")
+
+
+def sniff_image(data: bytes) -> str | None:
+    """The picture type from the file's first bytes — never from the file
+    name or the type the browser claims. None = not a PNG / JPEG / WebP."""
+    if data.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "image/png"
+    if data.startswith(b"\xff\xd8\xff"):
+        return "image/jpeg"
+    if len(data) >= 12 and data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        return "image/webp"
+    return None
+
+
+async def set_thumbnail(session: AsyncSession, content_id: UUID, data: bytes) -> dict:
+    if not data:
+        raise AppError(422, "thumbnail_empty", "The picture file is empty.")
+    if len(data) > THUMBNAIL_MAX_BYTES:
+        raise AppError(413, "thumbnail_too_big", "The picture must be 1 MB or smaller.")
+    mime = sniff_image(data)
+    if mime is None:
+        raise AppError(415, "thumbnail_type", "Use a PNG, JPEG or WebP picture.")
+    exists = (
+        await session.execute(
+            text("select 1 from app.content_items where id = :id"), {"id": content_id}
+        )
+    ).first()
+    if exists is None:
+        raise AppError(404, "content_not_found", "This item is not available.")
+    await session.execute(
+        text(
+            """
+            insert into app.content_thumbnails (content_id, mime, bytes)
+            values (:id, :mime, :bytes)
+            on conflict (content_id) do update set
+              mime = excluded.mime, bytes = excluded.bytes, updated_at = now()
+            """
+        ),
+        {"id": content_id, "mime": mime, "bytes": data},
+    )
+    return {"content_id": content_id, "mime": mime, "size": len(data)}
+
+
+async def get_thumbnail(session: AsyncSession, content_id: UUID) -> tuple[str, bytes]:
+    row = (
+        await session.execute(
+            text("select mime, bytes from app.content_thumbnails where content_id = :id"),
+            {"id": content_id},
+        )
+    ).first()
+    if row is None:
+        raise AppError(404, "thumbnail_not_found", "This item has no picture.")
+    return row[0], bytes(row[1])
+
+
+async def delete_thumbnail(session: AsyncSession, content_id: UUID) -> None:
+    found = (
+        await session.execute(
+            text("delete from app.content_thumbnails where content_id = :id returning content_id"),
+            {"id": content_id},
+        )
+    ).scalar_one_or_none()
+    if found is None:
+        raise AppError(404, "thumbnail_not_found", "This item has no picture.")
 
 
 def _write_params(body) -> dict:

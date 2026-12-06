@@ -439,3 +439,70 @@ async def test_admin_never_reaches_private_records(api, make_user):
         f"/api/v1/counselor/students/{uuid.uuid4()}/results",
     ):
         assert (await api.get(path, headers=ah)).status_code == 403, path
+
+
+# A 1×1 PNG (made up here, no real picture).
+PNG = (
+    b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x06\x00\x00"
+    b"\x00\x1f\x15\xc4\x89\x00\x00\x00\rIDATx\x9cc\xf8\x0f\x00\x00\x01\x01\x00\x05\x18\xd8N"
+    b"\x00\x00\x00\x00IEND\xaeB`\x82"
+)
+
+
+async def test_admin_thumbnail_upload_read_delete(api, make_user):
+    _, ah = await make_user("admin")
+    _, sh = await make_user()
+    slug = f"thumb-test-{uuid.uuid4().hex[:8]}"
+    r = await api.post(
+        "/api/v1/admin/content",
+        json={"slug": slug, "type": "article", "title": {"en": "Made-up"}},
+        headers=ah,
+    )
+    cid = r.json()["id"]
+    assert r.json()["has_thumbnail"] is False
+
+    r = await api.put(
+        f"/api/v1/admin/content/{cid}/thumbnail",
+        files={"file": ("x.png", PNG, "image/jpeg")},  # the claimed type is ignored
+        headers=ah,
+    )
+    assert r.status_code == 200, r.text
+    assert r.json() == {"content_id": cid, "mime": "image/png", "size": len(PNG)}
+    r = await api.get(f"/api/v1/admin/content/{cid}/thumbnail", headers=ah)
+    assert r.content == PNG and r.headers["content-type"] == "image/png"
+    items = (await api.get("/api/v1/admin/content", headers=ah)).json()
+    assert next(i for i in items if i["id"] == cid)["has_thumbnail"] is True
+
+    bad = await api.put(
+        f"/api/v1/admin/content/{cid}/thumbnail",
+        files={"file": ("x.png", b"<svg>not a png</svg>", "image/png")},
+        headers=ah,
+    )
+    assert bad.status_code == 415
+    big = await api.put(
+        f"/api/v1/admin/content/{cid}/thumbnail",
+        files={"file": ("x.png", PNG + b"\0" * (1024 * 1024), "image/png")},
+        headers=ah,
+    )
+    assert big.status_code == 413
+    missing = await api.put(
+        f"/api/v1/admin/content/{uuid.uuid4()}/thumbnail",
+        files={"file": ("x.png", PNG, "image/png")},
+        headers=ah,
+    )
+    assert missing.status_code == 404
+
+    url = f"/api/v1/admin/content/{cid}/thumbnail"
+    assert (await api.get(url, headers=sh)).status_code == 403  # students: never
+    assert (await api.delete(url, headers=ah)).status_code == 204
+    r = await api.get(f"/api/v1/admin/content/{cid}/thumbnail", headers=ah)
+    assert r.status_code == 404
+
+
+async def test_admin_appointment_counts(api, make_user):
+    _, ah = await make_user("admin")
+    c = (await api.get("/api/v1/admin/appointment-counts", headers=ah)).json()
+    assert set(c) == {
+        "pending", "confirmed", "completed", "rejected", "cancelled", "upcoming", "unpaid",
+    }  # fmt: skip
+    assert all(isinstance(v, int) and v >= 0 for v in c.values())

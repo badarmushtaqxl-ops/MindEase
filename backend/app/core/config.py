@@ -28,8 +28,9 @@ class Settings(BaseSettings):
     # postgresql+asyncpg://mindease_api:<password>@<host>:5432/postgres
     database_url: str = ""
 
-    # Comma-separated list of web origins allowed to call the API (admin portal in Chrome).
-    cors_origins: str = "http://localhost:3000"
+    # Comma-separated web origins allowed to call the API. 5555 = the admin portal
+    # in Chrome (flutter run -t lib/main_admin.dart -d chrome --web-port 5555).
+    cors_origins: str = "http://localhost:3000,http://localhost:5555"
 
     # DEV ONLY: superuser URL of the LOCAL dev database (scripts/dev_db.ps1).
     # Enables /api/v1/dev/* (reset today's check-in). Never set it elsewhere.
