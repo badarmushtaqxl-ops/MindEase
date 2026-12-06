@@ -92,3 +92,14 @@ def require_role(*roles: str):
         return user
 
     return _check
+
+
+async def verified_counselor(
+    user: CurrentUser = Depends(require_role("counselor")),
+    session: AsyncSession = Depends(db_session),
+) -> CurrentUser:
+    """A counselor must be VERIFIED by the admin before using the portal (rule 11)."""
+    ok = (await session.execute(text("select app.is_verified_counselor()"))).scalar()
+    if not ok:
+        raise AppError(403, "counselor_not_verified", "Your counselor account is not verified yet.")
+    return user

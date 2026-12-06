@@ -10,6 +10,13 @@ from app.core.config import get_settings
 from app.core.deps import CurrentUser, current_user
 from app.core.errors import install_error_handlers
 from app.ml import embedder, speech, text_model
+from app.modules.appointments.router import (
+    appointments_router,
+    consents_router,
+    counselor_router,
+    counselors_router,
+    notifications_router,
+)
 from app.modules.chat.router import router as chat_router
 from app.modules.community.router import admin_router as community_admin_router
 from app.modules.community.router import router as community_router
@@ -82,6 +89,11 @@ def create_app() -> FastAPI:
     app.include_router(results_router)  # combined result + trends (scoring, M4 chart)
     app.include_router(content_router)  # M6
     app.include_router(breathing_router)
+    app.include_router(counselors_router)  # M9
+    app.include_router(appointments_router)
+    app.include_router(consents_router)
+    app.include_router(counselor_router)
+    app.include_router(notifications_router)
     if settings.feature_community:  # hidden for now; code and tables stay
         app.include_router(community_router)
         app.include_router(community_admin_router)
