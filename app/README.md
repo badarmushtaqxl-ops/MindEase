@@ -5,23 +5,35 @@ Features live in `lib/features/<feature>/` and import only `lib/core/`
 (see `lib/features/README.md`). UI text: `l10n/app_en.arb`, `app_ur.arb`,
 `app_ur_Latn.arb` (Roman Urdu) → generated into `lib/core/l10n/`.
 
-## Run with real login (Supabase)
-Copy `env/dev.example.json` to `env/dev.json`, fill in the Supabase URL and
-publishable key, keep `DEV_FAKE_LOGIN` false.
+## Start flow
+splash → intro (3 pages, Skip / Next, first time only) → auth screen
+(Create account / Sign in) → role check (`GET /api/v1/me`) → Home (student)
+or counselor home. The session is kept in secure storage across restarts;
+log out returns to the auth screen. All login code goes through ONE
+`AuthService` (`lib/core/auth/auth_service.dart`): `DevAuthService` now,
+`SupabaseAuthService` later — the screens do not change.
 
-## Run before login is ready (DEV fake login, local database)
-From the repo root, Docker Desktop running:
+## Run with the dev login (now, before Supabase)
+`env/dev.json` has `"AUTH_PROVIDER": "dev"`. From the repo root, Docker
+Desktop running:
 
     powershell -ExecutionPolicy Bypass -File scripts\dev_db.ps1
-    backend\.venv\Scripts\python scripts\dev_token.py
-    cd backend; .\.venv\Scripts\Activate.ps1; uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+    cd backend; .\.venv\Scripts\Activate.ps1; pip install -r requirements.txt
+    uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 
-`dev_token.py` writes `DEV_FAKE_LOGIN` and a 30-day token for the dev student
-into `env/dev.json`. The backend checks it like a real login token. Fake login
-is always off in release builds.
+The backend opens `/api/v1/dev-auth/signup`, `/login` and `/test-student`
+ONLY with `APP_ENV=dev`, a localhost `DEV_ADMIN_DATABASE_URL` and a local
+`SUPABASE_JWT_SECRET` (what `dev_db.ps1` writes). Passwords are bcrypt hashes
+in the dev-only schema `dev_auth` of the local database. Sign-up needs a
+university email (ending in `.edu.pk`). In debug builds the sign-in page has
+a small "Continue as test student (dev)" button.
 
     cd app
     flutter run -t lib/main_mobile.dart --dart-define-from-file=env/dev.json
+
+## Run with real login (Supabase, later)
+Fill in the Supabase URL and publishable key in `env/dev.json` and remove
+`AUTH_PROVIDER` (or set it to `supabase`).
 
 `API_BASE_URL` in `env/dev.json` must match the backend port
 (`http://10.0.2.2:<port>` on the emulator).

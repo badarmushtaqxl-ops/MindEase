@@ -1,13 +1,15 @@
-"""DEV ONLY: a login token for the dev student, so the app can be used before
-Supabase login is ready. The app gets only this token, never a secret; the
-backend checks it exactly like a real Supabase token (no bypass).
+"""DEV ONLY: switch the app to the dev login and print a token for the dev
+student (for curl / scripts). The app itself no longer gets a fixed token: it
+starts on the real start flow and logs in through /api/v1/dev-auth (sign up,
+sign in, or "Continue as test student"). The backend checks every token
+exactly like a real Supabase token (no bypass).
 
 Works only against the LOCAL dev database (scripts/dev_db.ps1) with a local
 HS256 secret in backend/.env. Refuses anything else, so it can never forge a
 token for the real Supabase project.
 
     backend\\.venv\\Scripts\\python scripts\\dev_token.py
-        writes DEV_FAKE_LOGIN + DEV_STUDENT_TOKEN into app/env/dev.json
+        sets AUTH_PROVIDER=dev in app/env/dev.json and prints a dev-student token
 """
 
 import json

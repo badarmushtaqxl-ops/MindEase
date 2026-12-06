@@ -216,3 +216,23 @@ Short log: date — decision — why.
   and the app says "Your account is not set up yet". To settle with Umayya's
   schema work (trigger or admin step).
 
+- 2026-12-07 — **Dev login provider replaces the automatic fake login.** The app
+  always starts with splash → intro (3 pages, first time only) → auth screen
+  (Create account / Sign in) → role check (`/me`) → Home or counselor home.
+  Until Supabase is connected, `AUTH_PROVIDER=dev` makes the app log in through
+  the backend's `/api/v1/dev-auth/signup|login|test-student`, mounted ONLY with
+  `APP_ENV=dev` + a localhost `DEV_ADMIN_DATABASE_URL` + a local
+  `SUPABASE_JWT_SECRET`. Accounts: `app.users` row (role always `student`) +
+  bcrypt hash and department in a dev-only schema `dev_auth`, created on first
+  use by the dev router — NOT a Supabase migration, so it never reaches the real
+  project. The token has the Supabase shape (HS256, aud `authenticated`, 30
+  days), so all other routes work unchanged. Sign-up needs a university email
+  (`.edu.pk` / `.edu`), department, password 8–72 bytes and the consent tick.
+  The dev login tells "wrong password" and "unknown email" apart (dev only; a
+  real provider should not). Session kept in `flutter_secure_storage`; logout
+  deletes it. All login code goes through ONE `AuthService` interface
+  (`DevAuthService` / `SupabaseAuthService`). "Continue as test student" shows
+  only with the dev login in a non-release build. `DEV_FAKE_LOGIN` and
+  `DEV_STUDENT_TOKEN` are gone; `dev_token.py` now only prints a token for curl.
+  Department is stored only in the dev table for now: the real profile column
+  belongs to Umayya's accounts schema.
