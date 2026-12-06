@@ -236,3 +236,27 @@ Short log: date — decision — why.
   `DEV_STUDENT_TOKEN` are gone; `dev_token.py` now only prints a token for curl.
   Department is stored only in the dev table for now: the real profile column
   belongs to Umayya's accounts schema.
+- 2026-12-07 — **Phase 5: counselor portal in the same app** (Umayya's
+  `counsellor_dashboard.dart`, feature folder `counselor/`). After login a
+  counselor gets tabs Home · Sessions · Students · Notes · Profile; a counselor
+  whose `counselor_profiles.verified` is false (or who has no card) sees only
+  "waiting for approval" (rule 11), and the backend refuses the portal routes
+  anyway. Students tab = students whose sharing consent for this counselor is
+  active; the detail shows **only the level and final score per day** (latest
+  attempt of the day, rule 21b) — the app drops the part scores it receives,
+  and diary / chat are never sent to a counselor. Notes use the Phase 3 routes
+  (author-only by RLS, rule 15; only for a student with a confirmed or
+  completed session). Accept takes an optional https meeting link. "Mark
+  completed" shows for confirmed sessions that are over. Requests whose time
+  has passed are hidden. Notification texts read differently for the
+  counselor (a "booked" notification = a new request).
+  **Counselor sign-up** (name, email, qualification / title, fee, password,
+  consent tick) goes through the same `AuthService`: dev provider →
+  `POST /api/v1/dev-auth/signup-counselor`, which creates the `app.users` row
+  with role counselor and a `counselor_profiles` row with `verified = false`;
+  the role comes from the route, never from a field the phone sends. Counselors
+  need not have a university email. With Supabase login this is **not
+  available yet** (the phone may not set its own role; needs a backend or
+  admin step) — the screen says so. Two dev counselors (one verified, one
+  waiting, password `counselor-dev-1`) are seeded by `dev_db.ps1` →
+  `scripts/seed_dev_accounts.py` (localhost only).

@@ -3,8 +3,8 @@
 | Folder | Module | Owner | Screens |
 |---|---|---|---|
 | `onboarding/` | shell | Umayya (ported) | splash, intro |
-| `auth/` | accounts | Umayya (ported) | role choice + login, student sign-up, password reset (Supabase Auth only; role from `GET /api/v1/me`) |
-| `home/` | shell | Umayya (ported) | bottom tabs Home · Habits · Library · Care · Profile, Home tab, notifications, counselor placeholder |
+| `auth/` | accounts | Umayya (ported) | login, student sign-up, counselor sign-up (starts unverified), password reset (role from `GET /api/v1/me`) |
+| `home/` | shell | Umayya (ported) | bottom tabs Home · Habits · Library · Care · Profile, Home tab, notification bell (student + counselor) |
 | `checkin/` | M1 | Rehan | start, 10 questions, review, past check-ins |
 | `diary/` | M2 | Rehan | diary (type or voice, ML score, topics, safety help) |
 | `habits/` | M3 | Umayya (ported) | habit form (skip allowed), Habits tab, today's habit cards |
@@ -13,6 +13,7 @@
 | `trends/` | M4 | Umayya (ported) | 7 / 30-day chart, latest level card |
 | `content/` | M6 | Umayya (ported) | Library tab, item detail (favourite, before/after rating), suggestions, 4-7-8 breathing |
 | `appointments/` | M9 (student side) | Umayya (ported) | Care tab, booking, sharing consent |
+| `counselor/` | M9 (counselor side) | Umayya (ported) | portal tabs Home · Sessions · Students · Notes · Profile: accept / decline requests (meeting link), mark completed, fee badge, shared students' level by day only, private notes, waiting-for-approval screen |
 | `profile/` | shell | Umayya (ported) | account, app language, sharing, past check-ins, log out |
 | `chat/` | M7 | Rehan | chatbot |
 | `community/` | M11 | Rehan | hidden (`FEATURE_COMMUNITY`) |

@@ -21,12 +21,25 @@ Desktop running:
     cd backend; .\.venv\Scripts\Activate.ps1; pip install -r requirements.txt
     uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 
-The backend opens `/api/v1/dev-auth/signup`, `/login` and `/test-student`
+The backend opens `/api/v1/dev-auth/signup`, `/signup-counselor`, `/login` and `/test-student`
 ONLY with `APP_ENV=dev`, a localhost `DEV_ADMIN_DATABASE_URL` and a local
 `SUPABASE_JWT_SECRET` (what `dev_db.ps1` writes). Passwords are bcrypt hashes
 in the dev-only schema `dev_auth` of the local database. Sign-up needs a
 university email (ending in `.edu.pk`). In debug builds the sign-in page has
 a small "Continue as test student (dev)" button.
+
+Two dev counselors (made by `dev_db.ps1`, or `scripts\seed_dev_accounts.py`),
+password `counselor-dev-1` for both:
+
+| Email | State |
+|---|---|
+| `counselor.verified@dev.mindease.edu` | verified: full portal, students can book them |
+| `counselor.pending@dev.mindease.edu` | not verified: "waiting for approval" screen |
+
+A counselor made with "I am a counselor: create a counselor account" on the
+auth screen is always NOT verified. Only the admin verifies (rule 11); until
+the admin portal exists, verify by hand in the local database:
+`update app.counselor_profiles set verified = true, verified_at = now() where user_id = '<id>';`
 
     cd app
     flutter run -t lib/main_mobile.dart --dart-define-from-file=env/dev.json
