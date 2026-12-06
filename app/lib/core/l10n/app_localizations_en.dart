@@ -1426,4 +1426,61 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileLogoutAsk => 'Log out of MindEase on this phone?';
+
+  @override
+  String get introSkip => 'Skip';
+
+  @override
+  String get introNext => 'Next';
+
+  @override
+  String get intro2Title => 'Check in, in two minutes';
+
+  @override
+  String get intro2Body =>
+      'Answer 10 short questions, write or speak about your day, and add your sleep, screen time and steps if you like.';
+
+  @override
+  String get intro3Title => 'See why, and get support';
+
+  @override
+  String get intro3Body =>
+      'See your estimated stress level with the main reasons in easy words, then try calm content, breathing, or talk to a counselor.';
+
+  @override
+  String get authWelcomeSubtitle => 'Create an account or sign in to continue.';
+
+  @override
+  String get authSignInTitle => 'Sign in';
+
+  @override
+  String get authSignInSubtitle => 'Students and counselors sign in here.';
+
+  @override
+  String get authHaveAccount => 'I already have an account';
+
+  @override
+  String get authPasswordIncorrect =>
+      'The password is not right. Please try again.';
+
+  @override
+  String get authUnknownEmail =>
+      'No account uses this email. Please create an account first.';
+
+  @override
+  String get authInvalidDetails =>
+      'Some details are not right. Please check them and try again.';
+
+  @override
+  String get authUniEmail => 'University email';
+
+  @override
+  String get authUniEmailInvalid =>
+      'Please use your university email (ending in .edu.pk).';
+
+  @override
+  String get authDepartment => 'Department';
+
+  @override
+  String get authDepartmentMissing => 'Please enter your department.';
 }

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/config/app_config.dart';
 import '../../../core/l10n/app_language.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
@@ -41,7 +40,7 @@ class ProfileTab extends ConsumerWidget {
         ],
       ),
     );
-    if (ok == true) await ref.read(authGatewayProvider).signOut();
+    if (ok == true) await ref.read(authServiceProvider).signOut();
   }
 
   @override
@@ -50,7 +49,7 @@ class ProfileTab extends ConsumerWidget {
     final current =
         ref.watch(appLanguageProvider) ??
         AppLanguage.of(Localizations.localeOf(context));
-    final email = ref.watch(authGatewayProvider).email;
+    final email = ref.watch(authServiceProvider).email;
     final labels = {
       AppLanguage.en: 'English',
       AppLanguage.ur: 'اردو',
@@ -77,7 +76,7 @@ class ProfileTab extends ConsumerWidget {
                       style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                     Text(
-                      email ?? (AppConfig.devFakeLogin ? 'DEV' : ''),
+                      email ?? '',
                       key: const ValueKey('profile-email'),
                       style: const TextStyle(color: AppColors.textMid),
                     ),
@@ -142,19 +141,17 @@ class ProfileTab extends ConsumerWidget {
         ),
         const SizedBox(height: 16),
         NotDiagnosisNote(text: l10n.notDiagnosis),
-        if (!AppConfig.devFakeLogin) ...[
-          const SizedBox(height: 16),
-          FilledButton.icon(
-            key: const ValueKey('logout'),
-            onPressed: () => _logout(context, ref),
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.redBg,
-              foregroundColor: AppColors.redText,
-            ),
-            icon: const Icon(Icons.logout_rounded),
-            label: Text(l10n.profileLogout),
+        const SizedBox(height: 16),
+        FilledButton.icon(
+          key: const ValueKey('logout'),
+          onPressed: () => _logout(context, ref),
+          style: FilledButton.styleFrom(
+            backgroundColor: AppColors.redBg,
+            foregroundColor: AppColors.redText,
           ),
-        ],
+          icon: const Icon(Icons.logout_rounded),
+          label: Text(l10n.profileLogout),
+        ),
       ],
     );
   }

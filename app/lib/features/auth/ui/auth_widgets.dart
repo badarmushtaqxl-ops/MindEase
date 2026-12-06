@@ -1,6 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../core/api/api_client.dart';
 import '../../../core/auth/auth_service.dart';
+import '../../../core/auth/me.dart';
+import '../../../core/providers.dart';
+import '../../../core/routing/app_paths.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/brand.dart';
@@ -116,11 +122,50 @@ class AuthErrorBox extends StatelessWidget {
 bool looksLikeEmail(String v) =>
     RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(v.trim());
 
+/// University email: ends in .edu.pk (or .edu). The server checks again.
+bool looksLikeUniversityEmail(String v) {
+  final t = v.trim().toLowerCase();
+  return looksLikeEmail(t) && (t.endsWith('.edu.pk') || t.endsWith('.edu'));
+}
+
 String authFailureText(AppLocalizations l10n, Object e) => switch (e) {
-  AuthError(failure: AuthFailure.wrongPassword) => l10n.authWrongPassword,
+  AuthError(failure: AuthFailure.invalidCredentials) => l10n.authWrongPassword,
+  AuthError(failure: AuthFailure.wrongPassword) => l10n.authPasswordIncorrect,
+  AuthError(failure: AuthFailure.unknownEmail) => l10n.authUnknownEmail,
+  AuthError(failure: AuthFailure.invalidDetails) => l10n.authInvalidDetails,
+  AuthError(failure: AuthFailure.suspended) => l10n.authSuspended,
   AuthError(failure: AuthFailure.emailNotConfirmed) =>
     l10n.authEmailNotConfirmed,
   AuthError(failure: AuthFailure.weakPassword) => l10n.authPasswordShort,
   AuthError(failure: AuthFailure.emailTaken) => l10n.authEmailTaken,
   _ => l10n.authFailed,
 };
+
+/// After a login or sign-up: the role check. Asks the backend who this is
+/// (GET /api/v1/me) and opens Home (student) or the counselor home. Returns
+/// an error text (and logs out again) when this account cannot use the app.
+Future<String?> finishLogin(BuildContext context, WidgetRef ref) async {
+  final l10n = AppLocalizations.of(context);
+  final auth = ref.read(authServiceProvider);
+  try {
+    final me = await ref.refresh(meProvider.future);
+    if (me.role == 'admin') {
+      await auth.signOut();
+      return l10n.authAdminUseWeb;
+    }
+    if (context.mounted) {
+      context.go(me.isCounselor ? AppPaths.counselorHome : AppPaths.home);
+    }
+    return null;
+  } on ApiException catch (e) {
+    await auth.signOut();
+    return switch (e.code) {
+      'profile_not_found' => l10n.authProfileMissing,
+      'account_suspended' => l10n.authSuspended,
+      _ => l10n.authFailed,
+    };
+  } catch (_) {
+    await auth.signOut();
+    return l10n.authFailed;
+  }
+}

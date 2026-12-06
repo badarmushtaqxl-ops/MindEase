@@ -96,7 +96,7 @@ class HomeTab extends ConsumerWidget {
             ),
           const SizedBox(height: 8),
           NotDiagnosisNote(text: l10n.notDiagnosis),
-          if (AppConfig.devFakeLogin) ...[
+          if (AppConfig.devTools) ...[
             const SizedBox(height: 16),
             const DevToolsCard(),
           ],
@@ -171,7 +171,7 @@ class _ActionTile extends StatelessWidget {
   }
 }
 
-/// DEV ONLY (shown only when DEV_FAKE_LOGIN is on, never in a release build):
+/// DEV ONLY (dev login in a debug build, never in a release build):
 /// says the fake login is active and resets today's check-in for re-testing.
 /// The backend route exists only with a local dev database. Not translated:
 /// developers only.
@@ -228,7 +228,7 @@ class _DevToolsCardState extends ConsumerState<DevToolsCard> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'DEV MODE — fake student login',
+                  'DEV MODE — local dev login',
                   style: text.titleSmall?.copyWith(color: AppColors.adminFg),
                 ),
               ),

@@ -21,7 +21,7 @@ Future<GoRouter> pumpWholeApp(
   RoutedApiClient? api,
   List<Override> overrides = const [],
   Locale locale = enLocale,
-  AuthGateway? auth,
+  AuthService? auth,
 }) async {
   tester.view.physicalSize = const Size(400, 900) * 2;
   tester.view.devicePixelRatio = 2;
@@ -39,7 +39,7 @@ Future<GoRouter> pumpWholeApp(
       overrides: [
         sharedPreferencesProvider.overrideWithValue(sp),
         apiClientProvider.overrideWithValue(api ?? demoBackend()),
-        authGatewayProvider.overrideWithValue(auth ?? FakeAuthGateway()),
+        authServiceProvider.overrideWithValue(auth ?? FakeAuthService()),
         ...overrides,
       ],
       child: MaterialApp.router(

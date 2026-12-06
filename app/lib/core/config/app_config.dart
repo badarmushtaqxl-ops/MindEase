@@ -20,18 +20,24 @@ class AppConfig {
     defaultValue: 'http://10.0.2.2:8000',
   );
 
-  /// DEV ONLY, until Supabase login is ready: skip the login screen and use
-  /// the dev student's token made by scripts/dev_token.py (local database
-  /// only). Always OFF in a release build, whatever env/dev.json says.
-  static const devFakeLogin =
-      bool.fromEnvironment('DEV_FAKE_LOGIN') && !kReleaseMode;
-  static const devStudentToken = String.fromEnvironment('DEV_STUDENT_TOKEN');
+  /// Which login provider: "dev" = the backend's dev-only /api/v1/dev-auth
+  /// (until the Supabase project is connected; it works only against a
+  /// backend running with APP_ENV=dev), anything else = Supabase Auth.
+  static const authProvider = String.fromEnvironment(
+    'AUTH_PROVIDER',
+    defaultValue: 'supabase',
+  );
+  static const useDevAuth = authProvider == 'dev';
+
+  /// Developer helpers ("Continue as test student", reset today's check-in):
+  /// dev login AND a debug/profile build — never in a release build.
+  static const devTools = useDevAuth && !kReleaseMode;
 
   /// M11 community: hidden for now (DECISIONS 2026-12-06). Off unless built
   /// with FEATURE_COMMUNITY=true; the backend routes are off too.
   static const featureCommunity = bool.fromEnvironment('FEATURE_COMMUNITY');
 
-  static bool get isConfigured => devFakeLogin
-      ? devStudentToken.isNotEmpty
+  static bool get isConfigured => useDevAuth
+      ? apiBaseUrl.isNotEmpty
       : supabaseUrl.isNotEmpty && supabasePublishableKey.isNotEmpty;
 }

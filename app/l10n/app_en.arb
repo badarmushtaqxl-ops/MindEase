@@ -636,5 +636,22 @@
   "profileSharing": "Sharing with counselors",
   "profileSharingHelp": "Off by default. Turn it on only for a counselor you trust.",
   "profileHistory": "My past check-ins",
-  "profileLogoutAsk": "Log out of MindEase on this phone?"
+  "profileLogoutAsk": "Log out of MindEase on this phone?",
+  "introSkip": "Skip",
+  "introNext": "Next",
+  "intro2Title": "Check in, in two minutes",
+  "intro2Body": "Answer 10 short questions, write or speak about your day, and add your sleep, screen time and steps if you like.",
+  "intro3Title": "See why, and get support",
+  "intro3Body": "See your estimated stress level with the main reasons in easy words, then try calm content, breathing, or talk to a counselor.",
+  "authWelcomeSubtitle": "Create an account or sign in to continue.",
+  "authSignInTitle": "Sign in",
+  "authSignInSubtitle": "Students and counselors sign in here.",
+  "authHaveAccount": "I already have an account",
+  "authPasswordIncorrect": "The password is not right. Please try again.",
+  "authUnknownEmail": "No account uses this email. Please create an account first.",
+  "authInvalidDetails": "Some details are not right. Please check them and try again.",
+  "authUniEmail": "University email",
+  "authUniEmailInvalid": "Please use your university email (ending in .edu.pk).",
+  "authDepartment": "Department",
+  "authDepartmentMissing": "Please enter your department."
 }

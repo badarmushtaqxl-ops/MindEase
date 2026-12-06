@@ -27,7 +27,7 @@ class CounselorPlaceholderScreen extends ConsumerWidget {
               icon: Icons.volunteer_activism_outlined,
               action: OutlinedButton.icon(
                 key: const ValueKey('counselor-logout'),
-                onPressed: () => ref.read(authGatewayProvider).signOut(),
+                onPressed: () => ref.read(authServiceProvider).signOut(),
                 icon: const Icon(Icons.logout_rounded),
                 label: Text(l10n.profileLogout),
               ),

@@ -246,7 +246,7 @@ Future<void> pumpApp(
       overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
         apiClientProvider.overrideWithValue(demoBackend()),
-        authGatewayProvider.overrideWithValue(FakeAuthGateway()),
+        authServiceProvider.overrideWithValue(FakeAuthService()),
         checkinApiProvider.overrideWithValue(checkinApi()),
         diaryApiProvider.overrideWithValue(
           FakeDiaryApi(topics: ['studies', 'work', 'caregiving']),

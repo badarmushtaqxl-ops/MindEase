@@ -429,5 +429,22 @@
   "profileSharing": "Counselors ke saath sharing",
   "profileSharingHelp": "Shuru mein band hai. Sirf us counselor ke liye on karein jis par aap ko bharosa ho.",
   "profileHistory": "Mere pichle check-ins",
-  "profileLogoutAsk": "Is phone par MindEase se log out karein?"
+  "profileLogoutAsk": "Is phone par MindEase se log out karein?",
+  "introSkip": "Skip karein",
+  "introNext": "Agla",
+  "intro2Title": "Do minute mein apna jaiza",
+  "intro2Body": "10 chhote sawalon ke jawab dein, apne din ke baare mein likhein ya bolein, aur chahein to neend, screen time aur qadam shamil karein.",
+  "intro3Title": "Wajah janein aur madad payein",
+  "intro3Body": "Apne stress ki andazan satah aur us ki bari wajoohat asaan alfaaz mein dekhein, phir pur-sukoon content, saans ki mashq aazmayein ya counselor se baat karein.",
+  "authWelcomeSubtitle": "Jari rakhne ke liye account banayein ya sign in karein.",
+  "authSignInTitle": "Sign in",
+  "authSignInSubtitle": "Students aur counselors yahan sign in karein.",
+  "authHaveAccount": "Mera account pehle se hai",
+  "authPasswordIncorrect": "Password sahi nahi. Dobara koshish karein.",
+  "authUnknownEmail": "Is email se koi account nahi. Pehle account banayein.",
+  "authInvalidDetails": "Kuch maloomat sahi nahi. Dekh kar dobara koshish karein.",
+  "authUniEmail": "University email",
+  "authUniEmailInvalid": "Apni university email istemal karein (aakhir mein .edu.pk).",
+  "authDepartment": "Department",
+  "authDepartmentMissing": "Apna department likhein."
 }

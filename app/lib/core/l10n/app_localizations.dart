@@ -2678,6 +2678,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Log out of MindEase on this phone?'**
   String get profileLogoutAsk;
+
+  /// No description provided for @introSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get introSkip;
+
+  /// No description provided for @introNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get introNext;
+
+  /// No description provided for @intro2Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Check in, in two minutes'**
+  String get intro2Title;
+
+  /// No description provided for @intro2Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer 10 short questions, write or speak about your day, and add your sleep, screen time and steps if you like.'**
+  String get intro2Body;
+
+  /// No description provided for @intro3Title.
+  ///
+  /// In en, this message translates to:
+  /// **'See why, and get support'**
+  String get intro3Title;
+
+  /// No description provided for @intro3Body.
+  ///
+  /// In en, this message translates to:
+  /// **'See your estimated stress level with the main reasons in easy words, then try calm content, breathing, or talk to a counselor.'**
+  String get intro3Body;
+
+  /// No description provided for @authWelcomeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create an account or sign in to continue.'**
+  String get authWelcomeSubtitle;
+
+  /// No description provided for @authSignInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get authSignInTitle;
+
+  /// No description provided for @authSignInSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Students and counselors sign in here.'**
+  String get authSignInSubtitle;
+
+  /// No description provided for @authHaveAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'I already have an account'**
+  String get authHaveAccount;
+
+  /// No description provided for @authPasswordIncorrect.
+  ///
+  /// In en, this message translates to:
+  /// **'The password is not right. Please try again.'**
+  String get authPasswordIncorrect;
+
+  /// No description provided for @authUnknownEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'No account uses this email. Please create an account first.'**
+  String get authUnknownEmail;
+
+  /// No description provided for @authInvalidDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Some details are not right. Please check them and try again.'**
+  String get authInvalidDetails;
+
+  /// No description provided for @authUniEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'University email'**
+  String get authUniEmail;
+
+  /// No description provided for @authUniEmailInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Please use your university email (ending in .edu.pk).'**
+  String get authUniEmailInvalid;
+
+  /// No description provided for @authDepartment.
+  ///
+  /// In en, this message translates to:
+  /// **'Department'**
+  String get authDepartment;
+
+  /// No description provided for @authDepartmentMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your department.'**
+  String get authDepartmentMissing;
 }
 
 class _AppLocalizationsDelegate

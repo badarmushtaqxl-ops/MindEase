@@ -58,8 +58,8 @@ class RoutedApiClient extends ApiClient {
 }
 
 /// Login actions without Supabase.
-class FakeAuthGateway implements AuthGateway {
-  FakeAuthGateway({this.failWith, this.sessionOnSignUp = false});
+class FakeAuthService implements AuthService {
+  FakeAuthService({this.failWith, this.sessionOnSignUp = false});
 
   AuthFailure? failWith;
   bool sessionOnSignUp;

@@ -1,9 +1,12 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show Supabase;
 
-import 'core/auth/dev_token_source.dart';
+import 'core/auth/auth_service.dart';
+import 'core/auth/dev_auth_service.dart';
+import 'core/auth/session_store.dart';
 import 'core/auth/me.dart';
 import 'core/config/app_config.dart';
 import 'core/l10n/app_language.dart';
@@ -21,31 +24,49 @@ Future<void> main() async {
     runApp(const _ConfigMissingApp());
     return;
   }
-  // Umayya's splash while the login session and settings load.
+  // Umayya's splash while the saved session and settings load.
   runApp(const _SplashApp());
+  final shown = Stopwatch()..start();
   final prefs = await SharedPreferences.getInstance();
-  if (!AppConfig.devFakeLogin) {
-    await Supabase.initialize(
-      url: AppConfig.supabaseUrl,
-      publishableKey: AppConfig.supabasePublishableKey,
-    );
-  }
+  final auth = await _loginService();
+  await auth.restore(); // a saved session survives an app restart
+  // Keep the splash on screen long enough to be seen.
+  final rest = const Duration(milliseconds: 1200) - shown.elapsed;
+  if (rest > Duration.zero) await Future<void>.delayed(rest);
   runApp(
     ProviderScope(
       // No silent automatic retries: errors show "Try again" (§20.4).
       retry: (_, _) => null,
       overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
-        if (AppConfig.devFakeLogin) ...[
-          tokenSourceProvider.overrideWithValue(
-            const DevTokenSource(AppConfig.devStudentToken),
-          ),
-          authGatewayProvider.overrideWithValue(const DevAuthGateway()),
-        ],
+        authServiceProvider.overrideWithValue(auth),
       ],
       child: const MindEaseApp(),
     ),
   );
+}
+
+/// The ONE login service: the backend's dev-only provider (AUTH_PROVIDER=dev,
+/// until Supabase is connected) or Supabase Auth. Screens never know which.
+Future<AuthService> _loginService() async {
+  if (AppConfig.useDevAuth) {
+    return DevAuthService(
+      dio: Dio(
+        BaseOptions(
+          baseUrl: AppConfig.apiBaseUrl,
+          connectTimeout: const Duration(seconds: 10),
+          receiveTimeout: const Duration(seconds: 10),
+        ),
+      ),
+      store: SecureSessionStore(),
+      testStudentAllowed: AppConfig.devTools,
+    );
+  }
+  await Supabase.initialize(
+    url: AppConfig.supabaseUrl,
+    publishableKey: AppConfig.supabasePublishableKey,
+  );
+  return SupabaseAuthService(Supabase.instance.client.auth);
 }
 
 /// Flutter makes every "ur" locale right-to-left; Roman Urdu is LTR.
@@ -67,9 +88,7 @@ class _MindEaseAppState extends ConsumerState<MindEaseApp> {
   late final RouterRefresh _refresh;
   late final _router = buildHostRouter(
     RouterGate(
-      isLoggedIn: AppConfig.devFakeLogin
-          ? null
-          : () => ref.read(authServiceProvider).isLoggedIn,
+      isLoggedIn: () => ref.read(authServiceProvider).isLoggedIn,
       introSeen: () => ref.read(introSeenProvider),
       me: () => ref.read(meProvider).value,
     ),
@@ -80,15 +99,11 @@ class _MindEaseAppState extends ConsumerState<MindEaseApp> {
   void initState() {
     super.initState();
     _refresh = RouterRefresh(
-      AppConfig.devFakeLogin
-          ? null
-          : ref.read(authServiceProvider).changes.map((change) {
-              // New login or log out: ask the backend again who this is.
-              if (change.event != AuthChangeEvent.tokenRefreshed) {
-                ref.invalidate(meProvider);
-              }
-              return change;
-            }),
+      ref.read(authServiceProvider).changes.map((change) {
+        // New login or log out: ask the backend again who this is.
+        ref.invalidate(meProvider);
+        return change;
+      }),
     );
     ref.listenManual(meProvider, (_, _) => _refresh.ping());
   }

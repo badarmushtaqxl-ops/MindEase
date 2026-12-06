@@ -1,7 +1,8 @@
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'dart:async';
+
+import 'package:supabase_flutter/supabase_flutter.dart' as supa;
 
 /// What the API client needs from login: a token, a refresh, a log out.
-/// (An interface so the API client can be tested without Supabase.)
 abstract class TokenSource {
   String? get accessToken;
   Future<bool> refresh();
@@ -10,10 +11,15 @@ abstract class TokenSource {
 
 /// Why a login action failed, in words the screens can translate.
 enum AuthFailure {
+  /// Email or password not right (Supabase does not say which).
+  invalidCredentials,
   wrongPassword,
+  unknownEmail,
   emailNotConfirmed,
   weakPassword,
   emailTaken,
+  invalidDetails,
+  suspended,
   other,
 }
 
@@ -26,42 +32,66 @@ class AuthError implements Exception {
   String toString() => 'AuthError($failure)';
 }
 
-/// The login actions the screens use (log in, sign up, reset, log out).
-/// An interface so the screens can be tested without Supabase.
-abstract class AuthGateway {
+/// THE login interface. Screens, the router and the API client only know
+/// this, so the provider behind it can change without touching them:
+///   - [DevAuthService] (now): our backend's dev-only /api/v1/dev-auth
+///   - [SupabaseAuthService] (later): Supabase Auth (CLAUDE.md rule 9)
+/// Both give a Supabase-shaped JWT, which the backend checks the same way.
+abstract class AuthService implements TokenSource {
+  bool get isLoggedIn;
+
   /// The logged-in email, if any (shown on the Profile tab).
   String? get email;
+
+  /// Fires on log in and log out (the router listens).
+  Stream<void> get changes;
+
+  /// Load a saved session at app start (kept across restarts).
+  Future<void> restore();
+
   Future<void> signIn({required String email, required String password});
 
-  /// Student sign-up. Returns true when a session started at once (email
-  /// confirmation off); false when the student must confirm the email first.
+  /// Student sign-up. Returns true when a session started at once; false when
+  /// the student must confirm the email first (Supabase with confirmation on).
   Future<bool> signUp({
     required String email,
     required String password,
     required String fullName,
+    required String department,
   });
+
   Future<void> resetPassword(String email);
-  Future<void> signOut();
+
+  /// DEV ONLY: "Continue as test student" (the dev student from dev_db.ps1).
+  bool get canUseTestStudent;
+  Future<void> continueAsTestStudent();
 }
 
-/// Supabase is used ONLY for login (CLAUDE.md rule 9). All data goes through
-/// the FastAPI backend with the access token from here.
-class AuthService implements TokenSource, AuthGateway {
-  AuthService(this._auth);
+/// Supabase Auth, for when the project is connected. Supabase keeps its own
+/// session on the phone; [restore] has nothing to do.
+class SupabaseAuthService implements AuthService {
+  SupabaseAuthService(this._auth);
 
-  final GoTrueClient _auth;
-
-  Stream<AuthState> get changes => _auth.onAuthStateChange;
-
-  Session? get session => _auth.currentSession;
-
-  bool get isLoggedIn => session != null;
+  final supa.GoTrueClient _auth;
 
   @override
-  String? get email => session?.user.email;
+  Stream<void> get changes => _auth.onAuthStateChange.where(
+    (c) => c.event != supa.AuthChangeEvent.tokenRefreshed,
+  );
+
+  supa.Session? get _session => _auth.currentSession;
 
   @override
-  String? get accessToken => session?.accessToken;
+  bool get isLoggedIn => _session != null;
+
+  @override
+  String? get email => _session?.user.email;
+
+  @override
+  String? get accessToken => _session?.accessToken;
+
+  @override
+  Future<void> restore() async {}
 
   @override
   Future<void> signIn({required String email, required String password}) =>
@@ -74,13 +104,14 @@ class AuthService implements TokenSource, AuthGateway {
     required String email,
     required String password,
     required String fullName,
+    required String department,
   }) async {
     final res = await _guard(
       () => _auth.signUp(
         email: email.trim(),
         password: password,
-        // Only the name; the role is never taken from what the phone sends.
-        data: {'full_name': fullName.trim()},
+        // Profile details only; the role is never taken from the phone.
+        data: {'full_name': fullName.trim(), 'department': department.trim()},
       ),
     );
     return res.session != null;
@@ -91,11 +122,17 @@ class AuthService implements TokenSource, AuthGateway {
       _guard(() => _auth.resetPasswordForEmail(email.trim()));
 
   @override
+  bool get canUseTestStudent => false;
+
+  @override
+  Future<void> continueAsTestStudent() async {}
+
+  @override
   Future<bool> refresh() async {
     try {
       final res = await _auth.refreshSession();
       return res.session != null;
-    } on AuthException {
+    } on supa.AuthException {
       return false;
     }
   }
@@ -106,9 +143,9 @@ class AuthService implements TokenSource, AuthGateway {
   static Future<T> _guard<T>(Future<T> Function() call) async {
     try {
       return await call();
-    } on AuthException catch (e) {
+    } on supa.AuthException catch (e) {
       throw AuthError(switch (e.code) {
-        'invalid_credentials' => AuthFailure.wrongPassword,
+        'invalid_credentials' => AuthFailure.invalidCredentials,
         'email_not_confirmed' => AuthFailure.emailNotConfirmed,
         'weak_password' => AuthFailure.weakPassword,
         'user_already_exists' || 'email_exists' => AuthFailure.emailTaken,

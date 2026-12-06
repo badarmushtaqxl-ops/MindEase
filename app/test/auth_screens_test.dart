@@ -10,18 +10,18 @@ import 'package:mindease/features/onboarding/onboarding.dart';
 import 'support/fake_api_client.dart';
 import 'support/test_app.dart';
 
-Future<FakeAuthGateway> openLogin(
+Future<FakeAuthService> openLogin(
   WidgetTester tester, {
   RoutedApiClient? api,
-  FakeAuthGateway? auth,
+  FakeAuthService? auth,
 }) async {
-  final gateway = auth ?? FakeAuthGateway();
+  final gateway = auth ?? FakeAuthService();
   await pumpRoutes(
     tester,
     initial: AppPaths.login,
     routes: [...authRoutes(), ...onboardingRoutes()],
     api: api,
-    overrides: [authGatewayProvider.overrideWithValue(gateway)],
+    overrides: [authServiceProvider.overrideWithValue(gateway)],
   );
   return gateway;
 }
@@ -130,7 +130,7 @@ void main() {
   testWidgets('wrong password shows a friendly message', (tester) async {
     await openLogin(
       tester,
-      auth: FakeAuthGateway(failWith: AuthFailure.wrongPassword),
+      auth: FakeAuthService(failWith: AuthFailure.wrongPassword),
     );
     await fillLogin(tester);
     expect(find.text('Email or password is not right.'), findsOneWidget);

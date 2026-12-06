@@ -39,7 +39,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
       _error = null;
     });
     try {
-      await ref.read(authGatewayProvider).resetPassword(_email.text);
+      await ref.read(authServiceProvider).resetPassword(_email.text);
       setState(() => _sent = true);
     } catch (e) {
       setState(() => _error = authFailureText(l10n, e));

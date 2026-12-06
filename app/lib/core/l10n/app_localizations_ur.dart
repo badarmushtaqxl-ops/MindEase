@@ -1418,6 +1418,63 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get profileLogoutAsk => 'اس فون پر MindEase سے لاگ آؤٹ کریں؟';
+
+  @override
+  String get introSkip => 'چھوڑیں';
+
+  @override
+  String get introNext => 'اگلا';
+
+  @override
+  String get intro2Title => 'دو منٹ میں اپنا جائزہ';
+
+  @override
+  String get intro2Body =>
+      '10 مختصر سوالوں کے جواب دیں، اپنے دن کے بارے میں لکھیں یا بولیں، اور چاہیں تو نیند، اسکرین ٹائم اور قدم شامل کریں۔';
+
+  @override
+  String get intro3Title => 'وجہ جانیں اور مدد پائیں';
+
+  @override
+  String get intro3Body =>
+      'اپنے دباؤ کی اندازاً سطح اور اس کی بڑی وجوہات آسان الفاظ میں دیکھیں، پھر پُرسکون مواد، سانس کی مشق آزمائیں یا کونسلر سے بات کریں۔';
+
+  @override
+  String get authWelcomeSubtitle =>
+      'جاری رکھنے کے لیے اکاؤنٹ بنائیں یا سائن اِن کریں۔';
+
+  @override
+  String get authSignInTitle => 'سائن اِن';
+
+  @override
+  String get authSignInSubtitle => 'طلبہ اور کونسلر یہاں سائن اِن کریں۔';
+
+  @override
+  String get authHaveAccount => 'میرا اکاؤنٹ پہلے سے ہے';
+
+  @override
+  String get authPasswordIncorrect => 'پاس ورڈ درست نہیں۔ دوبارہ کوشش کریں۔';
+
+  @override
+  String get authUnknownEmail =>
+      'اس ای میل سے کوئی اکاؤنٹ نہیں۔ پہلے اکاؤنٹ بنائیں۔';
+
+  @override
+  String get authInvalidDetails =>
+      'کچھ معلومات درست نہیں۔ دیکھ کر دوبارہ کوشش کریں۔';
+
+  @override
+  String get authUniEmail => 'یونیورسٹی ای میل';
+
+  @override
+  String get authUniEmailInvalid =>
+      'اپنی یونیورسٹی ای میل استعمال کریں (آخر میں ‎.edu.pk)۔';
+
+  @override
+  String get authDepartment => 'شعبہ';
+
+  @override
+  String get authDepartmentMissing => 'اپنا شعبہ لکھیں۔';
 }
 
 /// The translations for Urdu, using the Latin script (`ur_Latn`).
@@ -2853,4 +2910,63 @@ class AppLocalizationsUrLatn extends AppLocalizationsUr {
 
   @override
   String get profileLogoutAsk => 'Is phone par MindEase se log out karein?';
+
+  @override
+  String get introSkip => 'Skip karein';
+
+  @override
+  String get introNext => 'Agla';
+
+  @override
+  String get intro2Title => 'Do minute mein apna jaiza';
+
+  @override
+  String get intro2Body =>
+      '10 chhote sawalon ke jawab dein, apne din ke baare mein likhein ya bolein, aur chahein to neend, screen time aur qadam shamil karein.';
+
+  @override
+  String get intro3Title => 'Wajah janein aur madad payein';
+
+  @override
+  String get intro3Body =>
+      'Apne stress ki andazan satah aur us ki bari wajoohat asaan alfaaz mein dekhein, phir pur-sukoon content, saans ki mashq aazmayein ya counselor se baat karein.';
+
+  @override
+  String get authWelcomeSubtitle =>
+      'Jari rakhne ke liye account banayein ya sign in karein.';
+
+  @override
+  String get authSignInTitle => 'Sign in';
+
+  @override
+  String get authSignInSubtitle =>
+      'Students aur counselors yahan sign in karein.';
+
+  @override
+  String get authHaveAccount => 'Mera account pehle se hai';
+
+  @override
+  String get authPasswordIncorrect =>
+      'Password sahi nahi. Dobara koshish karein.';
+
+  @override
+  String get authUnknownEmail =>
+      'Is email se koi account nahi. Pehle account banayein.';
+
+  @override
+  String get authInvalidDetails =>
+      'Kuch maloomat sahi nahi. Dekh kar dobara koshish karein.';
+
+  @override
+  String get authUniEmail => 'University email';
+
+  @override
+  String get authUniEmailInvalid =>
+      'Apni university email istemal karein (aakhir mein .edu.pk).';
+
+  @override
+  String get authDepartment => 'Department';
+
+  @override
+  String get authDepartmentMissing => 'Apna department likhein.';
 }

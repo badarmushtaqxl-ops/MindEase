@@ -167,7 +167,7 @@ void main() {
   });
 
   testWidgets('profile: log out asks, then signs out', (tester) async {
-    final auth = FakeAuthGateway();
+    final auth = FakeAuthService();
     await pumpWholeApp(tester, path: AppPaths.profile, auth: auth);
     expect(find.text('student@example.com'), findsOneWidget);
     await tapKey(tester, 'logout');

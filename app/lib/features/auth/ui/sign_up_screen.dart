@@ -9,8 +9,9 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/primary_button.dart';
 import 'auth_widgets.dart';
 
-/// Student sign-up (Supabase Auth). Counselor accounts are made and verified
-/// by the admin, never here.
+/// Student sign-up: name, university email, department, password (≥ 8) and
+/// the consent box. Through the one AuthService (dev provider now, Supabase
+/// later). Counselor accounts are made and verified by the admin, never here.
 class SignUpScreen extends ConsumerStatefulWidget {
   const SignUpScreen({super.key});
 
@@ -24,6 +25,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
   final _form = GlobalKey<FormState>();
   final _name = TextEditingController();
   final _email = TextEditingController();
+  final _department = TextEditingController();
   final _password = TextEditingController();
   bool _busy = false;
   bool _agreed = false;
@@ -34,6 +36,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
   void dispose() {
     _name.dispose();
     _email.dispose();
+    _department.dispose();
     _password.dispose();
     super.dispose();
   }
@@ -51,15 +54,19 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
     });
     try {
       final started = await ref
-          .read(authGatewayProvider)
+          .read(authServiceProvider)
           .signUp(
             email: _email.text,
             password: _password.text,
             fullName: _name.text,
+            department: _department.text,
           );
+      if (!mounted) return;
       if (started) {
-        // A session started: the login screen checks the role and goes on.
-        await ref.read(authGatewayProvider).signOut();
+        // Logged in at once: the role check opens Home.
+        final error = await finishLogin(context, ref);
+        if (mounted && error != null) setState(() => _error = error);
+        return;
       }
       setState(() => _checkEmail = true);
     } catch (e) {
@@ -120,11 +127,25 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                 keyboardType: TextInputType.emailAddress,
                 autofillHints: const [AutofillHints.email],
                 decoration: InputDecoration(
-                  labelText: l10n.authEmail,
+                  labelText: l10n.authUniEmail,
                   prefixIcon: const Icon(Icons.mail_outline_rounded),
                 ),
-                validator: (v) =>
-                    looksLikeEmail(v ?? '') ? null : l10n.authEmailInvalid,
+                validator: (v) => looksLikeUniversityEmail(v ?? '')
+                    ? null
+                    : l10n.authUniEmailInvalid,
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                key: const ValueKey('sign-up-department'),
+                controller: _department,
+                textCapitalization: TextCapitalization.words,
+                decoration: InputDecoration(
+                  labelText: l10n.authDepartment,
+                  prefixIcon: const Icon(Icons.apartment_rounded),
+                ),
+                validator: (v) => (v ?? '').trim().length < 2
+                    ? l10n.authDepartmentMissing
+                    : null,
               ),
               const SizedBox(height: 12),
               TextFormField(
