@@ -30,16 +30,17 @@ through Polar test mode).
 - Module 7 — AI Chatbot and Conversational Support
 - Module 11 — Community Support
 - Module 12 — Payments and Appointment Billing (Polar)
+- **Scoring** (decided 2026-12-06): `app/scoring/` combine and levels (S = 0.5Q + 0.3D + 0.2H)
 - Shared core he leads: **ML training (`ml/`), speech, the AI provider adapter**,
   backend auth (JWT check, role guard)
 
-**Umayya Wahid**
-- Module 3 — Habit Tracking and Stress Level Detection (habit scores, weighted combine, level) — **already started**
-- Module 4 — Personal Baseline and Trigger Analysis (baseline, trend, exams, weekly summary)
-- Module 6 — Recommendations and Content Library (suggestions, favourites, play again, own items, ratings)
-- Module 8 — Adaptive Study and Recovery Planner — **already started**
-- Module 9 — Counselor Portal and Professional Support
-- Module 10 — Admin Portal and Content Management (Flutter Web) — **already started**
+**Umayya Wahid** (decided 2026-12-06)
+- Module 3 — Habit Tracking (sleep, screen time, steps; her sub-score curves are used inside H)
+- Module 4 — **only** the 7-day / 30-day stress trend chart (baseline, exams, weekly summary not in scope now)
+- Module 6 — Content Library + breathing exercise + suggestions (favourites, ratings)
+- Module 9 — Booking + Counsellor dashboard (built by her)
+- Module 10 — Admin Portal (rebuilt in **Flutter Web**, `app/lib/main_admin.dart`, her React portal is the design reference)
+- **Module 8 (planner) is NOT in scope now.**
 - Shared core she leads: **Supabase schema and RLS policies**, consent model,
   the mobile app shell and the admin web shell (navigation, theme, localisation)
 
@@ -47,7 +48,8 @@ through Polar test mode).
 > M11 Umayya). Tell the supervisor and update the module table in the SRDS (Table 1).
 
 **Built together (pair on the seams):**
-- The check-in pipeline: M1 + M2 (Rehan) feed M3 (Umayya), which feeds M5 (Rehan).
+- The check-in pipeline: M1 + M2 (Rehan) and M3 habits (Umayya) feed the backend
+  scoring (Rehan: combine, level), which feeds M5 (Rehan).
 - Booking: M9 (Umayya) creates the appointment, M12 (Rehan) takes the payment.
 - Community: M11 (Rehan) uses the counselor label from M9 (Umayya); reported
   posts are reviewed in M10 (Umayya).
@@ -106,6 +108,8 @@ app/                           ← the Flutter project
   l10n/                        ← app_en.arb, app_ur.arb, app_ur_Latn.arb (Roman Urdu)
 ml/                            ← notebooks, train_lr.py, train_tf.py, evaluate.py (data/ NOT in git)
 scripts/                       ← create_admin.py, seed_demo.py, check_rls.py
+legacy/umayya-flutter/         ← Umayya's earlier Flutter app: REFERENCE ONLY, screens are moved into app/
+legacy/umayya-web-admin/       ← Umayya's earlier React admin: design reference for main_admin.dart
 ```
 
 ---
@@ -263,6 +267,10 @@ cloudflared tunnel --url http://localhost:8000  # public URL for Polar webhooks 
 
 ## 8. Current status
 
+**Integration (2026-12-06):** branch `integration/v1` = `rehan/checkin` + Umayya's
+`main`. Her apps are in `legacy/` (reference only); the ONE Flutter app is `app/`.
+Plan and questions: `docs/INTEGRATION-REPORT.md`. Decisions: `docs/DECISIONS.md` 2026-12-06.
+
 **Phase:** 0 — Setup. **Focus now: M1, M2, M5 until perfect (chatbot later).** `scripts/e2e_check.py` checks them end to end against the dev backend. **For the next 2 days follow `docs/TWO-DAY-PLAN.md`**
 (one working check-in flow for the demo). Rehan's step-by-step prompts are in
 `docs/REHAN-PROMPTS.md`. After the demo, continue with master plan §23.3–23.4.
@@ -274,9 +282,11 @@ cloudflared tunnel --url http://localhost:8000  # public URL for Polar webhooks 
 - `docs/design/` — screenshots of the existing MindEase design; new screens must
   use the same colours, fonts, rounded cards and dark green main button
 
-**Already exists (reference):** Flutter UI with intro screens, role-based
-sign-up and demo access, admin dashboard layout; **Umayya has started M3, M8 and
-M10** (move this work into the new folders on day 1, do not restart it);
+**Already exists (reference):** Umayya's Flutter app (intro, sign-up / login,
+student dashboard, habits, content library, breathing, booking, counsellor
+dashboard) and React admin portal, now in `legacy/` — move her screens into
+`app/lib/features/` keeping their design, do not restart them. Her 4-question
+assessment, word-list diary and in-app scoring are **retired** (M1, M2 and backend scoring replace them);
 prototype backend (FastAPI + SQLite, `mindease_v9`); approved SRDS with 11 diagrams.
 
 **Next steps (days 1–7)**
@@ -284,7 +294,7 @@ prototype backend (FastAPI + SQLite, `mindease_v9`); approved SRDS with 11 diagr
 - [ ] Supabase project, schema `app` not exposed, roles `mindease_api` and `mindease_system`
 - [ ] Migrations: users/profiles, consents, `question_bank` (the 60 items from the Student Stress Detection Questionnaire) + `answer_options` (1–5)
 - [ ] FastAPI `/health`, JWT check against Supabase JWKS, role guard, "no open doors" test
-- [ ] Flutter: existing UI + Umayya's M3/M8/M10 work into `lib/core` + `lib/features`, real Supabase login, three portals
+- [ ] Flutter: Umayya's screens (M3, M4 chart, M6, M9) from `legacy/umayya-flutter/` into `app/lib/features/`; admin (M10) rebuilt in `app/lib/main_admin.dart`; real Supabase login
 - [ ] M1: pick 10 from all 60, shuffle, EN / UR / Roman switch, PSS-10-style scoring + tests
 - [ ] Urdu and Roman Urdu versions of the 60 questions drafted and checked
 - [ ] M3: habits form, combine with re-balancing, level + tests
@@ -303,6 +313,10 @@ prototype backend (FastAPI + SQLite, `mindease_v9`); approved SRDS with 11 diagr
   validated diagnostic instrument (its own scoring note says so).
 - App wording "recently" instead of "past 4 weeks" — agree with the supervisor.
 - M10 / M11 swap must be shown in the SRDS module table.
+- M8 planner and most of M4 (baseline, exams, weekly summary) are out of scope
+  for now (2026-12-06) — tell the supervisor; the SRDS still lists them.
+- Umayya's live Supabase project (`public` tables, direct access from her apps)
+  must move to our design (schema `app`, FastAPI only) — see INTEGRATION-REPORT §4.3.
 - AI provider and backend hosting are not fixed yet.
 - Use case diagram: Book Appointment «include» Pay vs one free appointment after
   a High result. Agree which one is final.
@@ -315,6 +329,9 @@ prototype backend (FastAPI + SQLite, `mindease_v9`); approved SRDS with 11 diagr
 
 ## 9. Change log
 
+- 2026-12-06 — Integration decisions (owners, one app in `app/`, Flutter Web admin,
+  S = 0.5Q + 0.3D + 0.2H with her habit curves, counts hide groups < 5, M8 out of
+  scope, M4 = trend chart only). Umayya's apps moved to `legacy/`.
 - 2026-11-28 — Plan written from the approved proposal (12 modules) and the SRDS.
 - 2026-11-30 — AI roles follow the updated SRDS: the trained text model scores the
   diary and suggests 1–5 for written answers; diary topics by keywords; the

@@ -3,7 +3,7 @@
 class SupabaseConfig {
   static const String url = String.fromEnvironment(
     'SUPABASE_URL',
-    defaultValue: 'https://aphiulrzclnzqybrvgok.supabase.co',
+    defaultValue: '', // from --dart-define / env file only
   );
 
   // Supports the new variable and the older variable for compatibility.
@@ -11,7 +11,7 @@ class SupabaseConfig {
     'SUPABASE_PUBLISHABLE_KEY',
     defaultValue: String.fromEnvironment(
       'SUPABASE_ANON_KEY',
-      defaultValue: 'sb_publishable_T9FSWcPyMimR0KRDQXhVQQ_NEamSq9E',
+      defaultValue: '', // from --dart-define / env file only
     ),
   );
 

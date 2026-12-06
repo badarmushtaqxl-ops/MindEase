@@ -158,3 +158,27 @@ Short log: date — decision — why.
   sends the edited text, which gets the safety check first). Read-aloud uses
   the PHONE's text-to-speech (`flutter_tts`), so reply text does not leave the
   phone for it; an Urdu voice exists only if the phone has one installed.
+- 2026-12-06 — **Integration decisions (final, Rehan + Umayya).**
+  - Owners: Rehan = M1, M2, M5, M7 (chatbot stays, real provider configured
+    later), M11 (hidden), M12, and the scoring (`combine`, levels). Umayya = M3
+    habits, M6 content library + breathing + suggestions, M9 booking +
+    counsellor dashboard, M10 admin. **M8 planner is not in scope now.**
+    **M4 = only her 7-day / 30-day trend chart.**
+  - **One Flutter app in `app/`** for student + counsellor. Her screens move in
+    and keep their design. Her 4-question assessment, word-list diary and
+    in-app scoring are retired (M1, M2 and backend scoring replace them).
+  - **Admin portal = Flutter Web** (`app/lib/main_admin.dart`), rebuilt using her
+    React portal as the design and feature reference. The React code stays in
+    `legacy/umayya-web-admin/` only until the Flutter admin is done.
+  - **Scoring:** S = 0.5·Q + 0.3·D + 0.2·H (SRDS / master plan §11.4, re-balanced
+    over present parts), Low < 35, Moderate < 67.5, High ≥ 67.5. **Her
+    sleep / screen / steps sub-score curves are used inside H** (replacing the
+    §11.3 curves); goes into `app/scoring/constants.py` with tests.
+  - **Database:** Supabase; all data through FastAPI; Supabase only for login.
+    Admin counts hide groups smaller than **5**.
+  - Why: one code base and one stack (CLAUDE.md §3), the backend as the only
+    door to the data (rules 9, 12), and scoring in pure tested Python (rules 5, 18).
+- 2026-12-06 — Umayya's root Flutter app → `legacy/umayya-flutter/`, her React
+  admin → `legacy/umayya-web-admin/` (`git mv`, history kept). The Supabase
+  project URL and publishable key that were written into her code are removed;
+  config comes only from env files / `--dart-define`.

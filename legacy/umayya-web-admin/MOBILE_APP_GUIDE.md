@@ -8,7 +8,7 @@ From the `MindEase-Flutter` directory, generate the missing platform folders onc
 ```powershell
 .\setup_platforms.ps1
 flutter pub get
-flutter run --dart-define=SUPABASE_URL=https://aphiulrzclnzqybrvgok.supabase.co --dart-define=SUPABASE_ANON_KEY=YOUR_PUBLISHABLE_OR_ANON_KEY
+flutter run --dart-define=SUPABASE_URL=https://<project-ref>.supabase.co --dart-define=SUPABASE_ANON_KEY=YOUR_PUBLISHABLE_OR_ANON_KEY
 ```
 
 Use the same Supabase project as the Admin Portal. Never use the `service_role` key in Flutter.
