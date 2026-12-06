@@ -9,12 +9,12 @@ import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/not_diagnosis_note.dart';
 import '../../../core/widgets/primary_button.dart';
 import '../../../core/widgets/state_views.dart';
-import '../../result_explain/result_explain.dart';
 import '../state/checkin_controller.dart';
 import '../../../core/widgets/level_badge.dart';
 
-/// PLACEHOLDER until Umayya's result screen (M3 combined score + M5 SHAP)
-/// replaces it: the questionnaire score Q and the level the backend gives it.
+/// One finished attempt's QUESTIONNAIRE result (from "My past check-ins"):
+/// the score Q and the level the backend gives it. The day's combined result
+/// (Q + diary + habits, "Why this result?") is the result feature's screen.
 class ResultPlaceholderScreen extends ConsumerWidget {
   const ResultPlaceholderScreen({
     super.key,
@@ -88,8 +88,6 @@ class ResultPlaceholderScreen extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: 16),
-            _CombinedResult(assessmentId: assessmentId),
-            const SizedBox(height: 16),
             NotDiagnosisNote(text: l10n.notDiagnosis),
             const SizedBox(height: 24),
             PrimaryButton(
@@ -99,60 +97,6 @@ class ResultPlaceholderScreen extends ConsumerWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-/// The combined result (questionnaire + diary + habits, level by the
-/// backend's rules) with the M5 "Why this result?" card under it. Umayya's
-/// result card replaces the top part when her screens are moved in (Phase 5).
-class _CombinedResult extends ConsumerWidget {
-  const _CombinedResult({required this.assessmentId});
-
-  final String assessmentId;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
-    final preview = ref.watch(combinedResultProvider(assessmentId));
-    return preview.when(
-      loading: () => const LoadingView(),
-      error: (e, _) => ErrorView(
-        error: e,
-        onRetry: () => ref.invalidate(combinedResultProvider(assessmentId)),
-      ),
-      data: (p) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          AppCard(
-            key: const ValueKey('combined-result'),
-            child: Column(
-              children: [
-                Text(l10n.explainPreviewTitle, style: text.titleMedium),
-                const SizedBox(height: 4),
-                Text(
-                  ResultPlaceholderScreen.formatScore(p.finalScore),
-                  style: text.displaySmall?.copyWith(
-                    color: AppColors.primaryDark,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                LevelBadge(level: p.level),
-                const SizedBox(height: 8),
-                Text(
-                  l10n.explainPreviewNote,
-                  style: text.bodySmall?.copyWith(color: AppColors.textMuted),
-                  textAlign: TextAlign.center,
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 12),
-          WhyThisResultCard(resultId: p.resultId),
-        ],
       ),
     );
   }

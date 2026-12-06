@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/widgets/app_snack.dart';
 import '../../../core/api/api_client.dart';
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/routing/app_paths.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_card.dart';
@@ -103,7 +104,7 @@ class CheckinStartScreen extends ConsumerWidget {
                     PrimaryButton(
                       label: l10n.checkinSeeResult,
                       onPressed: () => context.push(
-                        CheckinRoutes.result(
+                        AppPaths.result(
                           today.dayResultId ?? today.assessmentId!,
                         ),
                       ),

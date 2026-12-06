@@ -12,7 +12,6 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/primary_button.dart';
 import '../../../core/widgets/state_views.dart';
-import '../checkin_routes.dart';
 import '../data/checkin_models.dart';
 import '../state/checkin_controller.dart';
 import '../state/question_display.dart';
@@ -38,8 +37,8 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
           .submit();
       if (!mounted) return;
       ref.invalidate(todayStatusProvider);
-      // Questions → diary (optional) → result (TWO-DAY-PLAN flow).
-      context.go(AppPaths.diaryThen(CheckinRoutes.result(result.assessmentId)));
+      // Questions → diary → habits (both optional) → combined result.
+      context.go(AppPaths.afterQuestions(result.assessmentId));
     } catch (e) {
       if (!mounted) return;
       setState(() => _submitting = false);

@@ -408,5 +408,31 @@
   "habitsStepsShort": "Steps",
   "habitsLast7": "Last 7 days",
   "habitsNoData": "No data",
-  "habitsNoneYet": "No habits saved in the last 7 days."
+  "habitsNoneYet": "No habits saved in the last 7 days.",
+  "resultTitle": "Your result",
+  "resultWorking": "Putting your check-in together…",
+  "resultHeading": "Estimated stress level from today's check-in",
+  "resultLowSentence": "Your estimated stress level is low today. Keep doing what helps you.",
+  "resultModerateSentence": "Your estimated stress level is moderate. Short breaks and good sleep may help.",
+  "resultHighSentence": "Your estimated stress level is high today. You do not have to handle it alone.",
+  "resultParts": "What went into it",
+  "resultPartQuestions": "Questions",
+  "resultPartDiary": "Diary",
+  "resultPartHabits": "Habits",
+  "resultPartValue": "{score} · {weight}",
+  "@resultPartValue": {
+    "placeholders": {
+      "score": {
+        "type": "String"
+      },
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "resultPartsNote": "The percent is how much each part counted. Skipped parts are left out and the others count more.",
+  "resultCounselorTitle": "Talking to someone can help",
+  "resultCounselorBody": "A university counselor can listen and help you plan the next days. Booking is private.",
+  "resultMayHelp": "What may help now",
+  "resultDone": "Done"
 }

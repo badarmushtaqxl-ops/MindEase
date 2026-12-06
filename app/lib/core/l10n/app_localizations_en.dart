@@ -1006,4 +1006,59 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get habitsNoneYet => 'No habits saved in the last 7 days.';
+
+  @override
+  String get resultTitle => 'Your result';
+
+  @override
+  String get resultWorking => 'Putting your check-in together…';
+
+  @override
+  String get resultHeading => 'Estimated stress level from today\'s check-in';
+
+  @override
+  String get resultLowSentence =>
+      'Your estimated stress level is low today. Keep doing what helps you.';
+
+  @override
+  String get resultModerateSentence =>
+      'Your estimated stress level is moderate. Short breaks and good sleep may help.';
+
+  @override
+  String get resultHighSentence =>
+      'Your estimated stress level is high today. You do not have to handle it alone.';
+
+  @override
+  String get resultParts => 'What went into it';
+
+  @override
+  String get resultPartQuestions => 'Questions';
+
+  @override
+  String get resultPartDiary => 'Diary';
+
+  @override
+  String get resultPartHabits => 'Habits';
+
+  @override
+  String resultPartValue(String score, String weight) {
+    return '$score · $weight';
+  }
+
+  @override
+  String get resultPartsNote =>
+      'The percent is how much each part counted. Skipped parts are left out and the others count more.';
+
+  @override
+  String get resultCounselorTitle => 'Talking to someone can help';
+
+  @override
+  String get resultCounselorBody =>
+      'A university counselor can listen and help you plan the next days. Booking is private.';
+
+  @override
+  String get resultMayHelp => 'What may help now';
+
+  @override
+  String get resultDone => 'Done';
 }

@@ -185,13 +185,6 @@ final todayDiaryPreviewProvider =
       (ref) => ref.watch(checkinApiProvider).todayDiary(),
     );
 
-/// The combined result (made once by the backend, then read back unchanged).
-final combinedResultProvider = FutureProvider.autoDispose
-    .family<CombinedResult, String>(
-      (ref, assessmentId) =>
-          ref.watch(checkinApiProvider).combinedResult(assessmentId),
-    );
-
 final todayStatusProvider = FutureProvider.autoDispose<TodayStatus>(
   (ref) => ref.watch(checkinApiProvider).today(),
 );

@@ -304,5 +304,21 @@
   "habitsStepsShort": "قدم",
   "habitsLast7": "پچھلے 7 دن",
   "habitsNoData": "کوئی ڈیٹا نہیں",
-  "habitsNoneYet": "پچھلے 7 دنوں میں کوئی عادت محفوظ نہیں۔"
+  "habitsNoneYet": "پچھلے 7 دنوں میں کوئی عادت محفوظ نہیں۔",
+  "resultTitle": "آپ کا نتیجہ",
+  "resultWorking": "آپ کا جائزہ جوڑا جا رہا ہے…",
+  "resultHeading": "آج کے جائزے سے دباؤ کی اندازاً سطح",
+  "resultLowSentence": "آج آپ کے دباؤ کی اندازاً سطح کم ہے۔ جو چیزیں مدد کرتی ہیں انہیں جاری رکھیں۔",
+  "resultModerateSentence": "آپ کے دباؤ کی اندازاً سطح درمیانی ہے۔ مختصر وقفے اور اچھی نیند مدد کر سکتے ہیں۔",
+  "resultHighSentence": "آج آپ کے دباؤ کی اندازاً سطح زیادہ ہے۔ آپ کو یہ اکیلے نہیں سنبھالنا۔",
+  "resultParts": "اس میں کیا شامل ہے",
+  "resultPartQuestions": "سوالات",
+  "resultPartDiary": "ڈائری",
+  "resultPartHabits": "عادتیں",
+  "resultPartValue": "{score} · {weight}",
+  "resultPartsNote": "فیصد بتاتا ہے کہ ہر حصے کا کتنا وزن تھا۔ چھوڑے گئے حصے شامل نہیں ہوتے اور باقی کا وزن بڑھ جاتا ہے۔",
+  "resultCounselorTitle": "کسی سے بات کرنا مدد کر سکتا ہے",
+  "resultCounselorBody": "یونیورسٹی کا کاؤنسلر آپ کی بات سن سکتا ہے اور اگلے دنوں کی منصوبہ بندی میں مدد کر سکتا ہے۔ بکنگ نجی ہے۔",
+  "resultMayHelp": "ابھی کیا مدد کر سکتا ہے",
+  "resultDone": "مکمل"
 }

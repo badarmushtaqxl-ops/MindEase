@@ -1928,6 +1928,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No habits saved in the last 7 days.'**
   String get habitsNoneYet;
+
+  /// No description provided for @resultTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your result'**
+  String get resultTitle;
+
+  /// No description provided for @resultWorking.
+  ///
+  /// In en, this message translates to:
+  /// **'Putting your check-in together…'**
+  String get resultWorking;
+
+  /// No description provided for @resultHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated stress level from today\'s check-in'**
+  String get resultHeading;
+
+  /// No description provided for @resultLowSentence.
+  ///
+  /// In en, this message translates to:
+  /// **'Your estimated stress level is low today. Keep doing what helps you.'**
+  String get resultLowSentence;
+
+  /// No description provided for @resultModerateSentence.
+  ///
+  /// In en, this message translates to:
+  /// **'Your estimated stress level is moderate. Short breaks and good sleep may help.'**
+  String get resultModerateSentence;
+
+  /// No description provided for @resultHighSentence.
+  ///
+  /// In en, this message translates to:
+  /// **'Your estimated stress level is high today. You do not have to handle it alone.'**
+  String get resultHighSentence;
+
+  /// No description provided for @resultParts.
+  ///
+  /// In en, this message translates to:
+  /// **'What went into it'**
+  String get resultParts;
+
+  /// No description provided for @resultPartQuestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Questions'**
+  String get resultPartQuestions;
+
+  /// No description provided for @resultPartDiary.
+  ///
+  /// In en, this message translates to:
+  /// **'Diary'**
+  String get resultPartDiary;
+
+  /// No description provided for @resultPartHabits.
+  ///
+  /// In en, this message translates to:
+  /// **'Habits'**
+  String get resultPartHabits;
+
+  /// No description provided for @resultPartValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{score} · {weight}'**
+  String resultPartValue(String score, String weight);
+
+  /// No description provided for @resultPartsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The percent is how much each part counted. Skipped parts are left out and the others count more.'**
+  String get resultPartsNote;
+
+  /// No description provided for @resultCounselorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Talking to someone can help'**
+  String get resultCounselorTitle;
+
+  /// No description provided for @resultCounselorBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A university counselor can listen and help you plan the next days. Booking is private.'**
+  String get resultCounselorBody;
+
+  /// No description provided for @resultMayHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'What may help now'**
+  String get resultMayHelp;
+
+  /// No description provided for @resultDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get resultDone;
 }
 
 class _AppLocalizationsDelegate

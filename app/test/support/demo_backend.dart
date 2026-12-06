@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:mindease/core/l10n/day_key.dart';
 
 import 'fake_api_client.dart';
@@ -29,6 +32,38 @@ Map<String, Object?> _point(int ago, double score, String level) => {
   'final_score': score,
   'level': level,
 };
+
+Map<String, Object?> combined(
+  String resultId,
+  double score,
+  String level, {
+  double? d = 64,
+  double? h = 41.67,
+}) => {
+  'result_id': resultId,
+  'assessment_id': 'a-1',
+  'checkin_date': _day(0),
+  'q_score': 72.5,
+  'd_score': d,
+  'h_score': h,
+  'habit_parts': {'sleep': 40.0},
+  'weights_used': {
+    'q': d == null && h == null
+        ? 1.0
+        : (d == null ? 0.714 : (h == null ? 0.625 : 0.5)),
+    'd': d == null ? 0.0 : (h == null ? 0.375 : 0.3),
+    'h': h == null ? 0.0 : (d == null ? 0.286 : 0.2),
+  },
+  'final_score': score,
+  'level': level,
+  'scoring_version': 'combine-v1',
+  'created_at': '2026-12-07T10:00:00Z',
+};
+
+/// The saved M5 explanation (same file the M5 card tests use).
+Object? explanationJson() => jsonDecode(
+  File('test/fixtures/explanation_sample.json').readAsStringSync(),
+);
 
 /// Made-up data for every screen (no real student data, rule 24).
 Map<String, Object?> demoRoutes() => {
@@ -71,6 +106,10 @@ Map<String, Object?> demoRoutes() => {
     },
   ],
   'POST /api/v1/notifications/read-all': {'updated': 1},
+  'POST /api/v1/checkins/a-1/result': combined('r-1', 69.75, 'high'),
+  'GET /api/v1/results/r-0': combined('r-0', 52, 'moderate', h: null),
+  'GET /api/v1/results/r-1/explanation': explanationJson(),
+  'GET /api/v1/results/r-0/explanation': explanationJson(),
 };
 
 RoutedApiClient demoBackend([Map<String, Object?>? extra]) =>

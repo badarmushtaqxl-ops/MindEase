@@ -149,7 +149,9 @@ final screens = [
   const ScreenCase('question', CheckinRoutes.questions),
   const ScreenCase('review', CheckinRoutes.review),
   const ScreenCase('history', CheckinRoutes.history),
-  const ScreenCase('result', '/checkin/result/a-1'),
+  const ScreenCase('attempt_result', '/checkin/result/a-1'),
+  const ScreenCase('result', '/result/a-1'),
+  const ScreenCase('result_saved', '/results/r-0'),
   const ScreenCase('diary', AppPaths.diary, textField: 'diary-text'),
   ScreenCase(
     'diary_saved',

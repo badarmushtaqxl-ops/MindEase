@@ -15,6 +15,7 @@ import '../features/diary/diary_routes.dart';
 import '../features/habits/habits.dart';
 import '../features/home/home.dart';
 import '../features/onboarding/onboarding.dart';
+import '../features/result/result.dart';
 import '../features/trends/trends.dart';
 
 /// What the router needs to know to send the user to the right place.
@@ -81,6 +82,7 @@ GoRouter buildHostRouter(
         builder: (_, _) => const CounselorPlaceholderScreen(),
       ),
       ...habitsRoutes(),
+      ...resultRoutes(),
       ...checkinRoutes(homePath: AppPaths.home),
       ...diaryRoutes(homePath: AppPaths.home),
       ...chatRoutes(),

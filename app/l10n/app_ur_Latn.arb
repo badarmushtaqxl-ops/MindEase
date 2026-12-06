@@ -304,5 +304,21 @@
   "habitsStepsShort": "Qadam",
   "habitsLast7": "Pichle 7 din",
   "habitsNoData": "Koi data nahi",
-  "habitsNoneYet": "Pichle 7 dinon mein koi aadat save nahi."
+  "habitsNoneYet": "Pichle 7 dinon mein koi aadat save nahi.",
+  "resultTitle": "Aap ka result",
+  "resultWorking": "Aap ka check-in joda ja raha hai…",
+  "resultHeading": "Aaj ke check-in se stress ka andaazan level",
+  "resultLowSentence": "Aaj aap ke stress ka andaazan level kam hai. Jo cheezein madad karti hain unhein jari rakhein.",
+  "resultModerateSentence": "Aap ke stress ka andaazan level darmiyana hai. Mukhtasar waqfay aur achi neend madad kar sakte hain.",
+  "resultHighSentence": "Aaj aap ke stress ka andaazan level zyada hai. Aap ko yeh akele nahi sambhalna.",
+  "resultParts": "Is mein kya shamil hai",
+  "resultPartQuestions": "Sawalat",
+  "resultPartDiary": "Diary",
+  "resultPartHabits": "Aadatein",
+  "resultPartValue": "{score} · {weight}",
+  "resultPartsNote": "Percent batata hai ke har hissay ka kitna wazan tha. Chhoray gaye hissay shamil nahi hotay aur baqi ka wazan barh jata hai.",
+  "resultCounselorTitle": "Kisi se baat karna madad kar sakta hai",
+  "resultCounselorBody": "University ka counselor aap ki baat sun sakta hai aur aglay dinon ki planning mein madad kar sakta hai. Booking private hai.",
+  "resultMayHelp": "Abhi kya madad kar sakta hai",
+  "resultDone": "Mukammal"
 }

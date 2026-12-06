@@ -1002,6 +1002,61 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get habitsNoneYet => 'پچھلے 7 دنوں میں کوئی عادت محفوظ نہیں۔';
+
+  @override
+  String get resultTitle => 'آپ کا نتیجہ';
+
+  @override
+  String get resultWorking => 'آپ کا جائزہ جوڑا جا رہا ہے…';
+
+  @override
+  String get resultHeading => 'آج کے جائزے سے دباؤ کی اندازاً سطح';
+
+  @override
+  String get resultLowSentence =>
+      'آج آپ کے دباؤ کی اندازاً سطح کم ہے۔ جو چیزیں مدد کرتی ہیں انہیں جاری رکھیں۔';
+
+  @override
+  String get resultModerateSentence =>
+      'آپ کے دباؤ کی اندازاً سطح درمیانی ہے۔ مختصر وقفے اور اچھی نیند مدد کر سکتے ہیں۔';
+
+  @override
+  String get resultHighSentence =>
+      'آج آپ کے دباؤ کی اندازاً سطح زیادہ ہے۔ آپ کو یہ اکیلے نہیں سنبھالنا۔';
+
+  @override
+  String get resultParts => 'اس میں کیا شامل ہے';
+
+  @override
+  String get resultPartQuestions => 'سوالات';
+
+  @override
+  String get resultPartDiary => 'ڈائری';
+
+  @override
+  String get resultPartHabits => 'عادتیں';
+
+  @override
+  String resultPartValue(String score, String weight) {
+    return '$score · $weight';
+  }
+
+  @override
+  String get resultPartsNote =>
+      'فیصد بتاتا ہے کہ ہر حصے کا کتنا وزن تھا۔ چھوڑے گئے حصے شامل نہیں ہوتے اور باقی کا وزن بڑھ جاتا ہے۔';
+
+  @override
+  String get resultCounselorTitle => 'کسی سے بات کرنا مدد کر سکتا ہے';
+
+  @override
+  String get resultCounselorBody =>
+      'یونیورسٹی کا کاؤنسلر آپ کی بات سن سکتا ہے اور اگلے دنوں کی منصوبہ بندی میں مدد کر سکتا ہے۔ بکنگ نجی ہے۔';
+
+  @override
+  String get resultMayHelp => 'ابھی کیا مدد کر سکتا ہے';
+
+  @override
+  String get resultDone => 'مکمل';
 }
 
 /// The translations for Urdu, using the Latin script (`ur_Latn`).
@@ -2017,4 +2072,59 @@ class AppLocalizationsUrLatn extends AppLocalizationsUr {
 
   @override
   String get habitsNoneYet => 'Pichle 7 dinon mein koi aadat save nahi.';
+
+  @override
+  String get resultTitle => 'Aap ka result';
+
+  @override
+  String get resultWorking => 'Aap ka check-in joda ja raha hai…';
+
+  @override
+  String get resultHeading => 'Aaj ke check-in se stress ka andaazan level';
+
+  @override
+  String get resultLowSentence =>
+      'Aaj aap ke stress ka andaazan level kam hai. Jo cheezein madad karti hain unhein jari rakhein.';
+
+  @override
+  String get resultModerateSentence =>
+      'Aap ke stress ka andaazan level darmiyana hai. Mukhtasar waqfay aur achi neend madad kar sakte hain.';
+
+  @override
+  String get resultHighSentence =>
+      'Aaj aap ke stress ka andaazan level zyada hai. Aap ko yeh akele nahi sambhalna.';
+
+  @override
+  String get resultParts => 'Is mein kya shamil hai';
+
+  @override
+  String get resultPartQuestions => 'Sawalat';
+
+  @override
+  String get resultPartDiary => 'Diary';
+
+  @override
+  String get resultPartHabits => 'Aadatein';
+
+  @override
+  String resultPartValue(String score, String weight) {
+    return '$score · $weight';
+  }
+
+  @override
+  String get resultPartsNote =>
+      'Percent batata hai ke har hissay ka kitna wazan tha. Chhoray gaye hissay shamil nahi hotay aur baqi ka wazan barh jata hai.';
+
+  @override
+  String get resultCounselorTitle => 'Kisi se baat karna madad kar sakta hai';
+
+  @override
+  String get resultCounselorBody =>
+      'University ka counselor aap ki baat sun sakta hai aur aglay dinon ki planning mein madad kar sakta hai. Booking private hai.';
+
+  @override
+  String get resultMayHelp => 'Abhi kya madad kar sakta hai';
+
+  @override
+  String get resultDone => 'Mukammal';
 }

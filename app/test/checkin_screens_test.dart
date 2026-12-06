@@ -120,14 +120,6 @@ class FakeCheckinApi implements CheckinApi {
     return suggestion;
   }
 
-  @override
-  Future<CombinedResult> combinedResult(String assessmentId) async =>
-      const CombinedResult(
-        resultId: 'r-1',
-        finalScore: 69.75,
-        level: StressLevel.high,
-      );
-
   TodayStatus todayStatus = const TodayStatus(
     status: CheckinStatus.notStarted,
     assessmentId: null,
@@ -473,18 +465,14 @@ void main() {
     expect(find.text('Write diary'), findsOneWidget);
   });
 
-  testWidgets('result shows Q, the combined result, the levels and the note', (
-    tester,
-  ) async {
+  testWidgets('attempt result shows Q, its level and the note', (tester) async {
     await pumpScreen(
       tester,
       const ResultPlaceholderScreen(assessmentId: 'a-1', homePath: '/home'),
       FakeCheckinApi(),
     );
     expect(find.text('72.5'), findsOneWidget); // questionnaire alone
-    expect(find.byKey(const ValueKey('combined-result')), findsOneWidget);
-    expect(find.text('69.75'), findsOneWidget); // Q + diary + habits
-    expect(find.text('High'), findsNWidgets(2));
+    expect(find.text('High'), findsOneWidget);
     expect(
       find.text(
         'MindEase gives general support and is not a medical diagnosis.',

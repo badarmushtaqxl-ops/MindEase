@@ -74,13 +74,6 @@ class CheckinApi {
     return entry == null ? null : TodayDiaryPreview.fromJson(_map(entry));
   }
 
-  /// The combined result (Q + diary + habits → level) with its saved SHAP
-  /// explanation. The first call creates it; later calls return it unchanged.
-  Future<CombinedResult> combinedResult(String assessmentId) async =>
-      CombinedResult.fromJson(
-        _map(await _api.post('$_base/$assessmentId/result')),
-      );
-
   Future<QuestionnaireResult> questionnaire(String assessmentId) async =>
       QuestionnaireResult.fromJson(
         _map(await _api.get('$_base/$assessmentId/questionnaire')),
