@@ -10,6 +10,7 @@ from app.core.config import get_settings
 from app.core.deps import CurrentUser, current_user
 from app.core.errors import install_error_handlers
 from app.ml import embedder, speech, text_model
+from app.modules.admin.router import router as admin_router
 from app.modules.appointments.router import (
     appointments_router,
     consents_router,
@@ -94,6 +95,7 @@ def create_app() -> FastAPI:
     app.include_router(consents_router)
     app.include_router(counselor_router)
     app.include_router(notifications_router)
+    app.include_router(admin_router)  # M10 (counts only)
     if settings.feature_community:  # hidden for now; code and tables stay
         app.include_router(community_router)
         app.include_router(community_admin_router)
