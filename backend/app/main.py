@@ -17,7 +17,9 @@ from app.modules.dev.router import dev_tools_enabled
 from app.modules.dev.router import router as dev_router
 from app.modules.diary.router import router as diary_router
 from app.modules.explain.router import router as explain_router
+from app.modules.habits.router import router as habits_router
 from app.modules.questionnaire.router import router as questionnaire_router
+from app.modules.results.router import router as results_router
 
 # Routes that may be called without a token (CLAUDE.md rule 10). The
 # "no open doors" test fails if any other route answers without one.
@@ -74,6 +76,8 @@ def create_app() -> FastAPI:
     app.include_router(diary_router)
     app.include_router(explain_router)
     app.include_router(chat_router)
+    app.include_router(habits_router)  # M3
+    app.include_router(results_router)  # combined result + trends (scoring, M4 chart)
     if settings.feature_community:  # hidden for now; code and tables stay
         app.include_router(community_router)
         app.include_router(community_admin_router)

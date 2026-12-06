@@ -15,7 +15,7 @@ import asyncio
 import json
 import logging
 import re
-from datetime import date
+from datetime import date, timedelta
 from uuid import UUID
 
 from sqlalchemy import text
@@ -251,3 +251,20 @@ async def diary_for_day(session: AsyncSession, student_id: UUID, day: date) -> d
         "topics": entry["topics"],
         "safety_flag": entry["safety_flag"],
     }
+
+
+async def recent_topics(session: AsyncSession, student_id: UUID, days: int = 7) -> list[str]:
+    """Topic codes of the student's diaries in the last `days` days, most
+    frequent first (for content suggestions, M6). Codes only, never text."""
+    rows = (
+        await session.execute(
+            text(
+                "select t, count(*) from app.journal_entries, "
+                "jsonb_array_elements_text(topics) t "
+                "where student_id = :sid and checkin_date > :since and t <> 'other' "
+                "group by t order by count(*) desc, t"
+            ),
+            {"sid": student_id, "since": local_today() - timedelta(days=days)},
+        )
+    ).all()
+    return [r[0] for r in rows]

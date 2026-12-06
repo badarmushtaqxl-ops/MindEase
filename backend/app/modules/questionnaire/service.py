@@ -557,3 +557,15 @@ async def questionnaire_result(session: AsyncSession, assessment_id: UUID) -> di
         "area_scores": {k: float(v) for k, v in areas.items()},
         "n_by_area": {r[0]: int(r[1]) for r in counts},
     }
+
+
+async def checkin_date_of(session: AsyncSession, assessment_id: UUID) -> date:
+    """The day a check-in attempt belongs to (404 if not the caller's: RLS)."""
+    day = (
+        await session.execute(
+            text("select checkin_date from app.assessments where id = :id"), {"id": assessment_id}
+        )
+    ).scalar_one_or_none()
+    if day is None:
+        raise _not_found()
+    return day
