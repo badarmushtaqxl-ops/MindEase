@@ -1,0 +1,215 @@
+"""DEV ONLY login provider: sign-up, login, errors, and that it is OFF outside dev."""
+
+import uuid
+
+import jwt
+import pytest
+from fastapi.testclient import TestClient
+
+from app.core import auth, deps
+from app.core.config import Settings, get_settings
+from app.modules.dev_auth import router as dev_auth_router
+from app.modules.dev_auth import service
+from app.modules.dev_auth.router import DEV_PUBLIC_PATHS, dev_auth_enabled
+from tests.conftest import TEST_SECRET
+
+LOCAL = "postgresql+asyncpg://postgres:dev@localhost:54330/postgres"
+GOOD = {
+    "full_name": "Ayesha Khan",
+    "email": "Ayesha@Students.CUIWah.edu.pk",
+    "department": "Computer Science",
+    "password": "long-enough-1",
+    "consent": True,
+}
+
+
+class MemoryStore:
+    """Same interface as DevAuthStore, in memory (no Postgres in a plain pytest run)."""
+
+    def __init__(self):
+        self.by_email: dict[str, service.Account] = {}
+        self.departments: dict[str, str] = {}
+
+    async def find(self, email):
+        return self.by_email.get(email)
+
+    async def create(self, *, email, full_name, department, password_hash):
+        if email in self.by_email:
+            raise service.EmailTaken
+        acc = service.Account(uuid.uuid4(), email, full_name, "student", "active", password_hash)
+        self.by_email[email] = acc
+        self.departments[email] = department
+        return acc
+
+    async def test_student(self):
+        return service.Account(service.TEST_STUDENT_ID, "", "Dev Student", "student", "active", "")
+
+
+@pytest.fixture
+def dev_app(monkeypatch):
+    monkeypatch.setenv("APP_ENV", "dev")
+    monkeypatch.setenv("DEV_ADMIN_DATABASE_URL", LOCAL)
+    get_settings.cache_clear()
+    from app.main import create_app
+
+    app = create_app()
+    store = MemoryStore()
+    app.dependency_overrides[dev_auth_router.get_store] = lambda: store
+    app.state.store = store
+    return app
+
+
+@pytest.fixture
+def dev(dev_app):
+    return TestClient(dev_app)
+
+
+def test_signup_gives_a_token_the_normal_routes_accept(dev, dev_app, monkeypatch):
+    r = dev.post("/api/v1/dev-auth/signup", json=GOOD)
+    assert r.status_code == 201, r.text
+    body = r.json()
+    assert body["user"]["email"] == "ayesha@students.cuiwah.edu.pk"  # trimmed + lower case
+    assert body["user"]["role"] == "student"
+    claims = auth.verify(body["access_token"])
+    assert str(claims.sub) == body["user"]["id"]
+
+    stored = dev_app.state.store.by_email["ayesha@students.cuiwah.edu.pk"]
+    assert stored.password_hash != GOOD["password"]
+    assert stored.password_hash.startswith("$2")  # bcrypt
+    assert dev_app.state.store.departments[stored.email] == "Computer Science"
+
+    # The same token works on an existing route, unchanged (GET /api/v1/me).
+    async def _session():
+        yield object()
+
+    async def _load(_s, uid):
+        return deps.CurrentUser(id=uid, role="student", status="active", preferred_language="en")
+
+    dev_app.dependency_overrides[deps.db_session] = _session
+    monkeypatch.setattr(deps, "load_user", _load)
+    me = dev.get("/api/v1/me", headers={"Authorization": f"Bearer {body['access_token']}"})
+    assert me.status_code == 200 and me.json()["id"] == body["user"]["id"]
+
+
+def test_duplicate_email_is_refused(dev):
+    assert dev.post("/api/v1/dev-auth/signup", json=GOOD).status_code == 201
+    again = dev.post(
+        "/api/v1/dev-auth/signup", json={**GOOD, "email": "ayesha@students.cuiwah.edu.pk"}
+    )
+    assert again.status_code == 409
+    assert again.json()["error"]["code"] == "email_taken"
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"full_name": " "},
+        {"email": "ayesha@gmail.com"},  # not a university email
+        {"email": "not-an-email"},
+        {"department": ""},
+        {"password": "short7!"},  # 7 characters
+        {"password": "x" * 73},
+    ],
+)
+def test_signup_validation(dev, change):
+    r = dev.post("/api/v1/dev-auth/signup", json={**GOOD, **change})
+    assert r.status_code == 422
+
+
+def test_signup_needs_consent(dev):
+    r = dev.post("/api/v1/dev-auth/signup", json={**GOOD, "consent": False})
+    assert r.status_code == 422
+    assert r.json()["error"]["code"] == "consent_required"
+
+
+def test_login_right_and_wrong_password_and_unknown_email(dev):
+    dev.post("/api/v1/dev-auth/signup", json=GOOD)
+    ok = dev.post(
+        "/api/v1/dev-auth/login",
+        json={"email": " AYESHA@students.cuiwah.edu.pk", "password": GOOD["password"]},
+    )
+    assert ok.status_code == 200 and ok.json()["access_token"]
+
+    wrong = dev.post(
+        "/api/v1/dev-auth/login", json={"email": GOOD["email"], "password": "not-the-password"}
+    )
+    assert wrong.status_code == 401
+    assert wrong.json()["error"]["code"] == "wrong_password"
+
+    unknown = dev.post(
+        "/api/v1/dev-auth/login", json={"email": "nobody@cuiwah.edu.pk", "password": "whatever1"}
+    )
+    assert unknown.status_code == 401
+    assert unknown.json()["error"]["code"] == "unknown_email"
+
+
+def test_test_student_button(dev):
+    r = dev.post("/api/v1/dev-auth/test-student")
+    assert r.status_code == 200
+    assert r.json()["user"]["id"] == str(service.TEST_STUDENT_ID)
+
+
+def test_token_shape_matches_supabase():
+    t = service.make_token(service.TEST_STUDENT_ID, "a@b.edu.pk", TEST_SECRET, now=1000)
+    payload = jwt.decode(
+        t,
+        TEST_SECRET,
+        algorithms=["HS256"],
+        audience="authenticated",
+        options={"verify_exp": False},
+    )
+    assert payload == {
+        "sub": str(service.TEST_STUDENT_ID),
+        "aud": "authenticated",
+        "role": "authenticated",
+        "iat": 1000,
+        "exp": 1000 + service.TOKEN_SECONDS,
+        "email": "a@b.edu.pk",
+    }
+
+
+# ── OFF outside dev ─────────────────────────────────────────────────────────
+
+
+@pytest.mark.parametrize(
+    "env, url, secret, enabled",
+    [
+        ("dev", LOCAL, "s", True),
+        ("dev", LOCAL, "", False),  # no local secret → Supabase signs tokens
+        ("dev", "", "s", False),
+        ("test", LOCAL, "s", False),
+        ("prod", LOCAL, "s", False),
+        ("dev", "postgresql+asyncpg://postgres:x@db.abc.supabase.co:5432/postgres", "s", False),
+    ],
+)
+def test_dev_auth_only_in_local_dev(env, url, secret, enabled):
+    s = Settings(app_env=env, dev_admin_database_url=url, supabase_jwt_secret=secret)
+    assert dev_auth_enabled(s) is enabled
+
+
+@pytest.mark.parametrize("env", ["test", "prod"])
+def test_dev_auth_routes_are_not_mounted_outside_dev(monkeypatch, env):
+    monkeypatch.setenv("APP_ENV", env)
+    monkeypatch.setenv("DEV_ADMIN_DATABASE_URL", LOCAL)  # even with the dev database set
+    get_settings.cache_clear()
+    from app.main import create_app
+
+    app = create_app()
+    assert not any(p.startswith("/api/v1/dev-auth") for p in app.openapi()["paths"])
+    assert TestClient(app).post("/api/v1/dev-auth/login", json={}).status_code == 404
+
+
+def test_in_dev_only_the_dev_auth_routes_are_extra_open_doors(dev_app):
+    """No-open-doors walk in dev mode: only the 3 dev-auth routes answer without a token."""
+    from app.main import PUBLIC_PATHS
+    from tests.test_no_open_doors import HTTP_METHODS, _fill_path
+
+    client = TestClient(dev_app)
+    paths = dev_app.openapi()["paths"]
+    assert DEV_PUBLIC_PATHS <= set(paths)
+    for path, ops in paths.items():
+        if path in PUBLIC_PATHS or path in DEV_PUBLIC_PATHS:
+            continue
+        for method in ops.keys() & HTTP_METHODS:
+            r = client.request(method.upper(), _fill_path(path))
+            assert r.status_code == 401, f"{method.upper()} {path} answered {r.status_code}"

@@ -25,6 +25,8 @@ from app.modules.content.router import breathing_router
 from app.modules.content.router import router as content_router
 from app.modules.dev.router import dev_tools_enabled
 from app.modules.dev.router import router as dev_router
+from app.modules.dev_auth.router import dev_auth_enabled
+from app.modules.dev_auth.router import router as dev_auth_router
 from app.modules.diary.router import router as diary_router
 from app.modules.explain.router import router as explain_router
 from app.modules.habits.router import router as habits_router
@@ -101,6 +103,8 @@ def create_app() -> FastAPI:
         app.include_router(community_admin_router)
     if dev_tools_enabled(settings):
         app.include_router(dev_router)
+    if dev_auth_enabled(settings):  # DEV ONLY login (no Supabase yet)
+        app.include_router(dev_auth_router)
     return app
 
 
