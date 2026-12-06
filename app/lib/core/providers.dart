@@ -12,6 +12,11 @@ final authServiceProvider = Provider<AuthService>(
   (ref) => AuthService(Supabase.instance.client.auth),
 );
 
+/// The login actions for the screens (tests override it with a fake).
+final authGatewayProvider = Provider<AuthGateway>(
+  (ref) => ref.watch(authServiceProvider),
+);
+
 final authStateProvider = StreamProvider<AuthState>(
   (ref) => ref.watch(authServiceProvider).changes,
 );

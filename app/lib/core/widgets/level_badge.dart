@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../data/checkin_models.dart';
+import '../l10n/app_localizations.dart';
+import '../models/stress_level.dart';
+import '../theme/app_colors.dart';
 
 /// Level shown with a word and an icon, never by colour alone.
 class LevelBadge extends StatelessWidget {

@@ -4,10 +4,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'core/auth/dev_token_source.dart';
+import 'core/auth/me.dart';
 import 'core/config/app_config.dart';
+import 'core/l10n/app_language.dart';
 import 'core/l10n/app_localizations.dart';
 import 'core/providers.dart';
 import 'core/theme/app_theme.dart';
+import 'features/onboarding/onboarding.dart';
 import 'host/host_router.dart';
 
 /// Student + Counselor app (Android).
@@ -18,6 +21,8 @@ Future<void> main() async {
     runApp(const _ConfigMissingApp());
     return;
   }
+  // Umayya's splash while the login session and settings load.
+  runApp(const _SplashApp());
   final prefs = await SharedPreferences.getInstance();
   if (!AppConfig.devFakeLogin) {
     await Supabase.initialize(
@@ -31,14 +36,24 @@ Future<void> main() async {
       retry: (_, _) => null,
       overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
-        if (AppConfig.devFakeLogin)
+        if (AppConfig.devFakeLogin) ...[
           tokenSourceProvider.overrideWithValue(
             const DevTokenSource(AppConfig.devStudentToken),
           ),
+          authGatewayProvider.overrideWithValue(const DevAuthGateway()),
+        ],
       ],
       child: const MindEaseApp(),
     ),
   );
+}
+
+/// Flutter makes every "ur" locale right-to-left; Roman Urdu is LTR.
+Widget _direction(BuildContext context, Widget? child) {
+  final latin = Localizations.localeOf(context).scriptCode == 'Latn';
+  return latin
+      ? Directionality(textDirection: TextDirection.ltr, child: child!)
+      : child!;
 }
 
 class MindEaseApp extends ConsumerStatefulWidget {
@@ -49,32 +64,70 @@ class MindEaseApp extends ConsumerStatefulWidget {
 }
 
 class _MindEaseAppState extends ConsumerState<MindEaseApp> {
+  late final RouterRefresh _refresh;
   late final _router = buildHostRouter(
-    AppConfig.devFakeLogin ? null : ref.read(authServiceProvider),
+    RouterGate(
+      isLoggedIn: AppConfig.devFakeLogin
+          ? null
+          : () => ref.read(authServiceProvider).isLoggedIn,
+      introSeen: () => ref.read(introSeenProvider),
+      me: () => ref.read(meProvider).value,
+    ),
+    refresh: _refresh,
   );
+
+  @override
+  void initState() {
+    super.initState();
+    _refresh = RouterRefresh(
+      AppConfig.devFakeLogin
+          ? null
+          : ref.read(authServiceProvider).changes.map((change) {
+              // New login or log out: ask the backend again who this is.
+              if (change.event != AuthChangeEvent.tokenRefreshed) {
+                ref.invalidate(meProvider);
+              }
+              return change;
+            }),
+    );
+    ref.listenManual(meProvider, (_, _) => _refresh.ping());
+  }
 
   @override
   void dispose() {
     _router.dispose();
+    _refresh.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    final language = ref.watch(appLanguageProvider);
     return MaterialApp.router(
       title: 'MindEase',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       routerConfig: _router,
+      locale: language?.locale,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
-      builder: (context, child) {
-        // Flutter makes every "ur" locale right-to-left; Roman Urdu is LTR.
-        final latin = Localizations.localeOf(context).scriptCode == 'Latn';
-        return latin
-            ? Directionality(textDirection: TextDirection.ltr, child: child!)
-            : child!;
-      },
+      builder: _direction,
+    );
+  }
+}
+
+class _SplashApp extends StatelessWidget {
+  const _SplashApp();
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.light(useGoogleFonts: false),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      builder: _direction,
+      home: const SplashScreen(),
     );
   }
 }

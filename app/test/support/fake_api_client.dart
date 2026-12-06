@@ -1,0 +1,98 @@
+import 'package:mindease/core/api/api_client.dart';
+import 'package:mindease/core/auth/auth_service.dart';
+import 'package:mindease/core/auth/dev_token_source.dart';
+
+/// An ApiClient that answers from a table: 'GET /api/v1/me' → JSON (or a
+/// function of the body, or an ApiException to throw). Records every call.
+class RoutedApiClient extends ApiClient {
+  RoutedApiClient([Map<String, Object?>? routes])
+    : routes = {
+        'GET /api/v1/me': {
+          'id': 'u-1',
+          'role': 'student',
+          'preferred_language': 'en',
+        },
+        ...?routes,
+      },
+      super(baseUrl: 'http://test', tokens: const DevTokenSource('t'));
+
+  final Map<String, Object?> routes;
+  final calls = <String>[];
+  final bodies = <String, Object?>{};
+
+  Future<dynamic> _answer(String method, String path, [Object? body]) async {
+    final key = '$method $path';
+    calls.add(key);
+    bodies[key] = body;
+    if (!routes.containsKey(key)) {
+      throw ApiException(code: 'not_found', message: 'no fake for $key');
+    }
+    final r = routes[key];
+    if (r is ApiException) throw r;
+    if (r is Object? Function(Object?)) return r(body);
+    return r;
+  }
+
+  @override
+  Future<dynamic> get(String path, {Map<String, dynamic>? query}) =>
+      _answer('GET', query == null || query.isEmpty
+          ? path
+          : '$path?${Uri(queryParameters: query.map((k, v) => MapEntry(k, '$v'))).query}');
+
+  @override
+  Future<dynamic> post(String path, {Object? body}) =>
+      _answer('POST', path, body);
+
+  @override
+  Future<dynamic> put(String path, {Object? body}) =>
+      _answer('PUT', path, body);
+
+  @override
+  Future<dynamic> patch(String path, {Object? body}) =>
+      _answer('PATCH', path, body);
+
+  @override
+  Future<dynamic> delete(String path) => _answer('DELETE', path);
+}
+
+/// Login actions without Supabase.
+class FakeAuthGateway implements AuthGateway {
+  FakeAuthGateway({this.failWith, this.sessionOnSignUp = false});
+
+  AuthFailure? failWith;
+  bool sessionOnSignUp;
+  final actions = <String>[];
+
+  void _maybeFail() {
+    if (failWith != null) throw AuthError(failWith!);
+  }
+
+  @override
+  String? get email => 'student@example.com';
+
+  @override
+  Future<void> signIn({required String email, required String password}) async {
+    actions.add('signIn $email');
+    _maybeFail();
+  }
+
+  @override
+  Future<bool> signUp({
+    required String email,
+    required String password,
+    required String fullName,
+  }) async {
+    actions.add('signUp $email $fullName');
+    _maybeFail();
+    return sessionOnSignUp;
+  }
+
+  @override
+  Future<void> resetPassword(String email) async {
+    actions.add('reset $email');
+    _maybeFail();
+  }
+
+  @override
+  Future<void> signOut() async => actions.add('signOut');
+}

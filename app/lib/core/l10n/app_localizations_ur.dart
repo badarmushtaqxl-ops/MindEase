@@ -565,6 +565,178 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get checkinHistoryStart => 'چیک اِن شروع کریں';
+
+  @override
+  String get brandBreathe => 'سانس لیں';
+
+  @override
+  String get brandReflect => 'سوچیں';
+
+  @override
+  String get brandHeal => 'سکون پائیں';
+
+  @override
+  String get splashCompanion => 'ذہنی سکون میں آپ کا ساتھی ♡';
+
+  @override
+  String get introTitle => 'اچھی چیزیں وقت لیتی ہیں…';
+
+  @override
+  String get introBody =>
+      'ایک نرم اور نجی جگہ: اپنے دباؤ کا جائزہ لیں، روزانہ کی اچھی عادتیں بنائیں اور یونیورسٹی میں مدد پائیں۔';
+
+  @override
+  String get introStart => 'چلیں شروع کریں';
+
+  @override
+  String get authWelcome => 'آپ کی پُرسکون جگہ میں خوش آمدید';
+
+  @override
+  String get authChooseRole => 'بتائیں آپ کیسے آگے بڑھنا چاہتے ہیں۔';
+
+  @override
+  String get authRoleStudent => 'طالب علم';
+
+  @override
+  String get authRoleStudentHelp => 'جائزہ لیں، عادتیں بنائیں اور مدد پائیں۔';
+
+  @override
+  String get authRoleCounselor => 'کاؤنسلر';
+
+  @override
+  String get authRoleCounselorHelp => 'سیشن سنبھالیں اور طلبہ کی مدد کریں۔';
+
+  @override
+  String get authStudentTitle => 'طالب علم لاگ اِن';
+
+  @override
+  String get authStudentSubtitle =>
+      'اپنے ذہن کے لیے ایک پُرسکون لمحہ لیں اور آج کا جائزہ لیں۔';
+
+  @override
+  String get authCounselorTitle => 'کاؤنسلر لاگ اِن';
+
+  @override
+  String get authCounselorSubtitle =>
+      'سیشن سنبھالیں اور اُن طلبہ کی مدد کریں جنہوں نے آپ سے وقت لیا۔';
+
+  @override
+  String get authCounselorNote =>
+      'کاؤنسلر اکاؤنٹ MindEase ایڈمن بناتا اور جانچتا ہے۔ رسائی کے لیے اپنی یونیورسٹی کے ویلنیس دفتر سے رابطہ کریں۔';
+
+  @override
+  String get authEmail => 'ای میل';
+
+  @override
+  String get authPassword => 'پاس ورڈ';
+
+  @override
+  String get authShowPassword => 'پاس ورڈ دکھائیں';
+
+  @override
+  String get authHidePassword => 'پاس ورڈ چھپائیں';
+
+  @override
+  String get authEmailInvalid => 'براہِ کرم درست ای میل لکھیں۔';
+
+  @override
+  String get authPasswordMissing => 'براہِ کرم پاس ورڈ لکھیں۔';
+
+  @override
+  String get authSignIn => 'لاگ اِن کریں';
+
+  @override
+  String get authForgot => 'پاس ورڈ بھول گئے؟';
+
+  @override
+  String get authNewStudent => 'نئے طالب علم؟ اکاؤنٹ بنائیں';
+
+  @override
+  String get authWrongPassword => 'ای میل یا پاس ورڈ درست نہیں۔';
+
+  @override
+  String get authEmailNotConfirmed =>
+      'پہلے اپنی ای میل کی تصدیق کریں (ان باکس دیکھیں)۔';
+
+  @override
+  String get authEmailTaken =>
+      'اس ای میل سے اکاؤنٹ پہلے سے موجود ہے۔ لاگ اِن کریں۔';
+
+  @override
+  String get authFailed =>
+      'لاگ اِن نہیں ہو سکا۔ انٹرنیٹ دیکھیں اور دوبارہ کوشش کریں۔';
+
+  @override
+  String get authNotStudent => 'یہ طالب علم کا اکاؤنٹ نہیں۔ ”کاؤنسلر“ چنیں۔';
+
+  @override
+  String get authNotCounselor => 'یہ کاؤنسلر کا اکاؤنٹ نہیں۔ ”طالب علم“ چنیں۔';
+
+  @override
+  String get authAdminUseWeb =>
+      'ایڈمن اکاؤنٹ اس ایپ کے بجائے MindEase ایڈمن ویب سائٹ استعمال کرتے ہیں۔';
+
+  @override
+  String get authProfileMissing =>
+      'آپ کا اکاؤنٹ ابھی تیار نہیں۔ بعد میں کوشش کریں یا MindEase ٹیم سے رابطہ کریں۔';
+
+  @override
+  String get authSuspended => 'یہ اکاؤنٹ معطل ہے۔ MindEase ٹیم سے رابطہ کریں۔';
+
+  @override
+  String get authSignUpTitle => 'طالب علم کا اکاؤنٹ بنائیں';
+
+  @override
+  String get authSignUpSubtitle =>
+      'دباؤ کے جائزے اور مدد کے لیے آپ کی نجی جگہ۔';
+
+  @override
+  String get authFullName => 'پورا نام';
+
+  @override
+  String get authNameMissing => 'براہِ کرم اپنا نام لکھیں۔';
+
+  @override
+  String authPasswordRule(int count) {
+    return 'کم از کم $count حروف';
+  }
+
+  @override
+  String get authPasswordShort => 'پاس ورڈ بہت چھوٹا ہے۔';
+
+  @override
+  String get authAgree =>
+      'میں سمجھتا/سمجھتی ہوں کہ MindEase عمومی مدد دیتا ہے اور یہ طبی تشخیص نہیں۔';
+
+  @override
+  String get authAgreeMissing => 'آگے بڑھنے کے لیے خانے پر نشان لگائیں۔';
+
+  @override
+  String get authCreateAccount => 'اکاؤنٹ بنائیں';
+
+  @override
+  String get authSignUpDone => 'اکاؤنٹ بن گیا';
+
+  @override
+  String get authSignUpDoneBody =>
+      'اگر ای میل آئی ہے تو پہلے اس کی تصدیق کریں، پھر طالب علم کے طور پر لاگ اِن کریں۔';
+
+  @override
+  String get authBackToLogin => 'لاگ اِن پر واپس';
+
+  @override
+  String get authResetTitle => 'پاس ورڈ دوبارہ بنائیں';
+
+  @override
+  String get authResetSubtitle =>
+      'ہم آپ کو نیا پاس ورڈ بنانے کا لنک ای میل کریں گے۔';
+
+  @override
+  String get authResetSend => 'لنک بھیجیں';
+
+  @override
+  String get authResetSent =>
+      'اگر اس ای میل کا اکاؤنٹ ہے تو لنک بھیج دیا گیا ہے۔';
 }
 
 /// The translations for Urdu, using the Latin script (`ur_Latn`).
@@ -1133,4 +1305,181 @@ class AppLocalizationsUrLatn extends AppLocalizationsUr {
 
   @override
   String get checkinHistoryStart => 'Check-in shuru karein';
+
+  @override
+  String get brandBreathe => 'Saans lein';
+
+  @override
+  String get brandReflect => 'Sochein';
+
+  @override
+  String get brandHeal => 'Sukoon paayein';
+
+  @override
+  String get splashCompanion => 'Zehni sukoon mein aap ka saathi ♡';
+
+  @override
+  String get introTitle => 'Achi cheezein waqt leti hain…';
+
+  @override
+  String get introBody =>
+      'Aik naram aur private jagah: apne stress ka jaiza lein, rozana ki achi aadatein banayein aur university mein madad payein.';
+
+  @override
+  String get introStart => 'Chalein shuru karein';
+
+  @override
+  String get authWelcome => 'Aap ki pur-sukoon jagah mein khush aamdeed';
+
+  @override
+  String get authChooseRole => 'Batayein aap kaise aage barhna chahte hain.';
+
+  @override
+  String get authRoleStudent => 'Student';
+
+  @override
+  String get authRoleStudentHelp =>
+      'Check-in karein, aadatein banayein aur madad payein.';
+
+  @override
+  String get authRoleCounselor => 'Counselor';
+
+  @override
+  String get authRoleCounselorHelp =>
+      'Session sambhalein aur students ki madad karein.';
+
+  @override
+  String get authStudentTitle => 'Student sign in';
+
+  @override
+  String get authStudentSubtitle =>
+      'Apne zehan ke liye aik pur-sukoon lamha lein aur aaj ka check-in karein.';
+
+  @override
+  String get authCounselorTitle => 'Counselor sign in';
+
+  @override
+  String get authCounselorSubtitle =>
+      'Session sambhalein aur un students ki madad karein jinhon ne aap se waqt liya.';
+
+  @override
+  String get authCounselorNote =>
+      'Counselor account MindEase admin banata aur check karta hai. Access ke liye apni university ke wellness office se raabta karein.';
+
+  @override
+  String get authEmail => 'Email';
+
+  @override
+  String get authPassword => 'Password';
+
+  @override
+  String get authShowPassword => 'Password dikhayein';
+
+  @override
+  String get authHidePassword => 'Password chhupayein';
+
+  @override
+  String get authEmailInvalid => 'Baraye meharbani sahi email likhein.';
+
+  @override
+  String get authPasswordMissing => 'Baraye meharbani password likhein.';
+
+  @override
+  String get authSignIn => 'Sign in karein';
+
+  @override
+  String get authForgot => 'Password bhool gaye?';
+
+  @override
+  String get authNewStudent => 'Naye student? Account banayein';
+
+  @override
+  String get authWrongPassword => 'Email ya password sahi nahi.';
+
+  @override
+  String get authEmailNotConfirmed =>
+      'Pehle apni email confirm karein (inbox dekhein).';
+
+  @override
+  String get authEmailTaken =>
+      'Is email se account pehle se mojood hai. Sign in karein.';
+
+  @override
+  String get authFailed =>
+      'Sign in nahi ho saka. Internet check karein aur dobara koshish karein.';
+
+  @override
+  String get authNotStudent => 'Yeh student account nahi. “Counselor” chunein.';
+
+  @override
+  String get authNotCounselor =>
+      'Yeh counselor account nahi. “Student” chunein.';
+
+  @override
+  String get authAdminUseWeb =>
+      'Admin account is app ki bajaye MindEase admin website istemal karte hain.';
+
+  @override
+  String get authProfileMissing =>
+      'Aap ka account abhi tayyar nahi. Baad mein koshish karein ya MindEase team se raabta karein.';
+
+  @override
+  String get authSuspended =>
+      'Yeh account suspend hai. MindEase team se raabta karein.';
+
+  @override
+  String get authSignUpTitle => 'Student account banayein';
+
+  @override
+  String get authSignUpSubtitle =>
+      'Stress check-in aur madad ke liye aap ki private jagah.';
+
+  @override
+  String get authFullName => 'Poora naam';
+
+  @override
+  String get authNameMissing => 'Baraye meharbani apna naam likhein.';
+
+  @override
+  String authPasswordRule(int count) {
+    return 'Kam az kam $count huroof';
+  }
+
+  @override
+  String get authPasswordShort => 'Password bohat chhota hai.';
+
+  @override
+  String get authAgree =>
+      'Main samajhta/samajhti hoon ke MindEase aam madad deta hai aur yeh tibbi tashkhees nahi.';
+
+  @override
+  String get authAgreeMissing =>
+      'Aage barhne ke liye khane par nishan lagayein.';
+
+  @override
+  String get authCreateAccount => 'Account banayein';
+
+  @override
+  String get authSignUpDone => 'Account ban gaya';
+
+  @override
+  String get authSignUpDoneBody =>
+      'Agar email aayi hai to pehle confirm karein, phir student ke taur par sign in karein.';
+
+  @override
+  String get authBackToLogin => 'Sign in par wapas';
+
+  @override
+  String get authResetTitle => 'Password dobara banayein';
+
+  @override
+  String get authResetSubtitle =>
+      'Hum aap ko naya password banane ka link email karenge.';
+
+  @override
+  String get authResetSend => 'Link bhejein';
+
+  @override
+  String get authResetSent =>
+      'Agar is email ka account hai to link bhej diya gaya hai.';
 }

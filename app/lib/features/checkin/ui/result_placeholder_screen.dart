@@ -11,7 +11,7 @@ import '../../../core/widgets/primary_button.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../result_explain/result_explain.dart';
 import '../state/checkin_controller.dart';
-import 'widgets/level_badge.dart';
+import '../../../core/widgets/level_badge.dart';
 
 /// PLACEHOLDER until Umayya's result screen (M3 combined score + M5 SHAP)
 /// replaces it: the questionnaire score Q and the level the backend gives it.

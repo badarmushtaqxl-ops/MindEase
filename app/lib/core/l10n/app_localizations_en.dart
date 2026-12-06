@@ -563,4 +563,179 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get checkinHistoryStart => 'Start a check-in';
+
+  @override
+  String get brandBreathe => 'Breathe';
+
+  @override
+  String get brandReflect => 'Reflect';
+
+  @override
+  String get brandHeal => 'Heal';
+
+  @override
+  String get splashCompanion => 'Your mental wellness companion ♡';
+
+  @override
+  String get introTitle => 'Good things take time…';
+
+  @override
+  String get introBody =>
+      'A gentle, private space to check in with your stress, build daily habits and find support on campus.';
+
+  @override
+  String get introStart => 'Let\'s get started';
+
+  @override
+  String get authWelcome => 'Welcome to your calmer space';
+
+  @override
+  String get authChooseRole => 'Choose how you would like to continue.';
+
+  @override
+  String get authRoleStudent => 'Student';
+
+  @override
+  String get authRoleStudentHelp => 'Check in, build habits and find support.';
+
+  @override
+  String get authRoleCounselor => 'Counselor';
+
+  @override
+  String get authRoleCounselorHelp => 'Manage sessions and support students.';
+
+  @override
+  String get authStudentTitle => 'Student sign in';
+
+  @override
+  String get authStudentSubtitle =>
+      'Take a calm moment for your mind and check in today.';
+
+  @override
+  String get authCounselorTitle => 'Counselor sign in';
+
+  @override
+  String get authCounselorSubtitle =>
+      'Manage sessions and support the students who booked you.';
+
+  @override
+  String get authCounselorNote =>
+      'Counselor accounts are made and checked by the MindEase admin. Ask your university\'s wellness office if you need access.';
+
+  @override
+  String get authEmail => 'Email';
+
+  @override
+  String get authPassword => 'Password';
+
+  @override
+  String get authShowPassword => 'Show password';
+
+  @override
+  String get authHidePassword => 'Hide password';
+
+  @override
+  String get authEmailInvalid => 'Please enter a valid email.';
+
+  @override
+  String get authPasswordMissing => 'Please enter your password.';
+
+  @override
+  String get authSignIn => 'Sign in';
+
+  @override
+  String get authForgot => 'Forgot password?';
+
+  @override
+  String get authNewStudent => 'New student? Create an account';
+
+  @override
+  String get authWrongPassword => 'Email or password is not right.';
+
+  @override
+  String get authEmailNotConfirmed =>
+      'Please confirm your email first (check your inbox).';
+
+  @override
+  String get authEmailTaken =>
+      'An account with this email already exists. Please sign in.';
+
+  @override
+  String get authFailed =>
+      'Could not sign in. Check your internet and try again.';
+
+  @override
+  String get authNotStudent =>
+      'This is not a student account. Choose “Counselor” instead.';
+
+  @override
+  String get authNotCounselor =>
+      'This is not a counselor account. Choose “Student” instead.';
+
+  @override
+  String get authAdminUseWeb =>
+      'Admin accounts use the MindEase admin website, not this app.';
+
+  @override
+  String get authProfileMissing =>
+      'Your account is not set up yet. Please try again later or contact the MindEase team.';
+
+  @override
+  String get authSuspended =>
+      'This account is suspended. Please contact the MindEase team.';
+
+  @override
+  String get authSignUpTitle => 'Create a student account';
+
+  @override
+  String get authSignUpSubtitle =>
+      'Your private space for stress check-ins and support.';
+
+  @override
+  String get authFullName => 'Full name';
+
+  @override
+  String get authNameMissing => 'Please enter your name.';
+
+  @override
+  String authPasswordRule(int count) {
+    return 'At least $count characters';
+  }
+
+  @override
+  String get authPasswordShort => 'The password is too short.';
+
+  @override
+  String get authAgree =>
+      'I understand MindEase gives general support and is not a medical diagnosis.';
+
+  @override
+  String get authAgreeMissing => 'Please tick the box to continue.';
+
+  @override
+  String get authCreateAccount => 'Create account';
+
+  @override
+  String get authSignUpDone => 'Account created';
+
+  @override
+  String get authSignUpDoneBody =>
+      'If you got an email, confirm it first. Then sign in as a student.';
+
+  @override
+  String get authBackToLogin => 'Back to sign in';
+
+  @override
+  String get authResetTitle => 'Reset your password';
+
+  @override
+  String get authResetSubtitle =>
+      'We will email you a link to choose a new password.';
+
+  @override
+  String get authResetSend => 'Send link';
+
+  @override
+  String get authResetSent =>
+      'If an account exists for this email, a reset link is on its way.';
 }

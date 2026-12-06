@@ -16,3 +16,28 @@ class DevTokenSource implements TokenSource {
   @override
   Future<void> signOut() async {}
 }
+
+/// DEV ONLY: there is no login screen in fake-login mode, so these actions
+/// do nothing (log out is hidden too).
+class DevAuthGateway implements AuthGateway {
+  const DevAuthGateway();
+
+  @override
+  String? get email => null;
+
+  @override
+  Future<void> signIn({required String email, required String password}) async {}
+
+  @override
+  Future<bool> signUp({
+    required String email,
+    required String password,
+    required String fullName,
+  }) async => false;
+
+  @override
+  Future<void> resetPassword(String email) async {}
+
+  @override
+  Future<void> signOut() async {}
+}

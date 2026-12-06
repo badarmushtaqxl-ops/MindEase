@@ -1118,6 +1118,318 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Start a check-in'**
   String get checkinHistoryStart;
+
+  /// No description provided for @brandBreathe.
+  ///
+  /// In en, this message translates to:
+  /// **'Breathe'**
+  String get brandBreathe;
+
+  /// No description provided for @brandReflect.
+  ///
+  /// In en, this message translates to:
+  /// **'Reflect'**
+  String get brandReflect;
+
+  /// No description provided for @brandHeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Heal'**
+  String get brandHeal;
+
+  /// No description provided for @splashCompanion.
+  ///
+  /// In en, this message translates to:
+  /// **'Your mental wellness companion ♡'**
+  String get splashCompanion;
+
+  /// No description provided for @introTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Good things take time…'**
+  String get introTitle;
+
+  /// No description provided for @introBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A gentle, private space to check in with your stress, build daily habits and find support on campus.'**
+  String get introBody;
+
+  /// No description provided for @introStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Let\'s get started'**
+  String get introStart;
+
+  /// No description provided for @authWelcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to your calmer space'**
+  String get authWelcome;
+
+  /// No description provided for @authChooseRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose how you would like to continue.'**
+  String get authChooseRole;
+
+  /// No description provided for @authRoleStudent.
+  ///
+  /// In en, this message translates to:
+  /// **'Student'**
+  String get authRoleStudent;
+
+  /// No description provided for @authRoleStudentHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Check in, build habits and find support.'**
+  String get authRoleStudentHelp;
+
+  /// No description provided for @authRoleCounselor.
+  ///
+  /// In en, this message translates to:
+  /// **'Counselor'**
+  String get authRoleCounselor;
+
+  /// No description provided for @authRoleCounselorHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage sessions and support students.'**
+  String get authRoleCounselorHelp;
+
+  /// No description provided for @authStudentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Student sign in'**
+  String get authStudentTitle;
+
+  /// No description provided for @authStudentSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a calm moment for your mind and check in today.'**
+  String get authStudentSubtitle;
+
+  /// No description provided for @authCounselorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Counselor sign in'**
+  String get authCounselorTitle;
+
+  /// No description provided for @authCounselorSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage sessions and support the students who booked you.'**
+  String get authCounselorSubtitle;
+
+  /// No description provided for @authCounselorNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Counselor accounts are made and checked by the MindEase admin. Ask your university\'s wellness office if you need access.'**
+  String get authCounselorNote;
+
+  /// No description provided for @authEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get authEmail;
+
+  /// No description provided for @authPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get authPassword;
+
+  /// No description provided for @authShowPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get authShowPassword;
+
+  /// No description provided for @authHidePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get authHidePassword;
+
+  /// No description provided for @authEmailInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a valid email.'**
+  String get authEmailInvalid;
+
+  /// No description provided for @authPasswordMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your password.'**
+  String get authPasswordMissing;
+
+  /// No description provided for @authSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get authSignIn;
+
+  /// No description provided for @authForgot.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password?'**
+  String get authForgot;
+
+  /// No description provided for @authNewStudent.
+  ///
+  /// In en, this message translates to:
+  /// **'New student? Create an account'**
+  String get authNewStudent;
+
+  /// No description provided for @authWrongPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Email or password is not right.'**
+  String get authWrongPassword;
+
+  /// No description provided for @authEmailNotConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Please confirm your email first (check your inbox).'**
+  String get authEmailNotConfirmed;
+
+  /// No description provided for @authEmailTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'An account with this email already exists. Please sign in.'**
+  String get authEmailTaken;
+
+  /// No description provided for @authFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not sign in. Check your internet and try again.'**
+  String get authFailed;
+
+  /// No description provided for @authNotStudent.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not a student account. Choose “Counselor” instead.'**
+  String get authNotStudent;
+
+  /// No description provided for @authNotCounselor.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not a counselor account. Choose “Student” instead.'**
+  String get authNotCounselor;
+
+  /// No description provided for @authAdminUseWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin accounts use the MindEase admin website, not this app.'**
+  String get authAdminUseWeb;
+
+  /// No description provided for @authProfileMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is not set up yet. Please try again later or contact the MindEase team.'**
+  String get authProfileMissing;
+
+  /// No description provided for @authSuspended.
+  ///
+  /// In en, this message translates to:
+  /// **'This account is suspended. Please contact the MindEase team.'**
+  String get authSuspended;
+
+  /// No description provided for @authSignUpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a student account'**
+  String get authSignUpTitle;
+
+  /// No description provided for @authSignUpSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your private space for stress check-ins and support.'**
+  String get authSignUpSubtitle;
+
+  /// No description provided for @authFullName.
+  ///
+  /// In en, this message translates to:
+  /// **'Full name'**
+  String get authFullName;
+
+  /// No description provided for @authNameMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your name.'**
+  String get authNameMissing;
+
+  /// No description provided for @authPasswordRule.
+  ///
+  /// In en, this message translates to:
+  /// **'At least {count} characters'**
+  String authPasswordRule(int count);
+
+  /// No description provided for @authPasswordShort.
+  ///
+  /// In en, this message translates to:
+  /// **'The password is too short.'**
+  String get authPasswordShort;
+
+  /// No description provided for @authAgree.
+  ///
+  /// In en, this message translates to:
+  /// **'I understand MindEase gives general support and is not a medical diagnosis.'**
+  String get authAgree;
+
+  /// No description provided for @authAgreeMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Please tick the box to continue.'**
+  String get authAgreeMissing;
+
+  /// No description provided for @authCreateAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get authCreateAccount;
+
+  /// No description provided for @authSignUpDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Account created'**
+  String get authSignUpDone;
+
+  /// No description provided for @authSignUpDoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'If you got an email, confirm it first. Then sign in as a student.'**
+  String get authSignUpDoneBody;
+
+  /// No description provided for @authBackToLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to sign in'**
+  String get authBackToLogin;
+
+  /// No description provided for @authResetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset your password'**
+  String get authResetTitle;
+
+  /// No description provided for @authResetSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'We will email you a link to choose a new password.'**
+  String get authResetSubtitle;
+
+  /// No description provided for @authResetSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send link'**
+  String get authResetSend;
+
+  /// No description provided for @authResetSent.
+  ///
+  /// In en, this message translates to:
+  /// **'If an account exists for this email, a reset link is on its way.'**
+  String get authResetSent;
 }
 
 class _AppLocalizationsDelegate

@@ -1,42 +1,70 @@
 import 'dart:async';
 
+import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:flutter/material.dart';
-
-import '../core/auth/auth_service.dart';
+import '../core/auth/me.dart';
 import '../core/config/app_config.dart';
 import '../core/l10n/app_localizations.dart';
 import '../core/routing/app_paths.dart';
+import '../features/auth/auth.dart';
 import '../features/chat/chat_routes.dart';
 import '../features/checkin/checkin_routes.dart';
 import '../features/community/community_routes.dart';
 import '../features/diary/diary_routes.dart';
+import '../features/onboarding/onboarding.dart';
 import 'home_screen.dart';
-import 'login_screen.dart';
 
-/// TEMPORARY host routing. Umayya's app has the real router; when merging,
-/// add each feature's route list (e.g. [checkinRoutes]) to hers.
-/// [auth] is null in DEV fake-login mode: no login screen, no redirect.
-GoRouter buildHostRouter(AuthService? auth) {
+/// What the router needs to know to send the user to the right place.
+class RouterGate {
+  const RouterGate({
+    required this.isLoggedIn,
+    required this.introSeen,
+    required this.me,
+  });
+
+  /// null in DEV fake-login mode: no login screen, no redirect.
+  final bool Function()? isLoggedIn;
+  final bool Function() introSeen;
+
+  /// The backend's view of the user, once loaded (null while loading).
+  final Me? Function() me;
+}
+
+const _openPaths = {AppPaths.intro, AppPaths.login};
+
+/// The app's routes: every feature's route list in one GoRouter.
+GoRouter buildHostRouter(RouterGate gate, {Listenable? refresh}) {
   return GoRouter(
-    initialLocation: '/home',
-    refreshListenable: auth == null ? null : _StreamListenable(auth.changes),
+    initialLocation: AppPaths.home,
+    refreshListenable: refresh,
     redirect: (context, state) {
-      if (auth == null) return null;
-      final atLogin = state.matchedLocation == '/login';
-      if (!auth.isLoggedIn) return atLogin ? null : '/login';
-      if (atLogin) return '/home';
+      final loggedIn = gate.isLoggedIn;
+      final loc = state.matchedLocation;
+      final open = _openPaths.any((p) => loc == p || loc.startsWith('$p/'));
+      if (loggedIn != null && !loggedIn()) {
+        if (open) return null;
+        return gate.introSeen() ? AppPaths.login : AppPaths.intro;
+      }
+      // Logged in (or DEV): the login screen moves on itself after its role check.
+      if (loc == AppPaths.intro) return AppPaths.home;
+      if (open) return null;
+      final me = gate.me();
+      final inCounselor = loc.startsWith(AppPaths.counselorHome);
+      if (me != null && me.isCounselor && !inCounselor) {
+        return AppPaths.counselorHome;
+      }
+      if (me != null && me.isStudent && inCounselor) return AppPaths.home;
       return null;
     },
     routes: [
-      GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
-      GoRoute(path: '/home', builder: (_, _) => const HomeScreen()),
-      ...checkinRoutes(homePath: '/home'),
-      ...diaryRoutes(homePath: '/home'),
+      ...onboardingRoutes(),
+      ...authRoutes(),
+      GoRoute(path: AppPaths.home, builder: (_, _) => const HomeScreen()),
+      ...checkinRoutes(homePath: AppPaths.home),
+      ...diaryRoutes(homePath: AppPaths.home),
       ...chatRoutes(),
       if (AppConfig.featureCommunity) ...communityRoutes(),
-      // Placeholder until Umayya's M9 counselor list is merged.
       GoRoute(
         path: AppPaths.counselors,
         builder: (context, _) => Scaffold(
@@ -50,16 +78,19 @@ GoRouter buildHostRouter(AuthService? auth) {
   );
 }
 
-class _StreamListenable extends ChangeNotifier {
-  _StreamListenable(Stream<dynamic> stream) {
-    _sub = stream.listen((_) => notifyListeners());
+/// Pings the router when login or the backend profile changes.
+class RouterRefresh extends ChangeNotifier {
+  RouterRefresh([Stream<dynamic>? stream]) {
+    _sub = stream?.listen((_) => notifyListeners());
   }
 
-  late final StreamSubscription<dynamic> _sub;
+  StreamSubscription<dynamic>? _sub;
+
+  void ping() => notifyListeners();
 
   @override
   void dispose() {
-    _sub.cancel();
+    _sub?.cancel();
     super.dispose();
   }
 }

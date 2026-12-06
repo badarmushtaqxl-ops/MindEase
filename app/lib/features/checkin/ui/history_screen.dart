@@ -11,7 +11,7 @@ import '../../../core/widgets/state_views.dart';
 import '../checkin_routes.dart';
 import '../state/checkin_controller.dart';
 import 'result_placeholder_screen.dart';
-import 'widgets/level_badge.dart';
+import '../../../core/widgets/level_badge.dart';
 
 /// "My past check-ins": every finished attempt (date, time, Q, level), newest
 /// first. The latest attempt of each day is marked — it is the one that counts.

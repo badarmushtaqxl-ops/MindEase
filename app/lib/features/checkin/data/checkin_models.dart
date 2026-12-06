@@ -1,5 +1,9 @@
 import 'package:flutter/widgets.dart';
 
+import '../../../core/models/stress_level.dart';
+
+export '../../../core/models/stress_level.dart';
+
 /// The three languages a question can be shown in (MASTER-PLAN §11.1).
 enum QuestionLanguage {
   en('en'),
@@ -233,7 +237,6 @@ class OptionSuggestion {
   final int? option;
 }
 
-enum StressLevel { low, moderate, high }
 
 /// The combined result of a check-in (POST /api/v1/checkins/{id}/result):
 /// questionnaire + diary + habits, level by the backend's fixed rules.
