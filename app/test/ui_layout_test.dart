@@ -151,6 +151,10 @@ final screens = [
   const ScreenCase('history', CheckinRoutes.history),
   const ScreenCase('attempt_result', '/checkin/result/a-1'),
   const ScreenCase('result', '/result/a-1'),
+  const ScreenCase('library_tab', AppPaths.library),
+  const ScreenCase('content_detail', '/content/c2'),
+  const ScreenCase('content_breathing_item', '/content/c1'),
+  const ScreenCase('breathing', AppPaths.breathing),
   const ScreenCase('result_saved', '/results/r-0'),
   const ScreenCase('diary', AppPaths.diary, textField: 'diary-text'),
   ScreenCase(

@@ -434,5 +434,109 @@
   "resultCounselorTitle": "Talking to someone can help",
   "resultCounselorBody": "A university counselor can listen and help you plan the next days. Booking is private.",
   "resultMayHelp": "What may help now",
-  "resultDone": "Done"
+  "resultDone": "Done",
+  "contentTypeExercise": "Exercise",
+  "contentTypeArticle": "Article",
+  "contentTypeStory": "Story",
+  "contentTypeMusic": "Music",
+  "contentTypeVideo": "Video",
+  "contentTypeRecitation": "Recitation",
+  "contentMinutes": "{minutes} min",
+  "@contentMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "contentSearch": "Search exercises, articles, music…",
+  "contentAll": "All",
+  "contentFavourites": "Favourites",
+  "contentNone": "Nothing matches your search or filter.",
+  "contentNoFavourites": "No favourites yet. Tap the heart on an item to keep it here.",
+  "contentSuggested": "Suggested for you",
+  "contentForLevel": "For your level",
+  "contentForTopic": "About {topic}",
+  "@contentForTopic": {
+    "placeholders": {
+      "topic": {
+        "type": "String"
+      }
+    }
+  },
+  "contentDetailTitle": "Wellness library",
+  "contentFavourite": "Add to favourites",
+  "contentUnfavourite": "Remove from favourites",
+  "contentFavouriteFailed": "Could not update favourites right now.",
+  "contentAvgImprovement": "Students felt on average {points} points calmer after this.",
+  "@contentAvgImprovement": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "contentStart": "Start",
+  "contentOpen": "Open",
+  "contentOpenFailed": "Could not open this link on your phone.",
+  "ratingTitle": "How stressed do you feel?",
+  "ratingHelp": "Optional. 1 = calm, 10 = very stressed. It helps us suggest what works for you.",
+  "ratingBefore": "Before",
+  "ratingAfter": "After",
+  "ratingCalm": "Calm",
+  "ratingVery": "Very stressed",
+  "ratingSave": "Save rating",
+  "ratingSaved": "Saved: before {before}, after {after}.",
+  "@ratingSaved": {
+    "placeholders": {
+      "before": {
+        "type": "int"
+      },
+      "after": {
+        "type": "int"
+      }
+    }
+  },
+  "ratingSavedBetter": "Saved: from {before} to {after}. Nice — you feel a little calmer.",
+  "@ratingSavedBetter": {
+    "placeholders": {
+      "before": {
+        "type": "int"
+      },
+      "after": {
+        "type": "int"
+      }
+    }
+  },
+  "ratingFailed": "Could not save your rating. Please try again.",
+  "breathTitle": "4-7-8 breathing",
+  "breathPattern": "Breathe in 4 s · hold 7 s · breathe out 8 s · 4 rounds",
+  "breathReady": "Ready",
+  "breathReadyHelp": "Sit comfortably and press Start when you are ready.",
+  "breathIn": "Breathe in",
+  "breathInHelp": "Breathe in gently through your nose.",
+  "breathHold": "Hold",
+  "breathHoldHelp": "Hold your breath comfortably, without straining.",
+  "breathOut": "Breathe out",
+  "breathOutHelp": "Breathe out slowly through your mouth.",
+  "breathPaused": "Paused",
+  "breathPausedHelp": "Press Resume to go on.",
+  "breathDone": "Well done",
+  "breathDoneHelp": "Take a moment to notice how you feel now.",
+  "breathRound": "Round {round} of {total}",
+  "@breathRound": {
+    "placeholders": {
+      "round": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "breathStart": "Start",
+  "breathResume": "Resume",
+  "breathAgain": "Start again",
+  "breathPause": "Pause",
+  "breathFinish": "Finish"
 }

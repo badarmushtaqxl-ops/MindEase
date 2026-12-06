@@ -2024,6 +2024,324 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Done'**
   String get resultDone;
+
+  /// No description provided for @contentTypeExercise.
+  ///
+  /// In en, this message translates to:
+  /// **'Exercise'**
+  String get contentTypeExercise;
+
+  /// No description provided for @contentTypeArticle.
+  ///
+  /// In en, this message translates to:
+  /// **'Article'**
+  String get contentTypeArticle;
+
+  /// No description provided for @contentTypeStory.
+  ///
+  /// In en, this message translates to:
+  /// **'Story'**
+  String get contentTypeStory;
+
+  /// No description provided for @contentTypeMusic.
+  ///
+  /// In en, this message translates to:
+  /// **'Music'**
+  String get contentTypeMusic;
+
+  /// No description provided for @contentTypeVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Video'**
+  String get contentTypeVideo;
+
+  /// No description provided for @contentTypeRecitation.
+  ///
+  /// In en, this message translates to:
+  /// **'Recitation'**
+  String get contentTypeRecitation;
+
+  /// No description provided for @contentMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String contentMinutes(int minutes);
+
+  /// No description provided for @contentSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search exercises, articles, music…'**
+  String get contentSearch;
+
+  /// No description provided for @contentAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get contentAll;
+
+  /// No description provided for @contentFavourites.
+  ///
+  /// In en, this message translates to:
+  /// **'Favourites'**
+  String get contentFavourites;
+
+  /// No description provided for @contentNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing matches your search or filter.'**
+  String get contentNone;
+
+  /// No description provided for @contentNoFavourites.
+  ///
+  /// In en, this message translates to:
+  /// **'No favourites yet. Tap the heart on an item to keep it here.'**
+  String get contentNoFavourites;
+
+  /// No description provided for @contentSuggested.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested for you'**
+  String get contentSuggested;
+
+  /// No description provided for @contentForLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'For your level'**
+  String get contentForLevel;
+
+  /// No description provided for @contentForTopic.
+  ///
+  /// In en, this message translates to:
+  /// **'About {topic}'**
+  String contentForTopic(String topic);
+
+  /// No description provided for @contentDetailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Wellness library'**
+  String get contentDetailTitle;
+
+  /// No description provided for @contentFavourite.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to favourites'**
+  String get contentFavourite;
+
+  /// No description provided for @contentUnfavourite.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from favourites'**
+  String get contentUnfavourite;
+
+  /// No description provided for @contentFavouriteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update favourites right now.'**
+  String get contentFavouriteFailed;
+
+  /// No description provided for @contentAvgImprovement.
+  ///
+  /// In en, this message translates to:
+  /// **'Students felt on average {points} points calmer after this.'**
+  String contentAvgImprovement(String points);
+
+  /// No description provided for @contentStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get contentStart;
+
+  /// No description provided for @contentOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get contentOpen;
+
+  /// No description provided for @contentOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open this link on your phone.'**
+  String get contentOpenFailed;
+
+  /// No description provided for @ratingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How stressed do you feel?'**
+  String get ratingTitle;
+
+  /// No description provided for @ratingHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. 1 = calm, 10 = very stressed. It helps us suggest what works for you.'**
+  String get ratingHelp;
+
+  /// No description provided for @ratingBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Before'**
+  String get ratingBefore;
+
+  /// No description provided for @ratingAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'After'**
+  String get ratingAfter;
+
+  /// No description provided for @ratingCalm.
+  ///
+  /// In en, this message translates to:
+  /// **'Calm'**
+  String get ratingCalm;
+
+  /// No description provided for @ratingVery.
+  ///
+  /// In en, this message translates to:
+  /// **'Very stressed'**
+  String get ratingVery;
+
+  /// No description provided for @ratingSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save rating'**
+  String get ratingSave;
+
+  /// No description provided for @ratingSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved: before {before}, after {after}.'**
+  String ratingSaved(int before, int after);
+
+  /// No description provided for @ratingSavedBetter.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved: from {before} to {after}. Nice — you feel a little calmer.'**
+  String ratingSavedBetter(int before, int after);
+
+  /// No description provided for @ratingFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save your rating. Please try again.'**
+  String get ratingFailed;
+
+  /// No description provided for @breathTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'4-7-8 breathing'**
+  String get breathTitle;
+
+  /// No description provided for @breathPattern.
+  ///
+  /// In en, this message translates to:
+  /// **'Breathe in 4 s · hold 7 s · breathe out 8 s · 4 rounds'**
+  String get breathPattern;
+
+  /// No description provided for @breathReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get breathReady;
+
+  /// No description provided for @breathReadyHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Sit comfortably and press Start when you are ready.'**
+  String get breathReadyHelp;
+
+  /// No description provided for @breathIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Breathe in'**
+  String get breathIn;
+
+  /// No description provided for @breathInHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Breathe in gently through your nose.'**
+  String get breathInHelp;
+
+  /// No description provided for @breathHold.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold'**
+  String get breathHold;
+
+  /// No description provided for @breathHoldHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold your breath comfortably, without straining.'**
+  String get breathHoldHelp;
+
+  /// No description provided for @breathOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Breathe out'**
+  String get breathOut;
+
+  /// No description provided for @breathOutHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Breathe out slowly through your mouth.'**
+  String get breathOutHelp;
+
+  /// No description provided for @breathPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get breathPaused;
+
+  /// No description provided for @breathPausedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Press Resume to go on.'**
+  String get breathPausedHelp;
+
+  /// No description provided for @breathDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Well done'**
+  String get breathDone;
+
+  /// No description provided for @breathDoneHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a moment to notice how you feel now.'**
+  String get breathDoneHelp;
+
+  /// No description provided for @breathRound.
+  ///
+  /// In en, this message translates to:
+  /// **'Round {round} of {total}'**
+  String breathRound(int round, int total);
+
+  /// No description provided for @breathStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get breathStart;
+
+  /// No description provided for @breathResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get breathResume;
+
+  /// No description provided for @breathAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Start again'**
+  String get breathAgain;
+
+  /// No description provided for @breathPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get breathPause;
+
+  /// No description provided for @breathFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get breathFinish;
 }
 
 class _AppLocalizationsDelegate

@@ -65,6 +65,53 @@ Object? explanationJson() => jsonDecode(
   File('test/fixtures/explanation_sample.json').readAsStringSync(),
 );
 
+Map<String, Object?> contentItem(
+  String id,
+  String type,
+  String en, {
+  bool fav = false,
+  String? url,
+  String? appRoute,
+  double? avg,
+}) => {
+  'id': id,
+  'slug': 'item-$id',
+  'type': type,
+  'title': {'en': en, 'ur': 'اردو: $en', 'ur_latn': 'Roman: $en'},
+  'description': {'en': 'A short calm activity for busy students.'},
+  'body': {'en': 'Step 1. Sit comfortably.\nStep 2. Breathe slowly.'},
+  'url': url,
+  'app_route': appRoute,
+  'duration_minutes': 5,
+  'tags': <String>[],
+  'target_levels': ['moderate', 'high'],
+  'topics': ['studies'],
+  'is_active': true,
+  'is_favourite': fav,
+  'avg_improvement': avg,
+};
+
+final _c1 = contentItem(
+  'c1',
+  'exercise',
+  '4-7-8 breathing',
+  appRoute: 'breathing-478',
+  avg: 2.4,
+);
+final _c2 = contentItem(
+  'c2',
+  'article',
+  'Exam week plan',
+  url: 'https://example.org/plan',
+);
+final _c3 = contentItem(
+  'c3',
+  'music',
+  'Rain sounds',
+  fav: true,
+  url: 'https://example.org/rain',
+);
+
 /// Made-up data for every screen (no real student data, rule 24).
 Map<String, Object?> demoRoutes() => {
   'GET /api/v1/habits?days=7': [
@@ -106,6 +153,32 @@ Map<String, Object?> demoRoutes() => {
     },
   ],
   'POST /api/v1/notifications/read-all': {'updated': 1},
+  'GET /api/v1/content': [_c1, _c2, _c3],
+  'GET /api/v1/content?favourites=true': [_c3],
+  'GET /api/v1/content?type=article': [_c2],
+  'GET /api/v1/content/c1': _c1,
+  'GET /api/v1/content/c2': _c2,
+  'GET /api/v1/content/c3': _c3,
+  'PUT /api/v1/content/c2/favourite': {..._c2, 'is_favourite': true},
+  'DELETE /api/v1/content/c3/favourite': null,
+  'POST /api/v1/content/c2/rating': (Object? b) => {
+    'id': 'rt1',
+    ...(b! as Map).cast<String, Object?>(),
+    'improvement': 0,
+  },
+  'POST /api/v1/breathing/rating': (Object? b) => {
+    'id': 'rt2',
+    ...(b! as Map).cast<String, Object?>(),
+    'improvement': 0,
+  },
+  'GET /api/v1/content/suggestions': {
+    'level': 'high',
+    'topics': ['studies'],
+    'items': [
+      {'item': _c2, 'reason': 'topic', 'topic': 'studies'},
+      {'item': _c1, 'reason': 'level', 'topic': null},
+    ],
+  },
   'POST /api/v1/checkins/a-1/result': combined('r-1', 69.75, 'high'),
   'GET /api/v1/results/r-0': combined('r-0', 52, 'moderate', h: null),
   'GET /api/v1/results/r-1/explanation': explanationJson(),

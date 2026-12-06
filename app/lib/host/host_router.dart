@@ -11,6 +11,7 @@ import '../features/auth/auth.dart';
 import '../features/chat/chat_routes.dart';
 import '../features/checkin/checkin_routes.dart';
 import '../features/community/community_routes.dart';
+import '../features/content/content.dart';
 import '../features/diary/diary_routes.dart';
 import '../features/habits/habits.dart';
 import '../features/home/home.dart';
@@ -72,7 +73,7 @@ GoRouter buildHostRouter(
         branches: [
           _tab(AppPaths.home, const HomeTab()),
           _tab(AppPaths.habits, const HabitsTab(trend: TrendChartCard())),
-          _tab(AppPaths.library, const _NotYet()),
+          _tab(AppPaths.library, const LibraryTab()),
           _tab(AppPaths.care, const _NotYet()),
           _tab(AppPaths.profile, const _NotYet()),
         ],
@@ -82,7 +83,8 @@ GoRouter buildHostRouter(
         builder: (_, _) => const CounselorPlaceholderScreen(),
       ),
       ...habitsRoutes(),
-      ...resultRoutes(),
+      ...resultRoutes(suggestions: () => const SuggestedContent()),
+      ...contentRoutes(),
       ...checkinRoutes(homePath: AppPaths.home),
       ...diaryRoutes(homePath: AppPaths.home),
       ...chatRoutes(),

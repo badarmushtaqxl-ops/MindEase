@@ -1061,4 +1061,180 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get resultDone => 'Done';
+
+  @override
+  String get contentTypeExercise => 'Exercise';
+
+  @override
+  String get contentTypeArticle => 'Article';
+
+  @override
+  String get contentTypeStory => 'Story';
+
+  @override
+  String get contentTypeMusic => 'Music';
+
+  @override
+  String get contentTypeVideo => 'Video';
+
+  @override
+  String get contentTypeRecitation => 'Recitation';
+
+  @override
+  String contentMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get contentSearch => 'Search exercises, articles, music…';
+
+  @override
+  String get contentAll => 'All';
+
+  @override
+  String get contentFavourites => 'Favourites';
+
+  @override
+  String get contentNone => 'Nothing matches your search or filter.';
+
+  @override
+  String get contentNoFavourites =>
+      'No favourites yet. Tap the heart on an item to keep it here.';
+
+  @override
+  String get contentSuggested => 'Suggested for you';
+
+  @override
+  String get contentForLevel => 'For your level';
+
+  @override
+  String contentForTopic(String topic) {
+    return 'About $topic';
+  }
+
+  @override
+  String get contentDetailTitle => 'Wellness library';
+
+  @override
+  String get contentFavourite => 'Add to favourites';
+
+  @override
+  String get contentUnfavourite => 'Remove from favourites';
+
+  @override
+  String get contentFavouriteFailed => 'Could not update favourites right now.';
+
+  @override
+  String contentAvgImprovement(String points) {
+    return 'Students felt on average $points points calmer after this.';
+  }
+
+  @override
+  String get contentStart => 'Start';
+
+  @override
+  String get contentOpen => 'Open';
+
+  @override
+  String get contentOpenFailed => 'Could not open this link on your phone.';
+
+  @override
+  String get ratingTitle => 'How stressed do you feel?';
+
+  @override
+  String get ratingHelp =>
+      'Optional. 1 = calm, 10 = very stressed. It helps us suggest what works for you.';
+
+  @override
+  String get ratingBefore => 'Before';
+
+  @override
+  String get ratingAfter => 'After';
+
+  @override
+  String get ratingCalm => 'Calm';
+
+  @override
+  String get ratingVery => 'Very stressed';
+
+  @override
+  String get ratingSave => 'Save rating';
+
+  @override
+  String ratingSaved(int before, int after) {
+    return 'Saved: before $before, after $after.';
+  }
+
+  @override
+  String ratingSavedBetter(int before, int after) {
+    return 'Saved: from $before to $after. Nice — you feel a little calmer.';
+  }
+
+  @override
+  String get ratingFailed => 'Could not save your rating. Please try again.';
+
+  @override
+  String get breathTitle => '4-7-8 breathing';
+
+  @override
+  String get breathPattern =>
+      'Breathe in 4 s · hold 7 s · breathe out 8 s · 4 rounds';
+
+  @override
+  String get breathReady => 'Ready';
+
+  @override
+  String get breathReadyHelp =>
+      'Sit comfortably and press Start when you are ready.';
+
+  @override
+  String get breathIn => 'Breathe in';
+
+  @override
+  String get breathInHelp => 'Breathe in gently through your nose.';
+
+  @override
+  String get breathHold => 'Hold';
+
+  @override
+  String get breathHoldHelp =>
+      'Hold your breath comfortably, without straining.';
+
+  @override
+  String get breathOut => 'Breathe out';
+
+  @override
+  String get breathOutHelp => 'Breathe out slowly through your mouth.';
+
+  @override
+  String get breathPaused => 'Paused';
+
+  @override
+  String get breathPausedHelp => 'Press Resume to go on.';
+
+  @override
+  String get breathDone => 'Well done';
+
+  @override
+  String get breathDoneHelp => 'Take a moment to notice how you feel now.';
+
+  @override
+  String breathRound(int round, int total) {
+    return 'Round $round of $total';
+  }
+
+  @override
+  String get breathStart => 'Start';
+
+  @override
+  String get breathResume => 'Resume';
+
+  @override
+  String get breathAgain => 'Start again';
+
+  @override
+  String get breathPause => 'Pause';
+
+  @override
+  String get breathFinish => 'Finish';
 }

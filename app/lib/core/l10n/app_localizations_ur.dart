@@ -1057,6 +1057,180 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get resultDone => 'مکمل';
+
+  @override
+  String get contentTypeExercise => 'مشق';
+
+  @override
+  String get contentTypeArticle => 'مضمون';
+
+  @override
+  String get contentTypeStory => 'کہانی';
+
+  @override
+  String get contentTypeMusic => 'موسیقی';
+
+  @override
+  String get contentTypeVideo => 'ویڈیو';
+
+  @override
+  String get contentTypeRecitation => 'تلاوت';
+
+  @override
+  String contentMinutes(int minutes) {
+    return '$minutes منٹ';
+  }
+
+  @override
+  String get contentSearch => 'مشقیں، مضامین، موسیقی تلاش کریں…';
+
+  @override
+  String get contentAll => 'سب';
+
+  @override
+  String get contentFavourites => 'پسندیدہ';
+
+  @override
+  String get contentNone => 'آپ کی تلاش یا فلٹر سے کچھ نہیں ملا۔';
+
+  @override
+  String get contentNoFavourites =>
+      'ابھی کوئی پسندیدہ نہیں۔ کسی چیز پر دل دبائیں تاکہ وہ یہاں رہے۔';
+
+  @override
+  String get contentSuggested => 'آپ کے لیے تجاویز';
+
+  @override
+  String get contentForLevel => 'آپ کی سطح کے لیے';
+
+  @override
+  String contentForTopic(String topic) {
+    return '$topic کے بارے میں';
+  }
+
+  @override
+  String get contentDetailTitle => 'ویلنیس لائبریری';
+
+  @override
+  String get contentFavourite => 'پسندیدہ میں شامل کریں';
+
+  @override
+  String get contentUnfavourite => 'پسندیدہ سے ہٹائیں';
+
+  @override
+  String get contentFavouriteFailed => 'ابھی پسندیدہ تبدیل نہیں ہو سکا۔';
+
+  @override
+  String contentAvgImprovement(String points) {
+    return 'طلبہ نے اس کے بعد اوسطاً $points درجے زیادہ سکون محسوس کیا۔';
+  }
+
+  @override
+  String get contentStart => 'شروع کریں';
+
+  @override
+  String get contentOpen => 'کھولیں';
+
+  @override
+  String get contentOpenFailed => 'یہ لنک آپ کے فون پر نہیں کھل سکا۔';
+
+  @override
+  String get ratingTitle => 'آپ کتنا دباؤ محسوس کر رہے ہیں؟';
+
+  @override
+  String get ratingHelp =>
+      'اختیاری۔ 1 = پُرسکون، 10 = بہت دباؤ۔ اس سے ہم بہتر تجاویز دے سکتے ہیں۔';
+
+  @override
+  String get ratingBefore => 'پہلے';
+
+  @override
+  String get ratingAfter => 'بعد میں';
+
+  @override
+  String get ratingCalm => 'پُرسکون';
+
+  @override
+  String get ratingVery => 'بہت دباؤ';
+
+  @override
+  String get ratingSave => 'ریٹنگ محفوظ کریں';
+
+  @override
+  String ratingSaved(int before, int after) {
+    return 'محفوظ ہو گیا: پہلے $before، بعد میں $after۔';
+  }
+
+  @override
+  String ratingSavedBetter(int before, int after) {
+    return 'محفوظ ہو گیا: $before سے $after۔ بہت خوب — آپ کچھ بہتر محسوس کر رہے ہیں۔';
+  }
+
+  @override
+  String get ratingFailed => 'ریٹنگ محفوظ نہیں ہو سکی۔ دوبارہ کوشش کریں۔';
+
+  @override
+  String get breathTitle => '4-7-8 سانس';
+
+  @override
+  String get breathPattern => '4 سیکنڈ سانس اندر · 7 روکیں · 8 باہر · 4 چکر';
+
+  @override
+  String get breathReady => 'تیار';
+
+  @override
+  String get breathReadyHelp => 'آرام سے بیٹھیں اور تیار ہوں تو شروع دبائیں۔';
+
+  @override
+  String get breathIn => 'سانس اندر';
+
+  @override
+  String get breathInHelp => 'ناک سے آہستہ سانس اندر لیں۔';
+
+  @override
+  String get breathHold => 'روکیں';
+
+  @override
+  String get breathHoldHelp => 'آرام سے سانس روکیں، زور نہ لگائیں۔';
+
+  @override
+  String get breathOut => 'سانس باہر';
+
+  @override
+  String get breathOutHelp => 'منہ سے آہستہ آہستہ سانس باہر نکالیں۔';
+
+  @override
+  String get breathPaused => 'رکا ہوا';
+
+  @override
+  String get breathPausedHelp => 'جاری رکھنے کے لیے دوبارہ شروع دبائیں۔';
+
+  @override
+  String get breathDone => 'بہت خوب';
+
+  @override
+  String get breathDoneHelp =>
+      'ایک لمحہ رک کر محسوس کریں کہ اب آپ کیسا محسوس کر رہے ہیں۔';
+
+  @override
+  String breathRound(int round, int total) {
+    return 'چکر $round از $total';
+  }
+
+  @override
+  String get breathStart => 'شروع کریں';
+
+  @override
+  String get breathResume => 'دوبارہ شروع';
+
+  @override
+  String get breathAgain => 'پھر سے شروع کریں';
+
+  @override
+  String get breathPause => 'روکیں';
+
+  @override
+  String get breathFinish => 'ختم کریں';
 }
 
 /// The translations for Urdu, using the Latin script (`ur_Latn`).
@@ -2127,4 +2301,180 @@ class AppLocalizationsUrLatn extends AppLocalizationsUr {
 
   @override
   String get resultDone => 'Mukammal';
+
+  @override
+  String get contentTypeExercise => 'Mashq';
+
+  @override
+  String get contentTypeArticle => 'Article';
+
+  @override
+  String get contentTypeStory => 'Kahani';
+
+  @override
+  String get contentTypeMusic => 'Music';
+
+  @override
+  String get contentTypeVideo => 'Video';
+
+  @override
+  String get contentTypeRecitation => 'Tilawat';
+
+  @override
+  String contentMinutes(int minutes) {
+    return '$minutes minute';
+  }
+
+  @override
+  String get contentSearch => 'Mashqein, articles, music talash karein…';
+
+  @override
+  String get contentAll => 'Sab';
+
+  @override
+  String get contentFavourites => 'Pasandeeda';
+
+  @override
+  String get contentNone => 'Aap ki talash ya filter se kuch nahi mila.';
+
+  @override
+  String get contentNoFavourites =>
+      'Abhi koi pasandeeda nahi. Kisi cheez par dil dabayein taake woh yahan rahe.';
+
+  @override
+  String get contentSuggested => 'Aap ke liye tajaweez';
+
+  @override
+  String get contentForLevel => 'Aap ke level ke liye';
+
+  @override
+  String contentForTopic(String topic) {
+    return '$topic ke baare mein';
+  }
+
+  @override
+  String get contentDetailTitle => 'Wellness library';
+
+  @override
+  String get contentFavourite => 'Pasandeeda mein shamil karein';
+
+  @override
+  String get contentUnfavourite => 'Pasandeeda se hatayein';
+
+  @override
+  String get contentFavouriteFailed => 'Abhi pasandeeda tabdeel nahi ho saka.';
+
+  @override
+  String contentAvgImprovement(String points) {
+    return 'Students ne is ke baad ausatan $points darje zyada sukoon mehsoos kiya.';
+  }
+
+  @override
+  String get contentStart => 'Shuru karein';
+
+  @override
+  String get contentOpen => 'Kholein';
+
+  @override
+  String get contentOpenFailed => 'Yeh link aap ke phone par nahi khul saka.';
+
+  @override
+  String get ratingTitle => 'Aap kitna stress mehsoos kar rahe hain?';
+
+  @override
+  String get ratingHelp =>
+      'Ikhtiyari. 1 = pur-sukoon, 10 = bohat stress. Is se hum behtar tajaweez de sakte hain.';
+
+  @override
+  String get ratingBefore => 'Pehle';
+
+  @override
+  String get ratingAfter => 'Baad mein';
+
+  @override
+  String get ratingCalm => 'Pur-sukoon';
+
+  @override
+  String get ratingVery => 'Bohat stress';
+
+  @override
+  String get ratingSave => 'Rating save karein';
+
+  @override
+  String ratingSaved(int before, int after) {
+    return 'Save ho gaya: pehle $before, baad mein $after.';
+  }
+
+  @override
+  String ratingSavedBetter(int before, int after) {
+    return 'Save ho gaya: $before se $after. Bohat khoob — aap kuch behtar mehsoos kar rahe hain.';
+  }
+
+  @override
+  String get ratingFailed => 'Rating save nahi ho saki. Dobara koshish karein.';
+
+  @override
+  String get breathTitle => '4-7-8 saans';
+
+  @override
+  String get breathPattern =>
+      '4 second saans andar · 7 rokein · 8 bahar · 4 chakkar';
+
+  @override
+  String get breathReady => 'Tayyar';
+
+  @override
+  String get breathReadyHelp =>
+      'Aaram se baithein aur tayyar hon to Shuru dabayein.';
+
+  @override
+  String get breathIn => 'Saans andar';
+
+  @override
+  String get breathInHelp => 'Naak se aahista saans andar lein.';
+
+  @override
+  String get breathHold => 'Rokein';
+
+  @override
+  String get breathHoldHelp => 'Aaram se saans rokein, zor na lagayein.';
+
+  @override
+  String get breathOut => 'Saans bahar';
+
+  @override
+  String get breathOutHelp => 'Munh se aahista aahista saans bahar nikalein.';
+
+  @override
+  String get breathPaused => 'Ruka hua';
+
+  @override
+  String get breathPausedHelp => 'Jari rakhne ke liye Dobara shuru dabayein.';
+
+  @override
+  String get breathDone => 'Bohat khoob';
+
+  @override
+  String get breathDoneHelp =>
+      'Aik lamha ruk kar mehsoos karein ke ab aap kaisa mehsoos kar rahe hain.';
+
+  @override
+  String breathRound(int round, int total) {
+    return 'Chakkar $round / $total';
+  }
+
+  @override
+  String get breathStart => 'Shuru karein';
+
+  @override
+  String get breathResume => 'Dobara shuru';
+
+  @override
+  String get breathAgain => 'Phir se shuru karein';
+
+  @override
+  String get breathPause => 'Rokein';
+
+  @override
+  String get breathFinish => 'Khatam karein';
 }
