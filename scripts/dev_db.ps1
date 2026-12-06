@@ -1,6 +1,6 @@
 # Local DEVELOPMENT database (until the Supabase project is ready).
 # A Postgres 17 container that keeps its data, with our migrations, the
-# 60 questions and one dev student. Needs Docker Desktop. From the repo root:
+# 60 questions, one dev student and two dev counselors. Needs Docker Desktop. From the repo root:
 #   powershell -ExecutionPolicy Bypass -File scripts\dev_db.ps1          # start (create on first run)
 #   powershell -ExecutionPolicy Bypass -File scripts\dev_db.ps1 -Reset   # wipe and rebuild
 # New migrations are applied on every start (tracked in public.dev_migrations).
@@ -80,6 +80,9 @@ if ($fresh) {
 if ($LASTEXITCODE -ne 0) { throw "FAILED: load_questions.py" }
 # Starter content (M6), safe to run again.
 Invoke-Sql "/sql/seed_content.sql"
+# Two dev counselors (one verified, one waiting), safe to run again.
+& $python "$root\scripts\seed_dev_accounts.py" --database-url "postgresql+asyncpg://postgres:dev@localhost:${port}/postgres"
+if ($LASTEXITCODE -ne 0) { throw "FAILED: seed_dev_accounts.py" }
 
 $envFile = Join-Path $root "backend\.env"
 $lines = @(

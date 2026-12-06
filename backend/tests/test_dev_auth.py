@@ -29,6 +29,7 @@ class MemoryStore:
     def __init__(self):
         self.by_email: dict[str, service.Account] = {}
         self.departments: dict[str, str] = {}
+        self.counselors: dict[str, dict] = {}
 
     async def find(self, email):
         return self.by_email.get(email)
@@ -39,6 +40,14 @@ class MemoryStore:
         acc = service.Account(uuid.uuid4(), email, full_name, "student", "active", password_hash)
         self.by_email[email] = acc
         self.departments[email] = department
+        return acc
+
+    async def create_counselor(self, *, email, full_name, title, fee_pkr, password_hash):
+        if email in self.by_email:
+            raise service.EmailTaken
+        acc = service.Account(uuid.uuid4(), email, full_name, "counselor", "active", password_hash)
+        self.by_email[email] = acc
+        self.counselors[email] = {"title": title, "fee_pkr": fee_pkr, "verified": False}
         return acc
 
     async def test_student(self):
@@ -143,6 +152,67 @@ def test_login_right_and_wrong_password_and_unknown_email(dev):
     assert unknown.json()["error"]["code"] == "unknown_email"
 
 
+COUNSELOR = {
+    "full_name": "Sana Malik",
+    "email": "Sana.Malik@gmail.com",  # counselors need not have a university email
+    "title": "Clinical Psychologist",
+    "fee_pkr": 1500,
+    "password": "long-enough-1",
+    "consent": True,
+}
+
+
+def test_counselor_signup_is_a_counselor_and_never_verified(dev, dev_app):
+    r = dev.post("/api/v1/dev-auth/signup-counselor", json=COUNSELOR)
+    assert r.status_code == 201, r.text
+    assert r.json()["user"]["role"] == "counselor"
+    saved = dev_app.state.store.counselors["sana.malik@gmail.com"]
+    assert saved == {"title": "Clinical Psychologist", "fee_pkr": 1500, "verified": False}
+    # The phone cannot ask to be verified: an extra field is ignored.
+    again = dev.post(
+        "/api/v1/dev-auth/signup-counselor",
+        json={**COUNSELOR, "email": "x@y.com", "verified": True},
+    )
+    assert again.status_code == 201
+    assert dev_app.state.store.counselors["x@y.com"]["verified"] is False
+    login = dev.post(
+        "/api/v1/dev-auth/login",
+        json={"email": COUNSELOR["email"], "password": COUNSELOR["password"]},
+    )
+    assert login.status_code == 200 and login.json()["user"]["role"] == "counselor"
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"full_name": " "},
+        {"title": ""},
+        {"fee_pkr": -1},
+        {"fee_pkr": 100001},
+        {"email": "nope"},
+        {"password": "short7!"},
+    ],
+)
+def test_counselor_signup_validation(dev, change):
+    r = dev.post("/api/v1/dev-auth/signup-counselor", json={**COUNSELOR, **change})
+    assert r.status_code == 422
+
+
+def test_counselor_signup_needs_consent_and_a_new_email(dev):
+    r = dev.post("/api/v1/dev-auth/signup-counselor", json={**COUNSELOR, "consent": False})
+    assert r.json()["error"]["code"] == "consent_required"
+    assert dev.post("/api/v1/dev-auth/signup", json=GOOD).status_code == 201
+    taken = dev.post(
+        "/api/v1/dev-auth/signup-counselor", json={**COUNSELOR, "email": GOOD["email"]}
+    )
+    assert taken.status_code == 409
+
+
+def test_dev_counselors_one_verified_one_pending():
+    assert [c.verified for c in service.DEV_COUNSELORS] == [True, False]
+    assert len({c.id for c in service.DEV_COUNSELORS} | {service.TEST_STUDENT_ID}) == 3
+
+
 def test_test_student_button(dev):
     r = dev.post("/api/v1/dev-auth/test-student")
     assert r.status_code == 200
@@ -200,7 +270,7 @@ def test_dev_auth_routes_are_not_mounted_outside_dev(monkeypatch, env):
 
 
 def test_in_dev_only_the_dev_auth_routes_are_extra_open_doors(dev_app):
-    """No-open-doors walk in dev mode: only the 3 dev-auth routes answer without a token."""
+    """No-open-doors walk in dev mode: only the dev-auth routes answer without a token."""
     from app.main import PUBLIC_PATHS
     from tests.test_no_open_doors import HTTP_METHODS, _fill_path
 

@@ -1,4 +1,4 @@
-"""DEV ONLY: POST /api/v1/dev-auth/signup, /login and /test-student.
+"""DEV ONLY: POST /api/v1/dev-auth/signup, /signup-counselor, /login and /test-student.
 
 Mounted only when dev_tools_enabled() is true (APP_ENV=dev AND a localhost
 DEV_ADMIN_DATABASE_URL) and a local SUPABASE_JWT_SECRET is set. These routes
@@ -19,6 +19,7 @@ from app.modules.dev_auth.service import DevAuthStore, EmailTaken
 
 DEV_PUBLIC_PATHS = {
     "/api/v1/dev-auth/signup",
+    "/api/v1/dev-auth/signup-counselor",
     "/api/v1/dev-auth/login",
     "/api/v1/dev-auth/test-student",
 }
@@ -76,6 +77,38 @@ class SignUpIn(BaseModel):
         return v
 
 
+class CounselorSignUpIn(BaseModel):
+    """A counselor account starts UNVERIFIED: the admin checks it first (rule 11).
+    Any valid email (counselors need not have a university address)."""
+
+    full_name: str = Field(min_length=2, max_length=80)
+    email: str
+    title: str = Field(min_length=2, max_length=120, description="qualification / title")
+    fee_pkr: int = Field(ge=0, le=100000, description="0 = free")
+    password: str = Field(min_length=8, max_length=72)
+    consent: bool
+
+    @field_validator("full_name", "title")
+    @classmethod
+    def _strip(cls, v: str) -> str:
+        v = v.strip()
+        if len(v) < 2:
+            raise ValueError("Too short.")
+        return v
+
+    @field_validator("email")
+    @classmethod
+    def _norm(cls, v: str) -> str:
+        return _email(v)
+
+    @field_validator("password")
+    @classmethod
+    def _bytes(cls, v: str) -> str:
+        if len(v.encode()) > 72:
+            raise ValueError("Password is too long.")
+        return v
+
+
 class LoginIn(BaseModel):
     email: str
     password: str = Field(min_length=1, max_length=200)
@@ -112,6 +145,23 @@ async def signup(body: SignUpIn, store: Store) -> dict:
             email=body.email,
             full_name=body.full_name,
             department=body.department,
+            password_hash=service.hash_password(body.password),
+        )
+    except EmailTaken:
+        raise AppError(409, "email_taken", "An account with this email already exists.") from None
+    return _session(account)
+
+
+@router.post("/signup-counselor", status_code=201)
+async def signup_counselor(body: CounselorSignUpIn, store: Store) -> dict:
+    if not body.consent:
+        raise AppError(422, "consent_required", "Please agree to the terms to create an account.")
+    try:
+        account = await store.create_counselor(
+            email=body.email,
+            full_name=body.full_name,
+            title=body.title,
+            fee_pkr=body.fee_pkr,
             password_hash=service.hash_password(body.password),
         )
     except EmailTaken:
