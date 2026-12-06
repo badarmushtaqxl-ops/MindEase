@@ -6,6 +6,7 @@ import 'package:mindease/core/providers.dart';
 import 'package:mindease/core/routing/app_paths.dart';
 import 'package:mindease/features/auth/auth.dart';
 import 'package:mindease/features/onboarding/onboarding.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/fake_api_client.dart';
 import 'support/test_app.dart';
@@ -15,19 +16,19 @@ Future<FakeAuthService> openLogin(
   RoutedApiClient? api,
   FakeAuthService? auth,
 }) async {
-  final gateway = auth ?? FakeAuthService();
+  final service = auth ?? FakeAuthService(loggedIn: false);
   await pumpRoutes(
     tester,
     initial: AppPaths.login,
     routes: [...authRoutes(), ...onboardingRoutes()],
     api: api,
-    overrides: [authServiceProvider.overrideWithValue(gateway)],
+    overrides: [authServiceProvider.overrideWithValue(service)],
   );
-  return gateway;
+  return service;
 }
 
-Future<void> fillLogin(WidgetTester tester, {String role = 'student'}) async {
-  await tapKey(tester, 'role-$role');
+Future<void> fillLogin(WidgetTester tester) async {
+  await tapKey(tester, 'auth-sign-in');
   await tester.enterText(
     find.byKey(const ValueKey('login-email')),
     'a@uni.edu.pk',
@@ -39,18 +40,78 @@ Future<void> fillLogin(WidgetTester tester, {String role = 'student'}) async {
   await tapKey(tester, 'login-submit');
 }
 
+Future<void> fillSignUp(
+  WidgetTester tester, {
+  String name = 'Test Student',
+  String email = 'new@cuiwah.edu.pk',
+  String department = 'Computer Science',
+  String password = 'longenough',
+  bool agree = true,
+}) async {
+  await tapKey(tester, 'auth-create-account');
+  await tester.enterText(find.byKey(const ValueKey('sign-up-name')), name);
+  await tester.enterText(find.byKey(const ValueKey('sign-up-email')), email);
+  await tester.enterText(
+    find.byKey(const ValueKey('sign-up-department')),
+    department,
+  );
+  await tester.enterText(
+    find.byKey(const ValueKey('sign-up-password')),
+    password,
+  );
+  if (agree) await tapKey(tester, 'sign-up-agree');
+  await tapKey(tester, 'sign-up-submit');
+}
+
 void main() {
-  testWidgets('intro: "Let\'s get started" goes to login and is remembered', (
-    tester,
-  ) async {
-    await pumpRoutes(
+  group('intro (first time only)', () {
+    testWidgets('three pages with Next, then the auth screen; remembered', (
       tester,
-      initial: AppPaths.intro,
-      routes: [...onboardingRoutes(), ...authRoutes()],
-    );
-    expect(find.text('Good things take time…'), findsOneWidget);
-    await tapKey(tester, 'intro-start');
-    expect(find.byKey(const ValueKey('role-student')), findsOneWidget);
+    ) async {
+      await pumpRoutes(
+        tester,
+        initial: AppPaths.intro,
+        routes: [...onboardingRoutes(), ...authRoutes()],
+        overrides: [
+          authServiceProvider.overrideWithValue(
+            FakeAuthService(loggedIn: false),
+          ),
+        ],
+      );
+      expect(find.text('Good things take time…'), findsOneWidget);
+      expect(find.byKey(const ValueKey('intro-skip')), findsOneWidget);
+      await tapKey(tester, 'intro-next');
+      expect(find.text('Check in, in two minutes'), findsOneWidget);
+      await tapKey(tester, 'intro-next');
+      expect(find.text('See why, and get support'), findsOneWidget);
+      expect(
+        find.text(
+          'MindEase gives general support and is not a medical diagnosis.',
+        ),
+        findsOneWidget,
+      );
+      await tapKey(tester, 'intro-start');
+      expect(find.byKey(const ValueKey('auth-create-account')), findsOneWidget);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getBool('mindease_intro_seen_v1'), isTrue);
+    });
+
+    testWidgets('Skip goes straight to the auth screen', (tester) async {
+      await pumpRoutes(
+        tester,
+        initial: AppPaths.intro,
+        routes: [...onboardingRoutes(), ...authRoutes()],
+        overrides: [
+          authServiceProvider.overrideWithValue(
+            FakeAuthService(loggedIn: false),
+          ),
+        ],
+      );
+      await tapKey(tester, 'intro-skip');
+      expect(find.byKey(const ValueKey('auth-sign-in')), findsOneWidget);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getBool('mindease_intro_seen_v1'), isTrue);
+    });
   });
 
   testWidgets('splash shows the logo and tagline', (tester) async {
@@ -63,130 +124,184 @@ void main() {
     expect(find.text('Breathe'), findsOneWidget);
   });
 
-  testWidgets('login checks the fields before calling Supabase', (
-    tester,
-  ) async {
-    final auth = await openLogin(tester);
-    await tapKey(tester, 'role-student');
-    await tapKey(tester, 'login-submit');
-    expect(find.text('Please enter a valid email.'), findsOneWidget);
-    expect(find.text('Please enter your password.'), findsOneWidget);
-    expect(auth.actions, isEmpty);
-  });
-
-  testWidgets('student login with a student account goes home', (tester) async {
-    final api = RoutedApiClient();
-    final auth = await openLogin(tester, api: api);
-    await fillLogin(tester);
-    expect(auth.actions, ['signIn a@uni.edu.pk']);
-    expect(api.calls, contains('GET /api/v1/me'));
-    expect(find.text('went to /home'), findsOneWidget);
-  });
-
-  testWidgets('a student account cannot enter as a counselor (FR0.3)', (
-    tester,
-  ) async {
-    final auth = await openLogin(tester);
-    await fillLogin(tester, role: 'counselor');
-    expect(auth.actions.last, 'signOut');
-    expect(find.textContaining('not a counselor account'), findsOneWidget);
-  });
-
-  testWidgets('a counselor account cannot enter as a student', (tester) async {
-    final api = RoutedApiClient({
-      'GET /api/v1/me': {'id': 'c', 'role': 'counselor'},
-    });
-    final auth = await openLogin(tester, api: api);
-    await fillLogin(tester);
-    expect(auth.actions.last, 'signOut');
-    expect(find.textContaining('not a student account'), findsOneWidget);
-  });
-
-  testWidgets('counselor login goes to the counselor portal', (tester) async {
-    final api = RoutedApiClient({
-      'GET /api/v1/me': {'id': 'c', 'role': 'counselor'},
-    });
-    await openLogin(tester, api: api);
-    await fillLogin(tester, role: 'counselor');
-    expect(find.text('went to /counselor'), findsOneWidget);
-  });
-
-  testWidgets('no backend profile yet: clear message, logged out', (
-    tester,
-  ) async {
-    final api = RoutedApiClient({
-      'GET /api/v1/me': const ApiException(
-        code: 'profile_not_found',
-        message: 'x',
-        statusCode: 403,
-      ),
-    });
-    final auth = await openLogin(tester, api: api);
-    await fillLogin(tester);
-    expect(auth.actions.last, 'signOut');
-    expect(find.textContaining('not set up yet'), findsOneWidget);
-  });
-
-  testWidgets('wrong password shows a friendly message', (tester) async {
-    await openLogin(
+  group('sign in', () {
+    testWidgets('checks the fields before calling the login service', (
       tester,
-      auth: FakeAuthService(failWith: AuthFailure.wrongPassword),
-    );
-    await fillLogin(tester);
-    expect(find.text('Email or password is not right.'), findsOneWidget);
+    ) async {
+      final auth = await openLogin(tester);
+      await tapKey(tester, 'auth-sign-in');
+      await tapKey(tester, 'login-submit');
+      expect(find.text('Please enter a valid email.'), findsOneWidget);
+      expect(find.text('Please enter your password.'), findsOneWidget);
+      expect(auth.actions, isEmpty);
+    });
+
+    testWidgets('student: role check, then Home', (tester) async {
+      final api = RoutedApiClient();
+      final auth = await openLogin(tester, api: api);
+      await fillLogin(tester);
+      expect(auth.actions, ['signIn a@uni.edu.pk']);
+      expect(api.calls, contains('GET /api/v1/me'));
+      expect(find.text('went to /home'), findsOneWidget);
+    });
+
+    testWidgets('counselor: role check, then the counselor home', (
+      tester,
+    ) async {
+      final api = RoutedApiClient({
+        'GET /api/v1/me': {'id': 'c', 'role': 'counselor'},
+      });
+      await openLogin(tester, api: api);
+      await fillLogin(tester);
+      expect(find.text('went to /counselor'), findsOneWidget);
+    });
+
+    testWidgets('admin account: logged out again, use the website', (
+      tester,
+    ) async {
+      final api = RoutedApiClient({
+        'GET /api/v1/me': {'id': 'a', 'role': 'admin'},
+      });
+      final auth = await openLogin(tester, api: api);
+      await fillLogin(tester);
+      expect(auth.actions.last, 'signOut');
+      expect(find.textContaining('admin website'), findsOneWidget);
+    });
+
+    testWidgets('no backend profile yet: clear message, logged out', (
+      tester,
+    ) async {
+      final api = RoutedApiClient({
+        'GET /api/v1/me': const ApiException(
+          code: 'profile_not_found',
+          message: 'x',
+          statusCode: 403,
+        ),
+      });
+      final auth = await openLogin(tester, api: api);
+      await fillLogin(tester);
+      expect(auth.actions.last, 'signOut');
+      expect(find.textContaining('not set up yet'), findsOneWidget);
+    });
+
+    testWidgets('wrong password', (tester) async {
+      await openLogin(
+        tester,
+        auth: FakeAuthService(
+          loggedIn: false,
+          failWith: AuthFailure.wrongPassword,
+        ),
+      );
+      await fillLogin(tester);
+      expect(
+        find.text('The password is not right. Please try again.'),
+        findsOneWidget,
+      );
+      expect(find.text('went to /home'), findsNothing);
+    });
+
+    testWidgets('unknown email', (tester) async {
+      await openLogin(
+        tester,
+        auth: FakeAuthService(
+          loggedIn: false,
+          failWith: AuthFailure.unknownEmail,
+        ),
+      );
+      await fillLogin(tester);
+      expect(find.textContaining('No account uses this email'), findsOneWidget);
+    });
+
+    testWidgets('"Continue as test student" only in dev builds', (
+      tester,
+    ) async {
+      await openLogin(tester);
+      await tapKey(tester, 'auth-sign-in');
+      expect(find.byKey(const ValueKey('login-test-student')), findsNothing);
+    });
+
+    testWidgets('"Continue as test student" logs in and goes Home', (
+      tester,
+    ) async {
+      final auth = await openLogin(
+        tester,
+        auth: FakeAuthService(loggedIn: false, testStudent: true),
+      );
+      await tapKey(tester, 'auth-sign-in');
+      await tapKey(tester, 'login-test-student');
+      expect(auth.actions, ['testStudent']);
+      expect(find.text('went to /home'), findsOneWidget);
+    });
   });
 
-  testWidgets('sign up: needs the agreement tick, then says check email', (
-    tester,
-  ) async {
-    final auth = await openLogin(tester);
-    await tapKey(tester, 'role-student');
-    await tapKey(tester, 'login-sign-up');
-    await tester.enterText(
-      find.byKey(const ValueKey('sign-up-name')),
-      'Test Student',
-    );
-    await tester.enterText(
-      find.byKey(const ValueKey('sign-up-email')),
-      'new@uni.edu.pk',
-    );
-    await tester.enterText(
-      find.byKey(const ValueKey('sign-up-password')),
-      'longenough',
-    );
-    await tapKey(tester, 'sign-up-submit');
-    expect(find.text('Please tick the box to continue.'), findsOneWidget);
-    expect(auth.actions, isEmpty);
-    await tapKey(tester, 'sign-up-agree');
-    await tapKey(tester, 'sign-up-submit');
-    expect(auth.actions, ['signUp new@uni.edu.pk Test Student']);
-    expect(find.text('Account created'), findsOneWidget);
-  });
+  group('create account', () {
+    testWidgets('needs the consent tick', (tester) async {
+      final auth = await openLogin(tester);
+      await fillSignUp(tester, agree: false);
+      expect(find.text('Please tick the box to continue.'), findsOneWidget);
+      expect(auth.actions, isEmpty);
+    });
 
-  testWidgets('sign up: short password is refused in the app', (tester) async {
-    final auth = await openLogin(tester);
-    await tapKey(tester, 'role-student');
-    await tapKey(tester, 'login-sign-up');
-    await tester.enterText(find.byKey(const ValueKey('sign-up-name')), 'Ab');
-    await tester.enterText(
-      find.byKey(const ValueKey('sign-up-email')),
-      'new@uni.edu.pk',
-    );
-    await tester.enterText(
-      find.byKey(const ValueKey('sign-up-password')),
-      'short',
-    );
-    await tapKey(tester, 'sign-up-agree');
-    await tapKey(tester, 'sign-up-submit');
-    expect(find.text('The password is too short.'), findsOneWidget);
-    expect(auth.actions, isEmpty);
+    testWidgets('checks name, university email, department, password', (
+      tester,
+    ) async {
+      final auth = await openLogin(tester);
+      await fillSignUp(
+        tester,
+        name: ' ',
+        email: 'me@gmail.com',
+        department: '',
+        password: 'short',
+      );
+      expect(find.text('Please enter your name.'), findsOneWidget);
+      expect(find.textContaining('university email'), findsWidgets);
+      expect(find.text('Please enter your department.'), findsOneWidget);
+      expect(find.text('The password is too short.'), findsOneWidget);
+      expect(auth.actions, isEmpty);
+    });
+
+    testWidgets('success: logged in at once, role check, Home', (tester) async {
+      final api = RoutedApiClient();
+      final auth = await openLogin(
+        tester,
+        api: api,
+        auth: FakeAuthService(loggedIn: false, sessionOnSignUp: true),
+      );
+      await fillSignUp(tester);
+      expect(auth.actions, [
+        'signUp new@cuiwah.edu.pk Test Student Computer Science',
+      ]);
+      expect(api.calls, contains('GET /api/v1/me'));
+      expect(find.text('went to /home'), findsOneWidget);
+    });
+
+    testWidgets('email confirmation needed: says so (Supabase later)', (
+      tester,
+    ) async {
+      await openLogin(tester);
+      await fillSignUp(tester);
+      expect(find.text('Account created'), findsOneWidget);
+    });
+
+    testWidgets('duplicate email', (tester) async {
+      await openLogin(
+        tester,
+        auth: FakeAuthService(
+          loggedIn: false,
+          failWith: AuthFailure.emailTaken,
+        ),
+      );
+      await fillSignUp(tester);
+      expect(find.textContaining('already exists'), findsOneWidget);
+      expect(find.text('went to /home'), findsNothing);
+    });
   });
 
   testWidgets('reset password: same message whether or not the email exists', (
     tester,
   ) async {
     final auth = await openLogin(tester);
-    await tapKey(tester, 'role-student');
+    await tapKey(tester, 'auth-sign-in');
     await tapKey(tester, 'login-forgot');
     await tester.enterText(
       find.byKey(const ValueKey('reset-email')),

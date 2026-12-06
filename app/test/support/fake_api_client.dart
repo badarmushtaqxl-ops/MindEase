@@ -1,6 +1,7 @@
+import 'dart:async';
+
 import 'package:mindease/core/api/api_client.dart';
 import 'package:mindease/core/auth/auth_service.dart';
-import 'package:mindease/core/auth/dev_token_source.dart';
 
 /// An ApiClient that answers from a table: 'GET /api/v1/me' → JSON (or a
 /// function of the body, or an ApiException to throw). Records every call.
@@ -14,7 +15,7 @@ class RoutedApiClient extends ApiClient {
         },
         ...?routes,
       },
-      super(baseUrl: 'http://test', tokens: const DevTokenSource('t'));
+      super(baseUrl: 'http://test', tokens: const FixedToken('t'));
 
   final Map<String, Object?> routes;
   final calls = <String>[];
@@ -59,23 +60,55 @@ class RoutedApiClient extends ApiClient {
 
 /// Login actions without Supabase.
 class FakeAuthService implements AuthService {
-  FakeAuthService({this.failWith, this.sessionOnSignUp = false});
+  FakeAuthService({
+    this.failWith,
+    this.sessionOnSignUp = false,
+    this.loggedIn = true,
+    this.testStudent = false,
+  });
 
   AuthFailure? failWith;
   bool sessionOnSignUp;
+  bool loggedIn;
+  bool testStudent;
   final actions = <String>[];
+  final _changes = StreamController<void>.broadcast();
 
   void _maybeFail() {
     if (failWith != null) throw AuthError(failWith!);
   }
 
+  void _set(bool v) {
+    loggedIn = v;
+    _changes.add(null);
+  }
+
+  @override
+  bool get isLoggedIn => loggedIn;
+
+  @override
+  Stream<void> get changes => _changes.stream;
+
+  @override
+  String? get accessToken => loggedIn ? 'fake-token' : null;
+
   @override
   String? get email => 'student@example.com';
+
+  @override
+  bool get canUseTestStudent => testStudent;
+
+  @override
+  Future<void> restore() async => actions.add('restore');
+
+  @override
+  Future<bool> refresh() async => false;
 
   @override
   Future<void> signIn({required String email, required String password}) async {
     actions.add('signIn $email');
     _maybeFail();
+    _set(true);
   }
 
   @override
@@ -83,10 +116,19 @@ class FakeAuthService implements AuthService {
     required String email,
     required String password,
     required String fullName,
+    required String department,
   }) async {
-    actions.add('signUp $email $fullName');
+    actions.add('signUp $email $fullName $department');
     _maybeFail();
+    if (sessionOnSignUp) _set(true);
     return sessionOnSignUp;
+  }
+
+  @override
+  Future<void> continueAsTestStudent() async {
+    actions.add('testStudent');
+    _maybeFail();
+    _set(true);
   }
 
   @override
@@ -96,5 +138,24 @@ class FakeAuthService implements AuthService {
   }
 
   @override
-  Future<void> signOut() async => actions.add('signOut');
+  Future<void> signOut() async {
+    actions.add('signOut');
+    _set(false);
+  }
+}
+
+/// A token that never changes (the fake API client does not check it).
+class FixedToken implements TokenSource {
+  const FixedToken(this.token);
+
+  final String token;
+
+  @override
+  String? get accessToken => token;
+
+  @override
+  Future<bool> refresh() async => false;
+
+  @override
+  Future<void> signOut() async {}
 }

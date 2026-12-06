@@ -131,17 +131,27 @@ class ScreenCase {
 
 final screens = [
   const ScreenCase('intro', AppPaths.intro),
+  ScreenCase(
+    'intro_last',
+    AppPaths.intro,
+    after: (tester) async {
+      for (var i = 0; i < 2; i++) {
+        await tester.tap(find.byKey(const ValueKey('intro-next')));
+        await tester.pumpAndSettle();
+      }
+    },
+  ),
   const ScreenCase('login', AppPaths.login),
   ScreenCase(
     'login_form',
     AppPaths.login,
     after: (tester) async {
-      await tester.tap(find.byKey(const ValueKey('role-student')));
+      await tester.tap(find.byKey(const ValueKey('auth-sign-in')));
       await tester.pumpAndSettle();
     },
     textField: 'login-password',
   ),
-  const ScreenCase('sign_up', AppPaths.signUp, textField: 'sign-up-password'),
+  const ScreenCase('sign_up', AppPaths.signUp, textField: 'sign-up-department'),
   const ScreenCase('reset_password', AppPaths.resetPassword),
   const ScreenCase('home', AppPaths.home),
   const ScreenCase('habits_tab', AppPaths.habits),
@@ -233,9 +243,15 @@ Future<void> pumpApp(
   tester.view.devicePixelRatio = 2.0;
   addTearDown(tester.view.reset);
   final prefs = await prefsWith({});
-  // The real app router, as in DEV fake-login mode (no login redirect).
+  // The real app router. Intro and auth screens are seen logged out (so the
+  // gate does not move on to Home); every other screen logged in.
+  final open = path == AppPaths.intro || path.startsWith(AppPaths.login);
   final router = buildHostRouter(
-    RouterGate(isLoggedIn: null, introSeen: () => true, me: () => null),
+    RouterGate(
+      isLoggedIn: open ? () => false : null,
+      introSeen: () => true,
+      me: () => null,
+    ),
     initialLocation: path,
   );
   addTearDown(router.dispose);
@@ -246,7 +262,9 @@ Future<void> pumpApp(
       overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
         apiClientProvider.overrideWithValue(demoBackend()),
-        authServiceProvider.overrideWithValue(FakeAuthService()),
+        authServiceProvider.overrideWithValue(
+          FakeAuthService(loggedIn: !open, testStudent: true),
+        ),
         checkinApiProvider.overrideWithValue(checkinApi()),
         diaryApiProvider.overrideWithValue(
           FakeDiaryApi(topics: ['studies', 'work', 'caregiving']),

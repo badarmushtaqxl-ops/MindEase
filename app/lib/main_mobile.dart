@@ -78,7 +78,10 @@ Widget _direction(BuildContext context, Widget? child) {
 }
 
 class MindEaseApp extends ConsumerStatefulWidget {
-  const MindEaseApp({super.key});
+  const MindEaseApp({super.key, this.useGoogleFonts = true});
+
+  /// Off in tests (no font download).
+  final bool useGoogleFonts;
 
   @override
   ConsumerState<MindEaseApp> createState() => _MindEaseAppState();
@@ -121,7 +124,7 @@ class _MindEaseAppState extends ConsumerState<MindEaseApp> {
     return MaterialApp.router(
       title: 'MindEase',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light(),
+      theme: AppTheme.light(useGoogleFonts: widget.useGoogleFonts),
       routerConfig: _router,
       locale: language?.locale,
       supportedLocales: AppLocalizations.supportedLocales,
