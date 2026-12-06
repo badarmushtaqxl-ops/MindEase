@@ -182,3 +182,9 @@ Short log: date — decision — why.
   admin → `legacy/umayya-web-admin/` (`git mv`, history kept). The Supabase
   project URL and publishable key that were written into her code are removed;
   config comes only from env files / `--dart-define`.
+- 2026-12-06 — **Phase 3 backend.** `POST /api/v1/checkins/{id}/result` (results
+  module) replaces the DEV `result-preview` stub: Q + D + H → `combine()` → level →
+  SHAP, saved in one transaction. H = average of the habit sub-scores entered
+  (her curves, `constants.py`, version `habits-uw-v1`). New routes for habits,
+  7/30-day trends, content, counselor booking + consents + notes, notifications
+  and admin counts (counts only). M4 baseline / weekly summary and M8 stay out of scope.
