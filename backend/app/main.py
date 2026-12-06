@@ -13,6 +13,8 @@ from app.ml import embedder, speech, text_model
 from app.modules.chat.router import router as chat_router
 from app.modules.community.router import admin_router as community_admin_router
 from app.modules.community.router import router as community_router
+from app.modules.content.router import breathing_router
+from app.modules.content.router import router as content_router
 from app.modules.dev.router import dev_tools_enabled
 from app.modules.dev.router import router as dev_router
 from app.modules.diary.router import router as diary_router
@@ -78,6 +80,8 @@ def create_app() -> FastAPI:
     app.include_router(chat_router)
     app.include_router(habits_router)  # M3
     app.include_router(results_router)  # combined result + trends (scoring, M4 chart)
+    app.include_router(content_router)  # M6
+    app.include_router(breathing_router)
     if settings.feature_community:  # hidden for now; code and tables stay
         app.include_router(community_router)
         app.include_router(community_admin_router)
