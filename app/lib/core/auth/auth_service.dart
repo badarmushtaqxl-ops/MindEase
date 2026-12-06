@@ -20,6 +20,9 @@ enum AuthFailure {
   emailTaken,
   invalidDetails,
   suspended,
+
+  /// The login provider cannot do this (Supabase counselor sign-up).
+  notAvailable,
   other,
 }
 
@@ -58,6 +61,17 @@ abstract class AuthService implements TokenSource {
     required String password,
     required String fullName,
     required String department,
+  });
+
+  /// Counselor sign-up. The account starts NOT verified: the portal shows
+  /// "waiting for approval" until the admin checks it (rule 11). Returns
+  /// true when a session started at once.
+  Future<bool> signUpCounselor({
+    required String email,
+    required String password,
+    required String fullName,
+    required String title,
+    required int feePkr,
   });
 
   Future<void> resetPassword(String email);
@@ -116,6 +130,18 @@ class SupabaseAuthService implements AuthService {
     );
     return res.session != null;
   }
+
+  /// Not with Supabase yet: the phone may never set its own role, so a
+  /// counselor account needs a backend step (or the admin) that does not
+  /// exist yet. Only the dev login can do it for now.
+  @override
+  Future<bool> signUpCounselor({
+    required String email,
+    required String password,
+    required String fullName,
+    required String title,
+    required int feePkr,
+  }) async => throw const AuthError(AuthFailure.notAvailable);
 
   @override
   Future<void> resetPassword(String email) =>

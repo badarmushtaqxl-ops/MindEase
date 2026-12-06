@@ -615,12 +615,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authCounselorTitle => 'Counselor sign in';
 
   @override
+  String get authCounselorQualification => 'Qualification / title';
+
+  @override
   String get authCounselorSubtitle =>
       'Manage sessions and support the students who booked you.';
 
   @override
   String get authCounselorNote =>
-      'Counselor accounts are made and checked by the MindEase admin. Ask your university\'s wellness office if you need access.';
+      'Counselors can create an account too. The MindEase admin checks every counselor account before it can be used.';
 
   @override
   String get authEmail => 'Email';
@@ -871,10 +874,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get counselorPortalSub => 'Thank you for supporting students';
-
-  @override
-  String get counselorPortalSoon =>
-      'The counselor screens are being moved into this app. Please check back soon.';
 
   @override
   String get profileLogout => 'Log out';
@@ -1483,4 +1482,250 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authDepartmentMissing => 'Please enter your department.';
+
+  @override
+  String get authCounselorSignUpLink =>
+      'I am a counselor: create a counselor account';
+
+  @override
+  String get authCounselorSignUpTitle => 'Counselor account';
+
+  @override
+  String get authCounselorSignUpSubtitle =>
+      'The MindEase admin checks your details before students can book you.';
+
+  @override
+  String get authCounselorTitleHelp =>
+      'For example: Clinical Psychologist, MPhil';
+
+  @override
+  String get authCounselorTitleMissing =>
+      'Please enter your qualification or title.';
+
+  @override
+  String get authCounselorFee => 'Fee per session in PKR (0 = free)';
+
+  @override
+  String get authCounselorFeeInvalid => 'Enter a fee from 0 to 100000.';
+
+  @override
+  String get authCounselorCreate => 'Create counselor account';
+
+  @override
+  String get authNotAvailable => 'This is not available yet.';
+
+  @override
+  String get notifNewRequest => 'A student sent a new session request.';
+
+  @override
+  String get notifStudentCancelled => 'A student cancelled a session.';
+
+  @override
+  String get notifConsentGiven =>
+      'A student started sharing their stress levels with you.';
+
+  @override
+  String get notifConsentWithdrawn => 'A student stopped sharing with you.';
+
+  @override
+  String get cTabSessions => 'Sessions';
+
+  @override
+  String get cTabStudents => 'Students';
+
+  @override
+  String get cTabNotes => 'Notes';
+
+  @override
+  String get cSessionsSub => 'Requests and sessions';
+
+  @override
+  String get cStudentsSub => 'Students who share their levels with you';
+
+  @override
+  String get cNotesSub => 'Private notes: only you can read them';
+
+  @override
+  String get cProfileSub => 'Your card for students';
+
+  @override
+  String get cStatToday => 'Today';
+
+  @override
+  String get cStatRequests => 'Requests';
+
+  @override
+  String get cStatSharing => 'Sharing';
+
+  @override
+  String get cRequests => 'New requests';
+
+  @override
+  String get cNoRequests => 'No new requests.';
+
+  @override
+  String get cUpcoming => 'Upcoming sessions';
+
+  @override
+  String get cNoUpcoming =>
+      'No upcoming sessions. New bookings appear under New requests.';
+
+  @override
+  String get cToComplete => 'Finished: mark as completed';
+
+  @override
+  String get cPast => 'Earlier sessions';
+
+  @override
+  String get cNoPast => 'No earlier sessions yet.';
+
+  @override
+  String get cAccept => 'Accept';
+
+  @override
+  String get cDecline => 'Decline';
+
+  @override
+  String get cComplete => 'Mark completed';
+
+  @override
+  String get cAccepted => 'Session accepted. The student is told.';
+
+  @override
+  String get cDeclined => 'Request declined. The student is told.';
+
+  @override
+  String get cCompleted => 'Marked as completed.';
+
+  @override
+  String get cNotAllowed =>
+      'This session cannot be changed now. The list is updated.';
+
+  @override
+  String get cAcceptTitle => 'Accept this session?';
+
+  @override
+  String get cMeetingLink => 'Meeting link (optional)';
+
+  @override
+  String get cMeetingLinkHelp =>
+      'Starts with https://, for example a Jitsi Meet link.';
+
+  @override
+  String get cLinkInvalid => 'The link must start with https://';
+
+  @override
+  String get cDeclineTitle => 'Decline this request?';
+
+  @override
+  String get cDeclineBody =>
+      'The student will be told and can choose another time.';
+
+  @override
+  String get cGoBack => 'Go back';
+
+  @override
+  String get cStudent => 'Student';
+
+  @override
+  String cStudentNote(String note) {
+    return 'Student\'s note: $note';
+  }
+
+  @override
+  String get cPaid => 'Paid';
+
+  @override
+  String get cUnpaid => 'Not paid yet';
+
+  @override
+  String get cSharedHelp =>
+      'Only students who turned sharing on for you appear here. You see their stress level and trend only, never their diary or chats.';
+
+  @override
+  String get cNoStudents => 'No student is sharing with you yet.';
+
+  @override
+  String cSharingSince(String date) {
+    return 'Sharing since $date';
+  }
+
+  @override
+  String get cLevelsTitle => 'Stress level by day';
+
+  @override
+  String get cLatest => 'Latest estimated level';
+
+  @override
+  String get cNoResults => 'No check-ins shared yet.';
+
+  @override
+  String get cNoLonger => 'This student is not sharing with you any more.';
+
+  @override
+  String cScore(String score) {
+    return 'Score $score';
+  }
+
+  @override
+  String get cOnlyLevels => 'Diary and chat stay private to the student.';
+
+  @override
+  String get cNewNote => 'New note';
+
+  @override
+  String get cEditNote => 'Edit note';
+
+  @override
+  String get cNoteHint => 'Write what you noticed in the session…';
+
+  @override
+  String get cNoteSave => 'Save note';
+
+  @override
+  String get cNoteUpdate => 'Update note';
+
+  @override
+  String get cNoteSaved => 'Note saved.';
+
+  @override
+  String get cNoteDeleted => 'Note deleted.';
+
+  @override
+  String get cNoteDeleteTitle => 'Delete this note?';
+
+  @override
+  String get cDelete => 'Delete';
+
+  @override
+  String get cNoNotes => 'No notes yet.';
+
+  @override
+  String get cNoNoteStudents =>
+      'You can write notes after you accept a session.';
+
+  @override
+  String get cNoteEmpty => 'Please write the note first.';
+
+  @override
+  String get cVerified => 'Verified by MindEase';
+
+  @override
+  String get cFee => 'Fee';
+
+  @override
+  String get cWaitingTitle => 'Waiting for approval';
+
+  @override
+  String get cWaitingBody =>
+      'Thank you for joining. The MindEase admin checks every counselor account before it can be used. Please check again later.';
+
+  @override
+  String get cWaitingCheck => 'Check again';
+
+  @override
+  String get cWaitingYourDetails => 'Your details';
+
+  @override
+  String get cAccount => 'Counselor account';
 }

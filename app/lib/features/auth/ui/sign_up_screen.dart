@@ -11,7 +11,7 @@ import 'auth_widgets.dart';
 
 /// Student sign-up: name, university email, department, password (≥ 8) and
 /// the consent box. Through the one AuthService (dev provider now, Supabase
-/// later). Counselor accounts are made and verified by the admin, never here.
+/// later). Counselors have their own sign-up (counselor_sign_up_screen.dart).
 class SignUpScreen extends ConsumerStatefulWidget {
   const SignUpScreen({super.key});
 

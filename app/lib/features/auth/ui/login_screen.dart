@@ -92,6 +92,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           child: Text(l10n.authSignIn),
         ),
         const SizedBox(height: 20),
+        TextButton(
+          key: const ValueKey('auth-counselor-sign-up'),
+          onPressed: () => context.push(AppPaths.counselorSignUp),
+          child: Text(
+            l10n.authCounselorSignUpLink,
+            textAlign: TextAlign.center,
+          ),
+        ),
+        const SizedBox(height: 4),
         Text(
           l10n.authCounselorNote,
           textAlign: TextAlign.center,

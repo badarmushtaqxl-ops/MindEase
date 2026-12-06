@@ -133,14 +133,15 @@ Map<String, Object?> appointment(
   String status, {
   String? link,
   int fee = 0,
+  DateTime? startsAt,
+  String? note,
 }) => {
   'id': id,
   'student_id': 'u-1',
   'counselor_id': 'k1',
-  'student_name': null,
+  'student_name': 'Demo Student',
   'counselor_name': 'Dr. Demo Counselor',
-  'starts_at': today()
-      .add(const Duration(days: 1, hours: 10))
+  'starts_at': (startsAt ?? today().add(const Duration(days: 1, hours: 10)))
       .toUtc()
       .toIso8601String(),
   'duration_min': 45,
@@ -148,7 +149,7 @@ Map<String, Object?> appointment(
   'fee_pkr': fee,
   'payment_status': fee == 0 ? 'not_needed' : 'unpaid',
   'status': status,
-  'student_note': null,
+  'student_note': note,
   'meeting_link': link,
   'created_at': '2026-12-06T10:00:00Z',
 };
@@ -251,5 +252,55 @@ Map<String, Object?> demoRoutes() => {
   'GET /api/v1/results/r-0/explanation': explanationJson(),
 };
 
+/// One row of GET /counselor/students/{id}/results ([ago] days back).
+Map<String, Object?> sharedResult(
+  int ago,
+  double score,
+  String level, {
+  String createdAt = '2026-12-07T10:00:00Z',
+}) => {
+  ...combined('r-s$ago-$createdAt', score, level),
+  'checkin_date': _day(ago),
+  'created_at': createdAt,
+};
+
+/// The counselor portal's made-up data (a verified counselor).
+Map<String, Object?> counselorDemoRoutes() => {
+  'GET /api/v1/counselor/profile': {
+    'user_id': 'c1',
+    'title': 'Clinical Psychologist',
+    'specialization': 'Exam stress',
+    'bio': '',
+    'fee_pkr': 1500,
+    'session_types': ['video', 'chat'],
+    'languages': ['en', 'ur'],
+    'verified': true,
+  },
+  'GET /api/v1/counselor/students': [
+    {
+      'student_id': 'u-1',
+      'name': 'Demo Student',
+      'sharing_since': '2026-12-01T09:00:00Z',
+    },
+  ],
+  'GET /api/v1/counselor/students/u-1/results': [
+    // Newest first, two attempts today: the newer one is the day's result.
+    sharedResult(0, 69.75, 'high', createdAt: '2026-12-07T15:00:00Z'),
+    sharedResult(0, 40, 'moderate', createdAt: '2026-12-07T09:00:00Z'),
+    sharedResult(1, 52, 'moderate'),
+    sharedResult(3, 30, 'low'),
+  ],
+  'GET /api/v1/counselor/notes': [
+    {
+      'id': 'n1',
+      'student_id': 'u-1',
+      'appointment_id': null,
+      'body': 'Made-up note: talked about an exam timetable.',
+      'created_at': '2026-12-06T10:00:00Z',
+      'updated_at': '2026-12-06T10:00:00Z',
+    },
+  ],
+};
+
 RoutedApiClient demoBackend([Map<String, Object?>? extra]) =>
-    RoutedApiClient({...demoRoutes(), ...?extra});
+    RoutedApiClient({...demoRoutes(), ...counselorDemoRoutes(), ...?extra});

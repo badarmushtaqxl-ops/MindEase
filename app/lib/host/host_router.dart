@@ -12,6 +12,7 @@ import '../features/chat/chat_routes.dart';
 import '../features/checkin/checkin_routes.dart';
 import '../features/community/community_routes.dart';
 import '../features/content/content.dart';
+import '../features/counselor/counselor.dart';
 import '../features/diary/diary_routes.dart';
 import '../features/habits/habits.dart';
 import '../features/home/home.dart';
@@ -79,10 +80,7 @@ GoRouter buildHostRouter(
           _tab(AppPaths.profile, const ProfileTab(consents: ConsentList())),
         ],
       ),
-      GoRoute(
-        path: AppPaths.counselorHome,
-        builder: (_, _) => const CounselorPlaceholderScreen(),
-      ),
+      ...counselorRoutes(),
       ...habitsRoutes(),
       ...resultRoutes(suggestions: () => const SuggestedContent()),
       ...contentRoutes(),

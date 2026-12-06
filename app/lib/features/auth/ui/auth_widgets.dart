@@ -138,6 +138,7 @@ String authFailureText(AppLocalizations l10n, Object e) => switch (e) {
     l10n.authEmailNotConfirmed,
   AuthError(failure: AuthFailure.weakPassword) => l10n.authPasswordShort,
   AuthError(failure: AuthFailure.emailTaken) => l10n.authEmailTaken,
+  AuthError(failure: AuthFailure.notAvailable) => l10n.authNotAvailable,
   _ => l10n.authFailed,
 };
 

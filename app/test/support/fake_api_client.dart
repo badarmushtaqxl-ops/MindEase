@@ -125,6 +125,20 @@ class FakeAuthService implements AuthService {
   }
 
   @override
+  Future<bool> signUpCounselor({
+    required String email,
+    required String password,
+    required String fullName,
+    required String title,
+    required int feePkr,
+  }) async {
+    actions.add('signUpCounselor $email $fullName $title $feePkr');
+    _maybeFail();
+    if (sessionOnSignUp) _set(true);
+    return sessionOnSignUp;
+  }
+
+  @override
   Future<void> continueAsTestStudent() async {
     actions.add('testStudent');
     _maybeFail();

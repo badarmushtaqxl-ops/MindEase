@@ -6,7 +6,17 @@ import '../../../core/l10n/date_text.dart';
 import '../../../core/theme/app_colors.dart';
 import '../data/notifications_api.dart';
 
-String notificationText(AppLocalizations l10n, String kind) => switch (kind) {
+/// [forCounselor]: the same kinds read differently for the counselor (a
+/// "booked" note means a student sent a request).
+String notificationText(
+  AppLocalizations l10n,
+  String kind, {
+  bool forCounselor = false,
+}) => switch (kind) {
+  'appointment_booked' when forCounselor => l10n.notifNewRequest,
+  'appointment_cancelled' when forCounselor => l10n.notifStudentCancelled,
+  'consent_given' => l10n.notifConsentGiven,
+  'consent_withdrawn' => l10n.notifConsentWithdrawn,
   'appointment_booked' => l10n.notifBooked,
   'appointment_confirmed' => l10n.notifConfirmed,
   'appointment_rejected' => l10n.notifRejected,
@@ -17,13 +27,15 @@ String notificationText(AppLocalizations l10n, String kind) => switch (kind) {
 
 /// The bell in the header, with a dot when something is unread.
 class NotificationBell extends ConsumerWidget {
-  const NotificationBell({super.key});
+  const NotificationBell({super.key, this.forCounselor = false});
+
+  final bool forCounselor;
 
   Future<void> _open(BuildContext context, WidgetRef ref) async {
     await showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
-      builder: (_) => const _NotificationList(),
+      builder: (_) => _NotificationList(forCounselor: forCounselor),
     );
     try {
       await ref.read(notificationsApiProvider).readAll();
@@ -54,7 +66,9 @@ class NotificationBell extends ConsumerWidget {
 }
 
 class _NotificationList extends ConsumerWidget {
-  const _NotificationList();
+  const _NotificationList({required this.forCounselor});
+
+  final bool forCounselor;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -88,7 +102,9 @@ class _NotificationList extends ConsumerWidget {
                       : Icons.notifications_active_rounded,
                   color: AppColors.teal,
                 ),
-                title: Text(notificationText(l10n, n.kind)),
+                title: Text(
+                  notificationText(l10n, n.kind, forCounselor: forCounselor),
+                ),
                 subtitle: Text(dateTimeText(context, n.createdAt)),
               ),
           ],

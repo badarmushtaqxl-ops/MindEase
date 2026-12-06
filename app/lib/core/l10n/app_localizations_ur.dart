@@ -617,12 +617,15 @@ class AppLocalizationsUr extends AppLocalizations {
   String get authCounselorTitle => 'کاؤنسلر لاگ اِن';
 
   @override
+  String get authCounselorQualification => 'قابلیت / عہدہ';
+
+  @override
   String get authCounselorSubtitle =>
       'سیشن سنبھالیں اور اُن طلبہ کی مدد کریں جنہوں نے آپ سے وقت لیا۔';
 
   @override
   String get authCounselorNote =>
-      'کاؤنسلر اکاؤنٹ MindEase ایڈمن بناتا اور جانچتا ہے۔ رسائی کے لیے اپنی یونیورسٹی کے ویلنیس دفتر سے رابطہ کریں۔';
+      'کاؤنسلر بھی اکاؤنٹ بنا سکتے ہیں۔ MindEase ایڈمن ہر کاؤنسلر اکاؤنٹ کو استعمال سے پہلے چیک کرتا ہے۔';
 
   @override
   String get authEmail => 'ای میل';
@@ -868,10 +871,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get counselorPortalSub => 'طلبہ کی مدد کرنے کا شکریہ';
-
-  @override
-  String get counselorPortalSoon =>
-      'کاؤنسلر کی اسکرینیں اس ایپ میں لائی جا رہی ہیں۔ جلد دوبارہ دیکھیں۔';
 
   @override
   String get profileLogout => 'لاگ آؤٹ';
@@ -1475,6 +1474,249 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get authDepartmentMissing => 'اپنا شعبہ لکھیں۔';
+
+  @override
+  String get authCounselorSignUpLink =>
+      'میں کاؤنسلر ہوں: کاؤنسلر اکاؤنٹ بنائیں';
+
+  @override
+  String get authCounselorSignUpTitle => 'کاؤنسلر اکاؤنٹ';
+
+  @override
+  String get authCounselorSignUpSubtitle =>
+      'طلبہ کے بُک کرنے سے پہلے MindEase ایڈمن آپ کی تفصیلات چیک کرے گا۔';
+
+  @override
+  String get authCounselorTitleHelp => 'مثلاً: کلینیکل سائیکالوجسٹ، ایم فل';
+
+  @override
+  String get authCounselorTitleMissing => 'براہ کرم اپنی قابلیت یا عہدہ لکھیں۔';
+
+  @override
+  String get authCounselorFee => 'فی سیشن فیس روپے میں (0 = مفت)';
+
+  @override
+  String get authCounselorFeeInvalid => '0 سے 100000 تک فیس لکھیں۔';
+
+  @override
+  String get authCounselorCreate => 'کاؤنسلر اکاؤنٹ بنائیں';
+
+  @override
+  String get authNotAvailable => 'یہ ابھی دستیاب نہیں ہے۔';
+
+  @override
+  String get notifNewRequest => 'ایک طالب علم نے سیشن کی نئی درخواست بھیجی ہے۔';
+
+  @override
+  String get notifStudentCancelled => 'ایک طالب علم نے سیشن منسوخ کر دیا۔';
+
+  @override
+  String get notifConsentGiven =>
+      'ایک طالب علم نے اپنے اسٹریس لیول آپ کے ساتھ شیئر کرنا شروع کیے۔';
+
+  @override
+  String get notifConsentWithdrawn =>
+      'ایک طالب علم نے آپ کے ساتھ شیئر کرنا بند کر دیا۔';
+
+  @override
+  String get cTabSessions => 'سیشن';
+
+  @override
+  String get cTabStudents => 'طلبہ';
+
+  @override
+  String get cTabNotes => 'نوٹس';
+
+  @override
+  String get cSessionsSub => 'درخواستیں اور سیشن';
+
+  @override
+  String get cStudentsSub => 'وہ طلبہ جو اپنے لیول آپ سے شیئر کرتے ہیں';
+
+  @override
+  String get cNotesSub => 'نجی نوٹس: صرف آپ پڑھ سکتے ہیں';
+
+  @override
+  String get cProfileSub => 'طلبہ کے لیے آپ کا کارڈ';
+
+  @override
+  String get cStatToday => 'آج';
+
+  @override
+  String get cStatRequests => 'درخواستیں';
+
+  @override
+  String get cStatSharing => 'شیئرنگ';
+
+  @override
+  String get cRequests => 'نئی درخواستیں';
+
+  @override
+  String get cNoRequests => 'کوئی نئی درخواست نہیں۔';
+
+  @override
+  String get cUpcoming => 'آنے والے سیشن';
+
+  @override
+  String get cNoUpcoming =>
+      'کوئی آنے والا سیشن نہیں۔ نئی بُکنگ \"نئی درخواستیں\" میں نظر آئیں گی۔';
+
+  @override
+  String get cToComplete => 'ختم ہو گئے: مکمل کا نشان لگائیں';
+
+  @override
+  String get cPast => 'پچھلے سیشن';
+
+  @override
+  String get cNoPast => 'ابھی کوئی پچھلا سیشن نہیں۔';
+
+  @override
+  String get cAccept => 'قبول کریں';
+
+  @override
+  String get cDecline => 'انکار کریں';
+
+  @override
+  String get cComplete => 'مکمل کا نشان لگائیں';
+
+  @override
+  String get cAccepted => 'سیشن قبول ہو گیا۔ طالب علم کو بتا دیا گیا۔';
+
+  @override
+  String get cDeclined => 'درخواست سے انکار ہو گیا۔ طالب علم کو بتا دیا گیا۔';
+
+  @override
+  String get cCompleted => 'مکمل کا نشان لگ گیا۔';
+
+  @override
+  String get cNotAllowed =>
+      'یہ سیشن اب تبدیل نہیں ہو سکتا۔ فہرست اپ ڈیٹ ہو گئی۔';
+
+  @override
+  String get cAcceptTitle => 'یہ سیشن قبول کریں؟';
+
+  @override
+  String get cMeetingLink => 'میٹنگ لنک (اختیاری)';
+
+  @override
+  String get cMeetingLinkHelp => 'https:// سے شروع ہو، مثلاً Jitsi Meet لنک۔';
+
+  @override
+  String get cLinkInvalid => 'لنک https:// سے شروع ہونا چاہیے';
+
+  @override
+  String get cDeclineTitle => 'اس درخواست سے انکار کریں؟';
+
+  @override
+  String get cDeclineBody =>
+      'طالب علم کو بتا دیا جائے گا اور وہ دوسرا وقت چن سکتا ہے۔';
+
+  @override
+  String get cGoBack => 'واپس';
+
+  @override
+  String get cStudent => 'طالب علم';
+
+  @override
+  String cStudentNote(String note) {
+    return 'طالب علم کا نوٹ: $note';
+  }
+
+  @override
+  String get cPaid => 'ادا شدہ';
+
+  @override
+  String get cUnpaid => 'ابھی ادا نہیں ہوا';
+
+  @override
+  String get cSharedHelp =>
+      'یہاں صرف وہ طلبہ نظر آتے ہیں جنہوں نے آپ کے لیے شیئرنگ آن کی۔ آپ صرف ان کا اسٹریس لیول اور رجحان دیکھتے ہیں، ڈائری یا چیٹ کبھی نہیں۔';
+
+  @override
+  String get cNoStudents => 'ابھی کوئی طالب علم آپ کے ساتھ شیئر نہیں کر رہا۔';
+
+  @override
+  String cSharingSince(String date) {
+    return '$date سے شیئر کر رہے ہیں';
+  }
+
+  @override
+  String get cLevelsTitle => 'دن بہ دن اسٹریس لیول';
+
+  @override
+  String get cLatest => 'تازہ ترین اندازاً لیول';
+
+  @override
+  String get cNoResults => 'ابھی کوئی چیک اِن شیئر نہیں ہوا۔';
+
+  @override
+  String get cNoLonger => 'یہ طالب علم اب آپ کے ساتھ شیئر نہیں کر رہا۔';
+
+  @override
+  String cScore(String score) {
+    return 'اسکور $score';
+  }
+
+  @override
+  String get cOnlyLevels => 'ڈائری اور چیٹ طالب علم تک ہی نجی رہتی ہیں۔';
+
+  @override
+  String get cNewNote => 'نیا نوٹ';
+
+  @override
+  String get cEditNote => 'نوٹ میں ترمیم';
+
+  @override
+  String get cNoteHint => 'سیشن میں جو محسوس کیا وہ لکھیں…';
+
+  @override
+  String get cNoteSave => 'نوٹ محفوظ کریں';
+
+  @override
+  String get cNoteUpdate => 'نوٹ اپ ڈیٹ کریں';
+
+  @override
+  String get cNoteSaved => 'نوٹ محفوظ ہو گیا۔';
+
+  @override
+  String get cNoteDeleted => 'نوٹ حذف ہو گیا۔';
+
+  @override
+  String get cNoteDeleteTitle => 'یہ نوٹ حذف کریں؟';
+
+  @override
+  String get cDelete => 'حذف کریں';
+
+  @override
+  String get cNoNotes => 'ابھی کوئی نوٹ نہیں۔';
+
+  @override
+  String get cNoNoteStudents => 'سیشن قبول کرنے کے بعد آپ نوٹ لکھ سکتے ہیں۔';
+
+  @override
+  String get cNoteEmpty => 'پہلے نوٹ لکھیں۔';
+
+  @override
+  String get cVerified => 'MindEase سے تصدیق شدہ';
+
+  @override
+  String get cFee => 'فیس';
+
+  @override
+  String get cWaitingTitle => 'منظوری کا انتظار';
+
+  @override
+  String get cWaitingBody =>
+      'شامل ہونے کا شکریہ۔ MindEase ایڈمن ہر کاؤنسلر اکاؤنٹ کو استعمال سے پہلے چیک کرتا ہے۔ براہ کرم بعد میں دوبارہ دیکھیں۔';
+
+  @override
+  String get cWaitingCheck => 'دوبارہ دیکھیں';
+
+  @override
+  String get cWaitingYourDetails => 'آپ کی تفصیلات';
+
+  @override
+  String get cAccount => 'کاؤنسلر اکاؤنٹ';
 }
 
 /// The translations for Urdu, using the Latin script (`ur_Latn`).
@@ -2097,12 +2339,15 @@ class AppLocalizationsUrLatn extends AppLocalizationsUr {
   String get authCounselorTitle => 'Counselor sign in';
 
   @override
+  String get authCounselorQualification => 'Qualification / title';
+
+  @override
   String get authCounselorSubtitle =>
       'Session sambhalein aur un students ki madad karein jinhon ne aap se waqt liya.';
 
   @override
   String get authCounselorNote =>
-      'Counselor account MindEase admin banata aur check karta hai. Access ke liye apni university ke wellness office se raabta karein.';
+      'Counselor bhi account bana sakte hain. MindEase admin har counselor account ko istemal se pehle check karta hai.';
 
   @override
   String get authEmail => 'Email';
@@ -2353,10 +2598,6 @@ class AppLocalizationsUrLatn extends AppLocalizationsUr {
 
   @override
   String get counselorPortalSub => 'Students ki madad karne ka shukriya';
-
-  @override
-  String get counselorPortalSoon =>
-      'Counselor ki screens is app mein laayi ja rahi hain. Jald dobara dekhein.';
 
   @override
   String get profileLogout => 'Log out';
@@ -2969,4 +3210,253 @@ class AppLocalizationsUrLatn extends AppLocalizationsUr {
 
   @override
   String get authDepartmentMissing => 'Apna department likhein.';
+
+  @override
+  String get authCounselorSignUpLink =>
+      'Main counselor hoon: counselor account banayein';
+
+  @override
+  String get authCounselorSignUpTitle => 'Counselor account';
+
+  @override
+  String get authCounselorSignUpSubtitle =>
+      'Students ke book karne se pehle MindEase admin aap ki details check karega.';
+
+  @override
+  String get authCounselorTitleHelp => 'Maslan: Clinical Psychologist, MPhil';
+
+  @override
+  String get authCounselorTitleMissing =>
+      'Barah-e-karam apni qualification ya title likhein.';
+
+  @override
+  String get authCounselorFee => 'Fee per session PKR mein (0 = muft)';
+
+  @override
+  String get authCounselorFeeInvalid => '0 se 100000 tak fee likhein.';
+
+  @override
+  String get authCounselorCreate => 'Counselor account banayein';
+
+  @override
+  String get authNotAvailable => 'Yeh abhi dastiyab nahi hai.';
+
+  @override
+  String get notifNewRequest =>
+      'Ek student ne session ki nayi request bheji hai.';
+
+  @override
+  String get notifStudentCancelled => 'Ek student ne session cancel kar diya.';
+
+  @override
+  String get notifConsentGiven =>
+      'Ek student ne apne stress levels aap ke sath share karna shuru kiye.';
+
+  @override
+  String get notifConsentWithdrawn =>
+      'Ek student ne aap ke sath share karna band kar diya.';
+
+  @override
+  String get cTabSessions => 'Sessions';
+
+  @override
+  String get cTabStudents => 'Students';
+
+  @override
+  String get cTabNotes => 'Notes';
+
+  @override
+  String get cSessionsSub => 'Requests aur sessions';
+
+  @override
+  String get cStudentsSub =>
+      'Woh students jo apne levels aap se share karte hain';
+
+  @override
+  String get cNotesSub => 'Private notes: sirf aap parh sakte hain';
+
+  @override
+  String get cProfileSub => 'Students ke liye aap ka card';
+
+  @override
+  String get cStatToday => 'Aaj';
+
+  @override
+  String get cStatRequests => 'Requests';
+
+  @override
+  String get cStatSharing => 'Sharing';
+
+  @override
+  String get cRequests => 'Nayi requests';
+
+  @override
+  String get cNoRequests => 'Koi nayi request nahi.';
+
+  @override
+  String get cUpcoming => 'Aane wale sessions';
+
+  @override
+  String get cNoUpcoming =>
+      'Koi aane wala session nahi. Nayi bookings \"Nayi requests\" mein nazar aayengi.';
+
+  @override
+  String get cToComplete => 'Khatam ho gaye: completed mark karein';
+
+  @override
+  String get cPast => 'Pichle sessions';
+
+  @override
+  String get cNoPast => 'Abhi koi pichla session nahi.';
+
+  @override
+  String get cAccept => 'Accept karein';
+
+  @override
+  String get cDecline => 'Inkar karein';
+
+  @override
+  String get cComplete => 'Completed mark karein';
+
+  @override
+  String get cAccepted => 'Session accept ho gaya. Student ko bata diya gaya.';
+
+  @override
+  String get cDeclined =>
+      'Request se inkar ho gaya. Student ko bata diya gaya.';
+
+  @override
+  String get cCompleted => 'Completed mark ho gaya.';
+
+  @override
+  String get cNotAllowed =>
+      'Yeh session ab change nahi ho sakta. List update ho gayi.';
+
+  @override
+  String get cAcceptTitle => 'Yeh session accept karein?';
+
+  @override
+  String get cMeetingLink => 'Meeting link (optional)';
+
+  @override
+  String get cMeetingLinkHelp =>
+      'https:// se shuru ho, maslan Jitsi Meet link.';
+
+  @override
+  String get cLinkInvalid => 'Link https:// se shuru hona chahiye';
+
+  @override
+  String get cDeclineTitle => 'Is request se inkar karein?';
+
+  @override
+  String get cDeclineBody =>
+      'Student ko bata diya jayega aur woh doosra waqt chun sakta hai.';
+
+  @override
+  String get cGoBack => 'Wapas';
+
+  @override
+  String get cStudent => 'Student';
+
+  @override
+  String cStudentNote(String note) {
+    return 'Student ka note: $note';
+  }
+
+  @override
+  String get cPaid => 'Paid';
+
+  @override
+  String get cUnpaid => 'Abhi paid nahi';
+
+  @override
+  String get cSharedHelp =>
+      'Yahan sirf woh students nazar aate hain jinhon ne aap ke liye sharing on ki. Aap sirf un ka stress level aur trend dekhte hain, diary ya chat kabhi nahi.';
+
+  @override
+  String get cNoStudents => 'Abhi koi student aap ke sath share nahi kar raha.';
+
+  @override
+  String cSharingSince(String date) {
+    return '$date se share kar rahe hain';
+  }
+
+  @override
+  String get cLevelsTitle => 'Din ba din stress level';
+
+  @override
+  String get cLatest => 'Taaza tareen andazan level';
+
+  @override
+  String get cNoResults => 'Abhi koi check-in share nahi hua.';
+
+  @override
+  String get cNoLonger => 'Yeh student ab aap ke sath share nahi kar raha.';
+
+  @override
+  String cScore(String score) {
+    return 'Score $score';
+  }
+
+  @override
+  String get cOnlyLevels => 'Diary aur chat student tak hi private rehti hain.';
+
+  @override
+  String get cNewNote => 'Naya note';
+
+  @override
+  String get cEditNote => 'Note edit karein';
+
+  @override
+  String get cNoteHint => 'Session mein jo mehsoos kiya woh likhein…';
+
+  @override
+  String get cNoteSave => 'Note save karein';
+
+  @override
+  String get cNoteUpdate => 'Note update karein';
+
+  @override
+  String get cNoteSaved => 'Note save ho gaya.';
+
+  @override
+  String get cNoteDeleted => 'Note delete ho gaya.';
+
+  @override
+  String get cNoteDeleteTitle => 'Yeh note delete karein?';
+
+  @override
+  String get cDelete => 'Delete karein';
+
+  @override
+  String get cNoNotes => 'Abhi koi note nahi.';
+
+  @override
+  String get cNoNoteStudents =>
+      'Session accept karne ke baad aap notes likh sakte hain.';
+
+  @override
+  String get cNoteEmpty => 'Pehle note likhein.';
+
+  @override
+  String get cVerified => 'MindEase se verified';
+
+  @override
+  String get cFee => 'Fee';
+
+  @override
+  String get cWaitingTitle => 'Approval ka intezar';
+
+  @override
+  String get cWaitingBody =>
+      'Shamil hone ka shukriya. MindEase admin har counselor account ko istemal se pehle check karta hai. Barah-e-karam baad mein dobara dekhein.';
+
+  @override
+  String get cWaitingCheck => 'Dobara dekhein';
+
+  @override
+  String get cWaitingYourDetails => 'Aap ki details';
+
+  @override
+  String get cAccount => 'Counselor account';
 }

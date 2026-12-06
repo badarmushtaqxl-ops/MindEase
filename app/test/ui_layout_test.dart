@@ -119,7 +119,13 @@ FakeCheckinApi checkinApi() =>
 
 /// A main screen: its path, and what to do after it opened (e.g. save the diary).
 class ScreenCase {
-  const ScreenCase(this.name, this.path, {this.after, this.textField});
+  const ScreenCase(
+    this.name,
+    this.path, {
+    this.after,
+    this.textField,
+    this.routes,
+  });
 
   final String name;
   final String path;
@@ -127,6 +133,9 @@ class ScreenCase {
 
   /// The text box that must stay visible above the keyboard.
   final String? textField;
+
+  /// Backend answers that differ from the demo backend.
+  final Map<String, Object?>? routes;
 }
 
 final screens = [
@@ -178,7 +187,37 @@ final screens = [
   ),
   const ScreenCase('book_choose', '/book'),
   const ScreenCase('profile_tab', AppPaths.profile),
-  const ScreenCase('counselor_portal', AppPaths.counselorHome),
+  const ScreenCase(
+    'counselor_sign_up',
+    AppPaths.counselorSignUp,
+    textField: 'c-sign-up-password',
+  ),
+  const ScreenCase('counselor_home', AppPaths.counselorHome),
+  const ScreenCase('counselor_sessions', '/counselor/sessions'),
+  const ScreenCase('counselor_students', '/counselor/students'),
+  const ScreenCase('counselor_student_levels', '/counselor/student/u-1'),
+  const ScreenCase(
+    'counselor_notes',
+    '/counselor/notes',
+    textField: 'note-text',
+  ),
+  const ScreenCase('counselor_profile', '/counselor/profile'),
+  const ScreenCase(
+    'counselor_waiting',
+    AppPaths.counselorHome,
+    routes: {
+      'GET /api/v1/counselor/profile': {
+        'user_id': 'c2',
+        'title': 'Student Counselor, MPhil Psychology',
+        'specialization': '',
+        'bio': '',
+        'fee_pkr': 1500,
+        'session_types': ['video'],
+        'languages': ['en'],
+        'verified': false,
+      },
+    },
+  ),
   const ScreenCase('result_saved', '/results/r-0'),
   const ScreenCase('diary', AppPaths.diary, textField: 'diary-text'),
   ScreenCase(
@@ -238,6 +277,7 @@ Future<void> pumpApp(
   required Size size,
   required Locale locale,
   double textScale = 1.0,
+  Map<String, Object?>? routes,
 }) async {
   tester.view.physicalSize = size * 2;
   tester.view.devicePixelRatio = 2.0;
@@ -261,7 +301,7 @@ Future<void> pumpApp(
       retry: (_, _) => null,
       overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
-        apiClientProvider.overrideWithValue(demoBackend()),
+        apiClientProvider.overrideWithValue(demoBackend(routes)),
         authServiceProvider.overrideWithValue(
           FakeAuthService(loggedIn: !open, testStudent: true),
         ),
@@ -380,7 +420,13 @@ void main() {
           // Real soft shadows in the pictures (tests draw black lines).
           if (screenshots) debugDisableShadows = false;
           addTearDown(() => debugDisableShadows = true);
-          await pumpApp(tester, path: s.path, size: size, locale: locale);
+          await pumpApp(
+            tester,
+            path: s.path,
+            size: size,
+            locale: locale,
+            routes: s.routes,
+          );
           await s.after?.call(tester);
           if (screenshots && phone != 'small') {
             await expectLater(
@@ -405,6 +451,7 @@ void main() {
         size: phones['small']!,
         locale: locales['en']!,
         textScale: 1.3,
+        routes: s.routes,
       );
       await s.after?.call(tester);
       expectNoOverlapsAndInside(tester, '${s.name} small 1.3×');
@@ -419,6 +466,7 @@ void main() {
           path: s.path,
           size: phones['small']!,
           locale: locales['ur']!,
+          routes: s.routes,
         );
         await s.after?.call(tester);
         final field = find.byKey(ValueKey<String>(s.textField!));

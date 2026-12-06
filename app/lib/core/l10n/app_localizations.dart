@@ -1215,6 +1215,12 @@ abstract class AppLocalizations {
   /// **'Counselor sign in'**
   String get authCounselorTitle;
 
+  /// No description provided for @authCounselorQualification.
+  ///
+  /// In en, this message translates to:
+  /// **'Qualification / title'**
+  String get authCounselorQualification;
+
   /// No description provided for @authCounselorSubtitle.
   ///
   /// In en, this message translates to:
@@ -1224,7 +1230,7 @@ abstract class AppLocalizations {
   /// No description provided for @authCounselorNote.
   ///
   /// In en, this message translates to:
-  /// **'Counselor accounts are made and checked by the MindEase admin. Ask your university\'s wellness office if you need access.'**
+  /// **'Counselors can create an account too. The MindEase admin checks every counselor account before it can be used.'**
   String get authCounselorNote;
 
   /// No description provided for @authEmail.
@@ -1682,12 +1688,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Thank you for supporting students'**
   String get counselorPortalSub;
-
-  /// No description provided for @counselorPortalSoon.
-  ///
-  /// In en, this message translates to:
-  /// **'The counselor screens are being moved into this app. Please check back soon.'**
-  String get counselorPortalSoon;
 
   /// No description provided for @profileLogout.
   ///
@@ -2780,6 +2780,462 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Please enter your department.'**
   String get authDepartmentMissing;
+
+  /// No description provided for @authCounselorSignUpLink.
+  ///
+  /// In en, this message translates to:
+  /// **'I am a counselor: create a counselor account'**
+  String get authCounselorSignUpLink;
+
+  /// No description provided for @authCounselorSignUpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Counselor account'**
+  String get authCounselorSignUpTitle;
+
+  /// No description provided for @authCounselorSignUpSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The MindEase admin checks your details before students can book you.'**
+  String get authCounselorSignUpSubtitle;
+
+  /// No description provided for @authCounselorTitleHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'For example: Clinical Psychologist, MPhil'**
+  String get authCounselorTitleHelp;
+
+  /// No description provided for @authCounselorTitleMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your qualification or title.'**
+  String get authCounselorTitleMissing;
+
+  /// No description provided for @authCounselorFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Fee per session in PKR (0 = free)'**
+  String get authCounselorFee;
+
+  /// No description provided for @authCounselorFeeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a fee from 0 to 100000.'**
+  String get authCounselorFeeInvalid;
+
+  /// No description provided for @authCounselorCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create counselor account'**
+  String get authCounselorCreate;
+
+  /// No description provided for @authNotAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not available yet.'**
+  String get authNotAvailable;
+
+  /// No description provided for @notifNewRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'A student sent a new session request.'**
+  String get notifNewRequest;
+
+  /// No description provided for @notifStudentCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'A student cancelled a session.'**
+  String get notifStudentCancelled;
+
+  /// No description provided for @notifConsentGiven.
+  ///
+  /// In en, this message translates to:
+  /// **'A student started sharing their stress levels with you.'**
+  String get notifConsentGiven;
+
+  /// No description provided for @notifConsentWithdrawn.
+  ///
+  /// In en, this message translates to:
+  /// **'A student stopped sharing with you.'**
+  String get notifConsentWithdrawn;
+
+  /// No description provided for @cTabSessions.
+  ///
+  /// In en, this message translates to:
+  /// **'Sessions'**
+  String get cTabSessions;
+
+  /// No description provided for @cTabStudents.
+  ///
+  /// In en, this message translates to:
+  /// **'Students'**
+  String get cTabStudents;
+
+  /// No description provided for @cTabNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get cTabNotes;
+
+  /// No description provided for @cSessionsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests and sessions'**
+  String get cSessionsSub;
+
+  /// No description provided for @cStudentsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Students who share their levels with you'**
+  String get cStudentsSub;
+
+  /// No description provided for @cNotesSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Private notes: only you can read them'**
+  String get cNotesSub;
+
+  /// No description provided for @cProfileSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Your card for students'**
+  String get cProfileSub;
+
+  /// No description provided for @cStatToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get cStatToday;
+
+  /// No description provided for @cStatRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests'**
+  String get cStatRequests;
+
+  /// No description provided for @cStatSharing.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing'**
+  String get cStatSharing;
+
+  /// No description provided for @cRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'New requests'**
+  String get cRequests;
+
+  /// No description provided for @cNoRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'No new requests.'**
+  String get cNoRequests;
+
+  /// No description provided for @cUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming sessions'**
+  String get cUpcoming;
+
+  /// No description provided for @cNoUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'No upcoming sessions. New bookings appear under New requests.'**
+  String get cNoUpcoming;
+
+  /// No description provided for @cToComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished: mark as completed'**
+  String get cToComplete;
+
+  /// No description provided for @cPast.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier sessions'**
+  String get cPast;
+
+  /// No description provided for @cNoPast.
+  ///
+  /// In en, this message translates to:
+  /// **'No earlier sessions yet.'**
+  String get cNoPast;
+
+  /// No description provided for @cAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get cAccept;
+
+  /// No description provided for @cDecline.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get cDecline;
+
+  /// No description provided for @cComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark completed'**
+  String get cComplete;
+
+  /// No description provided for @cAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Session accepted. The student is told.'**
+  String get cAccepted;
+
+  /// No description provided for @cDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'Request declined. The student is told.'**
+  String get cDeclined;
+
+  /// No description provided for @cCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked as completed.'**
+  String get cCompleted;
+
+  /// No description provided for @cNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'This session cannot be changed now. The list is updated.'**
+  String get cNotAllowed;
+
+  /// No description provided for @cAcceptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept this session?'**
+  String get cAcceptTitle;
+
+  /// No description provided for @cMeetingLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Meeting link (optional)'**
+  String get cMeetingLink;
+
+  /// No description provided for @cMeetingLinkHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts with https://, for example a Jitsi Meet link.'**
+  String get cMeetingLinkHelp;
+
+  /// No description provided for @cLinkInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'The link must start with https://'**
+  String get cLinkInvalid;
+
+  /// No description provided for @cDeclineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline this request?'**
+  String get cDeclineTitle;
+
+  /// No description provided for @cDeclineBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The student will be told and can choose another time.'**
+  String get cDeclineBody;
+
+  /// No description provided for @cGoBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Go back'**
+  String get cGoBack;
+
+  /// No description provided for @cStudent.
+  ///
+  /// In en, this message translates to:
+  /// **'Student'**
+  String get cStudent;
+
+  /// No description provided for @cStudentNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Student\'s note: {note}'**
+  String cStudentNote(String note);
+
+  /// No description provided for @cPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get cPaid;
+
+  /// No description provided for @cUnpaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Not paid yet'**
+  String get cUnpaid;
+
+  /// No description provided for @cSharedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Only students who turned sharing on for you appear here. You see their stress level and trend only, never their diary or chats.'**
+  String get cSharedHelp;
+
+  /// No description provided for @cNoStudents.
+  ///
+  /// In en, this message translates to:
+  /// **'No student is sharing with you yet.'**
+  String get cNoStudents;
+
+  /// No description provided for @cSharingSince.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing since {date}'**
+  String cSharingSince(String date);
+
+  /// No description provided for @cLevelsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stress level by day'**
+  String get cLevelsTitle;
+
+  /// No description provided for @cLatest.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest estimated level'**
+  String get cLatest;
+
+  /// No description provided for @cNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No check-ins shared yet.'**
+  String get cNoResults;
+
+  /// No description provided for @cNoLonger.
+  ///
+  /// In en, this message translates to:
+  /// **'This student is not sharing with you any more.'**
+  String get cNoLonger;
+
+  /// No description provided for @cScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Score {score}'**
+  String cScore(String score);
+
+  /// No description provided for @cOnlyLevels.
+  ///
+  /// In en, this message translates to:
+  /// **'Diary and chat stay private to the student.'**
+  String get cOnlyLevels;
+
+  /// No description provided for @cNewNote.
+  ///
+  /// In en, this message translates to:
+  /// **'New note'**
+  String get cNewNote;
+
+  /// No description provided for @cEditNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit note'**
+  String get cEditNote;
+
+  /// No description provided for @cNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write what you noticed in the session…'**
+  String get cNoteHint;
+
+  /// No description provided for @cNoteSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save note'**
+  String get cNoteSave;
+
+  /// No description provided for @cNoteUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Update note'**
+  String get cNoteUpdate;
+
+  /// No description provided for @cNoteSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Note saved.'**
+  String get cNoteSaved;
+
+  /// No description provided for @cNoteDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Note deleted.'**
+  String get cNoteDeleted;
+
+  /// No description provided for @cNoteDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this note?'**
+  String get cNoteDeleteTitle;
+
+  /// No description provided for @cDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get cDelete;
+
+  /// No description provided for @cNoNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'No notes yet.'**
+  String get cNoNotes;
+
+  /// No description provided for @cNoNoteStudents.
+  ///
+  /// In en, this message translates to:
+  /// **'You can write notes after you accept a session.'**
+  String get cNoNoteStudents;
+
+  /// No description provided for @cNoteEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Please write the note first.'**
+  String get cNoteEmpty;
+
+  /// No description provided for @cVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified by MindEase'**
+  String get cVerified;
+
+  /// No description provided for @cFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Fee'**
+  String get cFee;
+
+  /// No description provided for @cWaitingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for approval'**
+  String get cWaitingTitle;
+
+  /// No description provided for @cWaitingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you for joining. The MindEase admin checks every counselor account before it can be used. Please check again later.'**
+  String get cWaitingBody;
+
+  /// No description provided for @cWaitingCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check again'**
+  String get cWaitingCheck;
+
+  /// No description provided for @cWaitingYourDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Your details'**
+  String get cWaitingYourDetails;
+
+  /// No description provided for @cAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Counselor account'**
+  String get cAccount;
 }
 
 class _AppLocalizationsDelegate

@@ -255,8 +255,9 @@
   "authStudentTitle": "Student sign in",
   "authStudentSubtitle": "Take a calm moment for your mind and check in today.",
   "authCounselorTitle": "Counselor sign in",
+  "authCounselorQualification": "Qualification / title",
   "authCounselorSubtitle": "Manage sessions and support the students who booked you.",
-  "authCounselorNote": "Counselor accounts are made and checked by the MindEase admin. Ask your university's wellness office if you need access.",
+  "authCounselorNote": "Counselors can create an account too. The MindEase admin checks every counselor account before it can be used.",
   "authEmail": "Email",
   "authPassword": "Password",
   "authShowPassword": "Show password",
@@ -347,7 +348,6 @@
   "notifOther": "You have an update.",
   "counselorPortalTitle": "Counselor portal",
   "counselorPortalSub": "Thank you for supporting students",
-  "counselorPortalSoon": "The counselor screens are being moved into this app. Please check back soon.",
   "profileLogout": "Log out",
   "resultOutOf100": "/ 100",
   "trendsTitle": "Last {days} days",
@@ -653,5 +653,102 @@
   "authUniEmail": "University email",
   "authUniEmailInvalid": "Please use your university email (ending in .edu.pk).",
   "authDepartment": "Department",
-  "authDepartmentMissing": "Please enter your department."
+  "authDepartmentMissing": "Please enter your department.",
+  "authCounselorSignUpLink": "I am a counselor: create a counselor account",
+  "authCounselorSignUpTitle": "Counselor account",
+  "authCounselorSignUpSubtitle": "The MindEase admin checks your details before students can book you.",
+  "authCounselorTitleHelp": "For example: Clinical Psychologist, MPhil",
+  "authCounselorTitleMissing": "Please enter your qualification or title.",
+  "authCounselorFee": "Fee per session in PKR (0 = free)",
+  "authCounselorFeeInvalid": "Enter a fee from 0 to 100000.",
+  "authCounselorCreate": "Create counselor account",
+  "authNotAvailable": "This is not available yet.",
+  "notifNewRequest": "A student sent a new session request.",
+  "notifStudentCancelled": "A student cancelled a session.",
+  "notifConsentGiven": "A student started sharing their stress levels with you.",
+  "notifConsentWithdrawn": "A student stopped sharing with you.",
+  "cTabSessions": "Sessions",
+  "cTabStudents": "Students",
+  "cTabNotes": "Notes",
+  "cSessionsSub": "Requests and sessions",
+  "cStudentsSub": "Students who share their levels with you",
+  "cNotesSub": "Private notes: only you can read them",
+  "cProfileSub": "Your card for students",
+  "cStatToday": "Today",
+  "cStatRequests": "Requests",
+  "cStatSharing": "Sharing",
+  "cRequests": "New requests",
+  "cNoRequests": "No new requests.",
+  "cUpcoming": "Upcoming sessions",
+  "cNoUpcoming": "No upcoming sessions. New bookings appear under New requests.",
+  "cToComplete": "Finished: mark as completed",
+  "cPast": "Earlier sessions",
+  "cNoPast": "No earlier sessions yet.",
+  "cAccept": "Accept",
+  "cDecline": "Decline",
+  "cComplete": "Mark completed",
+  "cAccepted": "Session accepted. The student is told.",
+  "cDeclined": "Request declined. The student is told.",
+  "cCompleted": "Marked as completed.",
+  "cNotAllowed": "This session cannot be changed now. The list is updated.",
+  "cAcceptTitle": "Accept this session?",
+  "cMeetingLink": "Meeting link (optional)",
+  "cMeetingLinkHelp": "Starts with https://, for example a Jitsi Meet link.",
+  "cLinkInvalid": "The link must start with https://",
+  "cDeclineTitle": "Decline this request?",
+  "cDeclineBody": "The student will be told and can choose another time.",
+  "cGoBack": "Go back",
+  "cStudent": "Student",
+  "cStudentNote": "Student's note: {note}",
+  "@cStudentNote": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "cPaid": "Paid",
+  "cUnpaid": "Not paid yet",
+  "cSharedHelp": "Only students who turned sharing on for you appear here. You see their stress level and trend only, never their diary or chats.",
+  "cNoStudents": "No student is sharing with you yet.",
+  "cSharingSince": "Sharing since {date}",
+  "@cSharingSince": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "cLevelsTitle": "Stress level by day",
+  "cLatest": "Latest estimated level",
+  "cNoResults": "No check-ins shared yet.",
+  "cNoLonger": "This student is not sharing with you any more.",
+  "cScore": "Score {score}",
+  "@cScore": {
+    "placeholders": {
+      "score": {
+        "type": "String"
+      }
+    }
+  },
+  "cOnlyLevels": "Diary and chat stay private to the student.",
+  "cNewNote": "New note",
+  "cEditNote": "Edit note",
+  "cNoteHint": "Write what you noticed in the session…",
+  "cNoteSave": "Save note",
+  "cNoteUpdate": "Update note",
+  "cNoteSaved": "Note saved.",
+  "cNoteDeleted": "Note deleted.",
+  "cNoteDeleteTitle": "Delete this note?",
+  "cDelete": "Delete",
+  "cNoNotes": "No notes yet.",
+  "cNoNoteStudents": "You can write notes after you accept a session.",
+  "cNoteEmpty": "Please write the note first.",
+  "cVerified": "Verified by MindEase",
+  "cFee": "Fee",
+  "cWaitingTitle": "Waiting for approval",
+  "cWaitingBody": "Thank you for joining. The MindEase admin checks every counselor account before it can be used. Please check again later.",
+  "cWaitingCheck": "Check again",
+  "cWaitingYourDetails": "Your details",
+  "cAccount": "Counselor account"
 }

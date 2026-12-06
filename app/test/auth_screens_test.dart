@@ -63,6 +63,30 @@ Future<void> fillSignUp(
   await tapKey(tester, 'sign-up-submit');
 }
 
+Future<void> fillCounselorSignUp(
+  WidgetTester tester, {
+  String name = 'Dr. Test Counselor',
+  String email = 'counselor@example.com',
+  String title = 'Clinical Psychologist',
+  String fee = '1500',
+  String password = 'longenough',
+  bool agree = true,
+}) async {
+  await tapKey(tester, 'auth-counselor-sign-up');
+  Future<void> type(String k, String v) async {
+    await scrollToKey(tester, k);
+    await tester.enterText(find.byKey(ValueKey(k)), v);
+  }
+
+  await type('c-sign-up-name', name);
+  await type('c-sign-up-email', email);
+  await type('c-sign-up-title', title);
+  await type('c-sign-up-fee', fee);
+  await type('c-sign-up-password', password);
+  if (agree) await tapKey(tester, 'c-sign-up-agree');
+  await tapKey(tester, 'c-sign-up-submit');
+}
+
 void main() {
   group('intro (first time only)', () {
     testWidgets('three pages with Next, then the auth screen; remembered', (
@@ -310,5 +334,65 @@ void main() {
     await tapKey(tester, 'reset-submit');
     expect(auth.actions, ['reset who@uni.edu.pk']);
     expect(find.byKey(const ValueKey('reset-sent')), findsOneWidget);
+  });
+
+  group('counselor sign-up', () {
+    testWidgets('success: logged in, role check, counselor portal', (
+      tester,
+    ) async {
+      final api = RoutedApiClient({
+        'GET /api/v1/me': {'id': 'c', 'role': 'counselor'},
+      });
+      final auth = await openLogin(
+        tester,
+        api: api,
+        auth: FakeAuthService(loggedIn: false, sessionOnSignUp: true),
+      );
+      await fillCounselorSignUp(tester);
+      expect(auth.actions, [
+        'signUpCounselor counselor@example.com Dr. Test Counselor '
+            'Clinical Psychologist 1500',
+      ]);
+      expect(find.text('went to /counselor'), findsOneWidget);
+    });
+
+    testWidgets('checks title, fee and the consent tick', (tester) async {
+      final auth = await openLogin(tester);
+      await fillCounselorSignUp(tester, title: ' ', fee: '');
+      expect(
+        find.text('Please enter your qualification or title.'),
+        findsOneWidget,
+      );
+      expect(find.text('Enter a fee from 0 to 100000.'), findsOneWidget);
+      expect(auth.actions, isEmpty);
+    });
+
+    testWidgets('a fee above 100000 is refused', (tester) async {
+      final auth = await openLogin(tester);
+      await fillCounselorSignUp(tester, fee: '200000');
+      expect(find.text('Enter a fee from 0 to 100000.'), findsOneWidget);
+      expect(auth.actions, isEmpty);
+    });
+
+    testWidgets('no consent tick: not sent', (tester) async {
+      final auth = await openLogin(tester);
+      await fillCounselorSignUp(tester, agree: false);
+      expect(auth.actions, isEmpty);
+      expect(find.byKey(const ValueKey('auth-error')), findsOneWidget);
+    });
+
+    testWidgets('not possible with this login provider: says so', (
+      tester,
+    ) async {
+      await openLogin(
+        tester,
+        auth: FakeAuthService(
+          loggedIn: false,
+          failWith: AuthFailure.notAvailable,
+        ),
+      );
+      await fillCounselorSignUp(tester);
+      expect(find.text('This is not available yet.'), findsOneWidget);
+    });
   });
 }

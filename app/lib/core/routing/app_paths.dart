@@ -10,6 +10,7 @@ class AppPaths {
   static const intro = '/intro';
   static const login = '/login';
   static const signUp = '/login/sign-up';
+  static const counselorSignUp = '/login/counselor-sign-up';
   static const resetPassword = '/login/reset';
 
   // ── Student bottom tabs (home shell) ────────────────────────────────
@@ -19,7 +20,7 @@ class AppPaths {
   static const care = '/care';
   static const profile = '/profile';
 
-  /// Counselor portal (M9, built next).
+  /// Counselor portal (M9): Home tab; the other tabs are under it.
   static const counselorHome = '/counselor';
 
   // ── Daily check-in flow ─────────────────────────────────────────────

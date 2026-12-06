@@ -1,4 +1,4 @@
-"""DEV ONLY: adds the two dev counselors to the LOCAL dev database.
+r"""DEV ONLY: adds the two dev counselors to the LOCAL dev database.
 
     backend\.venv\Scripts\python scripts\seed_dev_accounts.py
 

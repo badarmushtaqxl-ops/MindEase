@@ -40,6 +40,10 @@ class FakeBackend implements HttpClientAdapter {
         if (accounts.containsKey(email)) return _error(409, 'email_taken');
         accounts[email] = '${body['password']}';
         return _json(201, _session(email));
+      case '/api/v1/dev-auth/signup-counselor':
+        if (accounts.containsKey(email)) return _error(409, 'email_taken');
+        accounts[email] = '${body['password']}';
+        return _json(201, _session(email));
       case '/api/v1/dev-auth/login':
         if (!accounts.containsKey(email)) return _error(401, 'unknown_email');
         if (accounts[email] != body['password']) {
@@ -111,6 +115,31 @@ void main() {
       expect(store.value, contains(auth.accessToken));
       await Future<void>.delayed(Duration.zero);
       expect(changes, hasLength(1));
+    },
+  );
+
+  test(
+    'counselor sign-up: logged in, title and fee sent, never a role',
+    () async {
+      final auth = service();
+      final started = await auth.signUpCounselor(
+        email: ' Sana@Example.com ',
+        password: 'longenough',
+        fullName: ' Sana ',
+        title: ' Psychologist ',
+        feePkr: 1200,
+      );
+      expect(started, isTrue);
+      expect(auth.isLoggedIn, isTrue);
+      expect(backend.requests.single, 'POST /api/v1/dev-auth/signup-counselor');
+      expect(backend.bodies.single, {
+        'full_name': 'Sana',
+        'email': 'Sana@Example.com',
+        'title': 'Psychologist',
+        'fee_pkr': 1200,
+        'password': 'longenough',
+        'consent': true,
+      });
     },
   );
 

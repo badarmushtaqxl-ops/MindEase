@@ -87,10 +87,12 @@ void main() {
       introSeen: true,
       api: RoutedApiClient({
         ...demoRoutes(),
+        ...counselorDemoRoutes(),
         'GET /api/v1/me': {'id': 'c', 'role': 'counselor'},
       }),
     );
-    expect(key('counselor-logout'), findsOneWidget);
+    expect(key('counselor-tabs'), findsOneWidget);
+    expect(key('bottom-tabs'), findsNothing); // never the student tabs
   });
 
   testWidgets('logout returns to the auth screen', (tester) async {

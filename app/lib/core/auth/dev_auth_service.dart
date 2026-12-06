@@ -88,6 +88,25 @@ class DevAuthService implements AuthService {
   }
 
   @override
+  Future<bool> signUpCounselor({
+    required String email,
+    required String password,
+    required String fullName,
+    required String title,
+    required int feePkr,
+  }) async {
+    await _start('/api/v1/dev-auth/signup-counselor', {
+      'full_name': fullName.trim(),
+      'email': email.trim(),
+      'title': title.trim(),
+      'fee_pkr': feePkr,
+      'password': password,
+      'consent': true, // the screen only calls this after the box is ticked
+    });
+    return true;
+  }
+
+  @override
   Future<void> continueAsTestStudent() =>
       _start('/api/v1/dev-auth/test-student', const {});
 
