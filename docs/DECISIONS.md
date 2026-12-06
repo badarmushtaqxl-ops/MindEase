@@ -188,3 +188,31 @@ Short log: date — decision — why.
   (her curves, `constants.py`, version `habits-uw-v1`). New routes for habits,
   7/30-day trends, content, counselor booking + consents + notes, notifications
   and admin counts (counts only). M4 baseline / weekly summary and M8 stay out of scope.
+- 2026-12-07 — **Phase 4: Umayya's student screens moved into `app/`.** Feature
+  folders onboarding, auth, home (tab shell), habits, result, trends, content
+  (+ breathing), appointments (student side), profile. Every screen talks to
+  FastAPI through dio + Riverpod; Supabase only logs in; the role comes from
+  `GET /api/v1/me` and a student account cannot enter the counselor portal (or
+  the other way round). `material_ui` is gone (Flutter's own material). One
+  `AppColors` with her palette (her names kept as aliases). All text in the
+  three .arb files; the Urdu and Roman Urdu texts are **drafts** to be checked.
+  The daily flow is questions → diary → habits → result (`AppPaths.afterQuestions`);
+  habits are saved before the result is made, because the result is made once.
+  Why: one app, one stack (CLAUDE.md §3), rules 5 and 9.
+- 2026-12-07 — Added `flutter_svg` (her logo and illustrations are SVG) and
+  `url_launcher` (content links, meeting links; https only). Both are
+  flutter.dev / dart.dev packages already used in her app.
+- 2026-12-07 — The app never applies the level cut-offs: the gauge colour and
+  the "Talk to a counselor" card follow the level the backend gave (her gauge
+  coloured by score bands; removed). Content ratings use the backend's 1–10
+  scale (her screens used 1–5). Booking times: every 30 min, 9:00–16:30, the
+  next 7 days, at least 30 min ahead (backend checks again). A paid session is
+  booked as `unpaid`; the payment step is M12 (not built yet), the app says so.
+- 2026-12-07 — App wording uses **"counselor"** (as the SRDS and the existing
+  strings); her screens said "Counsellor". Still an open point to confirm.
+- 2026-12-07 — Sign-up creates only the Supabase Auth user (with `full_name` in
+  its metadata, never a role). The backend has **no step yet that creates the
+  `app.users` row** for a new sign-up, so `/me` answers `profile_not_found`
+  and the app says "Your account is not set up yet". To settle with Umayya's
+  schema work (trigger or admin step).
+

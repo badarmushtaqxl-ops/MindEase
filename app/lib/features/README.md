@@ -1,16 +1,33 @@
-# Features (Rehan: checkin, diary, result_explain)
+# Features
 
-Each folder here is one module's screens: `data/` (API calls + models),
+| Folder | Module | Owner | Screens |
+|---|---|---|---|
+| `onboarding/` | shell | Umayya (ported) | splash, intro |
+| `auth/` | accounts | Umayya (ported) | role choice + login, student sign-up, password reset (Supabase Auth only; role from `GET /api/v1/me`) |
+| `home/` | shell | Umayya (ported) | bottom tabs Home · Habits · Library · Care · Profile, Home tab, notifications, counselor placeholder |
+| `checkin/` | M1 | Rehan | start, 10 questions, review, past check-ins |
+| `diary/` | M2 | Rehan | diary (type or voice, ML score, topics, safety help) |
+| `habits/` | M3 | Umayya (ported) | habit form (skip allowed), Habits tab, today's habit cards |
+| `result/` | M3 level + M5 | both | combined result, parts and weights, "Why this result?", counselor link after High |
+| `result_explain/` | M5 | Rehan | "Why this result?" card |
+| `trends/` | M4 | Umayya (ported) | 7 / 30-day chart, latest level card |
+| `content/` | M6 | Umayya (ported) | Library tab, item detail (favourite, before/after rating), suggestions, 4-7-8 breathing |
+| `appointments/` | M9 (student side) | Umayya (ported) | Care tab, booking, sharing consent |
+| `profile/` | shell | Umayya (ported) | account, app language, sharing, past check-ins, log out |
+| `chat/` | M7 | Rehan | chatbot |
+| `community/` | M11 | Rehan | hidden (`FEATURE_COMMUNITY`) |
+
+Each folder is one module's screens: `data/` (API calls + models),
 `state/` (Riverpod providers), `ui/` (widgets and screens), and a
-`<feature>_routes.dart` file with its GoRoutes and path constants.
+`<feature>_routes.dart` file with its GoRoutes.
 
 **Rule:** a feature imports only `package:flutter`, packages from pubspec, its
 own files and `lib/core/`. Never `lib/host/`, and never another feature's
 inner files — only its public entry file `lib/features/<x>/<x>.dart` (e.g.
-`result_explain/result_explain.dart` exports `WhyThisResultCard`).
-Screens pass data between features by IDs (`assessment_id`, date) through the
-route, not by sharing widgets. `test/feature_boundary_test.dart` enforces this.
+`habits/habits.dart` exports `TodayHabitsCard`). Screens open other features
+by path (`lib/core/routing/app_paths.dart`), not by importing them.
+`test/feature_boundary_test.dart` enforces this.
 
-So moving into Umayya's app = copy the feature folder, then add its route list
-(e.g. `checkinRoutes`) to her router. `lib/host/` is only a temporary shell
-(login + home) and is deleted when her app is merged.
+`lib/host/host_router.dart` puts every feature's routes into one GoRouter
+(login redirect, role gate from `/me`, the tab shell). All data goes through
+FastAPI (`ApiClient`); Supabase is used only to log in (rule 9).
