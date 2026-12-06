@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mindease/core/auth/auth_service.dart';
 import 'package:mindease/core/l10n/app_localizations.dart';
 import 'package:mindease/core/providers.dart';
 import 'package:mindease/core/theme/app_theme.dart';
@@ -20,6 +21,7 @@ Future<GoRouter> pumpWholeApp(
   RoutedApiClient? api,
   List<Override> overrides = const [],
   Locale locale = enLocale,
+  AuthGateway? auth,
 }) async {
   tester.view.physicalSize = const Size(400, 900) * 2;
   tester.view.devicePixelRatio = 2;
@@ -37,6 +39,7 @@ Future<GoRouter> pumpWholeApp(
       overrides: [
         sharedPreferencesProvider.overrideWithValue(sp),
         apiClientProvider.overrideWithValue(api ?? demoBackend()),
+        authGatewayProvider.overrideWithValue(auth ?? FakeAuthGateway()),
         ...overrides,
       ],
       child: MaterialApp.router(
@@ -50,4 +53,10 @@ Future<GoRouter> pumpWholeApp(
   );
   await tester.pumpAndSettle();
   return router;
+}
+
+/// The ProviderContainer of the pumped app.
+class ProviderScopeHelper {
+  static ProviderContainer of(WidgetTester tester) =>
+      ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
 }

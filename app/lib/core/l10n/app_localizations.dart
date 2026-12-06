@@ -2342,6 +2342,342 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Finish'**
   String get breathFinish;
+
+  /// No description provided for @sessionVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Video'**
+  String get sessionVideo;
+
+  /// No description provided for @sessionVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice call'**
+  String get sessionVoice;
+
+  /// No description provided for @sessionChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat'**
+  String get sessionChat;
+
+  /// No description provided for @sessionInPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'In person'**
+  String get sessionInPerson;
+
+  /// No description provided for @bookFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get bookFree;
+
+  /// No description provided for @bookFeePkr.
+  ///
+  /// In en, this message translates to:
+  /// **'PKR {fee}'**
+  String bookFeePkr(int fee);
+
+  /// No description provided for @apptPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get apptPending;
+
+  /// No description provided for @apptConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed'**
+  String get apptConfirmed;
+
+  /// No description provided for @apptRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Not possible'**
+  String get apptRejected;
+
+  /// No description provided for @apptCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get apptCancelled;
+
+  /// No description provided for @apptCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get apptCompleted;
+
+  /// No description provided for @apptJoin.
+  ///
+  /// In en, this message translates to:
+  /// **'Join'**
+  String get apptJoin;
+
+  /// No description provided for @apptCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get apptCancel;
+
+  /// No description provided for @apptKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it'**
+  String get apptKeep;
+
+  /// No description provided for @apptCancelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this appointment?'**
+  String get apptCancelTitle;
+
+  /// No description provided for @apptCancelBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The counselor will be told. You can book again any time.'**
+  String get apptCancelBody;
+
+  /// No description provided for @apptPaymentLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Fee PKR {fee}: the payment step comes later (test mode).'**
+  String apptPaymentLater(int fee);
+
+  /// No description provided for @careMySessions.
+  ///
+  /// In en, this message translates to:
+  /// **'Your sessions'**
+  String get careMySessions;
+
+  /// No description provided for @careNoSessions.
+  ///
+  /// In en, this message translates to:
+  /// **'No sessions booked.'**
+  String get careNoSessions;
+
+  /// No description provided for @careCounselors.
+  ///
+  /// In en, this message translates to:
+  /// **'University counselors'**
+  String get careCounselors;
+
+  /// No description provided for @careNoCounselors.
+  ///
+  /// In en, this message translates to:
+  /// **'No counselors are available right now.'**
+  String get careNoCounselors;
+
+  /// No description provided for @careBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Book a private session'**
+  String get careBook;
+
+  /// No description provided for @careCounselor.
+  ///
+  /// In en, this message translates to:
+  /// **'Counselor'**
+  String get careCounselor;
+
+  /// No description provided for @carePrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking does not share your diary or results. Sharing is a separate choice in Profile.'**
+  String get carePrivacy;
+
+  /// No description provided for @bookTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Book a session'**
+  String get bookTitle;
+
+  /// No description provided for @bookCounselor.
+  ///
+  /// In en, this message translates to:
+  /// **'Counselor'**
+  String get bookCounselor;
+
+  /// No description provided for @bookType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type of session'**
+  String get bookType;
+
+  /// No description provided for @bookDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get bookDay;
+
+  /// No description provided for @bookTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get bookTime;
+
+  /// No description provided for @bookNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason for the visit (optional)'**
+  String get bookNote;
+
+  /// No description provided for @bookNoteHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Only this counselor can read it.'**
+  String get bookNoteHelp;
+
+  /// No description provided for @bookFeeFree.
+  ///
+  /// In en, this message translates to:
+  /// **'This session is free.'**
+  String get bookFeeFree;
+
+  /// No description provided for @bookFeePaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Fee: PKR {fee}. The counselor confirms first; the payment step comes later (test mode).'**
+  String bookFeePaid(int fee);
+
+  /// No description provided for @bookSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Send request'**
+  String get bookSubmit;
+
+  /// No description provided for @bookSlotTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'This time was just booked. Please pick another.'**
+  String get bookSlotTaken;
+
+  /// No description provided for @bookTooSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Please choose a time at least 30 minutes from now.'**
+  String get bookTooSoon;
+
+  /// No description provided for @bookCounselorGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This counselor is not available any more.'**
+  String get bookCounselorGone;
+
+  /// No description provided for @bookFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send the request. Check your internet and try again.'**
+  String get bookFailed;
+
+  /// No description provided for @bookSentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent'**
+  String get bookSentTitle;
+
+  /// No description provided for @bookSentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You will get a notification when the counselor answers.'**
+  String get bookSentBody;
+
+  /// No description provided for @bookSeeSessions.
+  ///
+  /// In en, this message translates to:
+  /// **'See my sessions'**
+  String get bookSeeSessions;
+
+  /// No description provided for @consentSharing.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing on: this counselor can see your results, habits, diary and chats.'**
+  String get consentSharing;
+
+  /// No description provided for @consentNotSharing.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sharing.'**
+  String get consentNotSharing;
+
+  /// No description provided for @consentConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share with {name}?'**
+  String consentConfirmTitle(String name);
+
+  /// No description provided for @consentConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'They will see your results, trends, habits, diary and chats while sharing is on. You can turn it off any time; it stops at once.'**
+  String get consentConfirmBody;
+
+  /// No description provided for @consentYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get consentYes;
+
+  /// No description provided for @consentNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get consentNo;
+
+  /// No description provided for @consentOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing with {name} is on.'**
+  String consentOn(String name);
+
+  /// No description provided for @consentOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing with {name} stopped.'**
+  String consentOff(String name);
+
+  /// No description provided for @profileStudent.
+  ///
+  /// In en, this message translates to:
+  /// **'Student account'**
+  String get profileStudent;
+
+  /// No description provided for @profileLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'App language'**
+  String get profileLanguage;
+
+  /// No description provided for @profileLanguageHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The check-in questions can also be shown in another language on their own screen.'**
+  String get profileLanguageHelp;
+
+  /// No description provided for @profileSharing.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing with counselors'**
+  String get profileSharing;
+
+  /// No description provided for @profileSharingHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Off by default. Turn it on only for a counselor you trust.'**
+  String get profileSharingHelp;
+
+  /// No description provided for @profileHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'My past check-ins'**
+  String get profileHistory;
+
+  /// No description provided for @profileLogoutAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Log out of MindEase on this phone?'**
+  String get profileLogoutAsk;
 }
 
 class _AppLocalizationsDelegate

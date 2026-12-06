@@ -112,6 +112,47 @@ final _c3 = contentItem(
   url: 'https://example.org/rain',
 );
 
+Map<String, Object?> counselor(
+  String id,
+  String name,
+  int fee,
+  List<String> types,
+) => {
+  'user_id': id,
+  'name': name,
+  'title': 'Campus counselor',
+  'specialization': 'Exam stress',
+  'bio': '',
+  'fee_pkr': fee,
+  'session_types': types,
+  'languages': ['en', 'ur'],
+};
+
+Map<String, Object?> appointment(
+  String id,
+  String status, {
+  String? link,
+  int fee = 0,
+}) => {
+  'id': id,
+  'student_id': 'u-1',
+  'counselor_id': 'k1',
+  'student_name': null,
+  'counselor_name': 'Dr. Demo Counselor',
+  'starts_at': today()
+      .add(const Duration(days: 1, hours: 10))
+      .toUtc()
+      .toIso8601String(),
+  'duration_min': 45,
+  'session_type': 'video',
+  'fee_pkr': fee,
+  'payment_status': fee == 0 ? 'not_needed' : 'unpaid',
+  'status': status,
+  'student_note': null,
+  'meeting_link': link,
+  'created_at': '2026-12-06T10:00:00Z',
+};
+
 /// Made-up data for every screen (no real student data, rule 24).
 Map<String, Object?> demoRoutes() => {
   'GET /api/v1/habits?days=7': [
@@ -179,6 +220,31 @@ Map<String, Object?> demoRoutes() => {
       {'item': _c1, 'reason': 'level', 'topic': null},
     ],
   },
+  'GET /api/v1/counselors': [
+    counselor('k1', 'Dr. Demo Counselor', 0, ['video', 'chat']),
+    counselor('k2', 'Ms. Sample Advisor', 1500, ['in_person', 'voice']),
+  ],
+  'GET /api/v1/appointments': [
+    appointment('ap1', 'pending', fee: 1500),
+    appointment('ap2', 'confirmed', link: 'https://meet.jit.si/demo-room'),
+    appointment('ap3', 'cancelled'),
+  ],
+  'POST /api/v1/appointments': (Object? b) => {
+    ...appointment('ap9', 'pending'),
+    'counselor_id': (b! as Map)['counselor_id'],
+  },
+  'POST /api/v1/appointments/ap1/cancel': appointment('ap1', 'cancelled'),
+  'GET /api/v1/consents': [
+    {
+      'counselor_id': 'k1',
+      'counselor_name': 'Dr. Demo Counselor',
+      'active': true,
+      'granted_at': '2026-12-01T10:00:00Z',
+      'withdrawn_at': null,
+    },
+  ],
+  'PUT /api/v1/consents/k1': {'counselor_id': 'k1', 'active': false},
+  'PUT /api/v1/consents/k2': {'counselor_id': 'k2', 'active': true},
   'POST /api/v1/checkins/a-1/result': combined('r-1', 69.75, 'high'),
   'GET /api/v1/results/r-0': combined('r-0', 52, 'moderate', h: null),
   'GET /api/v1/results/r-1/explanation': explanationJson(),

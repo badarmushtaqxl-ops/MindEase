@@ -5,8 +5,8 @@ import 'package:go_router/go_router.dart';
 
 import '../core/auth/me.dart';
 import '../core/config/app_config.dart';
-import '../core/l10n/app_localizations.dart';
 import '../core/routing/app_paths.dart';
+import '../features/appointments/appointments.dart';
 import '../features/auth/auth.dart';
 import '../features/chat/chat_routes.dart';
 import '../features/checkin/checkin_routes.dart';
@@ -16,6 +16,7 @@ import '../features/diary/diary_routes.dart';
 import '../features/habits/habits.dart';
 import '../features/home/home.dart';
 import '../features/onboarding/onboarding.dart';
+import '../features/profile/profile.dart';
 import '../features/result/result.dart';
 import '../features/trends/trends.dart';
 
@@ -74,8 +75,8 @@ GoRouter buildHostRouter(
           _tab(AppPaths.home, const HomeTab()),
           _tab(AppPaths.habits, const HabitsTab(trend: TrendChartCard())),
           _tab(AppPaths.library, const LibraryTab()),
-          _tab(AppPaths.care, const _NotYet()),
-          _tab(AppPaths.profile, const _NotYet()),
+          _tab(AppPaths.care, const CareTab()),
+          _tab(AppPaths.profile, const ProfileTab(consents: ConsentList())),
         ],
       ),
       GoRoute(
@@ -85,6 +86,7 @@ GoRouter buildHostRouter(
       ...habitsRoutes(),
       ...resultRoutes(suggestions: () => const SuggestedContent()),
       ...contentRoutes(),
+      ...appointmentsRoutes(),
       ...checkinRoutes(homePath: AppPaths.home),
       ...diaryRoutes(homePath: AppPaths.home),
       ...chatRoutes(),
@@ -96,15 +98,6 @@ GoRouter buildHostRouter(
 StatefulShellBranch _tab(String path, Widget page) => StatefulShellBranch(
   routes: [GoRoute(path: path, builder: (_, _) => page)],
 );
-
-/// TEMPORARY: tabs whose screens are being moved in.
-class _NotYet extends StatelessWidget {
-  const _NotYet();
-
-  @override
-  Widget build(BuildContext context) =>
-      Center(child: Text(AppLocalizations.of(context).commonLoading));
-}
 
 /// Pings the router when login or the backend profile changes.
 class RouterRefresh extends ChangeNotifier {

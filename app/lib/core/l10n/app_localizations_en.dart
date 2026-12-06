@@ -1237,4 +1237,193 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get breathFinish => 'Finish';
+
+  @override
+  String get sessionVideo => 'Video';
+
+  @override
+  String get sessionVoice => 'Voice call';
+
+  @override
+  String get sessionChat => 'Chat';
+
+  @override
+  String get sessionInPerson => 'In person';
+
+  @override
+  String get bookFree => 'Free';
+
+  @override
+  String bookFeePkr(int fee) {
+    return 'PKR $fee';
+  }
+
+  @override
+  String get apptPending => 'Waiting';
+
+  @override
+  String get apptConfirmed => 'Confirmed';
+
+  @override
+  String get apptRejected => 'Not possible';
+
+  @override
+  String get apptCancelled => 'Cancelled';
+
+  @override
+  String get apptCompleted => 'Done';
+
+  @override
+  String get apptJoin => 'Join';
+
+  @override
+  String get apptCancel => 'Cancel';
+
+  @override
+  String get apptKeep => 'Keep it';
+
+  @override
+  String get apptCancelTitle => 'Cancel this appointment?';
+
+  @override
+  String get apptCancelBody =>
+      'The counselor will be told. You can book again any time.';
+
+  @override
+  String apptPaymentLater(int fee) {
+    return 'Fee PKR $fee: the payment step comes later (test mode).';
+  }
+
+  @override
+  String get careMySessions => 'Your sessions';
+
+  @override
+  String get careNoSessions => 'No sessions booked.';
+
+  @override
+  String get careCounselors => 'University counselors';
+
+  @override
+  String get careNoCounselors => 'No counselors are available right now.';
+
+  @override
+  String get careBook => 'Book a private session';
+
+  @override
+  String get careCounselor => 'Counselor';
+
+  @override
+  String get carePrivacy =>
+      'Booking does not share your diary or results. Sharing is a separate choice in Profile.';
+
+  @override
+  String get bookTitle => 'Book a session';
+
+  @override
+  String get bookCounselor => 'Counselor';
+
+  @override
+  String get bookType => 'Type of session';
+
+  @override
+  String get bookDay => 'Day';
+
+  @override
+  String get bookTime => 'Time';
+
+  @override
+  String get bookNote => 'Reason for the visit (optional)';
+
+  @override
+  String get bookNoteHelp => 'Only this counselor can read it.';
+
+  @override
+  String get bookFeeFree => 'This session is free.';
+
+  @override
+  String bookFeePaid(int fee) {
+    return 'Fee: PKR $fee. The counselor confirms first; the payment step comes later (test mode).';
+  }
+
+  @override
+  String get bookSubmit => 'Send request';
+
+  @override
+  String get bookSlotTaken => 'This time was just booked. Please pick another.';
+
+  @override
+  String get bookTooSoon =>
+      'Please choose a time at least 30 minutes from now.';
+
+  @override
+  String get bookCounselorGone => 'This counselor is not available any more.';
+
+  @override
+  String get bookFailed =>
+      'Could not send the request. Check your internet and try again.';
+
+  @override
+  String get bookSentTitle => 'Request sent';
+
+  @override
+  String get bookSentBody =>
+      'You will get a notification when the counselor answers.';
+
+  @override
+  String get bookSeeSessions => 'See my sessions';
+
+  @override
+  String get consentSharing =>
+      'Sharing on: this counselor can see your results, habits, diary and chats.';
+
+  @override
+  String get consentNotSharing => 'Not sharing.';
+
+  @override
+  String consentConfirmTitle(String name) {
+    return 'Share with $name?';
+  }
+
+  @override
+  String get consentConfirmBody =>
+      'They will see your results, trends, habits, diary and chats while sharing is on. You can turn it off any time; it stops at once.';
+
+  @override
+  String get consentYes => 'Share';
+
+  @override
+  String get consentNo => 'Cancel';
+
+  @override
+  String consentOn(String name) {
+    return 'Sharing with $name is on.';
+  }
+
+  @override
+  String consentOff(String name) {
+    return 'Sharing with $name stopped.';
+  }
+
+  @override
+  String get profileStudent => 'Student account';
+
+  @override
+  String get profileLanguage => 'App language';
+
+  @override
+  String get profileLanguageHelp =>
+      'The check-in questions can also be shown in another language on their own screen.';
+
+  @override
+  String get profileSharing => 'Sharing with counselors';
+
+  @override
+  String get profileSharingHelp =>
+      'Off by default. Turn it on only for a counselor you trust.';
+
+  @override
+  String get profileHistory => 'My past check-ins';
+
+  @override
+  String get profileLogoutAsk => 'Log out of MindEase on this phone?';
 }

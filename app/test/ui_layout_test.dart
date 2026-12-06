@@ -35,6 +35,8 @@ import 'chat_screen_test.dart' show FakeChatApi, FakeRecorder, FakeSpeaker;
 import 'checkin_screens_test.dart' show FakeCheckinApi, prefsWith;
 import 'diary_screen_test.dart' show FakeDiaryApi;
 import 'support/demo_backend.dart';
+import 'support/fake_api_client.dart';
+import 'support/test_app.dart' show scrollToKey;
 import 'why_this_result_test.dart' show FakeExplanationApi;
 
 const screenshots = bool.fromEnvironment('SCREENSHOTS');
@@ -155,6 +157,18 @@ final screens = [
   const ScreenCase('content_detail', '/content/c2'),
   const ScreenCase('content_breathing_item', '/content/c1'),
   const ScreenCase('breathing', AppPaths.breathing),
+  const ScreenCase('care_tab', AppPaths.care),
+  ScreenCase(
+    'book',
+    '/book?counselor=k1',
+    textField: 'book-note',
+    after: (tester) async {
+      await scrollToKey(tester, 'book-note');
+    },
+  ),
+  const ScreenCase('book_choose', '/book'),
+  const ScreenCase('profile_tab', AppPaths.profile),
+  const ScreenCase('counselor_portal', AppPaths.counselorHome),
   const ScreenCase('result_saved', '/results/r-0'),
   const ScreenCase('diary', AppPaths.diary, textField: 'diary-text'),
   ScreenCase(
@@ -232,6 +246,7 @@ Future<void> pumpApp(
       overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
         apiClientProvider.overrideWithValue(demoBackend()),
+        authGatewayProvider.overrideWithValue(FakeAuthGateway()),
         checkinApiProvider.overrideWithValue(checkinApi()),
         diaryApiProvider.overrideWithValue(
           FakeDiaryApi(topics: ['studies', 'work', 'caregiving']),

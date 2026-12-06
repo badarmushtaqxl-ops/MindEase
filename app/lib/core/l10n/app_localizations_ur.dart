@@ -1231,6 +1231,193 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get breathFinish => 'ختم کریں';
+
+  @override
+  String get sessionVideo => 'ویڈیو';
+
+  @override
+  String get sessionVoice => 'وائس کال';
+
+  @override
+  String get sessionChat => 'چیٹ';
+
+  @override
+  String get sessionInPerson => 'بالمشافہ';
+
+  @override
+  String get bookFree => 'مفت';
+
+  @override
+  String bookFeePkr(int fee) {
+    return '$fee روپے';
+  }
+
+  @override
+  String get apptPending => 'انتظار میں';
+
+  @override
+  String get apptConfirmed => 'تصدیق شدہ';
+
+  @override
+  String get apptRejected => 'ممکن نہیں';
+
+  @override
+  String get apptCancelled => 'منسوخ';
+
+  @override
+  String get apptCompleted => 'مکمل';
+
+  @override
+  String get apptJoin => 'شامل ہوں';
+
+  @override
+  String get apptCancel => 'منسوخ کریں';
+
+  @override
+  String get apptKeep => 'رہنے دیں';
+
+  @override
+  String get apptCancelTitle => 'یہ ملاقات منسوخ کریں؟';
+
+  @override
+  String get apptCancelBody =>
+      'کاؤنسلر کو بتا دیا جائے گا۔ آپ کبھی بھی دوبارہ بک کر سکتے ہیں۔';
+
+  @override
+  String apptPaymentLater(int fee) {
+    return 'فیس $fee روپے: ادائیگی کا مرحلہ بعد میں آئے گا (ٹیسٹ موڈ)۔';
+  }
+
+  @override
+  String get careMySessions => 'آپ کے سیشن';
+
+  @override
+  String get careNoSessions => 'کوئی سیشن بک نہیں۔';
+
+  @override
+  String get careCounselors => 'یونیورسٹی کاؤنسلرز';
+
+  @override
+  String get careNoCounselors => 'ابھی کوئی کاؤنسلر دستیاب نہیں۔';
+
+  @override
+  String get careBook => 'نجی سیشن بک کریں';
+
+  @override
+  String get careCounselor => 'کاؤنسلر';
+
+  @override
+  String get carePrivacy =>
+      'بکنگ سے آپ کی ڈائری یا نتائج شیئر نہیں ہوتے۔ شیئرنگ پروفائل میں الگ انتخاب ہے۔';
+
+  @override
+  String get bookTitle => 'سیشن بک کریں';
+
+  @override
+  String get bookCounselor => 'کاؤنسلر';
+
+  @override
+  String get bookType => 'سیشن کی قسم';
+
+  @override
+  String get bookDay => 'دن';
+
+  @override
+  String get bookTime => 'وقت';
+
+  @override
+  String get bookNote => 'ملاقات کی وجہ (اختیاری)';
+
+  @override
+  String get bookNoteHelp => 'اسے صرف یہی کاؤنسلر پڑھ سکتا ہے۔';
+
+  @override
+  String get bookFeeFree => 'یہ سیشن مفت ہے۔';
+
+  @override
+  String bookFeePaid(int fee) {
+    return 'فیس: $fee روپے۔ پہلے کاؤنسلر تصدیق کرے گا؛ ادائیگی کا مرحلہ بعد میں آئے گا (ٹیسٹ موڈ)۔';
+  }
+
+  @override
+  String get bookSubmit => 'درخواست بھیجیں';
+
+  @override
+  String get bookSlotTaken => 'یہ وقت ابھی بک ہو گیا۔ کوئی اور وقت چنیں۔';
+
+  @override
+  String get bookTooSoon => 'کم از کم 30 منٹ بعد کا وقت چنیں۔';
+
+  @override
+  String get bookCounselorGone => 'یہ کاؤنسلر اب دستیاب نہیں۔';
+
+  @override
+  String get bookFailed =>
+      'درخواست نہیں بھیجی جا سکی۔ انٹرنیٹ دیکھیں اور دوبارہ کوشش کریں۔';
+
+  @override
+  String get bookSentTitle => 'درخواست بھیج دی گئی';
+
+  @override
+  String get bookSentBody => 'کاؤنسلر کے جواب پر آپ کو اطلاع ملے گی۔';
+
+  @override
+  String get bookSeeSessions => 'میرے سیشن دیکھیں';
+
+  @override
+  String get consentSharing =>
+      'شیئرنگ آن: یہ کاؤنسلر آپ کے نتائج، عادتیں، ڈائری اور چیٹ دیکھ سکتا ہے۔';
+
+  @override
+  String get consentNotSharing => 'شیئر نہیں ہو رہا۔';
+
+  @override
+  String consentConfirmTitle(String name) {
+    return '$name کے ساتھ شیئر کریں؟';
+  }
+
+  @override
+  String get consentConfirmBody =>
+      'شیئرنگ آن ہونے تک وہ آپ کے نتائج، رجحان، عادتیں، ڈائری اور چیٹ دیکھ سکیں گے۔ آپ کبھی بھی بند کر سکتے ہیں؛ یہ فوراً رک جاتی ہے۔';
+
+  @override
+  String get consentYes => 'شیئر کریں';
+
+  @override
+  String get consentNo => 'منسوخ';
+
+  @override
+  String consentOn(String name) {
+    return '$name کے ساتھ شیئرنگ آن ہے۔';
+  }
+
+  @override
+  String consentOff(String name) {
+    return '$name کے ساتھ شیئرنگ بند ہو گئی۔';
+  }
+
+  @override
+  String get profileStudent => 'طالب علم اکاؤنٹ';
+
+  @override
+  String get profileLanguage => 'ایپ کی زبان';
+
+  @override
+  String get profileLanguageHelp =>
+      'جائزے کے سوالات اپنی اسکرین پر کسی اور زبان میں بھی دکھائے جا سکتے ہیں۔';
+
+  @override
+  String get profileSharing => 'کاؤنسلرز کے ساتھ شیئرنگ';
+
+  @override
+  String get profileSharingHelp =>
+      'شروع میں بند ہے۔ صرف اُس کاؤنسلر کے لیے آن کریں جس پر آپ کو بھروسہ ہو۔';
+
+  @override
+  String get profileHistory => 'میرے پچھلے جائزے';
+
+  @override
+  String get profileLogoutAsk => 'اس فون پر MindEase سے لاگ آؤٹ کریں؟';
 }
 
 /// The translations for Urdu, using the Latin script (`ur_Latn`).
@@ -2477,4 +2664,193 @@ class AppLocalizationsUrLatn extends AppLocalizationsUr {
 
   @override
   String get breathFinish => 'Khatam karein';
+
+  @override
+  String get sessionVideo => 'Video';
+
+  @override
+  String get sessionVoice => 'Voice call';
+
+  @override
+  String get sessionChat => 'Chat';
+
+  @override
+  String get sessionInPerson => 'Aamne saamne';
+
+  @override
+  String get bookFree => 'Muft';
+
+  @override
+  String bookFeePkr(int fee) {
+    return 'PKR $fee';
+  }
+
+  @override
+  String get apptPending => 'Intezar mein';
+
+  @override
+  String get apptConfirmed => 'Confirm';
+
+  @override
+  String get apptRejected => 'Mumkin nahi';
+
+  @override
+  String get apptCancelled => 'Cancel';
+
+  @override
+  String get apptCompleted => 'Mukammal';
+
+  @override
+  String get apptJoin => 'Join karein';
+
+  @override
+  String get apptCancel => 'Cancel karein';
+
+  @override
+  String get apptKeep => 'Rehne dein';
+
+  @override
+  String get apptCancelTitle => 'Yeh appointment cancel karein?';
+
+  @override
+  String get apptCancelBody =>
+      'Counselor ko bata diya jaye ga. Aap kabhi bhi dobara book kar sakte hain.';
+
+  @override
+  String apptPaymentLater(int fee) {
+    return 'Fee PKR $fee: payment ka marhala baad mein aaye ga (test mode).';
+  }
+
+  @override
+  String get careMySessions => 'Aap ke sessions';
+
+  @override
+  String get careNoSessions => 'Koi session book nahi.';
+
+  @override
+  String get careCounselors => 'University counselors';
+
+  @override
+  String get careNoCounselors => 'Abhi koi counselor dastiyab nahi.';
+
+  @override
+  String get careBook => 'Private session book karein';
+
+  @override
+  String get careCounselor => 'Counselor';
+
+  @override
+  String get carePrivacy =>
+      'Booking se aap ki diary ya results share nahi hotay. Sharing Profile mein alag intekhab hai.';
+
+  @override
+  String get bookTitle => 'Session book karein';
+
+  @override
+  String get bookCounselor => 'Counselor';
+
+  @override
+  String get bookType => 'Session ki qisam';
+
+  @override
+  String get bookDay => 'Din';
+
+  @override
+  String get bookTime => 'Waqt';
+
+  @override
+  String get bookNote => 'Mulaqat ki wajah (ikhtiyari)';
+
+  @override
+  String get bookNoteHelp => 'Isay sirf yehi counselor parh sakta hai.';
+
+  @override
+  String get bookFeeFree => 'Yeh session muft hai.';
+
+  @override
+  String bookFeePaid(int fee) {
+    return 'Fee: PKR $fee. Pehle counselor confirm karega; payment ka marhala baad mein aaye ga (test mode).';
+  }
+
+  @override
+  String get bookSubmit => 'Darkhwast bhejein';
+
+  @override
+  String get bookSlotTaken =>
+      'Yeh waqt abhi book ho gaya. Koi aur waqt chunein.';
+
+  @override
+  String get bookTooSoon => 'Kam az kam 30 minute baad ka waqt chunein.';
+
+  @override
+  String get bookCounselorGone => 'Yeh counselor ab dastiyab nahi.';
+
+  @override
+  String get bookFailed =>
+      'Darkhwast nahi bheji ja saki. Internet check karein aur dobara koshish karein.';
+
+  @override
+  String get bookSentTitle => 'Darkhwast bhej di gayi';
+
+  @override
+  String get bookSentBody =>
+      'Counselor ke jawab par aap ko notification mile gi.';
+
+  @override
+  String get bookSeeSessions => 'Mere sessions dekhein';
+
+  @override
+  String get consentSharing =>
+      'Sharing on: yeh counselor aap ke results, aadatein, diary aur chats dekh sakta hai.';
+
+  @override
+  String get consentNotSharing => 'Share nahi ho raha.';
+
+  @override
+  String consentConfirmTitle(String name) {
+    return '$name ke saath share karein?';
+  }
+
+  @override
+  String get consentConfirmBody =>
+      'Sharing on hone tak woh aap ke results, trends, aadatein, diary aur chats dekh sakein ge. Aap kabhi bhi band kar sakte hain; yeh foran ruk jati hai.';
+
+  @override
+  String get consentYes => 'Share karein';
+
+  @override
+  String get consentNo => 'Cancel';
+
+  @override
+  String consentOn(String name) {
+    return '$name ke saath sharing on hai.';
+  }
+
+  @override
+  String consentOff(String name) {
+    return '$name ke saath sharing band ho gayi.';
+  }
+
+  @override
+  String get profileStudent => 'Student account';
+
+  @override
+  String get profileLanguage => 'App ki zubaan';
+
+  @override
+  String get profileLanguageHelp =>
+      'Check-in ke sawalat apni screen par kisi aur zubaan mein bhi dikhaye ja sakte hain.';
+
+  @override
+  String get profileSharing => 'Counselors ke saath sharing';
+
+  @override
+  String get profileSharingHelp =>
+      'Shuru mein band hai. Sirf us counselor ke liye on karein jis par aap ko bharosa ho.';
+
+  @override
+  String get profileHistory => 'Mere pichle check-ins';
+
+  @override
+  String get profileLogoutAsk => 'Is phone par MindEase se log out karein?';
 }

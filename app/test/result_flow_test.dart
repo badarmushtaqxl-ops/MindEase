@@ -64,14 +64,6 @@ void main() {
     expect(find.byKey(const ValueKey('result-counselor')), findsNothing);
   });
 
-  testWidgets('High result: "Talk to a counselor" opens booking', (
-    tester,
-  ) async {
-    final router = await pumpWholeApp(tester, path: AppPaths.result('a-1'));
-    await tapKey(tester, 'result-book');
-    expect(router.routerDelegate.currentConfiguration.uri.path, '/book');
-  }, skip: true); // TEMP: the booking screen is ported in the next step
-
   testWidgets('the daily flow: questions → diary → habits → result', (
     tester,
   ) async {

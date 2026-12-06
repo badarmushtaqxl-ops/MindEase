@@ -538,5 +538,103 @@
   "breathResume": "Resume",
   "breathAgain": "Start again",
   "breathPause": "Pause",
-  "breathFinish": "Finish"
+  "breathFinish": "Finish",
+  "sessionVideo": "Video",
+  "sessionVoice": "Voice call",
+  "sessionChat": "Chat",
+  "sessionInPerson": "In person",
+  "bookFree": "Free",
+  "bookFeePkr": "PKR {fee}",
+  "@bookFeePkr": {
+    "placeholders": {
+      "fee": {
+        "type": "int"
+      }
+    }
+  },
+  "apptPending": "Waiting",
+  "apptConfirmed": "Confirmed",
+  "apptRejected": "Not possible",
+  "apptCancelled": "Cancelled",
+  "apptCompleted": "Done",
+  "apptJoin": "Join",
+  "apptCancel": "Cancel",
+  "apptKeep": "Keep it",
+  "apptCancelTitle": "Cancel this appointment?",
+  "apptCancelBody": "The counselor will be told. You can book again any time.",
+  "apptPaymentLater": "Fee PKR {fee}: the payment step comes later (test mode).",
+  "@apptPaymentLater": {
+    "placeholders": {
+      "fee": {
+        "type": "int"
+      }
+    }
+  },
+  "careMySessions": "Your sessions",
+  "careNoSessions": "No sessions booked.",
+  "careCounselors": "University counselors",
+  "careNoCounselors": "No counselors are available right now.",
+  "careBook": "Book a private session",
+  "careCounselor": "Counselor",
+  "carePrivacy": "Booking does not share your diary or results. Sharing is a separate choice in Profile.",
+  "bookTitle": "Book a session",
+  "bookCounselor": "Counselor",
+  "bookType": "Type of session",
+  "bookDay": "Day",
+  "bookTime": "Time",
+  "bookNote": "Reason for the visit (optional)",
+  "bookNoteHelp": "Only this counselor can read it.",
+  "bookFeeFree": "This session is free.",
+  "bookFeePaid": "Fee: PKR {fee}. The counselor confirms first; the payment step comes later (test mode).",
+  "@bookFeePaid": {
+    "placeholders": {
+      "fee": {
+        "type": "int"
+      }
+    }
+  },
+  "bookSubmit": "Send request",
+  "bookSlotTaken": "This time was just booked. Please pick another.",
+  "bookTooSoon": "Please choose a time at least 30 minutes from now.",
+  "bookCounselorGone": "This counselor is not available any more.",
+  "bookFailed": "Could not send the request. Check your internet and try again.",
+  "bookSentTitle": "Request sent",
+  "bookSentBody": "You will get a notification when the counselor answers.",
+  "bookSeeSessions": "See my sessions",
+  "consentSharing": "Sharing on: this counselor can see your results, habits, diary and chats.",
+  "consentNotSharing": "Not sharing.",
+  "consentConfirmTitle": "Share with {name}?",
+  "@consentConfirmTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "consentConfirmBody": "They will see your results, trends, habits, diary and chats while sharing is on. You can turn it off any time; it stops at once.",
+  "consentYes": "Share",
+  "consentNo": "Cancel",
+  "consentOn": "Sharing with {name} is on.",
+  "@consentOn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "consentOff": "Sharing with {name} stopped.",
+  "@consentOff": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profileStudent": "Student account",
+  "profileLanguage": "App language",
+  "profileLanguageHelp": "The check-in questions can also be shown in another language on their own screen.",
+  "profileSharing": "Sharing with counselors",
+  "profileSharingHelp": "Off by default. Turn it on only for a counselor you trust.",
+  "profileHistory": "My past check-ins",
+  "profileLogoutAsk": "Log out of MindEase on this phone?"
 }

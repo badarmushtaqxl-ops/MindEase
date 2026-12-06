@@ -26,6 +26,9 @@ class AppPaths {
   /// M1 questions start screen.
   static const checkin = '/checkin';
 
+  /// M1 "My past check-ins".
+  static const checkinHistory = '/checkin/history';
+
   /// M2 diary for today.
   static const diary = '/diary';
 
@@ -56,8 +59,8 @@ class AppPaths {
   /// M7 AI chatbot.
   static const chat = '/chat';
 
-  /// M9 counselor list (the Care tab).
-  static const counselors = care;
+  /// M9 "Talk to a counselor": the booking form lists the counselors.
+  static const counselors = '/book';
 
   /// M9 booking form; [counselorId] preselects a counselor.
   static String book({String? counselorId}) => counselorId == null

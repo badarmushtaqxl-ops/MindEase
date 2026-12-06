@@ -56,24 +56,31 @@ Future<GoRouter> pumpRoutes(
 
 /// Taps [key] after scrolling it into view.
 Future<void> tapKey(WidgetTester tester, String key) async {
+  final f = await scrollToKey(tester, key);
+  await tester.tap(f);
+  await tester.pumpAndSettle();
+}
+
+/// Scrolls the page until [key] is built and visible.
+Future<Finder> scrollToKey(WidgetTester tester, String key) async {
   final f = find.byKey(ValueKey(key));
   if (f.evaluate().isEmpty) {
-    // Not built yet: further down a lazy list.
-    await tester.scrollUntilVisible(
-      f,
-      200,
-      // The page's list (text fields have their own sideways Scrollable).
-      scrollable: find
-          .byWidgetPredicate(
-            (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
-          )
-          .last,
-    );
+    // Not built yet: further down (or back up) a lazy list. The page's list,
+    // not a text field's own sideways Scrollable.
+    final list = find
+        .byWidgetPredicate(
+          (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+        )
+        .last;
+    try {
+      await tester.scrollUntilVisible(f, 200, scrollable: list);
+    } on StateError {
+      await tester.scrollUntilVisible(f, -200, scrollable: list);
+    }
   }
   await tester.ensureVisible(f);
   await tester.pumpAndSettle();
-  await tester.tap(f);
-  await tester.pumpAndSettle();
+  return f;
 }
 
 /// One plain page for a test router.
