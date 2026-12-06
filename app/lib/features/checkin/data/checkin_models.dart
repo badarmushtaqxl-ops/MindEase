@@ -235,16 +235,16 @@ class OptionSuggestion {
 
 enum StressLevel { low, moderate, high }
 
-/// DEV ONLY until M3 is merged: a preview result (Q + diary, habits missing)
-/// saved with its explanation by POST /api/v1/dev/checkins/{id}/result-preview.
-class DevResultPreview {
-  const DevResultPreview({
+/// The combined result of a check-in (POST /api/v1/checkins/{id}/result):
+/// questionnaire + diary + habits, level by the backend's fixed rules.
+class CombinedResult {
+  const CombinedResult({
     required this.resultId,
     required this.finalScore,
     required this.level,
   });
 
-  factory DevResultPreview.fromJson(Map<String, dynamic> j) => DevResultPreview(
+  factory CombinedResult.fromJson(Map<String, dynamic> j) => CombinedResult(
     resultId: j['result_id'] as String,
     finalScore: (j['final_score'] as num).toDouble(),
     level: StressLevel.values.byName(j['level'] as String),

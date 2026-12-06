@@ -261,11 +261,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get explainNoWords => 'No single words stood out in your diary.';
 
   @override
-  String get explainPreviewTitle => 'Your result (preview)';
+  String get explainPreviewTitle => 'Your result today';
 
   @override
   String get explainPreviewNote =>
-      'Dev preview: questionnaire and diary only, habits not added yet.';
+      'Questionnaire, diary and habits together. Skipped parts are left out.';
 
   @override
   String get checkinWriteInstead => 'Write instead';

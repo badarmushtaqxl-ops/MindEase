@@ -185,11 +185,11 @@ final todayDiaryPreviewProvider =
       (ref) => ref.watch(checkinApiProvider).todayDiary(),
     );
 
-/// DEV ONLY: builds and saves a preview result once per screen visit.
-final devResultPreviewProvider = FutureProvider.autoDispose
-    .family<DevResultPreview, String>(
+/// The combined result (made once by the backend, then read back unchanged).
+final combinedResultProvider = FutureProvider.autoDispose
+    .family<CombinedResult, String>(
       (ref, assessmentId) =>
-          ref.watch(checkinApiProvider).devResultPreview(assessmentId),
+          ref.watch(checkinApiProvider).combinedResult(assessmentId),
     );
 
 final todayStatusProvider = FutureProvider.autoDispose<TodayStatus>(

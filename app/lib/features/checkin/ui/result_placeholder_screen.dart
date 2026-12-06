@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/config/app_config.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
@@ -26,8 +25,12 @@ class ResultPlaceholderScreen extends ConsumerWidget {
   final String assessmentId;
   final String homePath;
 
-  static String formatScore(double q) =>
-      q == q.roundToDouble() ? q.toInt().toString() : q.toStringAsFixed(1);
+  /// Up to 2 decimals, no needless zeros (72.5, 69.75, 40). Never rounded to
+  /// 1 decimal: 67.49 is Moderate and must not look like 67.5 (High).
+  static String formatScore(double q) => q
+      .toStringAsFixed(2)
+      .replaceFirst(RegExp(r'0+$'), '')
+      .replaceFirst(RegExp(r'\.$'), '');
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -84,10 +87,8 @@ class ResultPlaceholderScreen extends ConsumerWidget {
                 ],
               ),
             ),
-            if (AppConfig.devFakeLogin) ...[
-              const SizedBox(height: 16),
-              _DevPreview(assessmentId: assessmentId),
-            ],
+            const SizedBox(height: 16),
+            _CombinedResult(assessmentId: assessmentId),
             const SizedBox(height: 16),
             NotDiagnosisNote(text: l10n.notDiagnosis),
             const SizedBox(height: 24),
@@ -103,10 +104,11 @@ class ResultPlaceholderScreen extends ConsumerWidget {
   }
 }
 
-/// DEV ONLY until Umayya's result screen exists: the combined preview score
-/// (questionnaire + diary) with the M5 "Why this result?" card under it.
-class _DevPreview extends ConsumerWidget {
-  const _DevPreview({required this.assessmentId});
+/// The combined result (questionnaire + diary + habits, level by the
+/// backend's rules) with the M5 "Why this result?" card under it. Umayya's
+/// result card replaces the top part when her screens are moved in (Phase 5).
+class _CombinedResult extends ConsumerWidget {
+  const _CombinedResult({required this.assessmentId});
 
   final String assessmentId;
 
@@ -114,18 +116,18 @@ class _DevPreview extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
-    final preview = ref.watch(devResultPreviewProvider(assessmentId));
+    final preview = ref.watch(combinedResultProvider(assessmentId));
     return preview.when(
       loading: () => const LoadingView(),
       error: (e, _) => ErrorView(
         error: e,
-        onRetry: () => ref.invalidate(devResultPreviewProvider(assessmentId)),
+        onRetry: () => ref.invalidate(combinedResultProvider(assessmentId)),
       ),
       data: (p) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           AppCard(
-            color: AppColors.adminBg,
+            key: const ValueKey('combined-result'),
             child: Column(
               children: [
                 Text(l10n.explainPreviewTitle, style: text.titleMedium),
@@ -142,7 +144,7 @@ class _DevPreview extends ConsumerWidget {
                 const SizedBox(height: 8),
                 Text(
                   l10n.explainPreviewNote,
-                  style: text.bodySmall?.copyWith(color: AppColors.adminFg),
+                  style: text.bodySmall?.copyWith(color: AppColors.textMuted),
                   textAlign: TextAlign.center,
                 ),
               ],

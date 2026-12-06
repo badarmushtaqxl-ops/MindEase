@@ -121,8 +121,12 @@ class FakeCheckinApi implements CheckinApi {
   }
 
   @override
-  Future<DevResultPreview> devResultPreview(String assessmentId) =>
-      throw UnimplementedError('dev only');
+  Future<CombinedResult> combinedResult(String assessmentId) async =>
+      const CombinedResult(
+        resultId: 'r-1',
+        finalScore: 69.75,
+        level: StressLevel.high,
+      );
 
   TodayStatus todayStatus = const TodayStatus(
     status: CheckinStatus.notStarted,
@@ -469,7 +473,7 @@ void main() {
     expect(find.text('Write diary'), findsOneWidget);
   });
 
-  testWidgets('result placeholder shows Q, the level and the note', (
+  testWidgets('result shows Q, the combined result, the levels and the note', (
     tester,
   ) async {
     await pumpScreen(
@@ -477,8 +481,10 @@ void main() {
       const ResultPlaceholderScreen(assessmentId: 'a-1', homePath: '/home'),
       FakeCheckinApi(),
     );
-    expect(find.text('72.5'), findsOneWidget);
-    expect(find.text('High'), findsOneWidget);
+    expect(find.text('72.5'), findsOneWidget); // questionnaire alone
+    expect(find.byKey(const ValueKey('combined-result')), findsOneWidget);
+    expect(find.text('69.75'), findsOneWidget); // Q + diary + habits
+    expect(find.text('High'), findsNWidgets(2));
     expect(
       find.text(
         'MindEase gives general support and is not a medical diagnosis.',
@@ -575,5 +581,8 @@ void main() {
   test('scores show without a needless .0', () {
     expect(ResultPlaceholderScreen.formatScore(75), '75');
     expect(ResultPlaceholderScreen.formatScore(72.5), '72.5');
+    expect(ResultPlaceholderScreen.formatScore(69.75), '69.75');
+    expect(ResultPlaceholderScreen.formatScore(67.49), '67.49'); // not "67.5"
+    expect(ResultPlaceholderScreen.formatScore(0), '0');
   });
 }

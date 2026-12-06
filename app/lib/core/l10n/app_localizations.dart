@@ -570,13 +570,13 @@ abstract class AppLocalizations {
   /// No description provided for @explainPreviewTitle.
   ///
   /// In en, this message translates to:
-  /// **'Your result (preview)'**
+  /// **'Your result today'**
   String get explainPreviewTitle;
 
   /// No description provided for @explainPreviewNote.
   ///
   /// In en, this message translates to:
-  /// **'Dev preview: questionnaire and diary only, habits not added yet.'**
+  /// **'Questionnaire, diary and habits together. Skipped parts are left out.'**
   String get explainPreviewNote;
 
   /// No description provided for @checkinWriteInstead.

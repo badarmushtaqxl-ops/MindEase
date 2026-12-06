@@ -262,11 +262,11 @@ class AppLocalizationsUr extends AppLocalizations {
   String get explainNoWords => 'آپ کی ڈائری میں کوئی خاص لفظ نمایاں نہیں تھا۔';
 
   @override
-  String get explainPreviewTitle => 'آپ کا نتیجہ (پیش نظارہ)';
+  String get explainPreviewTitle => 'آج کا آپ کا نتیجہ';
 
   @override
   String get explainPreviewNote =>
-      'ڈیو پیش نظارہ: صرف سوالنامہ اور ڈائری، عادات ابھی شامل نہیں۔';
+      'سوالنامہ، ڈائری اور عادات مل کر۔ چھوڑے گئے حصے شامل نہیں کیے جاتے۔';
 
   @override
   String get checkinWriteInstead => 'خود لکھیں';
@@ -826,11 +826,11 @@ class AppLocalizationsUrLatn extends AppLocalizationsUr {
       'Aap ki diary mein koi khaas lafz numayan nahi tha.';
 
   @override
-  String get explainPreviewTitle => 'Aap ka natija (preview)';
+  String get explainPreviewTitle => 'Aaj ka aap ka natija';
 
   @override
   String get explainPreviewNote =>
-      'Dev preview: sirf sawalnama aur diary, aadaat abhi shamil nahi.';
+      'Sawalnama, diary aur aadaat mil kar. Chhore gaye hisse shamil nahi kiye jate.';
 
   @override
   String get checkinWriteInstead => 'Khud likhein';

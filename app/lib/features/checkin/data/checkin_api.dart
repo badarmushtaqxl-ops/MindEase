@@ -74,12 +74,11 @@ class CheckinApi {
     return entry == null ? null : TodayDiaryPreview.fromJson(_map(entry));
   }
 
-  /// DEV ONLY (route exists only with the local dev database).
-  Future<DevResultPreview> devResultPreview(String assessmentId) async =>
-      DevResultPreview.fromJson(
-        _map(
-          await _api.post('/api/v1/dev/checkins/$assessmentId/result-preview'),
-        ),
+  /// The combined result (Q + diary + habits → level) with its saved SHAP
+  /// explanation. The first call creates it; later calls return it unchanged.
+  Future<CombinedResult> combinedResult(String assessmentId) async =>
+      CombinedResult.fromJson(
+        _map(await _api.post('$_base/$assessmentId/result')),
       );
 
   Future<QuestionnaireResult> questionnaire(String assessmentId) async =>
