@@ -78,6 +78,8 @@ if ($fresh) {
 # The question bank is re-applied every time (picks up CSV edits).
 & $python "$root\scripts\load_questions.py" --apply --database-url "postgresql://postgres:dev@localhost:${port}/postgres"
 if ($LASTEXITCODE -ne 0) { throw "FAILED: load_questions.py" }
+# Starter content (M6), safe to run again.
+Invoke-Sql "/sql/seed_content.sql"
 
 $envFile = Join-Path $root "backend\.env"
 $lines = @(

@@ -39,6 +39,9 @@ try {
     Write-Host "--> question bank from CSV (scripts/load_questions.py --apply)"
     & $python "$root\scripts\load_questions.py" --apply --database-url $admin
     if ($LASTEXITCODE -ne 0) { throw "FAILED: load_questions.py" }
+    Invoke-Sql "/sql/seed_content.sql"
+    # Phase 3 RLS checks (habits, results, content, consent, booking, notes, admin).
+    Invoke-Sql "/sql/tests/phase3_rls_test.sql"
 
     # The backend logs in as mindease_api, exactly like on Supabase.
     docker exec $name psql -U postgres -q -c "alter role mindease_api with password 'test'"
@@ -55,7 +58,7 @@ try {
         Pop-Location
         Remove-Item Env:TEST_DATABASE_URL, Env:TEST_ADMIN_DATABASE_URL -ErrorAction SilentlyContinue
     }
-    Write-Host "OK: migrations, RLS checks, seed and M1 database tests passed." -ForegroundColor Green
+    Write-Host "OK: migrations, RLS checks, seeds and the database tests passed." -ForegroundColor Green
 }
 finally {
     docker rm -f $name | Out-Null
