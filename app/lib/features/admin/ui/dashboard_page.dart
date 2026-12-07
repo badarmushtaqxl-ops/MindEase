@@ -170,7 +170,6 @@ class _DashboardBody extends StatelessWidget {
               label: 'Total students',
               value: n('students'),
               icon: Icons.school_outlined,
-              footer: _NewThisWeek(o['students_new_week']),
               onTap: () => context.go(AdminPaths.accounts),
             ),
             KpiCard(
@@ -179,11 +178,6 @@ class _DashboardBody extends StatelessWidget {
               value: n('active_today'),
               icon: Icons.bolt_outlined,
               tone: Tone.success,
-              footer: TrendArrow(
-                now: o['active_today'],
-                before: o['active_yesterday'],
-                label: 'vs yesterday',
-              ),
             ),
             KpiCard(
               key: const ValueKey('kpi-checkins'),
@@ -191,10 +185,6 @@ class _DashboardBody extends StatelessWidget {
               value: n('checkins_week'),
               icon: Icons.fact_check_outlined,
               tone: Tone.info,
-              footer: TrendArrow(
-                now: o['checkins_week'],
-                before: o['checkins_prev_week'],
-              ),
             ),
             KpiCard(
               key: const ValueKey('kpi-content'),
@@ -202,7 +192,6 @@ class _DashboardBody extends StatelessWidget {
               value: n('content_active'),
               icon: Icons.library_books_outlined,
               tone: Tone.highlight,
-              footer: _NewThisWeek(o['content_new_week']),
               onTap: () => context.go(AdminPaths.content),
             ),
             KpiCard(
@@ -213,7 +202,6 @@ class _DashboardBody extends StatelessWidget {
               tone: (o['counselors_waiting'] ?? 0) > 0
                   ? Tone.warning
                   : Tone.neutral,
-              footer: _PendingNote(o['counselors_waiting']),
               onTap: () => context.go(AdminPaths.accounts),
             ),
             KpiCard(
@@ -222,10 +210,6 @@ class _DashboardBody extends StatelessWidget {
               value: n('appointments_week'),
               icon: Icons.event_available_outlined,
               tone: Tone.accent,
-              footer: TrendArrow(
-                now: o['appointments_week'],
-                before: o['appointments_prev_week'],
-              ),
               onTap: () => context.go(AdminPaths.appointments),
             ),
           ],
@@ -258,59 +242,6 @@ class _DashboardBody extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _NewThisWeek extends StatelessWidget {
-  const _NewThisWeek(this.n);
-
-  final int? n;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.tokens;
-    final grew = (n ?? 0) > 0;
-    return Row(
-      children: [
-        Icon(
-          grew ? Icons.trending_up_rounded : Icons.trending_flat_rounded,
-          size: 16,
-          color: grew ? t.success : t.textMuted,
-        ),
-        const SizedBox(width: 4),
-        Flexible(
-          child: Text(
-            grew ? '+$n new this week' : 'None new this week',
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: grew ? t.success : t.textMuted,
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _PendingNote extends StatelessWidget {
-  const _PendingNote(this.n);
-
-  final int? n;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.tokens;
-    final waiting = (n ?? 0) > 0;
-    return Text(
-      waiting ? 'Waiting for your review' : 'All counsellors approved',
-      style: TextStyle(
-        color: waiting ? t.warning : t.textMuted,
-        fontSize: 12,
-        fontWeight: FontWeight.w600,
-      ),
     );
   }
 }
@@ -629,7 +560,9 @@ class _LevelDonut extends StatelessWidget {
 }
 
 // ---------------------------------------------------------------------------
-// Content engagement: views and favourites as bars, rating before → after.
+// Content engagement: one row per item (top 5), Views and Favourites as
+// rounded horizontal bars with their numbers, and the stress rating before →
+// after use (out of 10).
 // ---------------------------------------------------------------------------
 
 class _ContentEngagement extends StatelessWidget {
@@ -643,6 +576,8 @@ class _ContentEngagement extends StatelessWidget {
   final Map<String, String> titles;
   final int minGroup;
 
+  static const top = 5;
+
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
@@ -650,9 +585,14 @@ class _ContentEngagement extends StatelessWidget {
         stats
             .where((s) => (s.views ?? 0) > 0 || (s.favourites ?? 0) > 0)
             .toList()
-          ..sort((a, b) => (b.views ?? 0).compareTo(a.views ?? 0));
-    final top = used.take(6).toList();
-    final most = top.fold<int>(
+          ..sort((a, b) {
+            final v = (b.views ?? 0).compareTo(a.views ?? 0);
+            return v != 0
+                ? v
+                : (b.favourites ?? 0).compareTo(a.favourites ?? 0);
+          });
+    final rows = used.take(top).toList();
+    final most = rows.fold<int>(
       1,
       (m, s) => math.max(m, math.max(s.views ?? 0, s.favourites ?? 0)),
     );
@@ -660,46 +600,114 @@ class _ContentEngagement extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
-          width: 10,
+          width: 14,
           height: 10,
           decoration: BoxDecoration(
             color: c,
-            borderRadius: BorderRadius.circular(3),
+            borderRadius: BorderRadius.circular(5),
           ),
         ),
         const SizedBox(width: 6),
-        Text(label, style: TextStyle(color: t.textMuted, fontSize: 12)),
+        Text(
+          label,
+          style: TextStyle(
+            color: t.text,
+            fontSize: 12.5,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
       ],
+    );
+    final head = TextStyle(
+      color: t.textMuted,
+      fontSize: 12,
+      fontWeight: FontWeight.w700,
     );
     return Panel(
       key: const ValueKey('content-engagement'),
       title: 'Content engagement',
-      note: 'Most opened items · stress rating before → after (1–5)',
+      note: 'Top $top items by views',
       icon: Icons.insights_rounded,
       trailing: Wrap(
-        spacing: 14,
+        key: const ValueKey('engagement-legend'),
+        spacing: 16,
         children: [
           legend(t.chartLine, 'Views'),
-          legend(t.chartSecondary, 'Favourites'),
+          legend(t.highlight, 'Favourites'),
         ],
       ),
-      child: top.isEmpty
+      child: rows.isEmpty
           ? EmptyState(
               message:
                   'No content use to show yet (or every number is smaller '
                   'than $minGroup).',
               icon: Icons.insights_rounded,
             )
-          : Column(
-              children: [
-                for (final s in top)
-                  _EngagementRow(
-                    title: titles[s.contentId] ?? s.slug,
-                    stat: s,
-                    most: most,
-                    minGroup: minGroup,
-                  ),
-              ],
+          : LayoutBuilder(
+              builder: (context, box) {
+                final titleW = (box.maxWidth * 0.28).clamp(120.0, 220.0);
+                const ratingW = 150.0;
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 6),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          SizedBox(
+                            width: titleW,
+                            child: Text('Content', style: head),
+                          ),
+                          const SizedBox(width: 16),
+                          Expanded(
+                            child: Text('Views · Favourites', style: head),
+                          ),
+                          const SizedBox(width: 16),
+                          SizedBox(
+                            width: ratingW,
+                            child: Text(
+                              'Stress before → after use (out of 10)',
+                              key: const ValueKey('engagement-rating-head'),
+                              textAlign: TextAlign.right,
+                              style: head,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Divider(color: t.border, height: 1),
+                    for (final s in rows)
+                      _EngagementRow(
+                        title: titles[s.contentId] ?? s.slug,
+                        stat: s,
+                        most: most,
+                        minGroup: minGroup,
+                        titleWidth: titleW,
+                        ratingWidth: ratingW,
+                      ),
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.info_outline_rounded,
+                          size: 14,
+                          color: t.textSubtle,
+                        ),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            'Students rate their stress from 1 to 10 before '
+                            'and after using an item.',
+                            key: const ValueKey('engagement-note'),
+                            style: TextStyle(color: t.textSubtle, fontSize: 12),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                );
+              },
             ),
     );
   }
@@ -711,89 +719,129 @@ class _EngagementRow extends StatelessWidget {
     required this.stat,
     required this.most,
     required this.minGroup,
+    required this.titleWidth,
+    required this.ratingWidth,
   });
 
   final String title;
   final ContentStat stat;
   final int most;
   final int minGroup;
+  final double titleWidth;
+  final double ratingWidth;
 
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
-    Widget bar(int? n, Color c) => Row(
-      children: [
-        Expanded(
-          child: LayoutBuilder(
-            builder: (context, box) => Align(
-              alignment: Alignment.centerLeft,
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 300),
-                height: 8,
-                width: n == null
-                    ? 0
-                    : math.max(4, box.maxWidth * n / most).toDouble(),
-                decoration: BoxDecoration(
-                  color: c,
-                  borderRadius: BorderRadius.circular(4),
+    Widget bar(String name, int? n, Color c) => LayoutBuilder(
+      builder: (context, box) {
+        const labelW = 72.0;
+        final room = math.max(0.0, box.maxWidth - labelW);
+        final w = n == null || n == 0 ? 0.0 : math.max(6.0, room * n / most);
+        return Row(
+          key: ValueKey('bar-$name-${stat.slug}'),
+          children: [
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 350),
+              curve: Curves.easeOutCubic,
+              width: w,
+              height: 12,
+              decoration: BoxDecoration(
+                color: c,
+                borderRadius: BorderRadius.circular(6),
+              ),
+            ),
+            const SizedBox(width: 8),
+            SizedBox(
+              width: labelW - 8,
+              child: Text(
+                n == null ? hiddenText(minGroup) : '$n',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: n == null ? t.textSubtle : t.text,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ),
-          ),
-        ),
-        SizedBox(
-          width: 64,
-          child: Text(
-            n == null ? hiddenText(minGroup) : '$n',
-            textAlign: TextAlign.right,
-            style: TextStyle(color: t.textMuted, fontSize: 12),
-          ),
-        ),
-      ],
+          ],
+        );
+      },
     );
     final b = stat.avgBefore, a = stat.avgAfter;
-    return Padding(
+    final Widget rating;
+    if (b == null || a == null) {
+      rating = Text(
+        'Not enough ratings yet',
+        textAlign: TextAlign.right,
+        style: TextStyle(color: t.textSubtle, fontSize: 12),
+      );
+    } else {
+      final diff = b - a;
+      final (change, colour) = diff > 0.05
+          ? ('${diff.toStringAsFixed(1)} points lower', t.success)
+          : diff < -0.05
+          ? ('${(-diff).toStringAsFixed(1)} points higher', t.textMuted)
+          : ('No change', t.textMuted);
+      rating = Column(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Text(
+            '${b.toStringAsFixed(1)} → ${a.toStringAsFixed(1)}',
+            style: TextStyle(
+              color: t.text,
+              fontSize: 15,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          Text(
+            change,
+            style: TextStyle(
+              color: colour,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      );
+    }
+    return Container(
       key: ValueKey('engagement-${stat.slug}'),
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: t.border)),
+      ),
       child: Row(
         children: [
+          SizedBox(
+            width: titleWidth,
+            child: Text(
+              title,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: t.text,
+                fontSize: 13.5,
+                fontWeight: FontWeight.w600,
+                height: 1.3,
+              ),
+            ),
+          ),
+          const SizedBox(width: 16),
           Expanded(
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: t.text,
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
+                bar('views', stat.views, t.chartLine),
                 const SizedBox(height: 6),
-                bar(stat.views, t.chartLine),
-                const SizedBox(height: 4),
-                bar(stat.favourites, t.chartSecondary),
+                bar('favourites', stat.favourites, t.highlight),
               ],
             ),
           ),
           const SizedBox(width: 16),
           SizedBox(
-            width: 104,
-            child: b == null || a == null
-                ? Text(
-                    'Too few ratings',
-                    textAlign: TextAlign.right,
-                    style: TextStyle(color: t.textSubtle, fontSize: 12),
-                  )
-                : Align(
-                    alignment: Alignment.centerRight,
-                    child: Pill(
-                      '${b.toStringAsFixed(1)} → ${a.toStringAsFixed(1)}',
-                      tone: a < b ? Tone.success : Tone.neutral,
-                    ),
-                  ),
+            width: ratingWidth,
+            child: Align(alignment: Alignment.centerRight, child: rating),
           ),
         ],
       ),
@@ -988,7 +1036,10 @@ class _RecentActivity extends StatelessWidget {
                                 ),
                               ),
                               Text(
-                                a.actorName ?? humanize(a.actorRole),
+                                [
+                                  a.actorName ?? humanize(a.actorRole),
+                                  ?a.targetName,
+                                ].join(' · '),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(

@@ -403,6 +403,7 @@ class ActivityItem {
     required this.category,
     required this.targetKind,
     required this.createdAt,
+    this.targetName,
   });
 
   factory ActivityItem.fromJson(Map<String, dynamic> j) => ActivityItem(
@@ -412,6 +413,7 @@ class ActivityItem {
     action: '${j['action']}',
     category: '${j['category']}',
     targetKind: j['target_kind'] as String?,
+    targetName: j['target_name'] as String?,
     createdAt: _t(j['created_at']),
   );
 
@@ -421,7 +423,15 @@ class ActivityItem {
   final String action;
   final String category;
   final String? targetKind;
+
+  /// The exact item: an account name (a student's email masked), a content
+  /// title or an appointment's time.
+  final String? targetName;
   final DateTime createdAt;
+
+  /// "On" column text.
+  String get targetText =>
+      targetName ?? (targetKind == null ? '—' : targetKind!);
 }
 
 /// A picture chosen for a thumbnail (name only to help the server; the

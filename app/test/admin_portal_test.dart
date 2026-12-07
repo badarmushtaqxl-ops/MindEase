@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mindease/core/api/api_client.dart';
+import 'package:mindease/core/links.dart';
 import 'package:mindease/core/providers.dart';
 import 'package:mindease/features/admin/admin.dart';
 import 'package:mindease/features/admin/data/admin_api.dart';
@@ -70,14 +71,17 @@ Map<String, Object?> _content(
   String slug, {
   bool active = true,
   bool thumb = false,
+  String type = 'exercise',
+  String? url,
+  Map<String, String> body = const {},
 }) => {
   'id': id,
   'slug': slug,
-  'type': 'exercise',
+  'type': type,
   'title': {'en': 'Title $slug', 'ur': 'عنوان'},
   'description': {'en': 'About $slug'},
-  'body': <String, String>{},
-  'url': null,
+  'body': body,
+  'url': url,
   'app_route': null,
   'duration_minutes': 5,
   'tags': ['calm'],
@@ -152,10 +156,26 @@ Map<String, Object?> adminRoutes({
       'ratings': null,
       'avg_improvement': null,
     },
+    {
+      'content_id': 'c3',
+      'slug': 'nature-sounds',
+      'views': 9,
+      'favourites': 0,
+      'ratings': 2,
+      'avg_before': null,
+      'avg_after': null,
+      'avg_improvement': null,
+    },
   ],
   'GET $_a/content': [
-    _content('c1', 'box-breathing', thumb: true),
+    _content('c1', 'box-breathing', thumb: true, body: {'en': 'Step 1. In.'}),
     _content('c2', 'sleep-story', active: false),
+    _content(
+      'c3',
+      'nature-sounds',
+      type: 'video',
+      url: 'https://www.youtube.com/watch?v=dEmVeTsQEqQ',
+    ),
   ],
   'GET $_a/content/c1/thumbnail': _png.toList(),
   'GET $_a/accounts': [
@@ -233,9 +253,16 @@ Map<String, Object?> adminRoutes({
     'id': 'r1',
     'status': 'removed',
   },
-  for (final n in const [8, 100])
-    'GET $_a/activity-log?limit=$n': [
-      {
+  'GET $_a/activity-log?limit=8': _activity(2),
+  'GET $_a/activity-log?limit=10': _activity(2),
+};
+
+/// [n] made-up log lines, newest first: an admin approving a counsellor,
+/// a student's check-in, then content edits.
+List<Map<String, Object?>> _activity(int n) => [
+  for (var i = 0; i < n; i++)
+    switch (i) {
+      0 => {
         'id': 'l1',
         'actor_role': 'admin',
         'actor_name': 'Dev Admin',
@@ -243,9 +270,10 @@ Map<String, Object?> adminRoutes({
         'category': 'accounts',
         'target_kind': 'user',
         'target_id': 'k1',
+        'target_name': 'Dr. Sana Malik (dev)',
         'created_at': '2026-12-07T09:00:00Z',
       },
-      {
+      1 => {
         'id': 'l2',
         'actor_role': 'student',
         'actor_name': null,
@@ -255,15 +283,27 @@ Map<String, Object?> adminRoutes({
         'target_id': null,
         'created_at': '2026-12-07T08:00:00Z',
       },
-    ],
-};
+      _ => {
+        'id': 'l${i + 1}',
+        'actor_role': 'admin',
+        'actor_name': 'Dev Admin',
+        'action': 'content_updated',
+        'category': 'content',
+        'target_kind': 'content',
+        'target_id': 'c1',
+        'target_name': 'Item number ${i + 1}',
+        'created_at': '2026-12-06T08:00:00Z',
+      },
+    },
+];
 
 class Portal {
-  Portal(this.api, this.auth, this.picked);
+  Portal(this.api, this.auth, this.picked, this.opened);
 
   final RoutedApiClient api;
   final FakeAuthService auth;
   final List<PickedImage?> picked;
+  final List<String> opened;
 }
 
 /// The admin web app on a laptop-sized window (or [size]).
@@ -280,12 +320,17 @@ Future<Portal> openPortal(
   final api = RoutedApiClient(routes ?? adminRoutes());
   final auth = FakeAuthService(loggedIn: loggedIn);
   final picked = <PickedImage?>[];
+  final opened = <String>[];
   await tester.pumpWidget(
     ProviderScope(
       retry: (_, _) => null,
       overrides: [
         apiClientProvider.overrideWithValue(api),
         authServiceProvider.overrideWithValue(auth),
+        linkOpenerProvider.overrideWithValue((url) async {
+          opened.add(url);
+          return true;
+        }),
         imagePickerProvider.overrideWithValue(() async {
           picked.add(pick);
           return pick;
@@ -295,7 +340,7 @@ Future<Portal> openPortal(
     ),
   );
   await tester.pumpAndSettle();
-  return Portal(api, auth, picked);
+  return Portal(api, auth, picked, opened);
 }
 
 Future<void> tap(WidgetTester tester, String k) async {
@@ -403,7 +448,7 @@ void main() {
   });
 
   group('dashboard', () {
-    testWidgets('KPI cards with trend arrows; groups under 5 hidden', (
+    testWidgets('KPI cards: icon, number, label; groups under 5 hidden', (
       tester,
     ) async {
       await openPortal(tester);
@@ -411,10 +456,12 @@ void main() {
       Finder inCard(String card, Finder f) =>
           find.descendant(of: key(card), matching: f);
       expect(inCard('kpi-students', find.text('18')), findsOneWidget);
-      expect(inCard('kpi-students', find.text('+3 new this week')), findsOne);
-      expect(inCard('kpi-active-today', key('trend-up')), findsOneWidget);
-      expect(inCard('kpi-checkins', key('trend-down')), findsOneWidget);
-      expect(inCard('kpi-appointments', key('trend-flat')), findsOneWidget);
+      expect(inCard('kpi-students', find.text('Total students')), findsOne);
+      // No trend lines under the numbers any more.
+      expect(find.textContaining('new this week'), findsNothing);
+      expect(find.textContaining('vs yesterday'), findsNothing);
+      expect(find.textContaining('vs last week'), findsNothing);
+      expect(find.text('Waiting for your review'), findsNothing);
       expect(inCard('kpi-pending', find.text('1')), findsOneWidget);
       expect(inCard('legend-high', find.text('Hidden (<5)')), findsOneWidget);
       expect(inCard('legend-low', find.textContaining('6  ·  46%')), findsOne);
@@ -424,14 +471,37 @@ void main() {
         inCard('engagement-box-breathing', find.text('4.0 → 2.5')),
         findsOneWidget,
       );
+      expect(
+        inCard('engagement-box-breathing', find.text('1.5 points lower')),
+        findsOneWidget,
+      );
+      expect(inCard('bar-views-box-breathing', find.text('30')), findsOne);
+      expect(inCard('bar-favourites-box-breathing', find.text('12')), findsOne);
+      expect(
+        inCard('engagement-nature-sounds', find.text('Not enough ratings yet')),
+        findsOneWidget,
+      );
       expect(key('engagement-sleep-story'), findsNothing);
+      expect(
+        find.text('Stress before → after use (out of 10)'),
+        findsOneWidget,
+      );
+      expect(
+        find.text(
+          'Students rate their stress from 1 to 10 before and after using '
+          'an item.',
+        ),
+        findsOneWidget,
+      );
+      expect(inCard('engagement-legend', find.text('Views')), findsOne);
+      expect(inCard('engagement-legend', find.text('Favourites')), findsOne);
       expect(find.text('Counselor approved'), findsWidgets); // recent activity
       expect(key('demo-mode'), findsNothing); // real rule: 5
       expect(key('badge-reports'), findsOneWidget);
       expect(key('badge-accounts'), findsOneWidget);
     });
 
-    testWidgets('a hidden number shows "Hidden" and no trend', (tester) async {
+    testWidgets('a hidden number shows "Hidden"', (tester) async {
       await openPortal(
         tester,
         routes: adminRoutes(overview: _overview(activeToday: null)),
@@ -441,13 +511,31 @@ void main() {
         find.descendant(of: card, matching: find.text('Hidden (<5)')),
         findsOneWidget,
       );
-      expect(
-        find.descendant(
-          of: card,
-          matching: find.text('No trend (small group)'),
-        ),
-        findsOneWidget,
-      );
+    });
+
+    testWidgets('content engagement shows the top 5 items only', (
+      tester,
+    ) async {
+      final routes = adminRoutes();
+      routes['GET $_a/content-stats'] = [
+        for (var i = 1; i <= 7; i++)
+          {
+            'content_id': 'x$i',
+            'slug': 'item-$i',
+            'views': 10 * i,
+            'favourites': i,
+            'ratings': null,
+            'avg_before': null,
+            'avg_after': null,
+            'avg_improvement': null,
+          },
+      ];
+      await openPortal(tester, routes: routes);
+      for (var i = 3; i <= 7; i++) {
+        expect(key('engagement-item-$i'), findsOneWidget);
+      }
+      expect(key('engagement-item-1'), findsNothing);
+      expect(key('engagement-item-2'), findsNothing);
     });
 
     testWidgets('demo setting below 5 shows the demo label', (tester) async {
@@ -672,6 +760,41 @@ void main() {
       expect(find.text('Title sleep-story'), findsNothing);
     });
 
+    testWidgets('preview: a video plays inside the portal, Open link works', (
+      tester,
+    ) async {
+      final p = await openPortal(tester);
+      await tap(tester, 'nav-content');
+      await tap(tester, 'preview-nature-sounds');
+      expect(key('content-preview'), findsOneWidget);
+      expect(key('embed-dEmVeTsQEqQ'), findsOneWidget);
+      await tap(tester, 'preview-open-link');
+      expect(p.opened, ['https://www.youtube.com/watch?v=dEmVeTsQEqQ']);
+      await tap(tester, 'preview-close');
+      expect(key('content-preview'), findsNothing);
+    });
+
+    testWidgets('preview: an exercise shows its text and picture', (
+      tester,
+    ) async {
+      await openPortal(tester);
+      await tap(tester, 'nav-content');
+      await tap(tester, 'preview-box-breathing');
+      expect(
+        find.descendant(
+          of: key('preview-body-en'),
+          matching: find.text('Step 1. In.'),
+        ),
+        findsOneWidget,
+      );
+      expect(key('thumb-image-box-breathing-big'), findsOneWidget);
+      expect(key('preview-open-link'), findsNothing);
+      expect(
+        find.text('No outside link: this item is our own text.'),
+        findsOne,
+      );
+    });
+
     testWidgets('cancelled picker sends nothing', (tester) async {
       final p = await openPortal(tester);
       await tap(tester, 'nav-content');
@@ -710,12 +833,39 @@ void main() {
     expect(find.text('No closed reports yet.'), findsOneWidget);
   });
 
-  testWidgets('activity log: students stay unnamed', (tester) async {
+  testWidgets('activity log: students stay unnamed; "On" names the item', (
+    tester,
+  ) async {
     await openPortal(tester);
     await tap(tester, 'nav-activity');
     expect(find.text('Dev Admin (admin)'), findsOneWidget);
     expect(find.text('Counselor approved'), findsOneWidget);
     expect(find.text('Student'), findsOneWidget);
+    expect(
+      find.text('Dr. Sana Malik (dev)'),
+      findsOneWidget,
+    ); // the "On" column
+    expect(key('activity-more'), findsNothing); // fewer than 10
+  });
+
+  testWidgets('activity log: latest 10, then "Show more"', (tester) async {
+    final p = await openPortal(
+      tester,
+      routes: {
+        ...adminRoutes(),
+        'GET $_a/activity-log?limit=10': _activity(10),
+        'GET $_a/activity-log?limit=20': _activity(13),
+      },
+    );
+    await tap(tester, 'nav-activity');
+    expect(find.text('Showing the latest 10'), findsOneWidget);
+    expect(find.text('Item number 10'), findsOneWidget);
+    expect(find.text('Item number 11'), findsNothing);
+    await tap(tester, 'activity-more');
+    expect(p.api.calls, contains('GET $_a/activity-log?limit=20'));
+    expect(find.text('Showing the latest 13'), findsOneWidget);
+    expect(find.text('Item number 13'), findsOneWidget);
+    expect(key('activity-more'), findsNothing); // nothing older
   });
 
   testWidgets('only /api/v1/admin/* routes (and /me) are used', (tester) async {

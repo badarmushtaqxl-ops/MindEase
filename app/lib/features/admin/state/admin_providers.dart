@@ -80,9 +80,11 @@ final reportsProvider = FutureProvider.autoDispose
       (ref, status) => ref.watch(adminApiProvider).reports(status),
     );
 
-final activityLogProvider = FutureProvider.autoDispose<List<ActivityItem>>(
-  (ref) => ref.watch(adminApiProvider).activityLog(),
-);
+/// The newest [limit] activity lines ("Show more" asks for more).
+final activityLogProvider = FutureProvider.autoDispose
+    .family<List<ActivityItem>, int>(
+      (ref, limit) => ref.watch(adminApiProvider).activityLog(limit: limit),
+    );
 
 /// Opens the browser's file chooser for a thumbnail (tests replace it).
 final imagePickerProvider = Provider<Future<PickedImage?> Function()>(

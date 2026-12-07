@@ -69,7 +69,11 @@ Future<Finder> scrollToKey(WidgetTester tester, String key) async {
     // not a text field's own sideways Scrollable.
     final list = find
         .byWidgetPredicate(
-          (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+          (w) =>
+              w is Scrollable &&
+              w.axisDirection == AxisDirection.down &&
+              // a multi-line text field scrolls down too: not the page
+              w.restorationId != 'editable',
         )
         .last;
     try {

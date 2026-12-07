@@ -280,69 +280,7 @@ extension ToneColors on AdminTokens {
   };
 }
 
-/// A change since last week: ↑ +3 (+20%) / ↓ −2 / → no change.
-class TrendArrow extends StatelessWidget {
-  const TrendArrow({
-    super.key,
-    required this.now,
-    required this.before,
-    this.label = 'vs last week',
-    this.upIsGood = true,
-  });
-
-  final int? now;
-  final int? before;
-  final String label;
-
-  /// More students = good; more pending items = not good.
-  final bool upIsGood;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.tokens;
-    if (now == null || before == null) {
-      return Text(
-        'No trend (small group)',
-        style: TextStyle(color: t.textSubtle, fontSize: 12),
-      );
-    }
-    final diff = now! - before!;
-    final pct = before! == 0 ? null : (diff / before! * 100).round();
-    final (icon, colour, key) = diff == 0
-        ? (Icons.trending_flat_rounded, t.textMuted, 'flat')
-        : diff > 0
-        ? (Icons.trending_up_rounded, upIsGood ? t.success : t.danger, 'up')
-        : (
-            Icons.trending_down_rounded,
-            upIsGood ? t.danger : t.success,
-            'down',
-          );
-    final sign = diff > 0 ? '+' : (diff < 0 ? '−' : '');
-    return Row(
-      key: ValueKey('trend-$key'),
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, size: 16, color: colour),
-        const SizedBox(width: 4),
-        Flexible(
-          child: Text(
-            diff == 0
-                ? 'No change $label'
-                : '$sign${diff.abs()}${pct == null ? '' : ' ($sign${pct.abs()}%)'} $label',
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: colour,
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-/// A dashboard number card: icon, value, label and a trend line.
+/// A dashboard number card: label, icon and the big number.
 class KpiCard extends StatelessWidget {
   const KpiCard({
     super.key,
@@ -350,7 +288,6 @@ class KpiCard extends StatelessWidget {
     required this.value,
     required this.icon,
     this.tone = Tone.accent,
-    this.footer,
     this.onTap,
   });
 
@@ -358,7 +295,6 @@ class KpiCard extends StatelessWidget {
   final String value;
   final IconData icon;
   final Tone tone;
-  final Widget? footer;
   final VoidCallback? onTap;
 
   @override
@@ -407,8 +343,6 @@ class KpiCard extends StatelessWidget {
               height: 1.1,
             ),
           ),
-          const SizedBox(height: 8),
-          SizedBox(height: 18, child: footer ?? const SizedBox()),
         ],
       ),
     );

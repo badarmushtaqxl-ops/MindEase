@@ -7,6 +7,7 @@ import '../data/admin_api.dart';
 import '../state/admin_providers.dart';
 import 'admin_widgets.dart';
 import 'content_form.dart';
+import 'content_preview.dart';
 
 /// Content manager (M6 data): add, edit, hide (soft delete — favourites and
 /// ratings stay), show again, and a thumbnail picture per item.
@@ -24,6 +25,11 @@ class _ContentPageState extends ConsumerState<ContentPage> {
     ref.invalidate(adminContentProvider);
     ref.invalidate(adminCountsProvider);
   }
+
+  Future<void> _preview(AdminContent c) => showDialog<void>(
+    context: context,
+    builder: (_) => ContentPreviewDialog(item: c),
+  );
 
   Future<void> _edit([AdminContent? item]) async {
     final api = ref.read(adminApiProvider);
@@ -172,7 +178,7 @@ class _ContentPageState extends ConsumerState<ContentPage> {
     return DataRow(
       key: ValueKey('content-${c.slug}'),
       cells: [
-        DataCell(_Thumb(c)),
+        DataCell(InkWell(onTap: () => _preview(c), child: ContentThumb(c))),
         DataCell(
           Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -189,7 +195,7 @@ class _ContentPageState extends ConsumerState<ContentPage> {
             ],
           ),
         ),
-        DataCell(Pill(humanize(c.type), tone: Tone.info)),
+        DataCell(Pill(typeLabel(c.type), tone: Tone.info)),
         DataCell(
           Text(c.targetLevels.isEmpty ? 'Any' : c.targetLevels.join(', ')),
         ),
@@ -203,6 +209,12 @@ class _ContentPageState extends ConsumerState<ContentPage> {
             mainAxisSize: MainAxisSize.min,
             spacing: 6,
             children: [
+              IconButton(
+                key: ValueKey('preview-${c.slug}'),
+                tooltip: 'Preview',
+                onPressed: () => _preview(c),
+                icon: const Icon(Icons.play_circle_outline),
+              ),
               IconButton(
                 key: ValueKey('edit-${c.slug}'),
                 tooltip: 'Edit',
@@ -242,45 +254,5 @@ class _ContentPageState extends ConsumerState<ContentPage> {
         ),
       ],
     );
-  }
-}
-
-class _Thumb extends ConsumerWidget {
-  const _Thumb(this.c);
-
-  final AdminContent c;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final t = context.tokens;
-    const size = 48.0;
-    Widget box(Widget child) => ClipRRect(
-      borderRadius: BorderRadius.circular(AdminTokens.radiusSmall),
-      child: Container(
-        width: size,
-        height: size,
-        color: t.accentSoft,
-        child: child,
-      ),
-    );
-    if (!c.hasThumbnail) {
-      return box(Icon(Icons.image_outlined, color: t.textSubtle, size: 22));
-    }
-    return ref
-        .watch(thumbnailProvider(c.id))
-        .when(
-          loading: () => const Skeleton(width: size, height: size, radius: 12),
-          error: (_, _) =>
-              box(Icon(Icons.broken_image_outlined, color: t.textSubtle)),
-          data: (bytes) => box(
-            Image.memory(
-              bytes,
-              key: ValueKey('thumb-image-${c.slug}'),
-              fit: BoxFit.cover,
-              errorBuilder: (_, _, _) =>
-                  const Icon(Icons.broken_image_outlined),
-            ),
-          ),
-        );
   }
 }
