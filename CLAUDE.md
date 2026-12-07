@@ -234,6 +234,12 @@ cd app && flutter run -t lib/main_admin.dart -d chrome   # admin portal
 cd app && flutter analyze && flutter test
 cd app && flutter build apk -t lib/main_mobile.dart --release
 cloudflared tunnel --url http://localhost:8000  # public URL for Polar webhooks (or ngrok)
+
+# Real Supabase project (Phase 7; files backend/.env.supabase, app/env/*.prod.json — git-ignored)
+cd backend; $env:MINDEASE_ENV_FILE=".env.supabase"; .venv\Scripts\python -m uvicorn app.main:app --reload
+cd app && flutter run -t lib/main_mobile.dart --dart-define-from-file=env/prod.json
+cd app && flutter run -t lib/main_admin.dart -d chrome --web-port 5555 --dart-define-from-file=env/admin.prod.json
+backend\.venv\Scripts\python scripts\check_supabase_login.py   # every role against Supabase
 ```
 
 - **Module boundary:** a module may call another module's `service.py`
@@ -301,6 +307,7 @@ prototype backend (FastAPI + SQLite, `mindease_v9`); approved SRDS with 11 diagr
 - [x] **Admin tidy-up (2026-12-07):** KPI cards without trend lines; clearer content engagement (top 5, Views / Favourites bars with numbers, stress before → after out of 10); activity log 10 at a time with "Show more" and the exact item in "On" (student emails masked); content preview with videos / recitation playing inside the portal (YouTube iframe, web only), text for articles / exercises, "Open link"; all seeded links re-checked (none broken); 40 admin widget tests, 613 Flutter tests, backend unit + DB tests pass, `flutter build web` works — **partial:** the in-portal player not yet tried in Chrome (tests use a placeholder)
 - [x] **Dashboard polish (2026-12-07):** "Most helpful content" card (top 5, opened / favourites, one "x% calmer after use" badge), recent activity = latest 5 + "View all", one gold accent in the tokens for highlights only, green header band, 24 px spacing; 43 admin widget tests, 616 Flutter tests, `flutter build web` works — **partial:** not yet looked at in Chrome
 - [x] **Real start flow + dev login (2026-12-07):** splash → 3-page intro (first time) → Create account / Sign in → role check → Home or counselor home; logout → auth screen; no automatic fake login. Backend dev-only `/api/v1/dev-auth` (APP_ENV=dev + local DB): bcrypt passwords, Supabase-shaped JWT; app `AuthService` interface (dev now, Supabase later), session in secure storage, "Continue as test student" in debug builds (DECISIONS 2026-12-07) — **partial:** not run on a phone or against the running dev backend (no emulator here); department only in the dev table
+- [x] **Phase 7 real Supabase (2026-12-07):** own project "Mindease" (Mumbai), 18 migrations pushed, roles checked, 60 questions + 22 content items seeded; Supabase Auth in the app and the admin web (`AUTH_PROVIDER=supabase`), backend checks ES256 tokens by JWKS; sign-up trigger makes a student or an unverified counselor (never admin); reset by email link → "Set a new password" (phone deep link / admin web); dev-auth unchanged for dev; test accounts in `docs/TEST-ACCOUNTS.md`; `scripts/check_supabase_login.py` passes for every role (sign in, /me role, allowed + refused routes, wrong password, logout, sign-up incl. a "make me admin" attempt) — **partial:** not clicked through on a phone or in Chrome; reset email only reaches the project team's addresses (free plan, no custom SMTP), the link flow itself not yet tried end to end; access tokens stay valid until expiry after logout (DECISIONS 2026-12-07)
 - [ ] M1: pick 10 from all 60, shuffle, EN / UR / Roman switch, PSS-10-style scoring + tests
 - [ ] Urdu and Roman Urdu versions of the 60 questions drafted and checked
 - [x] **Phase 3 backend (2026-12-06):** migrations + RLS for habits, results, content, counselors, consents, appointments, notes, notifications, activity log, admin count functions; `combine()` + habit curves; `POST /checkins/{id}/result` (one transaction, replaces the dev stub); routes for M3, M4 trends, M6, M9, M10 (counts only); route + DB tests pass on the throwaway DB — **partial:** not run on a phone, M12 payments not started, her screens not ported yet (Phase 5)

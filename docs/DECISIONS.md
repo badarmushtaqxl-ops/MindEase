@@ -361,3 +361,39 @@ Short log: date — decision — why.
   circles, the demo chip, the selected chart toggle, chart points); a soft
   green gradient band behind each page header; cards with a subtle shadow and
   a 1 px light border; 24 px spacing everywhere. No other colours added.
+- 2026-12-07 — **Phase 7: the real Supabase project is connected** (project
+  "Mindease", region South Asia / Mumbai, Rehan's own account). All 18
+  migrations pushed with `supabase db push`; schema `app` is not exposed by the
+  Data API; `mindease_api` logs in through the **session pooler** (IPv4; the
+  free direct connection is IPv6 only) and can do nothing without
+  `SET LOCAL ROLE authenticated` (checked). 60 questions, 5 answer options and
+  22 content items (with our thumbnails) seeded. Tokens are ES256, checked
+  with the project's JWKS (no JWT secret). Email confirmation is OFF for the
+  demo (the free email service only sends to the project's team).
+  **Settings files:** the dev `backend/.env` stays as it is (dev-auth, local
+  DB); the Supabase settings live in `backend/.env.supabase`, read only when
+  the backend starts with `MINDEASE_ENV_FILE=.env.supabase`
+  (`app/core/config.py`). App: `env/prod.json` and `env/admin.prod.json`
+  (`AUTH_PROVIDER=supabase`). All git-ignored; examples are in git.
+- 2026-12-07 — **Sign-up bootstrap = a database trigger** (settles the open
+  point above). `app.handle_new_auth_user()` on `auth.users` makes the
+  `app.users` row in the same transaction as the auth user: a **student**, or
+  for the counselor form (`account_type = counselor` in the sign-up metadata) a
+  counselor with an **unverified** card (title, fee). Nothing the phone sends
+  can make an admin or a verified counselor; the admin is made by
+  `scripts/create_test_accounts.py` / by hand. Department stays in the auth
+  user's metadata (no profile column yet). Counselor sign-up now works with
+  Supabase too.
+- 2026-12-07 — **Password reset by email link**, because the free plan cannot
+  edit the email template (no 6-digit code). Default email → link →
+  phone deep link `pk.edu.cuiwah.mindease://reset-password` (Android intent
+  filter; Flutter's own deep linking is off so the link goes to
+  supabase_flutter, not to go_router) or the admin web page → "Set a new
+  password" (same password rules), then the usual role check. While in this
+  state the router shows nothing else. Limit: the free email service sends
+  only to the project team's addresses, so reset works for the owner's email
+  until custom SMTP is set up.
+- 2026-12-07 — **Logout** ends the Supabase session (refresh token dead,
+  checked). An access token already handed out stays valid until it expires
+  (Supabase default 1 hour) — JWTs are not checked against a session list.
+  Accepted for now; shorten the JWT expiry in Supabase if needed.

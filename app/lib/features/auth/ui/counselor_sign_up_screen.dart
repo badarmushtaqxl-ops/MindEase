@@ -14,8 +14,9 @@ import 'auth_widgets.dart';
 /// Counselor sign-up: name, email, qualification / title, fee, password and
 /// the consent box. The account starts NOT verified: after sign-up the
 /// counselor sees "waiting for approval" until the admin checks it (rule 11).
-/// The role is set by the backend's counselor sign-up route, never by a
-/// field the phone sends.
+/// The phone only says "this is the counselor form"; the backend (dev route)
+/// or the database's sign-up trigger (Supabase) makes an UNVERIFIED
+/// counselor — never verified, never an admin.
 class CounselorSignUpScreen extends ConsumerStatefulWidget {
   const CounselorSignUpScreen({super.key});
 
