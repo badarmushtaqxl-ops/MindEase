@@ -177,4 +177,73 @@ void main() {
       throwsA(isA<ApiException>().having((e) => e.code, 'code', 'error')),
     );
   });
+
+  test('putForm sends multipart with the token (thumbnail upload)', () async {
+    String? method;
+    String? type;
+    final dio = Dio()
+      ..httpClientAdapter = _Recorder((o) {
+        method = o.method;
+        type = o.contentType;
+        return ResponseBody.fromString(
+          jsonEncode({'size': 3}),
+          200,
+          headers: {
+            Headers.contentTypeHeader: [Headers.jsonContentType],
+          },
+        );
+      });
+    final api = ApiClient(
+      baseUrl: 'http://test',
+      tokens: FakeTokens(),
+      dio: dio,
+    );
+    final r = await api.putForm(
+      '/x',
+      FormData.fromMap({
+        'file': MultipartFile.fromBytes([1, 2, 3]),
+      }),
+    );
+    expect(r, {'size': 3});
+    expect(method, 'PUT');
+    expect(type, startsWith('multipart/form-data'));
+  });
+
+  test('getBytes returns the raw bytes (a thumbnail)', () async {
+    final dio = Dio()
+      ..httpClientAdapter = _Recorder(
+        (_) => ResponseBody.fromBytes(
+          [137, 80, 78, 71],
+          200,
+          headers: {
+            Headers.contentTypeHeader: ['image/png'],
+          },
+        ),
+      );
+    final api = ApiClient(
+      baseUrl: 'http://test',
+      tokens: FakeTokens(),
+      dio: dio,
+    );
+    expect(await api.getBytes('/t'), [137, 80, 78, 71]);
+  });
+}
+
+class _Recorder implements HttpClientAdapter {
+  _Recorder(this.answer);
+
+  final ResponseBody Function(RequestOptions) answer;
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    await requestStream?.drain<void>();
+    return answer(options);
+  }
+
+  @override
+  void close({bool force = false}) {}
 }

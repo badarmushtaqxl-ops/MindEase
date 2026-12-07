@@ -105,6 +105,26 @@ class ApiClient {
   Future<dynamic> put(String path, {Object? body}) =>
       _send(() => _dio.put<dynamic>(path, data: body));
 
+  /// File upload with PUT (multipart), e.g. a content thumbnail.
+  Future<dynamic> putForm(String path, FormData form) => _send(
+    () => _dio.put<dynamic>(
+      path,
+      data: form,
+      options: Options(contentType: Headers.multipartFormDataContentType),
+    ),
+  );
+
+  /// Raw bytes (a picture behind login, e.g. a content thumbnail).
+  Future<List<int>> getBytes(String path) async {
+    final data = await _send(
+      () => _dio.get<dynamic>(
+        path,
+        options: Options(responseType: ResponseType.bytes),
+      ),
+    );
+    return (data as List).cast<int>();
+  }
+
   Future<dynamic> patch(String path, {Object? body}) =>
       _send(() => _dio.patch<dynamic>(path, data: body));
 

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dio/dio.dart' show FormData;
 import 'package:mindease/core/api/api_client.dart';
 import 'package:mindease/core/auth/auth_service.dart';
 
@@ -49,6 +50,14 @@ class RoutedApiClient extends ApiClient {
   @override
   Future<dynamic> put(String path, {Object? body}) =>
       _answer('PUT', path, body);
+
+  @override
+  Future<dynamic> putForm(String path, FormData form) =>
+      _answer('PUT', path, form);
+
+  @override
+  Future<List<int>> getBytes(String path) async =>
+      (await _answer('GET', path) as List).cast<int>();
 
   @override
   Future<dynamic> patch(String path, {Object? body}) =>

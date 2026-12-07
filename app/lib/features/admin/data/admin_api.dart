@@ -1,0 +1,510 @@
+import 'dart:typed_data';
+
+import 'package:dio/dio.dart';
+
+import '../../../core/api/api_client.dart';
+
+/// M10 admin portal data. Every call goes to /api/v1/admin/* (counts only,
+/// rule 14): no diary, chat, counselor note or one student's result exists
+/// in this API, so the portal cannot show them.
+
+int? _n(Object? v) => v == null ? null : (v as num).toInt();
+double? _d(Object? v) => v == null ? null : (v as num).toDouble();
+DateTime _t(Object? v) => DateTime.parse('$v').toLocal();
+Map<String, String> _langs(Object? v) =>
+    v is Map ? v.map((k, t) => MapEntry('$k', '$t')) : const {};
+List<String> _strings(Object? v) =>
+    v is List ? v.map((e) => '$e').toList() : const [];
+
+class Counts {
+  const Counts(this.values);
+
+  factory Counts.fromJson(Map<String, dynamic> j) =>
+      Counts(j.map((k, v) => MapEntry(k, _n(v) ?? 0)));
+
+  final Map<String, int> values;
+  int operator [](String key) => values[key] ?? 0;
+}
+
+/// Latest level per student in the period. null = fewer than 5 (hidden).
+class LevelTotals {
+  const LevelTotals({
+    required this.days,
+    this.low,
+    this.moderate,
+    this.high,
+    this.students,
+  });
+
+  factory LevelTotals.fromJson(Map<String, dynamic> j) => LevelTotals(
+    days: _n(j['days']) ?? 7,
+    low: _n(j['low']),
+    moderate: _n(j['moderate']),
+    high: _n(j['high']),
+    students: _n(j['students']),
+  );
+
+  final int days;
+  final int? low;
+  final int? moderate;
+  final int? high;
+  final int? students;
+}
+
+class DayCount {
+  const DayCount(this.day, this.students);
+
+  factory DayCount.fromJson(Map<String, dynamic> j) =>
+      DayCount(DateTime.parse('${j['day']}'), _n(j['students']));
+
+  final DateTime day;
+
+  /// null = fewer than 5 (hidden).
+  final int? students;
+}
+
+class ContentStat {
+  const ContentStat({
+    required this.contentId,
+    required this.slug,
+    this.favourites,
+    this.ratings,
+    this.avgImprovement,
+  });
+
+  factory ContentStat.fromJson(Map<String, dynamic> j) => ContentStat(
+    contentId: '${j['content_id']}',
+    slug: '${j['slug']}',
+    favourites: _n(j['favourites']),
+    ratings: _n(j['ratings']),
+    avgImprovement: _d(j['avg_improvement']),
+  );
+
+  final String contentId;
+  final String slug;
+  final int? favourites;
+  final int? ratings;
+  final double? avgImprovement;
+}
+
+/// Everything the dashboard shows for one period (7 / 30 / 90 days).
+class Dashboard {
+  const Dashboard({
+    required this.counts,
+    required this.levels,
+    required this.activeStudents,
+    required this.byDay,
+    required this.contentStats,
+  });
+
+  final Counts counts;
+  final LevelTotals levels;
+  final int? activeStudents;
+  final List<DayCount> byDay;
+  final List<ContentStat> contentStats;
+}
+
+class Account {
+  const Account({
+    required this.id,
+    required this.fullName,
+    required this.email,
+    required this.role,
+    required this.status,
+    required this.createdAt,
+    this.counselorVerified,
+  });
+
+  factory Account.fromJson(Map<String, dynamic> j) => Account(
+    id: '${j['id']}',
+    fullName: '${j['full_name']}',
+    email: j['email'] as String?,
+    role: '${j['role']}',
+    status: '${j['status']}',
+    createdAt: _t(j['created_at']),
+    counselorVerified: j['counselor_verified'] as bool?,
+  );
+
+  final String id;
+  final String fullName;
+  final String? email;
+  final String role;
+  final String status;
+  final DateTime createdAt;
+
+  /// Counselors only.
+  final bool? counselorVerified;
+
+  bool get isCounselor => role == 'counselor';
+  bool get isActive => status == 'active';
+  bool get waitingForApproval => isCounselor && counselorVerified == false;
+}
+
+const contentTypes = [
+  'exercise',
+  'article',
+  'story',
+  'music',
+  'video',
+  'recitation',
+];
+const levelNames = ['low', 'moderate', 'high'];
+const contentLanguages = {
+  'en': 'English',
+  'ur': 'Urdu',
+  'ur_latn': 'Roman Urdu',
+};
+
+class AdminContent {
+  const AdminContent({
+    required this.id,
+    required this.slug,
+    required this.type,
+    required this.title,
+    this.description = const {},
+    this.body = const {},
+    this.url,
+    this.appRoute,
+    this.durationMinutes = 5,
+    this.tags = const [],
+    this.targetLevels = const [],
+    this.topics = const [],
+    this.isActive = true,
+    this.hasThumbnail = false,
+  });
+
+  factory AdminContent.fromJson(Map<String, dynamic> j) => AdminContent(
+    id: '${j['id']}',
+    slug: '${j['slug']}',
+    type: '${j['type']}',
+    title: _langs(j['title']),
+    description: _langs(j['description']),
+    body: _langs(j['body']),
+    url: j['url'] as String?,
+    appRoute: j['app_route'] as String?,
+    durationMinutes: _n(j['duration_minutes']) ?? 5,
+    tags: _strings(j['tags']),
+    targetLevels: _strings(j['target_levels']),
+    topics: _strings(j['topics']),
+    isActive: j['is_active'] as bool? ?? true,
+    hasThumbnail: j['has_thumbnail'] as bool? ?? false,
+  );
+
+  final String id;
+  final String slug;
+  final String type;
+  final Map<String, String> title;
+  final Map<String, String> description;
+  final Map<String, String> body;
+  final String? url;
+  final String? appRoute;
+  final int durationMinutes;
+  final List<String> tags;
+  final List<String> targetLevels;
+  final List<String> topics;
+  final bool isActive;
+  final bool hasThumbnail;
+
+  String get titleEn => title['en'] ?? slug;
+}
+
+/// What the add / edit form sends (backend ContentWrite).
+class ContentDraft {
+  ContentDraft({
+    required this.slug,
+    required this.type,
+    required this.title,
+    this.description = const {},
+    this.body = const {},
+    this.url,
+    this.appRoute,
+    this.durationMinutes = 5,
+    this.tags = const [],
+    this.targetLevels = const [],
+    this.topics = const [],
+    this.isActive = true,
+  });
+
+  factory ContentDraft.from(AdminContent c) => ContentDraft(
+    slug: c.slug,
+    type: c.type,
+    title: c.title,
+    description: c.description,
+    body: c.body,
+    url: c.url,
+    appRoute: c.appRoute,
+    durationMinutes: c.durationMinutes,
+    tags: c.tags,
+    targetLevels: c.targetLevels,
+    topics: c.topics,
+    isActive: c.isActive,
+  );
+
+  final String slug;
+  final String type;
+  final Map<String, String> title;
+  final Map<String, String> description;
+  final Map<String, String> body;
+  final String? url;
+  final String? appRoute;
+  final int durationMinutes;
+  final List<String> tags;
+  final List<String> targetLevels;
+  final List<String> topics;
+  final bool isActive;
+
+  ContentDraft withActive(bool active) => ContentDraft(
+    slug: slug,
+    type: type,
+    title: title,
+    description: description,
+    body: body,
+    url: url,
+    appRoute: appRoute,
+    durationMinutes: durationMinutes,
+    tags: tags,
+    targetLevels: targetLevels,
+    topics: topics,
+    isActive: active,
+  );
+
+  Map<String, Object?> toJson() => {
+    'slug': slug,
+    'type': type,
+    'title': title,
+    'description': description,
+    'body': body,
+    'url': url,
+    'app_route': appRoute,
+    'duration_minutes': durationMinutes,
+    'tags': tags,
+    'target_levels': targetLevels,
+    'topics': topics,
+    'is_active': isActive,
+  };
+}
+
+class AppointmentCounts {
+  const AppointmentCounts(this.values);
+
+  factory AppointmentCounts.fromJson(Map<String, dynamic> j) =>
+      AppointmentCounts(j.map((k, v) => MapEntry(k, _n(v) ?? 0)));
+
+  final Map<String, int> values;
+  int operator [](String key) => values[key] ?? 0;
+}
+
+/// No student name, no notes, no results (§17.1).
+class AdminAppointment {
+  const AdminAppointment({
+    required this.id,
+    required this.startsAt,
+    required this.counselorName,
+    required this.sessionType,
+    required this.status,
+  });
+
+  factory AdminAppointment.fromJson(Map<String, dynamic> j) => AdminAppointment(
+    id: '${j['id']}',
+    startsAt: _t(j['starts_at']),
+    counselorName: j['counselor_name'] as String?,
+    sessionType: '${j['session_type']}',
+    status: '${j['status']}',
+  );
+
+  final String id;
+  final DateTime startsAt;
+  final String? counselorName;
+  final String sessionType;
+  final String status;
+}
+
+class Appointments {
+  const Appointments(this.counts, this.items);
+
+  final AppointmentCounts counts;
+  final List<AdminAppointment> items;
+}
+
+/// A reported post or reply: the alias and the public text only — never who
+/// wrote or reported it.
+class ReportedItem {
+  const ReportedItem({
+    required this.kind,
+    required this.id,
+    required this.alias,
+    required this.text,
+    required this.status,
+    required this.reportCount,
+    required this.reasons,
+    required this.lastReportedAt,
+  });
+
+  factory ReportedItem.fromJson(Map<String, dynamic> j) => ReportedItem(
+    kind: '${j['kind']}',
+    id: '${j['id']}',
+    alias: '${j['alias'] ?? ''}',
+    text: '${j['text'] ?? ''}',
+    status: '${j['status']}',
+    reportCount: _n(j['report_count']) ?? 0,
+    reasons: (j['reasons'] as Map? ?? const {}).map(
+      (k, v) => MapEntry('$k', _n(v) ?? 0),
+    ),
+    lastReportedAt: _t(j['last_reported_at']),
+  );
+
+  final String kind;
+  final String id;
+  final String alias;
+  final String text;
+  final String status;
+  final int reportCount;
+  final Map<String, int> reasons;
+  final DateTime lastReportedAt;
+}
+
+class ActivityItem {
+  const ActivityItem({
+    required this.id,
+    required this.actorRole,
+    required this.actorName,
+    required this.action,
+    required this.category,
+    required this.targetKind,
+    required this.createdAt,
+  });
+
+  factory ActivityItem.fromJson(Map<String, dynamic> j) => ActivityItem(
+    id: '${j['id']}',
+    actorRole: '${j['actor_role']}',
+    actorName: j['actor_name'] as String?,
+    action: '${j['action']}',
+    category: '${j['category']}',
+    targetKind: j['target_kind'] as String?,
+    createdAt: _t(j['created_at']),
+  );
+
+  final String id;
+  final String actorRole;
+  final String? actorName;
+  final String action;
+  final String category;
+  final String? targetKind;
+  final DateTime createdAt;
+}
+
+/// A picture chosen for a thumbnail (name only to help the server; the
+/// server checks the real type from the bytes).
+class PickedImage {
+  const PickedImage(this.name, this.bytes);
+
+  final String name;
+  final Uint8List bytes;
+}
+
+class AdminApi {
+  const AdminApi(this._api);
+
+  final ApiClient _api;
+  static const _base = '/api/v1/admin';
+
+  static List<Map<String, dynamic>> _list(Object? data) =>
+      (data as List).map((e) => Map<String, dynamic>.from(e as Map)).toList();
+  static Map<String, dynamic> _map(Object? data) =>
+      Map<String, dynamic>.from(data as Map);
+
+  Future<Counts> counts() async =>
+      Counts.fromJson(_map(await _api.get('$_base/counts')));
+
+  Future<Dashboard> dashboard(int days) async {
+    final q = {'days': '$days'};
+    final results = await Future.wait([
+      _api.get('$_base/counts'),
+      _api.get('$_base/level-totals', query: q),
+      _api.get('$_base/active-students', query: q),
+      _api.get('$_base/active-by-day', query: q),
+      _api.get('$_base/content-stats'),
+    ]);
+    return Dashboard(
+      counts: Counts.fromJson(_map(results[0])),
+      levels: LevelTotals.fromJson(_map(results[1])),
+      activeStudents: _n(_map(results[2])['students']),
+      byDay: _list(results[3]).map(DayCount.fromJson).toList(),
+      contentStats: _list(results[4]).map(ContentStat.fromJson).toList(),
+    );
+  }
+
+  Future<List<Account>> accounts({
+    String? role,
+    String? status,
+    String? q,
+  }) async {
+    final query = <String, dynamic>{
+      'role': ?role,
+      'status': ?status,
+      if (q != null && q.trim().isNotEmpty) 'q': q.trim(),
+    };
+    final data = await _api.get('$_base/accounts', query: query);
+    return _list(data).map(Account.fromJson).toList();
+  }
+
+  /// approve / unapprove (counselors) · deactivate / reactivate (anyone).
+  Future<Account> accountAction(String id, String action) async =>
+      Account.fromJson(_map(await _api.post('$_base/accounts/$id/$action')));
+
+  Future<List<AdminContent>> content() async =>
+      _list(await _api.get('$_base/content'))
+          .map(AdminContent.fromJson)
+          .toList();
+
+  Future<AdminContent> createContent(ContentDraft d) async =>
+      AdminContent.fromJson(
+        _map(await _api.post('$_base/content', body: d.toJson())),
+      );
+
+  Future<AdminContent> updateContent(String id, ContentDraft d) async =>
+      AdminContent.fromJson(
+        _map(await _api.put('$_base/content/$id', body: d.toJson())),
+      );
+
+  /// Soft delete: hidden from students, favourites and ratings are kept.
+  Future<void> hideContent(String id) => _api.delete('$_base/content/$id');
+
+  Future<void> uploadThumbnail(String id, PickedImage image) => _api.putForm(
+    '$_base/content/$id/thumbnail',
+    FormData.fromMap({
+      'file': MultipartFile.fromBytes(image.bytes, filename: image.name),
+    }),
+  );
+
+  Future<Uint8List> thumbnail(String id) async =>
+      Uint8List.fromList(await _api.getBytes('$_base/content/$id/thumbnail'));
+
+  Future<void> removeThumbnail(String id) =>
+      _api.delete('$_base/content/$id/thumbnail');
+
+  Future<Appointments> appointments() async {
+    final results = await Future.wait([
+      _api.get('$_base/appointment-counts'),
+      _api.get('$_base/appointments'),
+    ]);
+    return Appointments(
+      AppointmentCounts.fromJson(_map(results[0])),
+      _list(results[1]).map(AdminAppointment.fromJson).toList(),
+    );
+  }
+
+  Future<List<ReportedItem>> reports(String status) async =>
+      _list(await _api.get('$_base/reports', query: {'status': status}))
+          .map(ReportedItem.fromJson)
+          .toList();
+
+  /// action: hide or restore. Closes the item's open reports.
+  Future<void> moderate(ReportedItem item, String action) =>
+      _api.post('$_base/reports/${item.kind}/${item.id}/$action');
+
+  Future<List<ActivityItem>> activityLog({int limit = 100}) async =>
+      _list(await _api.get('$_base/activity-log', query: {'limit': '$limit'}))
+          .map(ActivityItem.fromJson)
+          .toList();
+}

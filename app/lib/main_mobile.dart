@@ -1,12 +1,8 @@
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:supabase_flutter/supabase_flutter.dart' show Supabase;
 
-import 'core/auth/auth_service.dart';
-import 'core/auth/dev_auth_service.dart';
-import 'core/auth/session_store.dart';
+import 'core/auth/login_service.dart';
 import 'core/auth/me.dart';
 import 'core/config/app_config.dart';
 import 'core/l10n/app_language.dart';
@@ -28,7 +24,7 @@ Future<void> main() async {
   runApp(const _SplashApp());
   final shown = Stopwatch()..start();
   final prefs = await SharedPreferences.getInstance();
-  final auth = await _loginService();
+  final auth = await createLoginService(testStudentAllowed: AppConfig.devTools);
   await auth.restore(); // a saved session survives an app restart
   // Keep the splash on screen long enough to be seen.
   final rest = const Duration(milliseconds: 1200) - shown.elapsed;
@@ -44,29 +40,6 @@ Future<void> main() async {
       child: const MindEaseApp(),
     ),
   );
-}
-
-/// The ONE login service: the backend's dev-only provider (AUTH_PROVIDER=dev,
-/// until Supabase is connected) or Supabase Auth. Screens never know which.
-Future<AuthService> _loginService() async {
-  if (AppConfig.useDevAuth) {
-    return DevAuthService(
-      dio: Dio(
-        BaseOptions(
-          baseUrl: AppConfig.apiBaseUrl,
-          connectTimeout: const Duration(seconds: 10),
-          receiveTimeout: const Duration(seconds: 10),
-        ),
-      ),
-      store: SecureSessionStore(),
-      testStudentAllowed: AppConfig.devTools,
-    );
-  }
-  await Supabase.initialize(
-    url: AppConfig.supabaseUrl,
-    publishableKey: AppConfig.supabasePublishableKey,
-  );
-  return SupabaseAuthService(Supabase.instance.client.auth);
 }
 
 /// Flutter makes every "ur" locale right-to-left; Roman Urdu is LTR.
