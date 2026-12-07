@@ -19,6 +19,24 @@ class Counts(BaseModel):
     content_active: int
 
 
+class Overview(BaseModel):
+    """Dashboard cards. "week" = the last 7 days, "prev_week" = the 7 before."""
+
+    students: int
+    students_new_week: int
+    students_new_prev_week: int
+    active_today: int | None = Field(description=SMALL)
+    active_yesterday: int | None = Field(description=SMALL)
+    checkins_week: int | None = Field(description=SMALL)
+    checkins_prev_week: int | None = Field(description=SMALL)
+    content_active: int
+    content_new_week: int
+    counselors_waiting: int
+    appointments_week: int = Field(description="booked in the last 7 days")
+    appointments_prev_week: int
+    min_group_size: int = Field(description="groups smaller than this are hidden (5; dev demo 1)")
+
+
 class LevelTotals(BaseModel):
     days: int
     low: int | None = Field(description=SMALL)
@@ -40,8 +58,11 @@ class DayCount(BaseModel):
 class ContentStat(BaseModel):
     content_id: UUID
     slug: str
+    views: int | None = Field(description=SMALL + "; one per student, item and day")
     favourites: int | None = Field(description=SMALL)
     ratings: int | None = Field(description=SMALL)
+    avg_before: float | None = Field(description="stress rating 1–10 before; null if few")
+    avg_after: float | None = Field(description="stress rating 1–10 after; null if few")
     avg_improvement: float | None
 
 

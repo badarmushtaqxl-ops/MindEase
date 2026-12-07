@@ -3,6 +3,7 @@
 from functools import lru_cache
 from pathlib import Path
 
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
@@ -27,6 +28,10 @@ class Settings(BaseSettings):
     # Database: the backend logs in as mindease_api, never as postgres/service_role.
     # postgresql+asyncpg://mindease_api:<password>@<host>:5432/postgres
     database_url: str = ""
+
+    # Admin counts: groups smaller than this are hidden (rule 14, real value 5).
+    # Below 5 only with APP_ENV=dev (made-up demo data; DECISIONS 2026-12-07).
+    admin_min_group_size: int = 5
 
     # Comma-separated web origins allowed to call the API. 5555 = the admin portal
     # in Chrome (flutter run -t lib/main_admin.dart -d chrome --web-port 5555).
@@ -74,6 +79,14 @@ class Settings(BaseSettings):
     # messages are never sent to the AI and are not counted). Starting value.
     chat_daily_limit: int = 50
     chat_history_messages: int = 12  # last N messages of the session sent as context
+
+    @model_validator(mode="after")
+    def _privacy_floor(self) -> "Settings":
+        if self.admin_min_group_size < 1:
+            raise ValueError("ADMIN_MIN_GROUP_SIZE must be at least 1")
+        if self.admin_min_group_size < 5 and self.app_env not in ("dev", "test"):
+            raise ValueError("ADMIN_MIN_GROUP_SIZE below 5 is only allowed with APP_ENV=dev")
+        return self
 
     @property
     def cors_origin_list(self) -> list[str]:

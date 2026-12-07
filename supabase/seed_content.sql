@@ -1,7 +1,9 @@
--- M6 starter content: short in-app exercises and tips in English, Urdu and
--- Roman Urdu. DRAFT TEXT — both members check the Urdu and Roman Urdu before
--- the demo. No external links (nothing that could break or be wrong); the
--- admin adds videos / audio later in the admin portal.
+-- M6 content library: short in-app exercises and tips in English, Urdu and
+-- Roman Urdu, plus calming videos, Quran recitation and music from official
+-- channels and official health pages (NHS, WHO). DRAFT TEXT — both members
+-- check the Urdu and Roman Urdu before the demo. All texts are our own words;
+-- every link is listed in docs/CONTENT-SOURCES.md ("to be checked by Rehan").
+-- Thumbnails are drawn by scripts/content_thumbnails.py (our own pictures).
 -- Types follow Umayya's content library (exercise, article, …); the breathing
 -- item opens her 4-7-8 breathing screen (app_route).
 -- Safe to run again: rows are matched by slug.
@@ -120,3 +122,107 @@ on conflict (slug) do update set
   body = excluded.body, app_route = excluded.app_route,
   duration_minutes = excluded.duration_minutes, tags = excluded.tags,
   target_levels = excluded.target_levels, topics = excluded.topics;
+
+-- ---------------------------------------------------------------------------
+-- Library additions (2026-12-07): links checked on 2026-12-07 — see
+-- docs/CONTENT-SOURCES.md. Videos open on YouTube (free to watch).
+-- ---------------------------------------------------------------------------
+insert into app.content_items
+  (slug, type, title, description, body, url, app_route, duration_minutes, tags, target_levels, topics)
+values
+('muscle-relaxation', 'exercise',
+ '{"en": "Relax your muscles, step by step", "ur": "پٹھوں کو قدم بہ قدم ڈھیلا کریں", "ur_latn": "Pathon ko qadam ba qadam dheela karein"}',
+ '{"en": "Tense and relax one part of the body at a time. Good before sleep.",
+   "ur": "جسم کے ایک حصے کو باری باری سخت اور ڈھیلا کریں۔ سونے سے پہلے مفید۔",
+   "ur_latn": "Jism ke ek hissay ko baari baari sakht aur dheela karein. Sone se pehle mufeed."}',
+ '{"en": "1. Sit or lie down and breathe slowly.\n2. Make tight fists for 5 seconds, then let go and feel the difference for 10 seconds.\n3. Do the same with your shoulders (lift them to your ears), your face, your stomach and your feet.\n4. End with three slow breaths. Stop if anything hurts.",
+   "ur": "1۔ بیٹھ جائیں یا لیٹ جائیں اور آہستہ سانس لیں۔\n2۔ 5 سیکنڈ مٹھیاں زور سے بند کریں، پھر چھوڑ دیں اور 10 سیکنڈ فرق محسوس کریں۔\n3۔ یہی کندھوں (کانوں تک اٹھائیں)، چہرے، پیٹ اور پاؤں کے ساتھ کریں۔\n4۔ آخر میں تین آہستہ سانس لیں۔ درد ہو تو رک جائیں۔",
+   "ur_latn": "1. Baith jayein ya lait jayein aur aahista saans lein.\n2. 5 second muthiyan zor se band karein, phir chhor dein aur 10 second farq mehsoos karein.\n3. Yehi kandhon (kaanon tak uthayein), chehre, pait aur paon ke saath karein.\n4. Aakhir mein teen aahista saans lein. Dard ho to ruk jayein."}',
+ 'https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/mental-wellbeing-audio-guides/',
+ null, 6, '{relaxation,sleep,calm}', '{moderate,high}', '{sleep,health}'),
+
+('meditation-let-go-of-stress', 'video',
+ '{"en": "One-minute meditation: let go of stress", "ur": "ایک منٹ کا مراقبہ: دباؤ کو جانے دیں", "ur_latn": "Ek minute ka muraqba: dabao ko jaane dein"}',
+ '{"en": "A very short guided pause from Headspace. Close your eyes and follow the voice.",
+   "ur": "ہیڈ اسپیس کا ایک بہت مختصر رہنمائی والا وقفہ۔ آنکھیں بند کریں اور آواز کے ساتھ چلیں۔",
+   "ur_latn": "Headspace ka ek bohat mukhtasar rehnumai wala waqfa. Aankhein band karein aur awaz ke saath chalein."}',
+ '{}', 'https://www.youtube.com/watch?v=c1Ndym-IsQg', null, 1, '{meditation,calm}', '{low,moderate,high}', '{}'),
+
+('meditation-de-stress-5', 'video',
+ '{"en": "Five-minute mind and body meditation", "ur": "پانچ منٹ کا ذہن اور جسم کا مراقبہ", "ur_latn": "Paanch minute ka zehan aur jism ka muraqba"}',
+ '{"en": "A free guided meditation from Headspace to calm the body and slow the mind.",
+   "ur": "ہیڈ اسپیس کا مفت رہنمائی والا مراقبہ، جسم کو پرسکون اور ذہن کو آہستہ کرنے کے لیے۔",
+   "ur_latn": "Headspace ka muft rehnumai wala muraqba, jism ko pursukoon aur zehan ko aahista karne ke liye."}',
+ '{}', 'https://www.youtube.com/watch?v=wE292vsJcBY', null, 5, '{meditation,calm}', '{moderate,high}', '{health}'),
+
+('meditation-focus-reset', 'video',
+ '{"en": "Two-minute focus reset before studying", "ur": "پڑھائی سے پہلے دو منٹ میں توجہ واپس", "ur_latn": "Parhai se pehle do minute mein tawajjo wapas"}',
+ '{"en": "A quick guided reset from Headspace when your mind keeps jumping.",
+   "ur": "جب ذہن بار بار بھٹکے تو ہیڈ اسپیس کا ایک تیز رہنمائی والا وقفہ۔",
+   "ur_latn": "Jab zehan baar baar bhatke to Headspace ka ek tez rehnumai wala waqfa."}',
+ '{}', 'https://www.youtube.com/watch?v=QtE00VP4W3Y', null, 2, '{meditation,focus,study}', '{low,moderate}', '{studies,assignments}'),
+
+('who-doing-what-matters', 'video',
+ '{"en": "Doing what matters in times of stress (WHO)", "ur": "دباؤ کے وقت اہم کام کرنا (عالمی ادارۂ صحت)", "ur_latn": "Dabao ke waqt aham kaam karna (WHO)"}',
+ '{"en": "A short illustrated video from the World Health Organization about handling stress.",
+   "ur": "دباؤ سنبھالنے کے بارے میں عالمی ادارۂ صحت کی ایک مختصر تصویری ویڈیو۔",
+   "ur_latn": "Dabao sambhalne ke baare mein WHO ki ek mukhtasar tasveeri video."}',
+ '{}', 'https://www.youtube.com/watch?v=E3Cts45FNrk', null, 2, '{stress,skills}', '{moderate,high}', '{}'),
+
+('nature-sounds-20', 'video',
+ '{"en": "20 minutes of nature sounds", "ur": "قدرت کی آوازیں، 20 منٹ", "ur_latn": "Qudrat ki awazein, 20 minute"}',
+ '{"en": "Birds, water and wind from BBC Earth. Play it softly while you rest or study.",
+   "ur": "بی بی سی ارتھ سے پرندوں، پانی اور ہوا کی آوازیں۔ آرام یا پڑھائی کے دوران دھیمی آواز میں چلائیں۔",
+   "ur_latn": "BBC Earth se parindon, paani aur hawa ki awazein. Aaram ya parhai ke dauran dheemi awaz mein chalayein."}',
+ '{}', 'https://www.youtube.com/watch?v=dEmVeTsQEqQ', null, 20, '{nature,sounds,calm}', '{low,moderate,high}', '{sleep}'),
+
+('recitation-ar-rahman', 'recitation',
+ '{"en": "Surah Ar-Rahman (Mishary Alafasy)", "ur": "سورۃ الرحمٰن (مشاری العفاسی)", "ur_latn": "Surah Ar-Rahman (Mishary Alafasy)"}',
+ '{"en": "Tilawat of Surah Ar-Rahman by Sheikh Mishary Rashid Alafasy, from his official channel.",
+   "ur": "شیخ مشاری راشد العفاسی کی سورۃ الرحمٰن کی تلاوت، ان کے سرکاری چینل سے۔",
+   "ur_latn": "Sheikh Mishary Rashid Alafasy ki Surah Ar-Rahman ki tilawat, un ke official channel se."}',
+ '{}', 'https://www.youtube.com/watch?v=dZTfXiPSZyE', null, 13, '{quran,recitation,calm}', '{low,moderate,high}', '{}'),
+
+('recitation-al-mulk', 'recitation',
+ '{"en": "Surah Al-Mulk (Mishary Alafasy)", "ur": "سورۃ الملک (مشاری العفاسی)", "ur_latn": "Surah Al-Mulk (Mishary Alafasy)"}',
+ '{"en": "Tilawat of Surah Al-Mulk by Sheikh Mishary Rashid Alafasy, from his official channel. Many listen to it before sleep.",
+   "ur": "شیخ مشاری راشد العفاسی کی سورۃ الملک کی تلاوت، ان کے سرکاری چینل سے۔ بہت سے لوگ اسے سونے سے پہلے سنتے ہیں۔",
+   "ur_latn": "Sheikh Mishary Rashid Alafasy ki Surah Al-Mulk ki tilawat, un ke official channel se. Bohat se log isay sone se pehle sunte hain."}',
+ '{}', 'https://www.youtube.com/watch?v=IDvV7Tvt8gM', null, 9, '{quran,recitation,sleep}', '{low,moderate,high}', '{sleep}'),
+
+('music-weightless', 'music',
+ '{"en": "Weightless (Marconi Union)", "ur": "ویٹ لیس (مارکونی یونین)", "ur_latn": "Weightless (Marconi Union)"}',
+ '{"en": "A slow, calm instrumental piece. Official video from the band''s label.",
+   "ur": "ایک آہستہ اور پرسکون ساز کی دھن۔ بینڈ کے لیبل کی سرکاری ویڈیو۔",
+   "ur_latn": "Ek aahista aur pursukoon saaz ki dhun. Band ke label ki official video."}',
+ '{}', 'https://www.youtube.com/watch?v=UfcAVejslrU', null, 8, '{music,calm,sleep}', '{moderate,high}', '{sleep}'),
+
+('music-nuvole-bianche', 'music',
+ '{"en": "Nuvole Bianche (Ludovico Einaudi)", "ur": "نوولے بیانکے (لوڈوویکو اینودی)", "ur_latn": "Nuvole Bianche (Ludovico Einaudi)"}',
+ '{"en": "Soft piano music from the composer''s official channel. Good for a study break.",
+   "ur": "موسیقار کے سرکاری چینل سے نرم پیانو کی دھن۔ پڑھائی کے وقفے کے لیے اچھی۔",
+   "ur_latn": "Mausiqar ke official channel se narm piano ki dhun. Parhai ke waqfe ke liye achhi."}',
+ '{}', 'https://www.youtube.com/watch?v=sR2W2scFS4Y', null, 6, '{music,piano,calm}', '{low,moderate}', '{studies}')
+on conflict (slug) do update set
+  type = excluded.type, title = excluded.title, description = excluded.description,
+  body = excluded.body, url = excluded.url, app_route = excluded.app_route,
+  duration_minutes = excluded.duration_minutes, tags = excluded.tags,
+  target_levels = excluded.target_levels, topics = excluded.topics;
+
+-- Links ("read more") for the starter items above: official health pages.
+update app.content_items c set url = v.url
+from (values
+  ('breathing-478', 'https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/breathing-exercises-for-stress/'),
+  ('box-breathing', 'https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/breathing-exercises-for-stress/'),
+  ('grounding-54321', 'https://www.who.int/publications/i/item/9789240003927'),
+  ('pomodoro-study', 'https://www.nhs.uk/mental-health/children-and-young-adults/help-for-teenagers-young-adults-and-students/tips-on-preparing-for-exams/'),
+  ('exam-night-plan', 'https://www.nhs.uk/mental-health/children-and-young-adults/help-for-teenagers-young-adults-and-students/tips-on-preparing-for-exams/'),
+  ('sleep-wind-down', 'https://www.nhs.uk/live-well/sleep-and-tiredness/how-to-get-to-sleep/'),
+  ('short-walk', 'https://www.nhs.uk/live-well/exercise/running-and-aerobic-exercises/walking-for-health/'),
+  ('talk-to-someone', 'https://www.nhs.uk/every-mind-matters/lifes-challenges/loneliness/'),
+  ('money-worry-steps', 'https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/tips-to-reduce-stress/'),
+  ('caring-break', 'https://www.nhs.uk/every-mind-matters/mental-health-issues/stress/'),
+  ('three-good-things', 'https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/five-steps-to-mental-wellbeing/'),
+  ('future-one-step', 'https://www.nhs.uk/every-mind-matters/mental-wellbeing-tips/self-help-cbt-techniques/')
+) as v(slug, url)
+where c.slug = v.slug;

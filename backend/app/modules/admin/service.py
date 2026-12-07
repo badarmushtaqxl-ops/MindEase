@@ -21,6 +21,12 @@ async def _log(session, action, category, kind=None, target=None) -> None:
     )
 
 
+async def overview(session: AsyncSession) -> dict:
+    return dict(
+        (await session.execute(text("select * from app.admin_overview()"))).mappings().one()
+    )
+
+
 async def counts(session: AsyncSession) -> dict:
     return dict((await session.execute(text("select * from app.admin_counts()"))).mappings().one())
 
@@ -48,15 +54,8 @@ async def active_by_day(session: AsyncSession, days: int) -> list[dict]:
 
 async def content_stats(session: AsyncSession) -> list[dict]:
     rows = (await session.execute(text("select * from app.admin_content_stats()"))).mappings()
-    return [
-        {
-            **r,
-            "avg_improvement": None
-            if r["avg_improvement"] is None
-            else float(r["avg_improvement"]),
-        }
-        for r in rows
-    ]
+    decimals = ("avg_before", "avg_after", "avg_improvement")
+    return [{**r, **{k: None if r[k] is None else float(r[k]) for k in decimals}} for r in rows]
 
 
 async def accounts(

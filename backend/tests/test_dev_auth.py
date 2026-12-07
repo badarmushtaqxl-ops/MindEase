@@ -320,21 +320,36 @@ def test_in_dev_only_the_dev_auth_routes_are_extra_open_doors(dev_app):
             assert r.status_code == 401, f"{method.upper()} {path} answered {r.status_code}"
 
 
-def test_demo_checkins_are_fixed_and_end_on_the_planned_level():
+def test_demo_checkins_are_fixed_and_have_shapes():
     import datetime as dt
-    from collections import Counter
 
-    from app.modules.dev_auth.service import DEMO_LEVELS, demo_checkins
+    from app.modules.dev_auth.service import DEMO_DAYS, DEMO_STUDENTS, demo_checkins
     from app.scoring.levels import level_for
 
     today = dt.date(2026, 12, 7)
     rows = demo_checkins(today)
     assert rows == demo_checkins(today)  # same every run
-    last = {i: (day, lv) for i, day, _, lv in rows}  # rows are oldest first per student
-    assert all(day == today for day, _ in last.values())
-    totals = Counter(lv for _, lv in last.values())
-    assert min(totals.values()) >= 5  # no group hidden on the dashboard
-    assert len(last) == len(DEMO_LEVELS)
+    assert {i for i, *_ in rows} == set(range(len(DEMO_STUDENTS))) and len(DEMO_STUDENTS) == 5
     assert all(level_for(score) == lv for _, _, score, lv in rows)
-    per_day = Counter(day for _, day, _, _ in rows)
-    assert min(per_day.values()) >= 5  # daily active never hidden
+    assert min(d for _, d, _, _ in rows) == today - dt.timedelta(days=DEMO_DAYS - 1)
+    assert sum(1 for _, d, _, _ in rows if d == today) == 4  # one student skips today
+
+    def avg(i, first):
+        mine = [s for j, d, s, _ in rows if j == i]
+        part = mine[:7] if first else mine[-7:]
+        return sum(part) / len(part)
+
+    assert avg(0, first=False) > avg(0, first=True) + 20  # exams: rising
+    assert avg(1, first=False) < avg(1, first=True) - 20  # calming: falling
+    assert {lv for *_, lv in rows} == {"low", "moderate", "high"}
+
+
+def test_dev_passwords_meet_the_sign_up_rules():
+    from app.core.credentials import password_problem
+
+    for pw in (
+        service.DEV_ADMIN_PASSWORD,
+        service.DEV_COUNSELOR_PASSWORD,
+        service.DEMO_STUDENT_PASSWORD,
+    ):
+        assert password_problem(pw) is None

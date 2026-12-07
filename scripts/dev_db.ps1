@@ -80,6 +80,9 @@ if ($fresh) {
 if ($LASTEXITCODE -ne 0) { throw "FAILED: load_questions.py" }
 # Starter content (M6), safe to run again.
 Invoke-Sql "/sql/seed_content.sql"
+# Our own thumbnail pictures for items that have none (safe to run again).
+& $python "$root\scripts\content_thumbnails.py" --database-url "postgresql://postgres:dev@localhost:${port}/postgres"
+if ($LASTEXITCODE -ne 0) { throw "FAILED: content_thumbnails.py" }
 # Two dev counselors (one verified, one waiting), safe to run again.
 & $python "$root\scripts\seed_dev_accounts.py" --database-url "postgresql+asyncpg://postgres:dev@localhost:${port}/postgres"
 if ($LASTEXITCODE -ne 0) { throw "FAILED: seed_dev_accounts.py" }
@@ -90,13 +93,21 @@ $lines = @(
     "SUPABASE_URL=http://localhost:54321",
     "SUPABASE_JWT_SECRET=local-dev-only-$([guid]::NewGuid().ToString('N'))",
     "DATABASE_URL=postgresql+asyncpg://mindease_api:dev@localhost:${port}/postgres",
-    "DEV_ADMIN_DATABASE_URL=postgresql+asyncpg://postgres:dev@localhost:${port}/postgres"
+    "DEV_ADMIN_DATABASE_URL=postgresql+asyncpg://postgres:dev@localhost:${port}/postgres",
+    # Demo mode: only 5 made-up students, so the admin sees groups from 1
+    # (the real rule is 5; allowed only with APP_ENV=dev). DECISIONS 2026-12-07.
+    "ADMIN_MIN_GROUP_SIZE=1"
 )
 if (-not (Test-Path $envFile)) {
     # UTF-8 WITHOUT BOM (a BOM would hide the first setting from the backend).
     [IO.File]::WriteAllLines($envFile, $lines, (New-Object Text.UTF8Encoding $false))
     Write-Host "Created backend\.env for the local dev database." -ForegroundColor Green
 } else {
+    # The demo group size is the one line added to an existing dev .env.
+    if (-not (Select-String -Path $envFile -Pattern '^ADMIN_MIN_GROUP_SIZE=' -Quiet)) {
+        Add-Content -Path $envFile -Value "ADMIN_MIN_GROUP_SIZE=1" -Encoding utf8
+        Write-Host "Added ADMIN_MIN_GROUP_SIZE=1 (demo mode) to backend\.env." -ForegroundColor Green
+    }
     Write-Host "backend\.env already exists - for the local dev database it needs:" -ForegroundColor Yellow
     $lines | ForEach-Object { Write-Host "  $_" }
     Write-Host "  (SUPABASE_JWT_SECRET: any long random text, local only)"

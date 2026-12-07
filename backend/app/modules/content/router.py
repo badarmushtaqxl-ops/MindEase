@@ -52,7 +52,9 @@ async def get_item(
     user: CurrentUser = Depends(student),
     session: AsyncSession = Depends(db_session),
 ) -> dict:
-    return await service.get_item(session, user, content_id)
+    item = await service.get_item(session, user, content_id)
+    await service.record_view(session, user, content_id)
+    return item
 
 
 @router.put("/{content_id}/favourite", response_model=ContentItem)

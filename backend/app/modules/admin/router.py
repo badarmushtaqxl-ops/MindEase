@@ -2,8 +2,10 @@ from typing import Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, File, Query, Response, UploadFile
+from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import get_settings
 from app.core.deps import CurrentUser, db_session, require_role
 from app.core.errors import AppError
 from app.modules.admin import service
@@ -17,6 +19,7 @@ from app.modules.admin.schemas import (
     Counts,
     DayCount,
     LevelTotals,
+    Overview,
 )
 from app.modules.community import service as community_service
 from app.modules.community.schemas import ModerationResult, ReportedItem
@@ -25,15 +28,37 @@ from app.modules.content.schemas import ContentItem, ContentWrite, Thumbnail
 
 admin = require_role("admin")
 
+
+async def min_group_size(session: AsyncSession = Depends(db_session)) -> None:
+    """The smallest group the count functions show (ADMIN_MIN_GROUP_SIZE, 5;
+    below 5 only in dev). Set for this request's transaction only."""
+    await session.execute(
+        text("select set_config('app.min_group_size', :n, true)"),
+        {"n": str(get_settings().admin_min_group_size)},
+    )
+
+
 # Admin only. Counts and management — never a diary, a chat, a counselor note
 # or one student's stress result (rule 14).
-router = APIRouter(prefix="/api/v1/admin", tags=["admin"], dependencies=[Depends(admin)])
+router = APIRouter(
+    prefix="/api/v1/admin",
+    tags=["admin"],
+    dependencies=[Depends(admin), Depends(min_group_size)],
+)
+
+PERIODS = (7, 14, 30, 90)
 
 
-def period(days: int = Query(default=7, description="7, 30 or 90")) -> int:
-    if days not in (7, 30, 90):
-        raise AppError(422, "period_days", "Choose 7, 30 or 90 days.")
+def period(days: int = Query(default=7, description="7, 14, 30 or 90")) -> int:
+    if days not in PERIODS:
+        raise AppError(422, "period_days", "Choose 7, 14, 30 or 90 days.")
     return days
+
+
+@router.get("/overview", response_model=Overview)
+async def overview(session: AsyncSession = Depends(db_session)) -> dict:
+    """Dashboard cards: this week and the week before (for the trend arrows)."""
+    return await service.overview(session)
 
 
 @router.get("/counts", response_model=Counts)

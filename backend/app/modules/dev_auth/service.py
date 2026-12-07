@@ -11,6 +11,7 @@ unchanged. Pure functions here; the database part is DevAuthStore.
 """
 
 import json
+import math
 import random
 import time
 import uuid
@@ -24,12 +25,14 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import create_async_engine
 from sqlalchemy.pool import NullPool
 
+from app.scoring.levels import level_for
+
 # The fixed dev student made by scripts/dev_db.ps1 ("Continue as test student").
 TEST_STUDENT_ID = uuid.UUID("d0000000-0000-4000-8000-000000000001")
 
 # Two dev counselors (scripts/seed_dev_accounts.py, run by dev_db.ps1): one
 # VERIFIED (uses the portal, can be booked), one PENDING (waiting screen).
-DEV_COUNSELOR_PASSWORD = "counselor-dev-1"  # noqa: S105 (local dev database only)
+DEV_COUNSELOR_PASSWORD = "Counselor-dev-1"  # noqa: S105 (local dev database only)
 
 
 @dataclass(frozen=True)
@@ -256,13 +259,7 @@ class DevAuthStore:
                     ),
                     p,
                 )
-                await conn.execute(
-                    text(
-                        "insert into dev_auth.accounts (user_id, email, password_hash) "
-                        "values (:id, :e, :h) on conflict do nothing"
-                    ),
-                    p,
-                )
+                await _upsert_dev_login(conn, p)
 
         await self._run(_q)
 
@@ -282,22 +279,33 @@ class DevAuthStore:
         return await self._run(_q)
 
     async def seed_dev_admin_and_demo(self) -> None:
-        """The dev admin and DEMO_STUDENTS with made-up activity, so the admin
-        counts are not all hidden (groups below 5 are). Safe to run again: it
-        only fills what is missing, so a later run also adds the newest days."""
+        """The dev admin and a SMALL set of made-up demo students with a few
+        weeks of activity (DEMO_STUDENTS). Safe to run again: it only fills
+        what is missing, so a later run also adds the newest days."""
         await self._run(lambda conn: _seed_admin_and_demo(conn, hash_password(DEV_ADMIN_PASSWORD)))
 
 
-# --- dev admin + made-up demo students (scripts/seed_dev_accounts.py) -------
+# --- dev admin + made-up DEMO data (scripts/seed_dev_accounts.py) ----------
+# Everything below is MADE-UP demo data for the local dev database only:
+# names end in "(demo)", emails are @demo.mindease.edu. With so few students
+# the dev .env sets ADMIN_MIN_GROUP_SIZE=1 so the dashboard has numbers
+# (DECISIONS 2026-12-07); the real rule stays 5.
 
 DEV_ADMIN_ID = uuid.UUID("d0000000-0000-4000-8000-000000000021")
 DEV_ADMIN_EMAIL = "admin@dev.mindease.edu"
-DEV_ADMIN_PASSWORD = "admin-dev-1"  # noqa: S105 (local dev database only)
-DEMO_STUDENT_PASSWORD = "student-dev-1"  # noqa: S105 (local dev database only)
-DEMO_DAYS = 14
-# Latest level per demo student: 6 low, 7 moderate, 5 high (each group >= 5).
-DEMO_LEVELS = ("low",) * 6 + ("moderate",) * 7 + ("high",) * 5
-DEMO_SCORE_BANDS = {"low": (12.0, 33.0), "moderate": (36.0, 66.0), "high": (68.0, 92.0)}
+DEV_ADMIN_PASSWORD = "Admin-dev-1"  # noqa: S105 (local dev database only)
+DEMO_STUDENT_PASSWORD = "Student-dev-1"  # noqa: S105 (local dev database only)
+DEMO_SEED_VERSION = "2"  # v1 = 18 students (removed on the first v2 run)
+DEMO_DAYS = 28
+OLD_DEMO_STUDENTS = 18
+# (name, the shape of the stress score over the four weeks)
+DEMO_STUDENTS = (
+    ("Ayesha K. (demo)", "exams"),  # rising as exams come closer
+    ("Bilal R. (demo)", "calming"),  # high at first, then calmer
+    ("Hira S. (demo)", "steady"),  # low and steady
+    ("Usman T. (demo)", "wavy"),  # up and down around moderate
+    ("Zainab M. (demo)", "high"),  # high, slowly improving
+)
 DEMO_POST_ID = uuid.UUID("d0000000-0000-4000-8000-000000000301")
 DEMO_REPLY_ID = uuid.UUID("d0000000-0000-4000-8000-000000000302")
 
@@ -307,36 +315,75 @@ def demo_student_id(i: int) -> uuid.UUID:
 
 
 def demo_student_email(i: int) -> str:
-    return f"student{i + 1:02d}@demo.mindease.edu"
+    return f"student{i + 1}@demo.mindease.edu"
+
+
+def _shape(pattern: str, t: float, back: int) -> float:
+    """Score 0–100 for a day; t goes 0 → 1 from four weeks ago to today."""
+    match pattern:
+        case "exams":
+            return 28 + 46 * t
+        case "calming":
+            return 76 - 44 * t
+        case "steady":
+            return 22 + 6 * math.sin(back / 2)
+        case "wavy":
+            return 50 + 20 * math.sin(back / 3)
+        case _:
+            return 84 - 16 * t
 
 
 def demo_checkins(today: date) -> list[tuple[int, date, float, str]]:
-    """(student index, day, score, level) for every made-up check-in. Pure and
-    fixed (same output every run). Each student checks in on most days; the
-    LAST day is the student's DEMO_LEVELS group, so the totals are known."""
+    """(student index, day, score, level) for every made-up check-in, oldest
+    first per student. Pure and fixed. Some days are skipped; the last
+    student skips today, so "active today" is 4 of 5."""
     rng = random.Random(2026)  # noqa: S311 (made-up demo data, not security)
     rows = []
-    for i, final_level in enumerate(DEMO_LEVELS):
+    for i, (_, pattern) in enumerate(DEMO_STUDENTS):
         for back in range(DEMO_DAYS - 1, -1, -1):
-            day = today - timedelta(days=back)
-            if back > 0 and rng.random() < 0.2:  # skipped days; today never skipped
+            skip = rng.random() < 0.18
+            if (back == 0 and i == len(DEMO_STUDENTS) - 1) or (back > 0 and skip):
                 continue
-            level = final_level if back == 0 else rng.choice(("low", "moderate", "high"))
-            lo, hi = DEMO_SCORE_BANDS[level]
-            rows.append((i, day, round(rng.uniform(lo, hi), 2), level))
+            t = (DEMO_DAYS - 1 - back) / (DEMO_DAYS - 1)
+            score = _shape(pattern, t, back) + rng.uniform(-6, 6)
+            score = round(min(95.0, max(5.0, score)), 2)
+            rows.append((i, today - timedelta(days=back), score, level_for(score)))
     return rows
+
+
+async def _upsert_dev_login(conn, p: dict) -> None:
+    """The dev login row; the password is reset to the documented one."""
+    await conn.execute(
+        text(
+            "insert into dev_auth.accounts (user_id, email, password_hash) values (:id, :e, :h) "
+            "on conflict (user_id) do update set password_hash = excluded.password_hash"
+        ),
+        p,
+    )
 
 
 async def _seed_admin_and_demo(conn, password_hash: str) -> None:
     await _seed_admin(conn, password_hash)
+    await conn.execute(
+        text("create table if not exists dev_auth.meta (key text primary key, value text)")
+    )
+    version = (
+        await conn.execute(text("select value from dev_auth.meta where key = 'demo_seed'"))
+    ).scalar()
+    fresh = version != DEMO_SEED_VERSION
+    if fresh:  # an older demo set: remove it (made-up rows only), then start again
+        old = [demo_student_id(i) for i in range(OLD_DEMO_STUDENTS)]
+        await conn.execute(text("delete from auth.users where id = any(:ids)"), {"ids": old})
+        await conn.execute(
+            text(
+                "insert into dev_auth.meta values ('demo_seed', :v) "
+                "on conflict (key) do update set value = excluded.value"
+            ),
+            {"v": DEMO_SEED_VERSION},
+        )
     student_hash = hash_password(DEMO_STUDENT_PASSWORD)
-    for i in range(len(DEMO_LEVELS)):
-        p = {
-            "id": demo_student_id(i),
-            "e": demo_student_email(i),
-            "n": f"Demo Student {i + 1:02d}",
-            "h": student_hash,
-        }
+    for i, (name, _) in enumerate(DEMO_STUDENTS):
+        p = {"id": demo_student_id(i), "e": demo_student_email(i), "n": name, "h": student_hash}
         await conn.execute(
             text("insert into auth.users (id) values (:id) on conflict do nothing"), p
         )
@@ -347,19 +394,15 @@ async def _seed_admin_and_demo(conn, password_hash: str) -> None:
             ),
             p,
         )
-        await conn.execute(
-            text(
-                "insert into dev_auth.accounts (user_id, email, password_hash, department) "
-                "values (:id, :e, :h, 'Demo') on conflict do nothing"
-            ),
-            p,
-        )
+        await _upsert_dev_login(conn, p)
     today = (await conn.execute(text("select current_date"))).scalar_one()
     for i, day, score, level in demo_checkins(today):
         await _seed_checkin(conn, demo_student_id(i), day, score, level)
-    await _seed_content_use(conn)
-    await _seed_appointments(conn)
+    await _seed_content_use(conn, today)
     await _seed_reports(conn)
+    if fresh:
+        await _seed_appointments(conn)
+        await _seed_activity(conn)
 
 
 async def _seed_admin(conn, password_hash: str) -> None:
@@ -372,13 +415,7 @@ async def _seed_admin(conn, password_hash: str) -> None:
         ),
         p,
     )
-    await conn.execute(
-        text(
-            "insert into dev_auth.accounts (user_id, email, password_hash) "
-            "values (:id, :e, :h) on conflict do nothing"
-        ),
-        p,
-    )
+    await _upsert_dev_login(conn, p)
 
 
 async def _seed_checkin(conn, uid: uuid.UUID, day: date, score: float, level: str) -> None:
@@ -423,52 +460,63 @@ async def _seed_checkin(conn, uid: uuid.UUID, day: date, score: float, level: st
     )
 
 
-async def _seed_content_use(conn) -> None:
-    """Favourites and ratings on the first three active items: 12, 7 and 3
-    favourites (the last one stays hidden), 8 and 6 ratings."""
-    items = (
-        (
-            await conn.execute(
-                text("select id from app.content_items where is_active order by slug limit 3")
-            )
-        )
-        .scalars()
-        .all()
-    )
-    fav_counts, rating_counts = (12, 7, 3), (8, 6, 0)
-    for item, favs, ratings in zip(items, fav_counts, rating_counts, strict=False):
-        for i in range(favs):
-            await conn.execute(
-                text(
-                    "insert into app.content_favourites (student_id, content_id) "
-                    "values (:u, :c) on conflict do nothing"
-                ),
-                {"u": demo_student_id(i), "c": item},
-            )
-        for i in range(ratings):
-            await conn.execute(
-                text(
-                    "insert into app.activity_ratings (student_id, kind, content_id, "
-                    "before_rating, after_rating) select :u, 'content', :c, :b, :a "
-                    "where not exists (select 1 from app.activity_ratings "
-                    "where student_id = :u and content_id = :c)"
-                ),
-                {"u": demo_student_id(i), "c": item, "b": 7 - i % 3, "a": 4 - i % 2},
-            )
+# (content slug, students who favourite it, (before, after) rating per student)
+DEMO_CONTENT_USE = (
+    ("breathing-478", 4, ((8, 5), (7, 4), (6, 4), (8, 6), (9, 6))),
+    ("recitation-ar-rahman", 3, ((7, 3), (6, 3), (8, 4))),
+    ("nature-sounds-20", 2, ((6, 4), (7, 5))),
+    ("sleep-wind-down", 2, ((7, 5),)),
+    ("music-weightless", 1, ()),
+)
 
 
-# (student index, hours from now, status, session type)
+async def _seed_content_use(conn, today: date) -> None:
+    """Favourites, before → after ratings and views (one per student, item and
+    day) for a few library items, if those items exist."""
+    for k, (slug, favs, ratings) in enumerate(DEMO_CONTENT_USE):
+        cid = (
+            await conn.execute(
+                text("select id from app.content_items where slug = :s"), {"s": slug}
+            )
+        ).scalar()
+        if cid is None:
+            continue
+        for i in range(len(DEMO_STUDENTS)):
+            u = demo_student_id(i)
+            if i < favs:
+                await conn.execute(
+                    text(
+                        "insert into app.content_favourites (student_id, content_id) "
+                        "values (:u, :c) on conflict do nothing"
+                    ),
+                    {"u": u, "c": cid},
+                )
+            if i < len(ratings):
+                await conn.execute(
+                    text(
+                        "insert into app.activity_ratings (student_id, kind, content_id, "
+                        "before_rating, after_rating) select :u, 'content', :c, :b, :a "
+                        "where not exists (select 1 from app.activity_ratings "
+                        "where student_id = :u and content_id = :c)"
+                    ),
+                    {"u": u, "c": cid, "b": ratings[i][0], "a": ratings[i][1]},
+                )
+            for back in range(0, 21, 3 + k + i % 2):
+                await conn.execute(
+                    text(
+                        "insert into app.content_views (content_id, student_id, viewed_on) "
+                        "values (:c, :u, :d) on conflict do nothing"
+                    ),
+                    {"c": cid, "u": u, "d": today - timedelta(days=back)},
+                )
+
+
+# (student index, hours from now, status, session type) — 4 appointments
 DEMO_APPOINTMENTS = (
-    (0, -120, "completed", "video"),
-    (1, -96, "completed", "chat"),
-    (2, -72, "completed", "voice"),
-    (3, -48, "cancelled", "video"),
-    (4, -30, "rejected", "chat"),
-    (5, 26, "confirmed", "video"),
-    (6, 50, "confirmed", "voice"),
-    (7, 74, "pending", "video"),
-    (8, 98, "pending", "chat"),
-    (9, 122, "pending", "in_person"),
+    (0, -72, "completed", "video"),
+    (1, 26, "confirmed", "video"),
+    (2, 50, "pending", "chat"),
+    (3, -30, "cancelled", "voice"),
 )
 
 
@@ -478,19 +526,62 @@ async def _seed_appointments(conn) -> None:
         await conn.execute(
             text(
                 "insert into app.appointments (student_id, counselor_id, starts_at, session_type, "
-                "fee_pkr, status) select :u, :c, date_trunc('hour', now()) + make_interval("
-                "hours => :h), :k, 0, :s where exists (select 1 from app.users where id = :c) "
+                "fee_pkr, status, created_at) select :u, :c, date_trunc('hour', now()) + "
+                "make_interval(hours => :h), :k, 0, :s, now() - make_interval(days => :ago) "
+                "where exists (select 1 from app.users where id = :c) "
                 "and not exists (select 1 from app.appointments where student_id = :u "
                 "and counselor_id = :c)"
             ),
-            {"u": demo_student_id(i), "c": counselor, "h": hours, "k": kind, "s": status},
+            {
+                "u": demo_student_id(i),
+                "c": counselor,
+                "h": hours,
+                "k": kind,
+                "s": status,
+                "ago": 2 + i * 3,
+            },
+        )
+
+
+# (actor: admin / counselor / student / system, action, category, target kind, days ago)
+DEMO_ACTIVITY = (
+    ("system", "demo_data_loaded", "system", None, 0),
+    ("student", "checkin_finished", "checkin", None, 0),
+    ("student", "appointment_booked", "appointment", None, 1),
+    ("counselor", "appointment_confirmed", "appointment", "appointment", 1),
+    ("admin", "content_thumbnail_set", "content", "content", 2),
+    ("counselor", "appointment_completed", "appointment", "appointment", 3),
+    ("admin", "content_updated", "content", "content", 4),
+    ("admin", "counselor_approved", "account", "user", 6),
+)
+
+
+async def _seed_activity(conn) -> None:
+    actors = {"admin": DEV_ADMIN_ID, "counselor": DEV_COUNSELORS[0].id}
+    for role, action, category, kind, ago in DEMO_ACTIVITY:
+        actor = actors.get(role)
+        if (
+            actor is not None
+            and (
+                await conn.execute(text("select 1 from app.users where id = :id"), {"id": actor})
+            ).first()
+            is None
+        ):
+            continue
+        await conn.execute(
+            text(
+                "insert into app.activity_log (actor_id, actor_role, action, category, "
+                "target_kind, created_at) values (:a, :r, :act, :cat, :k, "
+                "now() - make_interval(days => :ago, hours => :h))"
+            ),
+            {"a": actor, "r": role, "act": action, "cat": category, "k": kind, "ago": ago, "h": 2},
         )
 
 
 async def _seed_reports(conn) -> None:
     """One reported post and one reported reply (made-up text), for the
-    reported-posts screen; the community itself stays hidden."""
-    author, other = demo_student_id(10), demo_student_id(11)
+    reported-posts page; the community itself stays hidden."""
+    author, other = demo_student_id(3), demo_student_id(4)
     await conn.execute(
         text(
             "insert into app.community_posts (id, author_id, author_alias, text, status) "
@@ -507,7 +598,7 @@ async def _seed_reports(conn) -> None:
         ),
         {"id": DEMO_REPLY_ID, "p": DEMO_POST_ID, "a": other},
     )
-    for i, reason in ((12, "unkind"), (13, "spam")):
+    for i, reason in ((0, "unkind"), (1, "spam")):
         await conn.execute(
             text(
                 "insert into app.post_reports (post_id, reporter_id, reason) "
@@ -522,5 +613,5 @@ async def _seed_reports(conn) -> None:
             "select :p, :r, 'harmful' where not exists (select 1 from app.post_reports "
             "where reply_id = :p and reporter_id = :r)"
         ),
-        {"p": DEMO_REPLY_ID, "r": demo_student_id(14)},
+        {"p": DEMO_REPLY_ID, "r": demo_student_id(2)},
     )

@@ -10,6 +10,7 @@ from fastapi.testclient import TestClient
 
 from app.core import deps
 from app.core.config import get_settings
+from app.modules.admin import router as admin_router
 
 TEST_SECRET = "test-secret-that-is-at-least-32-bytes-long"
 
@@ -20,6 +21,8 @@ def _test_settings(monkeypatch):
     monkeypatch.setenv("SUPABASE_URL", "https://example.supabase.co")
     monkeypatch.setenv("SUPABASE_JWT_SECRET", TEST_SECRET)
     monkeypatch.setenv("DATABASE_URL", "")
+    # The real privacy rule, whatever the local .env says for the demo.
+    monkeypatch.setenv("ADMIN_MIN_GROUP_SIZE", "5")
     get_settings.cache_clear()
     yield
     get_settings.cache_clear()
@@ -62,7 +65,12 @@ def fake_db(app):
     async def _fake_session():
         yield object()
 
+    async def _no_group_size():
+        return None
+
     app.dependency_overrides[deps.db_session] = _fake_session
+    # The admin routes set the group size on the session; nothing to set here.
+    app.dependency_overrides[admin_router.min_group_size] = _no_group_size
     yield
     app.dependency_overrides.clear()
 

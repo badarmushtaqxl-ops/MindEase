@@ -506,3 +506,55 @@ async def test_admin_appointment_counts(api, make_user):
         "pending", "confirmed", "completed", "rejected", "cancelled", "upcoming", "unpaid",
     }  # fmt: skip
     assert all(isinstance(v, int) and v >= 0 for v in c.values())
+
+
+async def test_admin_overview_and_the_group_size_setting(api, make_user, make_result, monkeypatch):
+    import datetime as dt
+
+    from app.core.config import get_settings
+
+    uid, _ = await make_user("student")
+    await make_result(uid, day=dt.date.today(), level="low", score=20)
+    _, ah = await make_user("admin")
+
+    monkeypatch.setenv("ADMIN_MIN_GROUP_SIZE", "5")
+    get_settings.cache_clear()
+    o = (await api.get("/api/v1/admin/overview", headers=ah)).json()
+    assert o["min_group_size"] == 5
+    assert o["active_today"] is None or o["active_today"] >= 5
+    assert o["students"] >= 1 and o["content_active"] >= 0
+
+    monkeypatch.setenv("ADMIN_MIN_GROUP_SIZE", "1")  # dev demo (APP_ENV=test allows it)
+    get_settings.cache_clear()
+    o = (await api.get("/api/v1/admin/overview", headers=ah)).json()
+    assert o["min_group_size"] == 1
+    assert o["active_today"] >= 1 and o["checkins_week"] >= 1
+    totals = (await api.get("/api/v1/admin/level-totals?days=14", headers=ah)).json()
+    assert totals["low"] >= 1
+
+    # The setting is per request: another connection without it is back to 5.
+    _, sh = await make_user("student")
+    assert (await api.get("/api/v1/admin/overview", headers=sh)).status_code == 403
+
+
+async def test_content_views_are_counted_once_per_day(api, admin, make_user, monkeypatch):
+    from app.core.config import get_settings
+
+    monkeypatch.setenv("ADMIN_MIN_GROUP_SIZE", "1")
+    get_settings.cache_clear()
+    cid = await admin.fetchval(
+        "insert into app.content_items (slug, type, title) values ($1, 'article', "
+        '\'{"en": "View test"}\') returning id',
+        f"view-test-{uuid.uuid4().hex[:8]}",
+    )
+    _, sh = await make_user("student")
+    for _ in range(3):
+        assert (await api.get(f"/api/v1/content/{cid}", headers=sh)).status_code == 200
+    _, sh2 = await make_user("student")
+    await api.get(f"/api/v1/content/{cid}", headers=sh2)
+    _, ah = await make_user("admin")
+    stats = (await api.get("/api/v1/admin/content-stats", headers=ah)).json()
+    mine = next(s for s in stats if s["content_id"] == str(cid))
+    assert mine["views"] == 2  # two students, the same day
+    assert {"avg_before", "avg_after", "avg_improvement"} <= set(mine)
+    await admin.execute("delete from app.content_items where id = $1", cid)

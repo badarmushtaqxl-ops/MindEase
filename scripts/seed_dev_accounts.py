@@ -1,17 +1,18 @@
-r"""DEV ONLY: adds the dev counselors, the dev admin and made-up demo students
-(with check-ins, favourites, ratings, appointments and two reported posts) to
-the LOCAL dev database, so every screen has something to show and the admin
-counts are not all hidden.
+r"""DEV ONLY: adds the dev counselors, the dev admin and a SMALL set of made-up
+DEMO students (four weeks of check-ins, favourites, ratings, views, four
+appointments, about eight activity log entries and two reported posts) to the
+LOCAL dev database, so every screen has something to show. With only five
+students the dev .env sets ADMIN_MIN_GROUP_SIZE=1 (demo mode).
 
     backend\.venv\Scripts\python scripts\seed_dev_accounts.py
 
 dev_db.ps1 runs it on every start (safe to run again; it only fills what is
 missing). Never the real project: it only accepts a localhost database URL.
 
-  counselor.verified@dev.mindease.edu  (verified, free)    password counselor-dev-1
-  counselor.pending@dev.mindease.edu   (waiting for admin) password counselor-dev-1
-  admin@dev.mindease.edu               (admin web portal)  password admin-dev-1
-  student01..18@demo.mindease.edu      (made-up students)  password student-dev-1
+  counselor.verified@dev.mindease.edu  (verified, free)    password Counselor-dev-1
+  counselor.pending@dev.mindease.edu   (waiting for admin) password Counselor-dev-1
+  admin@dev.mindease.edu               (admin web portal)  password Admin-dev-1
+  student1..5@demo.mindease.edu        (made-up students)  password Student-dev-1
 """
 
 import argparse
@@ -21,9 +22,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
 
-from app.modules.dev_auth.service import (  # noqa: E402
-    DEMO_LEVELS,
+from app.modules.dev_auth.service import (
     DEMO_STUDENT_PASSWORD,
+    DEMO_STUDENTS,
     DEV_ADMIN_EMAIL,
     DEV_ADMIN_PASSWORD,
     DEV_COUNSELOR_PASSWORD,
@@ -53,8 +54,8 @@ def main() -> int:
         print(f"dev counselor ({state}): {c.email} / {DEV_COUNSELOR_PASSWORD}")
     print(f"dev admin: {DEV_ADMIN_EMAIL} / {DEV_ADMIN_PASSWORD}")
     print(
-        f"{len(DEMO_LEVELS)} demo students: student01@demo.mindease.edu .. "
-        f"/ {DEMO_STUDENT_PASSWORD}"
+        f"{len(DEMO_STUDENTS)} demo students: student1..{len(DEMO_STUDENTS)}"
+        f"@demo.mindease.edu / {DEMO_STUDENT_PASSWORD}"
     )
     return 0
 

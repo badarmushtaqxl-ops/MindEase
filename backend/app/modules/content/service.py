@@ -104,6 +104,17 @@ async def get_item(session: AsyncSession, user: CurrentUser, content_id: UUID) -
     return _item(row)
 
 
+async def record_view(session: AsyncSession, user: CurrentUser, content_id: UUID) -> None:
+    """Counted once per student, item and day (admin sees totals only)."""
+    await session.execute(
+        text(
+            "insert into app.content_views (content_id, student_id) values (:c, :u) "
+            "on conflict do nothing"
+        ),
+        {"c": content_id, "u": user.id},
+    )
+
+
 async def set_favourite(
     session: AsyncSession, user: CurrentUser, content_id: UUID, on: bool
 ) -> dict:

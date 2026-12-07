@@ -42,6 +42,7 @@ ROUTES = [
     ("PUT", f"/api/v1/counselor/notes/{Z}", {"counselor"}),
     ("DELETE", f"/api/v1/counselor/notes/{Z}", {"counselor"}),
     ("GET", "/api/v1/admin/counts", {"admin"}),
+    ("GET", "/api/v1/admin/overview", {"admin"}),
     ("GET", "/api/v1/admin/level-totals", {"admin"}),
     ("GET", "/api/v1/admin/active-students", {"admin"}),
     ("GET", "/api/v1/admin/active-by-day", {"admin"}),
