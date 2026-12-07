@@ -350,3 +350,14 @@ Short log: date — decision — why.
   `core/widgets/embed/`, needs the `web` package; on the phone and in tests a
   placeholder), articles and exercises show their text, plus "Open link".
   All seeded links were checked again: none broken.
+- 2026-12-07 — **Dashboard polish.** "Content engagement" becomes **"Most
+  helpful content"** (top 5): type icon, title, "Opened N times · N
+  favourites", one thin bar for how often it is opened, and ONE plain badge
+  "x% calmer after use" = (before − after) ÷ before of the students' own 1–10
+  stress rating, rounded (green when it dropped; grey "Not enough ratings yet"
+  under the privacy limit). Recent activity on the dashboard: latest 5 +
+  "View all". Look: one warm accent added to the tokens, **gold `#D9A441`**
+  with a light tint, used only for highlights (active menu marker, KPI icon
+  circles, the demo chip, the selected chart toggle, chart points); a soft
+  green gradient band behind each page header; cards with a subtle shadow and
+  a 1 px light border; 24 px spacing everywhere. No other colours added.
