@@ -1,5 +1,11 @@
-"""All backend settings, read from .env (repo root or backend/). No secrets in code."""
+"""All backend settings, read from .env (repo root or backend/). No secrets in code.
 
+MINDEASE_ENV_FILE=<file> reads ONLY that file instead (relative paths start in
+backend/), e.g. `.env.supabase` for the real Supabase project, so the local
+dev `.env` stays as it is.
+"""
+
+import os
 from functools import lru_cache
 from pathlib import Path
 
@@ -10,9 +16,20 @@ BACKEND_DIR = Path(__file__).resolve().parents[2]
 ROOT_DIR = BACKEND_DIR.parent
 
 
+def _env_files() -> tuple[Path, ...]:
+    chosen = os.environ.get("MINDEASE_ENV_FILE", "").strip()
+    if not chosen:
+        return (ROOT_DIR / ".env", BACKEND_DIR / ".env")
+    path = Path(chosen)
+    path = path if path.is_absolute() else BACKEND_DIR / path
+    if not path.is_file():
+        raise FileNotFoundError(f"MINDEASE_ENV_FILE not found: {path}")
+    return (path,)
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
-        env_file=(ROOT_DIR / ".env", BACKEND_DIR / ".env"),
+        env_file=_env_files(),
         env_file_encoding="utf-8",
         extra="ignore",
     )
