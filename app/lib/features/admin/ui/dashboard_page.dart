@@ -3,18 +3,23 @@ import 'dart:math' as math;
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
-import '../../../core/theme/app_colors.dart';
-import '../../../core/widgets/state_views.dart';
+import '../../../core/theme/admin_tokens.dart';
+import '../admin_paths.dart';
 import '../data/admin_api.dart';
 import '../state/admin_providers.dart';
 import 'admin_widgets.dart';
+import 'content_form.dart';
 
-/// Counts only (FR10.6): totals, stress level totals, daily active students,
-/// content use. Any group under 5 comes back as null and shows "Hidden".
+/// Counts only (FR10.6): KPI cards, daily active students, stress level
+/// totals, content use, recent activity and quick actions. Any group smaller
+/// than the privacy limit comes back as null and shows "Hidden".
 class DashboardPage extends ConsumerStatefulWidget {
   const DashboardPage({super.key});
+
+  static const periods = [7, 14, 30];
 
   @override
   ConsumerState<DashboardPage> createState() => _DashboardPageState();
@@ -23,327 +28,772 @@ class DashboardPage extends ConsumerStatefulWidget {
 class _DashboardPageState extends ConsumerState<DashboardPage> {
   int _days = 7;
 
+  /// Shown while another period loads, so the page does not jump.
+  Dashboard? _last;
+
+  void _reload() {
+    ref.invalidate(dashboardProvider(_days));
+    ref.invalidate(adminCountsProvider);
+    ref.invalidate(pendingCounselorsProvider);
+  }
+
   @override
   Widget build(BuildContext context) {
     final data = ref.watch(dashboardProvider(_days));
+    final d = data.value ?? (data.isLoading ? _last : null);
+    if (data.value != null) _last = data.value;
+    final demo = d?.overview.demoMode ?? false;
     return AdminPage(
-      title: 'Dashboard',
-      subtitle: 'How MindEase is used, as totals only',
-      actions: [
-        SegmentedButton<int>(
-          segments: [
-            for (final d in const [7, 30, 90])
-              ButtonSegment(
-                value: d,
-                label: Text('$d days', key: ValueKey('period-$d')),
-              ),
-          ],
-          selected: {_days},
-          showSelectedIcon: false,
-          onSelectionChanged: (s) => setState(() => _days = s.first),
-        ),
-        RefreshButton(
-          onPressed: () {
-            ref.invalidate(dashboardProvider(_days));
-            ref.invalidate(adminCountsProvider);
-          },
-        ),
-      ],
+      subtitle: 'How MindEase is used — totals only',
+      badge: demo ? const _DemoBadge() : null,
+      actions: [RefreshButton(onPressed: _reload)],
       children: [
         const PrivacyNote(),
-        const SizedBox(height: 20),
-        data.when(
-          loading: () => const SizedBox(height: 300, child: LoadingView()),
-          error: (e, _) => ErrorView(
-            error: e,
-            onRetry: () => ref.invalidate(dashboardProvider(_days)),
-          ),
-          data: (d) => _DashboardBody(d),
-        ),
+        const SizedBox(height: AdminTokens.gap),
+        if (d != null)
+          _DashboardBody(
+            d: d,
+            days: _days,
+            loading: data.isLoading,
+            onPeriod: (p) => setState(() => _days = p),
+            onChanged: _reload,
+          )
+        else if (data.hasError)
+          ErrorState(error: data.error!, onRetry: _reload)
+        else
+          const _DashboardSkeleton(),
       ],
+    );
+  }
+}
+
+class _DemoBadge extends StatelessWidget {
+  const _DemoBadge();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    return Tooltip(
+      message:
+          'ADMIN_MIN_GROUP_SIZE is below 5 in this dev setup, so the small '
+          'made-up demo groups are shown. Real use always hides groups under 5.',
+      child: Container(
+        key: const ValueKey('demo-mode'),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        decoration: BoxDecoration(
+          color: t.warningSoft,
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: t.warning.withValues(alpha: 0.4)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.science_outlined, size: 14, color: t.warning),
+            const SizedBox(width: 6),
+            Text(
+              'Demo mode — small groups shown',
+              style: TextStyle(
+                color: t.warning,
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Two cards side by side on a laptop, under each other when narrow.
+class _TwoUp extends StatelessWidget {
+  const _TwoUp({required this.left, required this.right});
+
+  final Widget left;
+  final Widget right;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, box) {
+        if (box.maxWidth < 900) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              left,
+              const SizedBox(height: AdminTokens.gap),
+              right,
+            ],
+          );
+        }
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(flex: 2, child: left),
+            const SizedBox(width: AdminTokens.gap),
+            Expanded(child: right),
+          ],
+        );
+      },
     );
   }
 }
 
 class _DashboardBody extends StatelessWidget {
-  const _DashboardBody(this.d);
+  const _DashboardBody({
+    required this.d,
+    required this.days,
+    required this.loading,
+    required this.onPeriod,
+    required this.onChanged,
+  });
 
   final Dashboard d;
+  final int days;
+  final bool loading;
+  final ValueChanged<int> onPeriod;
+  final VoidCallback onChanged;
 
   @override
   Widget build(BuildContext context) {
-    final c = d.counts;
-    final days = d.levels.days;
+    final o = d.overview;
+    final min = o.minGroupSize;
+    String n(String key) => countText(o[key], min);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Wrap(
-          spacing: 16,
-          runSpacing: 16,
+        ResponsiveGrid(
+          minWidth: 200,
           children: [
-            StatTile(
-              key: const ValueKey('stat-students'),
-              label: 'Students (active accounts)',
-              value: '${c['students']}',
+            KpiCard(
+              key: const ValueKey('kpi-students'),
+              label: 'Total students',
+              value: n('students'),
               icon: Icons.school_outlined,
+              footer: _NewThisWeek(o['students_new_week']),
+              onTap: () => context.go(AdminPaths.accounts),
             ),
-            StatTile(
-              key: const ValueKey('stat-counselors'),
-              label: 'Counsellors',
-              value: '${c['counselors']}',
-              note:
-                  '${c['counselors_verified']} verified · '
-                  '${c['counselors_waiting']} waiting',
-              icon: Icons.verified_user_outlined,
-              color: AppColors.bgPurple,
-              iconColor: AppColors.purple,
+            KpiCard(
+              key: const ValueKey('kpi-active-today'),
+              label: 'Active today',
+              value: n('active_today'),
+              icon: Icons.bolt_outlined,
+              tone: Tone.success,
+              footer: TrendArrow(
+                now: o['active_today'],
+                before: o['active_yesterday'],
+                label: 'vs yesterday',
+              ),
             ),
-            StatTile(
-              key: const ValueKey('stat-active'),
-              label: 'Active students ($days days)',
-              value: countText(d.activeStudents),
-              icon: Icons.trending_up_rounded,
+            KpiCard(
+              key: const ValueKey('kpi-checkins'),
+              label: 'Check-ins this week',
+              value: n('checkins_week'),
+              icon: Icons.fact_check_outlined,
+              tone: Tone.info,
+              footer: TrendArrow(
+                now: o['checkins_week'],
+                before: o['checkins_prev_week'],
+              ),
             ),
-            StatTile(
-              key: const ValueKey('stat-reports'),
-              label: 'Open reports',
-              value: '${c['open_reports']}',
-              icon: Icons.flag_outlined,
-              color: AppColors.redBg,
-              iconColor: AppColors.red,
-            ),
-            StatTile(
-              key: const ValueKey('stat-upcoming'),
-              label: 'Upcoming appointments',
-              value: '${c['upcoming_appointments']}',
-              icon: Icons.event_available_outlined,
-              color: AppColors.bgBlue,
-              iconColor: AppColors.blue,
-            ),
-            StatTile(
-              key: const ValueKey('stat-content'),
-              label: 'Published content',
-              value: '${c['content_active']}',
+            KpiCard(
+              key: const ValueKey('kpi-content'),
+              label: 'Content items',
+              value: n('content_active'),
               icon: Icons.library_books_outlined,
+              tone: Tone.highlight,
+              footer: _NewThisWeek(o['content_new_week']),
+              onTap: () => context.go(AdminPaths.content),
+            ),
+            KpiCard(
+              key: const ValueKey('kpi-pending'),
+              label: 'Pending counsellors',
+              value: n('counselors_waiting'),
+              icon: Icons.hourglass_top_rounded,
+              tone: (o['counselors_waiting'] ?? 0) > 0
+                  ? Tone.warning
+                  : Tone.neutral,
+              footer: _PendingNote(o['counselors_waiting']),
+              onTap: () => context.go(AdminPaths.accounts),
+            ),
+            KpiCard(
+              key: const ValueKey('kpi-appointments'),
+              label: 'Appointments this week',
+              value: n('appointments_week'),
+              icon: Icons.event_available_outlined,
+              tone: Tone.accent,
+              footer: TrendArrow(
+                now: o['appointments_week'],
+                before: o['appointments_prev_week'],
+              ),
+              onTap: () => context.go(AdminPaths.appointments),
             ),
           ],
         ),
-        const SizedBox(height: 20),
-        LayoutBuilder(
-          builder: (context, box) {
-            final donut = _LevelDonut(d.levels);
-            final bars = _ActiveBars(d.byDay);
-            if (box.maxWidth < 900) {
-              return Column(
-                children: [donut, const SizedBox(height: 16), bars],
-              );
-            }
-            return IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(flex: 2, child: donut),
-                  const SizedBox(width: 16),
-                  Expanded(flex: 3, child: bars),
-                ],
-              ),
-            );
-          },
+        const SizedBox(height: AdminTokens.gap),
+        _TwoUp(
+          left: _ActiveChart(
+            byDay: d.byDay,
+            days: days,
+            loading: loading,
+            minGroup: min,
+            onPeriod: onPeriod,
+          ),
+          right: _LevelDonut(levels: d.levels, minGroup: min),
         ),
-        const SizedBox(height: 20),
-        _ContentStats(d.contentStats),
+        const SizedBox(height: AdminTokens.gap),
+        _TwoUp(
+          left: _ContentEngagement(
+            stats: d.contentStats,
+            titles: d.contentTitles,
+            minGroup: min,
+          ),
+          right: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _QuickActions(onChanged: onChanged),
+              const SizedBox(height: AdminTokens.gap),
+              _RecentActivity(items: d.recent),
+            ],
+          ),
+        ),
       ],
     );
   }
 }
 
-typedef _Slice = (String label, int? value, Color color);
+class _NewThisWeek extends StatelessWidget {
+  const _NewThisWeek(this.n);
 
-class _LevelDonut extends StatelessWidget {
-  const _LevelDonut(this.t);
-
-  final LevelTotals t;
+  final int? n;
 
   @override
   Widget build(BuildContext context) {
-    final slices = <_Slice>[
-      ('Low', t.low, AppColors.levelLow),
-      ('Moderate', t.moderate, AppColors.levelModerate),
-      ('High', t.high, AppColors.levelHigh),
-    ];
-    final shown = slices.where((s) => s.$2 != null && s.$2! > 0).toList();
-    final total = shown.fold<int>(0, (sum, s) => sum + s.$2!);
-    return Panel(
-      key: const ValueKey('level-donut'),
-      title: 'Stress level totals (last ${t.days} days)',
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            'Latest level of each student who checked in: '
-            '${countText(t.students)} students.',
-            style: const TextStyle(color: AppColors.textMid, fontSize: 13),
+    final t = context.tokens;
+    final grew = (n ?? 0) > 0;
+    return Row(
+      children: [
+        Icon(
+          grew ? Icons.trending_up_rounded : Icons.trending_flat_rounded,
+          size: 16,
+          color: grew ? t.success : t.textMuted,
+        ),
+        const SizedBox(width: 4),
+        Flexible(
+          child: Text(
+            grew ? '+$n new this week' : 'None new this week',
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: grew ? t.success : t.textMuted,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
           ),
-          const SizedBox(height: 12),
-          SizedBox(
-            height: 200,
-            child: shown.isEmpty
-                ? const Center(
-                    key: ValueKey('donut-empty'),
-                    child: Text(
-                      'Not enough check-ins to show.\n'
-                      'Groups smaller than 5 are hidden.',
-                      textAlign: TextAlign.center,
-                    ),
-                  )
-                : Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      PieChart(
-                        PieChartData(
-                          centerSpaceRadius: 58,
-                          sectionsSpace: 2,
-                          sections: [
-                            for (final s in shown)
-                              PieChartSectionData(
-                                value: s.$2!.toDouble(),
-                                color: s.$3,
-                                radius: 34,
-                                showTitle: false,
+        ),
+      ],
+    );
+  }
+}
+
+class _PendingNote extends StatelessWidget {
+  const _PendingNote(this.n);
+
+  final int? n;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    final waiting = (n ?? 0) > 0;
+    return Text(
+      waiting ? 'Waiting for your review' : 'All counsellors approved',
+      style: TextStyle(
+        color: waiting ? t.warning : t.textMuted,
+        fontSize: 12,
+        fontWeight: FontWeight.w600,
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Daily active students: smooth line + soft area, 7 / 14 / 30 days.
+// ---------------------------------------------------------------------------
+
+class _ActiveChart extends StatelessWidget {
+  const _ActiveChart({
+    required this.byDay,
+    required this.days,
+    required this.loading,
+    required this.minGroup,
+    required this.onPeriod,
+  });
+
+  final List<DayCount> byDay;
+  final int days;
+  final bool loading;
+  final int minGroup;
+  final ValueChanged<int> onPeriod;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    final shown = byDay.where((d) => d.students != null).toList();
+    final hidden = byDay.length - shown.length;
+    final top = shown.fold<int>(0, (m, d) => math.max(m, d.students!));
+    final maxY = math.max(4, (top * 1.25).ceil()).toDouble();
+    final fmt = DateFormat('d MMM');
+    return Panel(
+      key: const ValueKey('chart-active'),
+      title: 'Daily active students',
+      note: 'Students with a check-in each day, last $days days',
+      icon: Icons.show_chart_rounded,
+      trailing: SegmentedButton<int>(
+        segments: [
+          for (final p in DashboardPage.periods)
+            ButtonSegment(
+              value: p,
+              label: Text('$p days', key: ValueKey('period-$p')),
+            ),
+        ],
+        selected: {days},
+        showSelectedIcon: false,
+        style: const ButtonStyle(visualDensity: VisualDensity.compact),
+        onSelectionChanged: (s) => onPeriod(s.first),
+      ),
+      child: SizedBox(
+        height: 260,
+        child: shown.isEmpty
+            ? EmptyState(
+                message: byDay.isEmpty
+                    ? 'No check-ins in this period yet.'
+                    : 'Every day had fewer than $minGroup students, so the '
+                          'numbers are hidden.',
+                icon: Icons.show_chart_rounded,
+              )
+            : Stack(
+                children: [
+                  LineChart(
+                    LineChartData(
+                      minY: 0,
+                      maxY: maxY,
+                      minX: 0,
+                      maxX: math.max(1, byDay.length - 1).toDouble(),
+                      gridData: FlGridData(
+                        drawVerticalLine: false,
+                        horizontalInterval: math
+                            .max(1, (maxY / 4).ceil())
+                            .toDouble(),
+                        getDrawingHorizontalLine: (_) =>
+                            FlLine(color: t.border, strokeWidth: 1),
+                      ),
+                      borderData: FlBorderData(show: false),
+                      titlesData: FlTitlesData(
+                        topTitles: const AxisTitles(),
+                        rightTitles: const AxisTitles(),
+                        leftTitles: AxisTitles(
+                          sideTitles: SideTitles(
+                            showTitles: true,
+                            reservedSize: 32,
+                            interval: math.max(1, (maxY / 4).ceil()).toDouble(),
+                            getTitlesWidget: (v, meta) => v == meta.max
+                                ? const SizedBox()
+                                : Text(
+                                    v.toInt().toString(),
+                                    style: TextStyle(
+                                      color: t.textSubtle,
+                                      fontSize: 11,
+                                    ),
+                                  ),
+                          ),
+                        ),
+                        bottomTitles: AxisTitles(
+                          sideTitles: SideTitles(
+                            showTitles: true,
+                            reservedSize: 28,
+                            interval: days <= 7 ? 1 : (days <= 14 ? 2 : 5),
+                            getTitlesWidget: (v, meta) {
+                              final i = v.round();
+                              if (i < 0 || i >= byDay.length || v != i) {
+                                return const SizedBox();
+                              }
+                              return Padding(
+                                padding: const EdgeInsets.only(top: 6),
+                                child: Text(
+                                  fmt.format(byDay[i].day),
+                                  style: TextStyle(
+                                    color: t.textSubtle,
+                                    fontSize: 11,
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                      ),
+                      lineTouchData: LineTouchData(
+                        touchTooltipData: LineTouchTooltipData(
+                          getTooltipColor: (_) => t.text,
+                          getTooltipItems: (spots) => [
+                            for (final s in spots)
+                              LineTooltipItem(
+                                '${fmt.format(byDay[s.x.toInt()].day)}\n'
+                                '${s.y.toInt()} students',
+                                TextStyle(
+                                  color: t.surface,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
                           ],
                         ),
                       ),
-                      Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            '$total',
-                            style: Theme.of(context).textTheme.headlineSmall,
+                      lineBarsData: [
+                        LineChartBarData(
+                          spots: [
+                            for (var i = 0; i < byDay.length; i++)
+                              byDay[i].students == null
+                                  ? FlSpot.nullSpot
+                                  : FlSpot(
+                                      i.toDouble(),
+                                      byDay[i].students!.toDouble(),
+                                    ),
+                          ],
+                          isCurved: true,
+                          preventCurveOverShooting: true,
+                          curveSmoothness: 0.3,
+                          color: t.chartLine,
+                          barWidth: 3,
+                          isStrokeCapRound: true,
+                          dotData: FlDotData(show: byDay.length <= 14),
+                          belowBarData: BarAreaData(
+                            show: true,
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [
+                                t.chartArea,
+                                t.chartArea.withValues(alpha: 0),
+                              ],
+                            ),
                           ),
-                          const Text(
-                            'shown',
-                            style: TextStyle(color: AppColors.textMid),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-          ),
-          const SizedBox(height: 12),
-          for (final s in slices)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 3),
-              child: Row(
-                key: ValueKey('level-${s.$1.toLowerCase()}'),
-                children: [
-                  Container(
-                    width: 12,
-                    height: 12,
-                    decoration: BoxDecoration(
-                      color: s.$3,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(child: Text(s.$1)),
-                  Text(
-                    countText(s.$2),
-                    style: const TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                ],
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ActiveBars extends StatelessWidget {
-  const _ActiveBars(this.days);
-
-  final List<DayCount> days;
-
-  @override
-  Widget build(BuildContext context) {
-    final hidden = days.where((d) => d.students == null).length;
-    final top = days.fold<int>(0, (m, d) => math.max(m, d.students ?? 0));
-    final step = days.length <= 7 ? 1 : (days.length <= 30 ? 5 : 15);
-    final label = DateFormat('d MMM');
-    return Panel(
-      key: const ValueKey('active-bars'),
-      title: 'Daily active students',
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            'Students with a submitted check-in each day.'
-            '${hidden > 0 ? ' $hidden day(s) hidden (fewer than 5).' : ''}',
-            style: const TextStyle(color: AppColors.textMid, fontSize: 13),
-          ),
-          const SizedBox(height: 16),
-          SizedBox(
-            height: 240,
-            child: BarChart(
-              BarChartData(
-                maxY: math.max(5, top + 1).toDouble(),
-                gridData: const FlGridData(drawVerticalLine: false),
-                borderData: FlBorderData(show: false),
-                barTouchData: BarTouchData(
-                  touchTooltipData: BarTouchTooltipData(
-                    getTooltipItem: (group, _, rod, _) => BarTooltipItem(
-                      '${label.format(days[group.x].day)}\n'
-                      '${countText(days[group.x].students)}',
-                      const TextStyle(color: Colors.white, fontSize: 12),
-                    ),
-                  ),
-                ),
-                titlesData: FlTitlesData(
-                  topTitles: const AxisTitles(),
-                  rightTitles: const AxisTitles(),
-                  leftTitles: const AxisTitles(
-                    sideTitles: SideTitles(showTitles: true, reservedSize: 32),
-                  ),
-                  bottomTitles: AxisTitles(
-                    sideTitles: SideTitles(
-                      showTitles: true,
-                      reservedSize: 28,
-                      getTitlesWidget: (v, meta) {
-                        final i = v.toInt();
-                        if (i < 0 || i >= days.length) return const SizedBox();
-                        if ((days.length - 1 - i) % step != 0) {
-                          return const SizedBox();
-                        }
-                        return SideTitleWidget(
-                          meta: meta,
-                          child: Text(
-                            label.format(days[i].day),
-                            style: const TextStyle(fontSize: 11),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                ),
-                barGroups: [
-                  for (var i = 0; i < days.length; i++)
-                    BarChartGroupData(
-                      x: i,
-                      barRods: [
-                        BarChartRodData(
-                          toY: (days[i].students ?? 0).toDouble(),
-                          width: days.length <= 7
-                              ? 26
-                              : (days.length <= 30 ? 10 : 4),
-                          color: AppColors.teal,
-                          borderRadius: BorderRadius.circular(4),
                         ),
                       ],
                     ),
+                  ),
+                  if (loading)
+                    const Positioned(
+                      right: 0,
+                      top: 0,
+                      child: SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                    ),
+                  if (hidden > 0)
+                    Positioned(
+                      left: 40,
+                      top: 0,
+                      child: Text(
+                        '$hidden day(s) hidden (<$minGroup students)',
+                        style: TextStyle(color: t.textSubtle, fontSize: 11),
+                      ),
+                    ),
                 ],
               ),
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Stress level totals: donut + legend with %.
+// ---------------------------------------------------------------------------
+
+class _LevelDonut extends StatelessWidget {
+  const _LevelDonut({required this.levels, required this.minGroup});
+
+  final LevelTotals levels;
+  final int minGroup;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    final rows = [
+      ('Low', levels.low, t.levelLow),
+      ('Moderate', levels.moderate, t.levelModerate),
+      ('High', levels.high, t.levelHigh),
+    ];
+    final total = rows.fold<int>(0, (s, r) => s + (r.$2 ?? 0));
+    final pct = NumberFormat.percentPattern();
+    return Panel(
+      key: const ValueKey('chart-levels'),
+      title: 'Stress levels',
+      note: "Each student's latest level, last ${levels.days} days",
+      icon: Icons.donut_large_rounded,
+      child: SizedBox(
+        height: 260,
+        child: total == 0
+            ? EmptyState(
+                message:
+                    'No level to show: no check-ins yet, or every group is '
+                    'smaller than $minGroup.',
+                icon: Icons.donut_large_rounded,
+              )
+            : Column(
+                children: [
+                  Expanded(
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        PieChart(
+                          PieChartData(
+                            sectionsSpace: 3,
+                            centerSpaceRadius: 52,
+                            startDegreeOffset: -90,
+                            sections: [
+                              for (final r in rows)
+                                if ((r.$2 ?? 0) > 0)
+                                  PieChartSectionData(
+                                    value: r.$2!.toDouble(),
+                                    color: r.$3,
+                                    radius: 26,
+                                    showTitle: false,
+                                  ),
+                            ],
+                          ),
+                        ),
+                        Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              '$total',
+                              style: TextStyle(
+                                color: t.text,
+                                fontSize: 24,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            Text(
+                              'students',
+                              style: TextStyle(
+                                color: t.textMuted,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  for (final r in rows)
+                    Padding(
+                      key: ValueKey('legend-${r.$1.toLowerCase()}'),
+                      padding: const EdgeInsets.symmetric(vertical: 3),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 10,
+                            height: 10,
+                            decoration: BoxDecoration(
+                              color: r.$3,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              r.$1,
+                              style: TextStyle(color: t.text, fontSize: 13),
+                            ),
+                          ),
+                          Text(
+                            r.$2 == null
+                                ? hiddenText(minGroup)
+                                : '${r.$2}  ·  ${pct.format(r.$2! / total)}',
+                            style: TextStyle(
+                              color: r.$2 == null ? t.textSubtle : t.text,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Content engagement: views and favourites as bars, rating before → after.
+// ---------------------------------------------------------------------------
+
+class _ContentEngagement extends StatelessWidget {
+  const _ContentEngagement({
+    required this.stats,
+    required this.titles,
+    required this.minGroup,
+  });
+
+  final List<ContentStat> stats;
+  final Map<String, String> titles;
+  final int minGroup;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    final used =
+        stats
+            .where((s) => (s.views ?? 0) > 0 || (s.favourites ?? 0) > 0)
+            .toList()
+          ..sort((a, b) => (b.views ?? 0).compareTo(a.views ?? 0));
+    final top = used.take(6).toList();
+    final most = top.fold<int>(
+      1,
+      (m, s) => math.max(m, math.max(s.views ?? 0, s.favourites ?? 0)),
+    );
+    Widget legend(Color c, String label) => Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 10,
+          height: 10,
+          decoration: BoxDecoration(
+            color: c,
+            borderRadius: BorderRadius.circular(3),
+          ),
+        ),
+        const SizedBox(width: 6),
+        Text(label, style: TextStyle(color: t.textMuted, fontSize: 12)),
+      ],
+    );
+    return Panel(
+      key: const ValueKey('content-engagement'),
+      title: 'Content engagement',
+      note: 'Most opened items · stress rating before → after (1–5)',
+      icon: Icons.insights_rounded,
+      trailing: Wrap(
+        spacing: 14,
+        children: [
+          legend(t.chartLine, 'Views'),
+          legend(t.chartSecondary, 'Favourites'),
+        ],
+      ),
+      child: top.isEmpty
+          ? EmptyState(
+              message:
+                  'No content use to show yet (or every number is smaller '
+                  'than $minGroup).',
+              icon: Icons.insights_rounded,
+            )
+          : Column(
+              children: [
+                for (final s in top)
+                  _EngagementRow(
+                    title: titles[s.contentId] ?? s.slug,
+                    stat: s,
+                    most: most,
+                    minGroup: minGroup,
+                  ),
+              ],
             ),
+    );
+  }
+}
+
+class _EngagementRow extends StatelessWidget {
+  const _EngagementRow({
+    required this.title,
+    required this.stat,
+    required this.most,
+    required this.minGroup,
+  });
+
+  final String title;
+  final ContentStat stat;
+  final int most;
+  final int minGroup;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    Widget bar(int? n, Color c) => Row(
+      children: [
+        Expanded(
+          child: LayoutBuilder(
+            builder: (context, box) => Align(
+              alignment: Alignment.centerLeft,
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 300),
+                height: 8,
+                width: n == null
+                    ? 0
+                    : math.max(4, box.maxWidth * n / most).toDouble(),
+                decoration: BoxDecoration(
+                  color: c,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+              ),
+            ),
+          ),
+        ),
+        SizedBox(
+          width: 64,
+          child: Text(
+            n == null ? hiddenText(minGroup) : '$n',
+            textAlign: TextAlign.right,
+            style: TextStyle(color: t.textMuted, fontSize: 12),
+          ),
+        ),
+      ],
+    );
+    final b = stat.avgBefore, a = stat.avgAfter;
+    return Padding(
+      key: ValueKey('engagement-${stat.slug}'),
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: t.text,
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                bar(stat.views, t.chartLine),
+                const SizedBox(height: 4),
+                bar(stat.favourites, t.chartSecondary),
+              ],
+            ),
+          ),
+          const SizedBox(width: 16),
+          SizedBox(
+            width: 104,
+            child: b == null || a == null
+                ? Text(
+                    'Too few ratings',
+                    textAlign: TextAlign.right,
+                    style: TextStyle(color: t.textSubtle, fontSize: 12),
+                  )
+                : Align(
+                    alignment: Alignment.centerRight,
+                    child: Pill(
+                      '${b.toStringAsFixed(1)} → ${a.toStringAsFixed(1)}',
+                      tone: a < b ? Tone.success : Tone.neutral,
+                    ),
+                  ),
           ),
         ],
       ),
@@ -351,48 +801,282 @@ class _ActiveBars extends StatelessWidget {
   }
 }
 
-class _ContentStats extends ConsumerWidget {
-  const _ContentStats(this.stats);
+// ---------------------------------------------------------------------------
+// Quick actions: approve waiting counsellors, add content.
+// ---------------------------------------------------------------------------
 
-  final List<ContentStat> stats;
+class _QuickActions extends ConsumerWidget {
+  const _QuickActions({required this.onChanged});
+
+  final VoidCallback onChanged;
+
+  Future<void> _approve(BuildContext context, WidgetRef ref, Account a) async {
+    final ok = await confirmAction(
+      context,
+      title: 'Approve ${a.fullName}?',
+      message:
+          'They can then use the counsellor portal and students can book them.',
+      confirm: 'Approve',
+    );
+    if (!ok || !context.mounted) return;
+    await runAction(
+      context,
+      () => ref.read(adminApiProvider).accountAction(a.id, 'approve'),
+      done: 'Counsellor approved.',
+    );
+    onChanged();
+  }
+
+  Future<void> _addContent(BuildContext context, WidgetRef ref) async {
+    final api = ref.read(adminApiProvider);
+    final saved = await showDialog<AdminContent>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => ContentFormDialog(save: api.createContent),
+    );
+    if (saved == null || !context.mounted) return;
+    ref.invalidate(adminContentProvider);
+    onChanged();
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final titles = {
-      for (final c
-          in ref.watch(adminContentProvider).value ?? const <AdminContent>[])
-        c.id: c.titleEn,
-    };
+    final t = context.tokens;
+    final pending = ref.watch(pendingCounselorsProvider);
     return Panel(
-      key: const ValueKey('content-stats'),
-      title: 'Content use',
-      child: stats.isEmpty
-          ? const Text('No content yet.')
-          : WideTable(
-              columns: const [
-                'Item',
-                'Favourites',
-                'Ratings',
-                'Avg. stress drop',
-              ],
-              rows: [
-                for (final s in stats)
-                  DataRow(
-                    cells: [
-                      DataCell(Text(titles[s.contentId] ?? s.slug)),
-                      DataCell(Text(countText(s.favourites))),
-                      DataCell(Text(countText(s.ratings))),
-                      DataCell(
-                        Text(
-                          s.avgImprovement == null
-                              ? hiddenLabel
-                              : s.avgImprovement!.toStringAsFixed(1),
+      key: const ValueKey('quick-actions'),
+      title: 'Quick actions',
+      icon: Icons.flash_on_rounded,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          FilledButton.icon(
+            key: const ValueKey('quick-add-content'),
+            onPressed: () => _addContent(context, ref),
+            icon: const Icon(Icons.add_rounded, size: 18),
+            label: const Text('Add content'),
+          ),
+          const SizedBox(height: 14),
+          Text(
+            'Counsellors waiting for approval',
+            style: TextStyle(
+              color: t.textMuted,
+              fontSize: 12.5,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 6),
+          pending.when(
+            loading: () => const Padding(
+              padding: EdgeInsets.symmetric(vertical: 8),
+              child: Skeleton(height: 36),
+            ),
+            error: (_, _) => Text(
+              'Could not load the list.',
+              style: TextStyle(color: t.danger, fontSize: 13),
+            ),
+            data: (list) => list.isEmpty
+                ? Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.check_circle_outline,
+                          size: 18,
+                          color: t.success,
                         ),
-                      ),
+                        const SizedBox(width: 8),
+                        Text(
+                          'Nobody is waiting.',
+                          style: TextStyle(color: t.textMuted, fontSize: 13),
+                        ),
+                      ],
+                    ),
+                  )
+                : Column(
+                    children: [
+                      for (final a in list.take(4))
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 4),
+                          child: Row(
+                            children: [
+                              CircleAvatar(
+                                radius: 16,
+                                backgroundColor: t.warningSoft,
+                                child: Text(
+                                  a.fullName.isEmpty
+                                      ? '?'
+                                      : a.fullName[0].toUpperCase(),
+                                  style: TextStyle(
+                                    color: t.warning,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  a.fullName,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(color: t.text),
+                                ),
+                              ),
+                              OutlinedButton(
+                                key: ValueKey('quick-approve-${a.id}'),
+                                onPressed: () => _approve(context, ref, a),
+                                child: const Text('Approve'),
+                              ),
+                            ],
+                          ),
+                        ),
                     ],
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Recent activity feed (the last 8 log lines; no personal content).
+// ---------------------------------------------------------------------------
+
+class _RecentActivity extends StatelessWidget {
+  const _RecentActivity({required this.items});
+
+  final List<ActivityItem> items;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    return Panel(
+      key: const ValueKey('recent-activity'),
+      title: 'Recent activity',
+      icon: Icons.history_rounded,
+      trailing: TextButton(
+        onPressed: () => context.go(AdminPaths.activity),
+        child: const Text('See all'),
+      ),
+      child: items.isEmpty
+          ? const EmptyState(
+              message: 'Nothing has happened yet.',
+              icon: Icons.history_rounded,
+            )
+          : Column(
+              children: [
+                for (final a in items)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    child: Row(
+                      children: [
+                        _ActivityIcon(a.category),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                humanize(a.action),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: t.text,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              Text(
+                                a.actorName ?? humanize(a.actorRole),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: t.textMuted,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Text(
+                          agoText(a.createdAt),
+                          style: TextStyle(color: t.textSubtle, fontSize: 12),
+                        ),
+                      ],
+                    ),
                   ),
               ],
             ),
+    );
+  }
+}
+
+class _ActivityIcon extends StatelessWidget {
+  const _ActivityIcon(this.category);
+
+  final String category;
+
+  @override
+  Widget build(BuildContext context) {
+    final (icon, tone) = switch (category) {
+      'account' || 'auth' => (Icons.person_outline, Tone.info),
+      'content' => (Icons.library_books_outlined, Tone.highlight),
+      'appointment' || 'booking' => (Icons.event_outlined, Tone.accent),
+      'moderation' || 'community' => (Icons.flag_outlined, Tone.warning),
+      _ => (Icons.settings_outlined, Tone.neutral),
+    };
+    final (fg, bg) = context.tokens.tone(tone);
+    return Container(
+      padding: const EdgeInsets.all(7),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(AdminTokens.radiusSmall),
+      ),
+      child: Icon(icon, size: 16, color: fg),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Loading skeleton: the same shapes as the page.
+// ---------------------------------------------------------------------------
+
+class _DashboardSkeleton extends StatelessWidget {
+  const _DashboardSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    Widget kpi() => const HoverCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Skeleton(width: 110),
+          SizedBox(height: 14),
+          Skeleton(width: 70, height: 26),
+          SizedBox(height: 12),
+          Skeleton(width: 130, height: 12),
+        ],
+      ),
+    );
+    Widget chart() => const HoverCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Skeleton(width: 180, height: 16),
+          SizedBox(height: 20),
+          Skeleton(height: 220, radius: 14),
+        ],
+      ),
+    );
+    return Column(
+      key: const ValueKey('dashboard-skeleton'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ResponsiveGrid(children: [for (var i = 0; i < 6; i++) kpi()]),
+        const SizedBox(height: AdminTokens.gap),
+        _TwoUp(left: chart(), right: chart()),
+      ],
     );
   }
 }

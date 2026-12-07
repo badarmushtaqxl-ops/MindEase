@@ -35,6 +35,22 @@ Map<String, Object?> _counts() => {
   'content_active': 7,
 };
 
+Map<String, Object?> _overview({int minGroup = 5, int? activeToday = 12}) => {
+  'students': 18,
+  'students_new_week': 3,
+  'students_new_prev_week': 1,
+  'active_today': activeToday,
+  'active_yesterday': 9,
+  'checkins_week': 40,
+  'checkins_prev_week': 44,
+  'content_active': 7,
+  'content_new_week': 0,
+  'counselors_waiting': 1,
+  'appointments_week': 4,
+  'appointments_prev_week': 4,
+  'min_group_size': minGroup,
+};
+
 List<Map<String, Object?>> _days(int n, {bool hideFirst = true}) {
   final today = DateTime(2026, 12, 7);
   return [
@@ -101,27 +117,37 @@ Map<String, Object?> _report(String id, String kind, String status) => {
 };
 
 /// The whole admin API with made-up numbers (and the 7-day dashboard).
-Map<String, Object?> adminRoutes({Map<String, Object?>? levels}) => {
+Map<String, Object?> adminRoutes({
+  Map<String, Object?>? levels,
+  Map<String, Object?>? overview,
+}) => {
   'GET /api/v1/me': {'id': 'admin-1', 'role': 'admin'},
   'GET $_a/counts': _counts(),
-  for (final d in const [7, 30, 90]) ...{
+  'GET $_a/overview': overview ?? _overview(),
+  for (final d in const [7, 14, 30]) ...{
     'GET $_a/level-totals?days=$d':
         levels ??
         {'days': d, 'low': 6, 'moderate': 7, 'high': null, 'students': 13},
-    'GET $_a/active-students?days=$d': {'days': d, 'students': 18},
     'GET $_a/active-by-day?days=$d': _days(d),
   },
+  'GET $_a/accounts?role=counselor&status=active': [
+    _account('k2', 'Mr. Bilal Ahmed (dev)', 'counselor', verified: false),
+  ],
   'GET $_a/content-stats': [
     {
       'content_id': 'c1',
       'slug': 'box-breathing',
+      'views': 30,
       'favourites': 12,
       'ratings': 8,
-      'avg_improvement': 2.5,
+      'avg_before': 4.0,
+      'avg_after': 2.5,
+      'avg_improvement': 1.5,
     },
     {
       'content_id': 'c2',
       'slug': 'sleep-story',
+      'views': null,
       'favourites': null,
       'ratings': null,
       'avg_improvement': null,
@@ -207,28 +233,29 @@ Map<String, Object?> adminRoutes({Map<String, Object?>? levels}) => {
     'id': 'r1',
     'status': 'removed',
   },
-  'GET $_a/activity-log?limit=100': [
-    {
-      'id': 'l1',
-      'actor_role': 'admin',
-      'actor_name': 'Dev Admin',
-      'action': 'counselor_approved',
-      'category': 'accounts',
-      'target_kind': 'user',
-      'target_id': 'k1',
-      'created_at': '2026-12-07T09:00:00Z',
-    },
-    {
-      'id': 'l2',
-      'actor_role': 'student',
-      'actor_name': null,
-      'action': 'checkin_submitted',
-      'category': 'checkin',
-      'target_kind': null,
-      'target_id': null,
-      'created_at': '2026-12-07T08:00:00Z',
-    },
-  ],
+  for (final n in const [8, 100])
+    'GET $_a/activity-log?limit=$n': [
+      {
+        'id': 'l1',
+        'actor_role': 'admin',
+        'actor_name': 'Dev Admin',
+        'action': 'counselor_approved',
+        'category': 'accounts',
+        'target_kind': 'user',
+        'target_id': 'k1',
+        'created_at': '2026-12-07T09:00:00Z',
+      },
+      {
+        'id': 'l2',
+        'actor_role': 'student',
+        'actor_name': null,
+        'action': 'checkin_submitted',
+        'category': 'checkin',
+        'target_kind': null,
+        'target_id': null,
+        'created_at': '2026-12-07T08:00:00Z',
+      },
+    ],
 };
 
 class Portal {
@@ -292,7 +319,7 @@ void main() {
       await signIn(tester);
       expect(p.auth.actions, contains('signIn admin@dev.mindease.edu'));
       expect(find.text('Dashboard'), findsWidgets);
-      expect(key('level-donut'), findsOneWidget);
+      expect(key('chart-levels'), findsOneWidget);
     });
 
     for (final role in ['student', 'counselor']) {
@@ -310,7 +337,7 @@ void main() {
         expect(find.textContaining('for admins only'), findsOneWidget);
         expect(p.auth.actions.last, 'signOut');
         expect(p.auth.loggedIn, isFalse);
-        expect(key('level-donut'), findsNothing);
+        expect(key('chart-levels'), findsNothing);
         expect(p.api.calls.where((c) => c.contains('/admin/')), isEmpty);
       });
     }
@@ -366,6 +393,8 @@ void main() {
 
     testWidgets('log out asks first, then shows the login', (tester) async {
       final p = await openPortal(tester);
+      await tap(tester, 'admin-profile');
+      expect(find.text('Signed in as admin'), findsOneWidget);
       await tap(tester, 'admin-logout');
       await tap(tester, 'confirm-ok');
       expect(p.auth.actions, contains('signOut'));
@@ -374,24 +403,60 @@ void main() {
   });
 
   group('dashboard', () {
-    testWidgets('shows counts and hides groups under 5', (tester) async {
+    testWidgets('KPI cards with trend arrows; groups under 5 hidden', (
+      tester,
+    ) async {
       await openPortal(tester);
-      expect(find.text('18'), findsWidgets); // students
-      final high = key('level-high');
-      expect(
-        find.descendant(of: high, matching: find.text('Hidden (<5)')),
-        findsOneWidget,
-      );
-      expect(
-        find.descendant(of: key('level-low'), matching: find.text('6')),
-        findsOneWidget,
-      );
+      expect(key('page-title'), findsOneWidget);
+      Finder inCard(String card, Finder f) =>
+          find.descendant(of: key(card), matching: f);
+      expect(inCard('kpi-students', find.text('18')), findsOneWidget);
+      expect(inCard('kpi-students', find.text('+3 new this week')), findsOne);
+      expect(inCard('kpi-active-today', key('trend-up')), findsOneWidget);
+      expect(inCard('kpi-checkins', key('trend-down')), findsOneWidget);
+      expect(inCard('kpi-appointments', key('trend-flat')), findsOneWidget);
+      expect(inCard('kpi-pending', find.text('1')), findsOneWidget);
+      expect(inCard('legend-high', find.text('Hidden (<5)')), findsOneWidget);
+      expect(inCard('legend-low', find.textContaining('6  ·  46%')), findsOne);
       expect(find.textContaining('1 day(s) hidden'), findsOneWidget);
-      // Content use: the hidden item shows "Hidden", the other its numbers.
-      expect(find.text('Title box-breathing'), findsOneWidget);
-      expect(find.text('Hidden (<5)'), findsWidgets);
+      // Content use: views, favourites and the rating before → after.
+      expect(
+        inCard('engagement-box-breathing', find.text('4.0 → 2.5')),
+        findsOneWidget,
+      );
+      expect(key('engagement-sleep-story'), findsNothing);
+      expect(find.text('Counselor approved'), findsWidgets); // recent activity
+      expect(key('demo-mode'), findsNothing); // real rule: 5
       expect(key('badge-reports'), findsOneWidget);
       expect(key('badge-accounts'), findsOneWidget);
+    });
+
+    testWidgets('a hidden number shows "Hidden" and no trend', (tester) async {
+      await openPortal(
+        tester,
+        routes: adminRoutes(overview: _overview(activeToday: null)),
+      );
+      final card = key('kpi-active-today');
+      expect(
+        find.descendant(of: card, matching: find.text('Hidden (<5)')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: card,
+          matching: find.text('No trend (small group)'),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('demo setting below 5 shows the demo label', (tester) async {
+      await openPortal(
+        tester,
+        routes: adminRoutes(overview: _overview(minGroup: 1)),
+      );
+      expect(key('demo-mode'), findsOneWidget);
+      expect(find.text('Demo mode — small groups shown'), findsOneWidget);
     });
 
     testWidgets('all level groups hidden → no donut, a clear note', (
@@ -409,15 +474,44 @@ void main() {
           },
         ),
       );
-      expect(key('donut-empty'), findsOneWidget);
+      expect(find.textContaining('No level to show'), findsOneWidget);
     });
 
-    testWidgets('period 30 asks for 30 days', (tester) async {
+    for (final d in const [14, 30]) {
+      testWidgets('period $d asks for $d days', (tester) async {
+        final p = await openPortal(tester);
+        await tap(tester, 'period-$d');
+        expect(p.api.calls, contains('GET $_a/level-totals?days=$d'));
+        expect(p.api.calls, contains('GET $_a/active-by-day?days=$d'));
+        expect(find.textContaining('last $d days'), findsWidgets);
+      });
+    }
+
+    testWidgets('quick action: approve a waiting counsellor', (tester) async {
       final p = await openPortal(tester);
-      await tap(tester, 'period-30');
-      expect(p.api.calls, contains('GET $_a/level-totals?days=30'));
-      expect(p.api.calls, contains('GET $_a/active-by-day?days=30'));
-      expect(find.text('Stress level totals (last 30 days)'), findsOneWidget);
+      expect(find.text('Mr. Bilal Ahmed (dev)'), findsOneWidget);
+      await tap(tester, 'quick-approve-k2');
+      await tap(tester, 'confirm-ok');
+      expect(p.api.calls, contains('POST $_a/accounts/k2/approve'));
+      expect(find.text('Counsellor approved.'), findsOneWidget);
+    });
+
+    testWidgets('quick action: add content opens the form', (tester) async {
+      await openPortal(tester);
+      await tap(tester, 'quick-add-content');
+      expect(key('content-slug'), findsOneWidget);
+    });
+
+    testWidgets('search from the dashboard opens accounts', (tester) async {
+      final p = await openPortal(
+        tester,
+        routes: {...adminRoutes(), 'GET $_a/accounts?q=sana': <Object?>[]},
+      );
+      await tester.enterText(key('admin-search'), 'sana');
+      await tester.testTextInput.receiveAction(TextInputAction.search);
+      await tester.pumpAndSettle();
+      expect(find.text('Accounts'), findsWidgets);
+      expect(p.api.calls, contains('GET $_a/accounts?q=sana'));
     });
   });
 
@@ -479,11 +573,10 @@ void main() {
       await tap(tester, 'filter-role');
       await tester.tap(find.text('Counsellors').last);
       await tester.pumpAndSettle();
-      await tester.enterText(key('accounts-search'), 'sana');
-      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.enterText(key('admin-search'), 'sana');
       await tester.pumpAndSettle();
       expect(p.api.calls, contains('GET $_a/accounts?role=counselor&q=sana'));
-      expect(find.text('No accounts match these filters.'), findsOneWidget);
+      expect(find.text('No accounts match "sana".'), findsOneWidget);
     });
   });
 
@@ -569,6 +662,16 @@ void main() {
       );
     });
 
+    testWidgets('the top bar search filters the list', (tester) async {
+      await openPortal(tester);
+      await tap(tester, 'nav-content');
+      expect(find.text('Title sleep-story'), findsOneWidget); // hidden shown
+      await tester.enterText(key('admin-search'), 'box');
+      await tester.pumpAndSettle();
+      expect(find.text('Title box-breathing'), findsOneWidget);
+      expect(find.text('Title sleep-story'), findsNothing);
+    });
+
     testWidgets('cancelled picker sends nothing', (tester) async {
       final p = await openPortal(tester);
       await tap(tester, 'nav-content');
@@ -638,11 +741,12 @@ void main() {
       'laptop 1280x720': Size(1280, 720),
       'small laptop 1024x640': Size(1024, 640),
       'narrow window 760x900': Size(760, 900),
+      'wide screen 1600x900': Size(1600, 900),
     };
     for (final s in sizes.entries) {
       testWidgets('every page fits on ${s.key}', (tester) async {
         await openPortal(tester, size: s.value);
-        final narrow = s.value.width < 960;
+        final narrow = s.value.width < 900;
         for (final page in [
           'dashboard',
           'accounts',
@@ -652,7 +756,7 @@ void main() {
           'activity',
         ]) {
           if (narrow) {
-            await tester.tap(find.byTooltip('Open navigation menu'));
+            await tester.tap(key('admin-menu'));
             await tester.pumpAndSettle();
           }
           await tap(tester, 'nav-$page');

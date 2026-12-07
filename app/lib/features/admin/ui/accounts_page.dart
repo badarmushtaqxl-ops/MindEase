@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/theme/app_colors.dart';
-import '../../../core/widgets/state_views.dart';
+import '../../../core/theme/admin_tokens.dart';
 import '../data/admin_api.dart';
 import '../state/admin_providers.dart';
 import 'admin_widgets.dart';
@@ -20,17 +19,11 @@ class AccountsPage extends ConsumerStatefulWidget {
 class _AccountsPageState extends ConsumerState<AccountsPage> {
   String? _role;
   String? _status;
-  String _q = '';
   bool _waitingOnly = false;
-  final _search = TextEditingController();
 
-  AccountFilter get _filter => (role: _role, status: _status, q: _q);
-
-  @override
-  void dispose() {
-    _search.dispose();
-    super.dispose();
-  }
+  /// The search text comes from the top bar.
+  AccountFilter get _filter =>
+      (role: _role, status: _status, q: ref.watch(adminSearchProvider));
 
   void _reload() {
     ref.invalidate(accountsProvider(_filter));
@@ -90,7 +83,6 @@ class _AccountsPageState extends ConsumerState<AccountsPage> {
   Widget build(BuildContext context) {
     final data = ref.watch(accountsProvider(_filter));
     return AdminPage(
-      title: 'Accounts',
       subtitle: 'Approve counsellors and deactivate accounts',
       actions: [RefreshButton(onPressed: _reload)],
       children: [
@@ -100,28 +92,6 @@ class _AccountsPageState extends ConsumerState<AccountsPage> {
             runSpacing: 12,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              SizedBox(
-                width: 280,
-                child: TextField(
-                  key: const ValueKey('accounts-search'),
-                  controller: _search,
-                  decoration: InputDecoration(
-                    hintText: 'Search name or email',
-                    prefixIcon: const Icon(Icons.search),
-                    suffixIcon: _q.isEmpty
-                        ? null
-                        : IconButton(
-                            tooltip: 'Clear',
-                            icon: const Icon(Icons.close),
-                            onPressed: () => setState(() {
-                              _search.clear();
-                              _q = '';
-                            }),
-                          ),
-                  ),
-                  onSubmitted: (v) => setState(() => _q = v.trim()),
-                ),
-              ),
               _Choice(
                 keyName: 'filter-role',
                 value: _role,
@@ -149,24 +119,27 @@ class _AccountsPageState extends ConsumerState<AccountsPage> {
             ],
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: AdminTokens.gap),
         data.when(
-          loading: () => const SizedBox(height: 240, child: LoadingView()),
-          error: (e, _) => ErrorView(error: e, onRetry: _reload),
+          loading: () => const TableSkeleton(),
+          error: (e, _) => ErrorState(error: e, onRetry: _reload),
           data: (all) {
             final list = _waitingOnly
                 ? all.where((a) => a.waitingForApproval).toList()
                 : all;
             if (list.isEmpty) {
-              return const Panel(
-                child: EmptyView(
-                  message: 'No accounts match these filters.',
+              return Panel(
+                child: EmptyState(
+                  message: ref.read(adminSearchProvider).isEmpty
+                      ? 'No accounts match these filters.'
+                      : 'No accounts match "${ref.read(adminSearchProvider)}".',
                   icon: Icons.person_search_outlined,
                 ),
               );
             }
             return Panel(
               title: '${list.length} account(s)',
+              icon: Icons.people_outline,
               child: WideTable(
                 columns: const [
                   'Name',
@@ -190,7 +163,28 @@ class _AccountsPageState extends ConsumerState<AccountsPage> {
       key: ValueKey('account-${a.id}'),
       cells: [
         DataCell(
-          Text(a.fullName, style: const TextStyle(fontWeight: FontWeight.w600)),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CircleAvatar(
+                radius: 15,
+                backgroundColor: context.tokens.accentSoft,
+                child: Text(
+                  a.fullName.isEmpty ? '?' : a.fullName[0].toUpperCase(),
+                  style: TextStyle(
+                    color: context.tokens.accent,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Text(
+                a.fullName,
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
+            ],
+          ),
         ),
         DataCell(Text(a.email ?? '—')),
         DataCell(
@@ -205,8 +199,8 @@ class _AccountsPageState extends ConsumerState<AccountsPage> {
               if (a.isCounselor) ...[
                 const SizedBox(width: 8),
                 a.counselorVerified == true
-                    ? const Pill('Verified', color: AppColors.green)
-                    : const Pill('Waiting', color: AppColors.amber),
+                    ? const Pill('Verified', tone: Tone.success)
+                    : const Pill('Waiting', tone: Tone.warning),
               ],
             ],
           ),
@@ -234,7 +228,7 @@ class _AccountsPageState extends ConsumerState<AccountsPage> {
                 TextButton(
                   key: ValueKey('deactivate-${a.id}'),
                   style: TextButton.styleFrom(
-                    foregroundColor: AppColors.redText,
+                    foregroundColor: context.tokens.danger,
                   ),
                   onPressed: () => _act(a, 'deactivate'),
                   child: const Text('Deactivate'),

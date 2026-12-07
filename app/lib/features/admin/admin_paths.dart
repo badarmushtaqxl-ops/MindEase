@@ -33,10 +33,6 @@ const adminSections = <AdminSection>[
     label: 'Appointments',
     icon: Icons.event_note_outlined,
   ),
-  (
-    path: AdminPaths.reports,
-    label: 'Reported posts',
-    icon: Icons.flag_outlined,
-  ),
+  (path: AdminPaths.reports, label: 'Reports', icon: Icons.flag_outlined),
   (path: AdminPaths.activity, label: 'Activity log', icon: Icons.history),
 ];

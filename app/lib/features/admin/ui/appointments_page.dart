@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/theme/app_colors.dart';
-import '../../../core/widgets/state_views.dart';
+import '../../../core/theme/admin_tokens.dart';
 import '../data/admin_api.dart';
 import '../state/admin_providers.dart';
 import 'admin_widgets.dart';
@@ -31,7 +30,6 @@ class _AppointmentsPageState extends ConsumerState<AppointmentsPage> {
   Widget build(BuildContext context) {
     final data = ref.watch(adminAppointmentsProvider);
     return AdminPage(
-      title: 'Appointments',
       subtitle: 'Bookings with counsellors, by status',
       actions: [
         RefreshButton(
@@ -44,30 +42,28 @@ class _AppointmentsPageState extends ConsumerState<AppointmentsPage> {
               'Student names, session notes and results are never shown '
               'here — only the time, the counsellor, the type and the status.',
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: AdminTokens.gap),
         data.when(
-          loading: () => const SizedBox(height: 240, child: LoadingView()),
-          error: (e, _) => ErrorView(
+          loading: () => const TableSkeleton(),
+          error: (e, _) => ErrorState(
             error: e,
             onRetry: () => ref.invalidate(adminAppointmentsProvider),
           ),
           data: (a) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Wrap(
-                spacing: 16,
-                runSpacing: 16,
+              ResponsiveGrid(
+                minWidth: 170,
                 children: [
-                  StatTile(
+                  KpiCard(
                     key: const ValueKey('appt-upcoming'),
                     label: 'Upcoming',
                     value: '${a.counts['upcoming']}',
                     icon: Icons.event_available_outlined,
-                    color: AppColors.bgBlue,
-                    iconColor: AppColors.blue,
+                    tone: Tone.info,
                   ),
                   for (final s in _statuses)
-                    StatTile(
+                    KpiCard(
                       key: ValueKey('appt-$s'),
                       label: humanize(s),
                       value: '${a.counts[s]}',
@@ -78,18 +74,23 @@ class _AppointmentsPageState extends ConsumerState<AppointmentsPage> {
                         'rejected' => Icons.block_outlined,
                         _ => Icons.cancel_outlined,
                       },
+                      tone: switch (s) {
+                        'pending' => Tone.warning,
+                        'confirmed' || 'completed' => Tone.success,
+                        'rejected' => Tone.danger,
+                        _ => Tone.neutral,
+                      },
                     ),
-                  StatTile(
+                  KpiCard(
                     key: const ValueKey('appt-unpaid'),
                     label: 'Waiting for payment',
                     value: '${a.counts['unpaid']}',
                     icon: Icons.payments_outlined,
-                    color: AppColors.redBg,
-                    iconColor: AppColors.red,
+                    tone: Tone.danger,
                   ),
                 ],
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: AdminTokens.gap),
               _list(a.items),
             ],
           ),
@@ -104,6 +105,7 @@ class _AppointmentsPageState extends ConsumerState<AppointmentsPage> {
         : all.where((x) => x.status == _status).toList();
     return Panel(
       title: 'All appointments',
+      icon: Icons.event_note_outlined,
       trailing: Wrap(
         spacing: 6,
         children: [
@@ -123,9 +125,9 @@ class _AppointmentsPageState extends ConsumerState<AppointmentsPage> {
         ],
       ),
       child: list.isEmpty
-          ? const Padding(
-              padding: EdgeInsets.all(24),
-              child: Text('No appointments here.', textAlign: TextAlign.center),
+          ? const EmptyState(
+              message: 'No appointments here.',
+              icon: Icons.event_busy_outlined,
             )
           : WideTable(
               columns: const ['When', 'Counsellor', 'Type', 'Status'],

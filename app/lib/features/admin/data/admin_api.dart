@@ -16,6 +16,22 @@ Map<String, String> _langs(Object? v) =>
 List<String> _strings(Object? v) =>
     v is List ? v.map((e) => '$e').toList() : const [];
 
+/// Dashboard cards: this week (last 7 days) and the week before. Health /
+/// activity numbers are null when the group is smaller than [minGroupSize].
+class Overview {
+  const Overview(this.values);
+
+  factory Overview.fromJson(Map<String, dynamic> j) =>
+      Overview(j.map((k, v) => MapEntry(k, _n(v))));
+
+  final Map<String, int?> values;
+  int? operator [](String key) => values[key];
+
+  /// 5 in real use; below 5 only in the dev demo.
+  int get minGroupSize => values['min_group_size'] ?? 5;
+  bool get demoMode => minGroupSize < 5;
+}
+
 class Counts {
   const Counts(this.values);
 
@@ -67,41 +83,56 @@ class ContentStat {
   const ContentStat({
     required this.contentId,
     required this.slug,
+    this.views,
     this.favourites,
     this.ratings,
+    this.avgBefore,
+    this.avgAfter,
     this.avgImprovement,
   });
 
   factory ContentStat.fromJson(Map<String, dynamic> j) => ContentStat(
     contentId: '${j['content_id']}',
     slug: '${j['slug']}',
+    views: _n(j['views']),
     favourites: _n(j['favourites']),
     ratings: _n(j['ratings']),
+    avgBefore: _d(j['avg_before']),
+    avgAfter: _d(j['avg_after']),
     avgImprovement: _d(j['avg_improvement']),
   );
 
   final String contentId;
   final String slug;
+  final int? views;
   final int? favourites;
   final int? ratings;
+
+  /// Stress rating 1–10 before / after the activity (null when few ratings).
+  final double? avgBefore;
+  final double? avgAfter;
   final double? avgImprovement;
 }
 
-/// Everything the dashboard shows for one period (7 / 30 / 90 days).
+/// Everything the dashboard shows for one period (7 / 14 / 30 days).
 class Dashboard {
   const Dashboard({
-    required this.counts,
+    required this.overview,
     required this.levels,
-    required this.activeStudents,
     required this.byDay,
     required this.contentStats,
+    required this.contentTitles,
+    required this.recent,
   });
 
-  final Counts counts;
+  final Overview overview;
   final LevelTotals levels;
-  final int? activeStudents;
   final List<DayCount> byDay;
   final List<ContentStat> contentStats;
+
+  /// content id → English title (the stats only carry the slug).
+  final Map<String, String> contentTitles;
+  final List<ActivityItem> recent;
 }
 
 class Account {
@@ -419,18 +450,23 @@ class AdminApi {
   Future<Dashboard> dashboard(int days) async {
     final q = {'days': '$days'};
     final results = await Future.wait([
-      _api.get('$_base/counts'),
+      _api.get('$_base/overview'),
       _api.get('$_base/level-totals', query: q),
-      _api.get('$_base/active-students', query: q),
       _api.get('$_base/active-by-day', query: q),
       _api.get('$_base/content-stats'),
+      _api.get('$_base/content'),
+      _api.get('$_base/activity-log', query: {'limit': '8'}),
     ]);
     return Dashboard(
-      counts: Counts.fromJson(_map(results[0])),
+      overview: Overview.fromJson(_map(results[0])),
       levels: LevelTotals.fromJson(_map(results[1])),
-      activeStudents: _n(_map(results[2])['students']),
-      byDay: _list(results[3]).map(DayCount.fromJson).toList(),
-      contentStats: _list(results[4]).map(ContentStat.fromJson).toList(),
+      byDay: _list(results[2]).map(DayCount.fromJson).toList(),
+      contentStats: _list(results[3]).map(ContentStat.fromJson).toList(),
+      contentTitles: {
+        for (final c in _list(results[4]).map(AdminContent.fromJson))
+          c.id: c.titleEn,
+      },
+      recent: _list(results[5]).map(ActivityItem.fromJson).toList(),
     );
   }
 

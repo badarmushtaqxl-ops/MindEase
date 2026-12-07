@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/admin_tokens.dart';
 import '../../../core/widgets/app_snack.dart';
-import '../../../core/widgets/state_views.dart';
 import '../data/admin_api.dart';
 import '../state/admin_providers.dart';
 import 'admin_widgets.dart';
@@ -104,7 +103,6 @@ class _ContentPageState extends ConsumerState<ContentPage> {
   Widget build(BuildContext context) {
     final data = ref.watch(adminContentProvider);
     return AdminPage(
-      title: 'Content',
       subtitle: 'Exercises, articles, stories, music and videos for students',
       actions: [
         FilterChip(
@@ -123,21 +121,32 @@ class _ContentPageState extends ConsumerState<ContentPage> {
       ],
       children: [
         data.when(
-          loading: () => const SizedBox(height: 240, child: LoadingView()),
-          error: (e, _) => ErrorView(error: e, onRetry: _reload),
+          loading: () => const TableSkeleton(),
+          error: (e, _) => ErrorState(error: e, onRetry: _reload),
           data: (all) {
-            final list = _showHidden
-                ? all
-                : all.where((c) => c.isActive).toList();
+            final q = ref.watch(adminSearchProvider).toLowerCase();
+            final list = all
+                .where((c) => _showHidden || c.isActive)
+                .where(
+                  (c) =>
+                      q.isEmpty ||
+                      c.titleEn.toLowerCase().contains(q) ||
+                      c.slug.contains(q) ||
+                      c.type.contains(q),
+                )
+                .toList();
             if (list.isEmpty) {
-              return const Panel(
-                child: EmptyView(
-                  message: 'No content yet. Use "Add content".',
+              return Panel(
+                child: EmptyState(
+                  message: q.isEmpty
+                      ? 'No content yet. Use "Add content".'
+                      : 'No content matches "$q".',
                   icon: Icons.library_add_outlined,
                 ),
               );
             }
             return Panel(
+              icon: Icons.library_books_outlined,
               title:
                   '${all.where((c) => c.isActive).length} published · '
                   '${all.where((c) => !c.isActive).length} hidden',
@@ -175,19 +184,19 @@ class _ContentPageState extends ConsumerState<ContentPage> {
               ),
               Text(
                 '${c.slug} · ${c.durationMinutes} min',
-                style: const TextStyle(color: AppColors.textMid, fontSize: 12),
+                style: TextStyle(color: context.tokens.textMuted, fontSize: 12),
               ),
             ],
           ),
         ),
-        DataCell(Text(humanize(c.type))),
+        DataCell(Pill(humanize(c.type), tone: Tone.info)),
         DataCell(
           Text(c.targetLevels.isEmpty ? 'Any' : c.targetLevels.join(', ')),
         ),
         DataCell(
           c.isActive
               ? Pill.status('published')
-              : const Pill('Hidden', color: AppColors.textGray),
+              : const Pill('Hidden', tone: Tone.neutral),
         ),
         DataCell(
           Row(
@@ -217,7 +226,7 @@ class _ContentPageState extends ConsumerState<ContentPage> {
                 IconButton(
                   key: ValueKey('hide-${c.slug}'),
                   tooltip: 'Hide from students',
-                  color: AppColors.redText,
+                  color: context.tokens.danger,
                   onPressed: () => _hide(c),
                   icon: const Icon(Icons.visibility_off_outlined),
                 )
@@ -243,28 +252,26 @@ class _Thumb extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.tokens;
     const size = 48.0;
     Widget box(Widget child) => ClipRRect(
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(AdminTokens.radiusSmall),
       child: Container(
         width: size,
         height: size,
-        color: AppColors.bgGreen,
+        color: t.accentSoft,
         child: child,
       ),
     );
     if (!c.hasThumbnail) {
-      return box(
-        const Icon(Icons.image_outlined, color: AppColors.textGray, size: 22),
-      );
+      return box(Icon(Icons.image_outlined, color: t.textSubtle, size: 22));
     }
     return ref
         .watch(thumbnailProvider(c.id))
         .when(
-          loading: () => box(const SizedBox()),
-          error: (_, _) => box(
-            const Icon(Icons.broken_image_outlined, color: AppColors.textGray),
-          ),
+          loading: () => const Skeleton(width: size, height: size, radius: 12),
+          error: (_, _) =>
+              box(Icon(Icons.broken_image_outlined, color: t.textSubtle)),
           data: (bytes) => box(
             Image.memory(
               bytes,

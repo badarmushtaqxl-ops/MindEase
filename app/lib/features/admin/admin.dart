@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/l10n/app_localizations.dart';
+import '../../core/theme/admin_tokens.dart';
 import '../../core/theme/app_theme.dart';
 import 'admin_routes.dart';
 import 'state/admin_providers.dart';
@@ -67,6 +68,8 @@ ThemeData adminTheme({bool useGoogleFonts = true}) {
   final base = AppTheme.light(useGoogleFonts: useGoogleFonts);
   const size = WidgetStatePropertyAll(Size(64, 44));
   return base.copyWith(
+    scaffoldBackgroundColor: AdminTokens.light.canvas,
+    extensions: [...base.extensions.values, AdminTokens.light],
     filledButtonTheme: FilledButtonThemeData(
       style: base.filledButtonTheme.style!.copyWith(minimumSize: size),
     ),

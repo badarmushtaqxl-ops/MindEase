@@ -26,7 +26,29 @@ final adminCountsProvider = FutureProvider.autoDispose<Counts>(
   (ref) => ref.watch(adminApiProvider).counts(),
 );
 
-/// Dashboard for 7, 30 or 90 days.
+/// The top bar search text (accounts and content pages filter by it).
+class AdminSearch extends Notifier<String> {
+  @override
+  String build() => '';
+
+  void set(String q) => state = q.trim();
+}
+
+final adminSearchProvider = NotifierProvider<AdminSearch, String>(
+  AdminSearch.new,
+);
+
+/// Counselors waiting for approval (dashboard quick action).
+final pendingCounselorsProvider = FutureProvider.autoDispose<List<Account>>(
+  (ref) async =>
+      (await ref
+              .watch(adminApiProvider)
+              .accounts(role: 'counselor', status: 'active'))
+          .where((a) => a.waitingForApproval)
+          .toList(),
+);
+
+/// Dashboard for 7, 14 or 30 days.
 final dashboardProvider = FutureProvider.autoDispose.family<Dashboard, int>(
   (ref, days) => ref.watch(adminApiProvider).dashboard(days),
 );

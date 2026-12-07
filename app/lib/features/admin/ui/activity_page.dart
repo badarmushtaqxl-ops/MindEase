@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/widgets/state_views.dart';
 import '../state/admin_providers.dart';
 import 'admin_widgets.dart';
 
@@ -14,21 +13,20 @@ class ActivityPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final data = ref.watch(activityLogProvider);
     return AdminPage(
-      title: 'Activity log',
       subtitle: 'The last 100 actions in MindEase',
       actions: [
         RefreshButton(onPressed: () => ref.invalidate(activityLogProvider)),
       ],
       children: [
         data.when(
-          loading: () => const SizedBox(height: 240, child: LoadingView()),
-          error: (e, _) => ErrorView(
+          loading: () => const TableSkeleton(),
+          error: (e, _) => ErrorState(
             error: e,
             onRetry: () => ref.invalidate(activityLogProvider),
           ),
           data: (list) => list.isEmpty
               ? const Panel(
-                  child: EmptyView(
+                  child: EmptyState(
                     message: 'Nothing has happened yet.',
                     icon: Icons.history,
                   ),
@@ -50,7 +48,9 @@ class ActivityPage extends ConsumerWidget {
                               ),
                             ),
                             DataCell(Text(humanize(a.action))),
-                            DataCell(Text(humanize(a.category))),
+                            DataCell(
+                              Pill(humanize(a.category), tone: Tone.info),
+                            ),
                             DataCell(Text(humanize(a.targetKind ?? '—'))),
                           ],
                         ),

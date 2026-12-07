@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/theme/app_colors.dart';
-import '../../../core/widgets/state_views.dart';
+import '../../../core/theme/admin_tokens.dart';
 import '../data/admin_api.dart';
 import '../state/admin_providers.dart';
 import 'admin_widgets.dart';
@@ -58,7 +57,6 @@ class _ReportsPageState extends ConsumerState<ReportsPage> {
   Widget build(BuildContext context) {
     final data = ref.watch(reportsProvider(_status));
     return AdminPage(
-      title: 'Reported posts',
       subtitle: 'Community posts and replies that students reported',
       actions: [
         SegmentedButton<String>(
@@ -86,11 +84,11 @@ class _ReportsPageState extends ConsumerState<ReportsPage> {
         ),
         const SizedBox(height: 20),
         data.when(
-          loading: () => const SizedBox(height: 240, child: LoadingView()),
-          error: (e, _) => ErrorView(error: e, onRetry: _reload),
+          loading: () => const TableSkeleton(),
+          error: (e, _) => ErrorState(error: e, onRetry: _reload),
           data: (list) => list.isEmpty
               ? Panel(
-                  child: EmptyView(
+                  child: EmptyState(
                     message: _status == 'open'
                         ? 'No open reports.'
                         : 'No closed reports yet.',
@@ -140,10 +138,7 @@ class _ReportCard extends StatelessWidget {
             runSpacing: 6,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Pill(
-                item.kind == 'post' ? 'Post' : 'Reply',
-                color: AppColors.blue,
-              ),
+              Pill(item.kind == 'post' ? 'Post' : 'Reply', tone: Tone.info),
               Text(
                 item.alias,
                 style: const TextStyle(fontWeight: FontWeight.w700),
@@ -151,7 +146,7 @@ class _ReportCard extends StatelessWidget {
               Pill.status(item.status),
               Text(
                 '${item.reportCount} report(s) · last ${dayTimeText(item.lastReportedAt)}',
-                style: const TextStyle(color: AppColors.textMid, fontSize: 13),
+                style: TextStyle(color: context.tokens.textMuted, fontSize: 13),
               ),
             ],
           ),
@@ -165,7 +160,7 @@ class _ReportCard extends StatelessWidget {
               for (final e in item.reasons.entries)
                 Pill(
                   '${_reasonText[e.key] ?? humanize(e.key)} × ${e.value}',
-                  color: AppColors.redText,
+                  tone: Tone.danger,
                 ),
             ],
           ),
@@ -177,7 +172,7 @@ class _ReportCard extends StatelessWidget {
                 FilledButton.icon(
                   key: ValueKey('report-hide-${item.id}'),
                   style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.redText,
+                    backgroundColor: context.tokens.danger,
                   ),
                   onPressed: onHide,
                   icon: const Icon(Icons.visibility_off_outlined, size: 18),
