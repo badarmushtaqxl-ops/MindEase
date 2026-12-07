@@ -406,3 +406,20 @@ Short log: date — decision — why.
   embedder (Whisper's large buffer failed to allocate after torch on a laptop
   with ~2 GB free RAM). Each backend process with all models takes about
   1.5 GB, so do not run more than two at once on the 16 GB laptop.
+- 2026-12-07 — **Demo data in the real Supabase project** (Rehan agreed before
+  it was run). `scripts/seed_supabase_demo.py` adds 20 made-up students
+  "… (demo)" (`demo01..20@demo.mindease.edu`, `raw_app_meta_data.mindease_demo
+  = true`, **no password**, so nobody can log in with them) with 30 days of
+  check-ins scored by the real rules (no diary → weights over Q and H; latest
+  level 7 low / 7 moderate / 6 high), habits, content views / favourites /
+  ratings and 6 appointments + 3 consents with counselor1. Reason: the real
+  rule hides groups under 5 (rule 14), and 5 test students left the dashboard
+  empty. The rule itself is unchanged (`ADMIN_MIN_GROUP_SIZE=5`). Their
+  `scoring_version` starts with `demo-seed/`. Without `--yes` it only prints
+  the plan; `--remove --yes` deletes every demo student (rows cascade). Remove
+  it before real volunteers use the project, and say in the viva that the
+  dashboard numbers are made up.
+- 2026-12-07 — **Phase 8 check = `scripts/e2e_supabase_check.py`**: the whole
+  demo by API against the real project (student, counselor, admin, security),
+  with a throwaway student, counselor and content item that are deleted at the
+  end. It refuses to run against the dev backend. First run: 45 PASS, 0 FAIL.
