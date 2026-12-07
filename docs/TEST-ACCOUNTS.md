@@ -12,7 +12,7 @@ Safe to run again.
 |---|---|---|---|
 | admin | admin@mindease-test.com | `Test-Admin-1` | Admin web only (the phone app refuses admins) |
 | counselor | counselor1@mindease-test.com | `Test-Counselor-1` | **Verified**, free sessions (fee 0) |
-| counselor | counselor2@mindease-test.com | `Test-Counselor-2` | **Waiting for approval** (fee 1500 PKR) — approve it in the admin portal to test that step |
+| counselor | counselor2@mindease-test.com | `Test-Counselor-2` | Fee 1500 PKR. Made as **waiting for approval**; approved in the admin portal on 2026-12-07 (test of that step). Running `create_test_accounts.py` again does not undo the approval |
 | student | student1@mindease-test.com | `Test-Student-1` | |
 | student | student2@mindease-test.com | `Test-Student-2` | |
 | student | student3@mindease-test.com | `Test-Student-3` | |
