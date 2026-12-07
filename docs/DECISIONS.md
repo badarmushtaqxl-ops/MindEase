@@ -292,3 +292,48 @@ Short log: date — decision — why.
   appointments with the verified dev counselor and one reported post + reply,
   so the dashboard is not all hidden. Localhost only, safe to run again.
   CORS default now also allows `http://localhost:5555` (the admin in Chrome).
+- 2026-12-07 — **Sign-up rules, the same in the app and the backend.** Email:
+  trimmed, saved in lower case, format `name@domain.tld`; the
+  university-email rule is dropped so normal emails (gmail) work for the demo
+  (`core/credentials.py`, `core/validation/credentials.dart`). Password: at
+  least 8 characters with a capital, a small letter, a number and a special
+  character (and at most 72 bytes, the bcrypt limit). A live bar shows Weak /
+  Medium / Strong and the missing rules in EN / UR / Roman Urdu; a weak
+  password blocks sign-up in the app and is refused by the backend (422
+  `weak_password`; a bad email → 422 `invalid_email`). Admin login checks the
+  email format the same way. Dev passwords changed to pass the rules:
+  `Admin-dev-1`, `Counselor-dev-1`, `Student-dev-1` (the seed resets them).
+- 2026-12-07 — **Smallest group size is a setting.** The real rule stays
+  "hide groups smaller than 5" (rule 14). `ADMIN_MIN_GROUP_SIZE` in `.env`,
+  default 5; the backend refuses a value below 5 unless `APP_ENV` is `dev`
+  (or `test`), and never below 1. Each admin request sets
+  `app.min_group_size` for its transaction and `app.suppress_small()` reads
+  it. `dev_db.ps1` sets it to **1 in dev only**, because the demo seed has
+  only 5 made-up students; the dashboard then shows "Demo mode — small groups
+  shown". Tests always run with 5.
+- 2026-12-07 — **Smaller demo seed (seed version 2):** 1 admin, 2 counselors
+  (1 waiting), 5 made-up students ("… (demo)", `student1..5@demo.mindease.edu`)
+  with 4 weeks of check-ins in different shapes (exam bump, calming down,
+  steady, up and down, high), 4 appointments (completed, confirmed, pending,
+  cancelled), 8 activity log lines, favourites, ratings and views. The old 18
+  demo students are removed when the version changes. Localhost only.
+- 2026-12-07 — **Admin dashboard numbers:** new `GET /api/v1/admin/overview`
+  (`app.admin_overview()`: totals plus this week vs last week for the trend
+  arrows) and **content views** (`app.content_views`, one row per student,
+  item and day, written when a student opens an item; the admin sees only
+  counts). Content stats now include views and the average stress rating
+  before → after (only with enough ratings). Still counts only.
+- 2026-12-07 — **Admin design tokens:** every admin colour, shadow and radius
+  comes from `core/theme/admin_tokens.dart` (`AdminTokens`, a
+  `ThemeExtension`, built from the green-and-cream palette). A dark theme
+  later = one more token set; **dark mode is not built now.** Layout: side
+  menu with icons (full ≥ 1200 px, icons only 900–1200, drawer below), top
+  bar with title, search (accounts and content) and the profile menu (logout).
+- 2026-12-07 — **Calming content library (22 items):** breathing / relaxation
+  exercises in our own words, guided meditations (Headspace), nature sounds
+  (BBC Earth), Quran recitation (Mishary Alafasy, official channel), soothing
+  music, and short articles linking to NHS / WHO pages. Only official,
+  free-to-view links; every link is listed in `docs/CONTENT-SOURCES.md`, to be
+  checked by Rehan before the demo. Urdu / Roman Urdu texts are drafts.
+  Thumbnails are our own pictures drawn by `scripts/content_thumbnails.py`
+  (no copied images); an uploaded picture is never replaced.

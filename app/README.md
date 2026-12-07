@@ -25,12 +25,15 @@ Desktop running:
 The backend opens `/api/v1/dev-auth/signup`, `/signup-counselor`, `/login` and `/test-student`
 ONLY with `APP_ENV=dev`, a localhost `DEV_ADMIN_DATABASE_URL` and a local
 `SUPABASE_JWT_SECRET` (what `dev_db.ps1` writes). Passwords are bcrypt hashes
-in the dev-only schema `dev_auth` of the local database. Sign-up needs a
-university email (ending in `.edu.pk`). In debug builds the sign-in page has
+in the dev-only schema `dev_auth` of the local database. Sign-up checks the
+email (lower case, `name@domain.tld`; gmail is fine for the demo) and the
+password (8+ characters with a capital, a small letter, a number and a special
+character; a live Weak / Medium / Strong bar shows what is missing) — the same
+rules in the app and in the backend. In debug builds the sign-in page has
 a small "Continue as test student (dev)" button.
 
 Two dev counselors (made by `dev_db.ps1`, or `scripts\seed_dev_accounts.py`),
-password `counselor-dev-1` for both:
+password `Counselor-dev-1` for both:
 
 | Email | State |
 |---|---|
@@ -41,9 +44,12 @@ A counselor made with "I am a counselor: create a counselor account" on the
 auth screen is always NOT verified. Only the admin verifies (rule 11): in the
 admin portal, Accounts → "Waiting for approval" → Approve.
 
-The same seed makes the dev admin `admin@dev.mindease.edu` / `admin-dev-1`
-and 18 made-up demo students `student01..18@demo.mindease.edu` /
-`student-dev-1` with two weeks of check-ins, so the admin counts show.
+The same seed makes the dev admin `admin@dev.mindease.edu` / `Admin-dev-1`
+and 5 made-up demo students `student1..5@demo.mindease.edu` /
+`Student-dev-1` with four weeks of check-ins, 4 appointments and 8 activity
+log lines, so the dashboard charts have shapes. Because 5 students is a small
+group, `dev_db.ps1` writes `ADMIN_MIN_GROUP_SIZE=1` into `backend/.env` (dev
+only) and the dashboard shows "Demo mode — small groups shown".
 
     cd app
     flutter run -t lib/main_mobile.dart --dart-define-from-file=env/dev.json
@@ -55,6 +61,8 @@ backend must allow the origin `http://localhost:5555` (the default
 set `API_BASE_URL` to your backend on this computer
 (`http://localhost:<port>`, not 10.0.2.2), then:
 
+    powershell -ExecutionPolicy Bypass -File scripts\dev_db.ps1   # dev DB + demo seed
+    cd backend; .venv\Scripts\uvicorn app.main:app --reload --port 8001
     cd app
     flutter run -t lib/main_admin.dart -d chrome --web-port 5555 --dart-define-from-file=env/admin.json
     flutter build web -t lib/main_admin.dart --dart-define-from-file=env/admin.json   # → build/web
