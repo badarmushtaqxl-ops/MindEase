@@ -315,6 +315,23 @@ void main() {
       });
     }
 
+    testWidgets('a bad email is refused; a good one is sent in lower case', (
+      tester,
+    ) async {
+      final p = await openPortal(tester, loggedIn: false);
+      await tester.enterText(key('admin-email'), 'admin@dev');
+      await tester.enterText(key('admin-password'), 'x');
+      await tap(tester, 'admin-sign-in');
+      expect(
+        find.text('Enter a valid email, like name@example.com.'),
+        findsOneWidget,
+      );
+      expect(p.auth.actions, isEmpty);
+      await tester.enterText(key('admin-email'), ' Admin@Dev.MindEase.edu ');
+      await tap(tester, 'admin-sign-in');
+      expect(p.auth.actions, ['signIn admin@dev.mindease.edu']);
+    });
+
     testWidgets('a saved non-admin session goes back to the login', (
       tester,
     ) async {

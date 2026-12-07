@@ -64,7 +64,6 @@ DEV_COUNSELORS = (
     ),
 )
 TOKEN_SECONDS = 30 * 24 * 3600  # dev only: the session survives app restarts for a month
-UNIVERSITY_EMAIL_ENDINGS = (".edu.pk", ".edu")
 
 
 @dataclass(frozen=True)
@@ -79,10 +78,6 @@ class Account:
 
 class EmailTaken(Exception):
     pass
-
-
-def is_university_email(email: str) -> bool:
-    return "@" in email and email.rsplit("@", 1)[1].endswith(UNIVERSITY_EMAIL_ENDINGS)
 
 
 def hash_password(password: str) -> str:

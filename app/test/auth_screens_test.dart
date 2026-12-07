@@ -45,7 +45,7 @@ Future<void> fillSignUp(
   String name = 'Test Student',
   String email = 'new@cuiwah.edu.pk',
   String department = 'Computer Science',
-  String password = 'longenough',
+  String password = 'Long-enough1',
   bool agree = true,
 }) async {
   await tapKey(tester, 'auth-create-account');
@@ -69,7 +69,7 @@ Future<void> fillCounselorSignUp(
   String email = 'counselor@example.com',
   String title = 'Clinical Psychologist',
   String fee = '1500',
-  String password = 'longenough',
+  String password = 'Long-enough1',
   bool agree = true,
 }) async {
   await tapKey(tester, 'auth-counselor-sign-up');
@@ -155,7 +155,10 @@ void main() {
       final auth = await openLogin(tester);
       await tapKey(tester, 'auth-sign-in');
       await tapKey(tester, 'login-submit');
-      expect(find.text('Please enter a valid email.'), findsOneWidget);
+      expect(
+        find.text('Please enter a valid email, like name@example.com.'),
+        findsOneWidget,
+      );
       expect(find.text('Please enter your password.'), findsOneWidget);
       expect(auth.actions, isEmpty);
     });
@@ -266,22 +269,82 @@ void main() {
       expect(auth.actions, isEmpty);
     });
 
-    testWidgets('checks name, university email, department, password', (
-      tester,
-    ) async {
+    testWidgets('checks name, email, department, password', (tester) async {
       final auth = await openLogin(tester);
       await fillSignUp(
         tester,
         name: ' ',
-        email: 'me@gmail.com',
+        email: 'me@gmail',
         department: '',
         password: 'short',
       );
       expect(find.text('Please enter your name.'), findsOneWidget);
-      expect(find.textContaining('university email'), findsWidgets);
+      expect(
+        find.text('Please enter a valid email, like name@example.com.'),
+        findsOneWidget,
+      );
       expect(find.text('Please enter your department.'), findsOneWidget);
-      expect(find.text('The password is too short.'), findsOneWidget);
+      expect(
+        find.text('Weak password. Please meet all the rules below.'),
+        findsOneWidget,
+      );
       expect(auth.actions, isEmpty);
+    });
+
+    testWidgets('a normal email is fine and is sent trimmed in lower case', (
+      tester,
+    ) async {
+      final auth = await openLogin(
+        tester,
+        auth: FakeAuthService(loggedIn: false, sessionOnSignUp: true),
+      );
+      await fillSignUp(tester, email: '  Ayesha.K@GMail.com ');
+      expect(auth.actions, [
+        'signUp ayesha.k@gmail.com Test Student Computer Science',
+      ]);
+    });
+
+    for (final (password, missing) in const [
+      ('Sh0rt!', 'length'),
+      ('nocapital-1', 'upper'),
+      ('NOSMALL-1', 'lower'),
+      ('No-number-here', 'digit'),
+      ('NoSpecial123', 'special'),
+    ]) {
+      testWidgets('weak password "$password" ($missing missing) blocks it', (
+        tester,
+      ) async {
+        final auth = await openLogin(tester);
+        await fillSignUp(tester, password: password);
+        expect(find.byKey(ValueKey('pw-missing-$missing')), findsOneWidget);
+        expect(find.byKey(const ValueKey('pw-strength-weak')), findsOneWidget);
+        expect(
+          find.text('Weak password. Please meet all the rules below.'),
+          findsOneWidget,
+        );
+        expect(auth.actions, isEmpty);
+      });
+    }
+
+    testWidgets('the strength bar follows the typing', (tester) async {
+      await openLogin(tester);
+      await tapKey(tester, 'auth-create-account');
+      final field = find.byKey(const ValueKey('sign-up-password'));
+      await tester.enterText(field, 'abc');
+      await tester.pump();
+      expect(find.byKey(const ValueKey('pw-strength-weak')), findsOneWidget);
+      expect(find.text('Password strength: Weak'), findsOneWidget);
+      for (final r in ['length', 'upper', 'digit', 'special']) {
+        expect(find.byKey(ValueKey('pw-missing-$r')), findsOneWidget);
+      }
+      expect(find.byKey(const ValueKey('pw-missing-lower')), findsNothing);
+      await tester.enterText(field, 'Abcdef1!');
+      await tester.pump();
+      expect(find.text('Password strength: Medium'), findsOneWidget);
+      expect(find.text('All rules met'), findsOneWidget);
+      await tester.enterText(field, 'Abcdef1!long');
+      await tester.pump();
+      expect(find.text('Password strength: Strong'), findsOneWidget);
     });
 
     testWidgets('success: logged in at once, role check, Home', (tester) async {
@@ -337,6 +400,37 @@ void main() {
   });
 
   group('counselor sign-up', () {
+    testWidgets('weak password and bad email are blocked', (tester) async {
+      final auth = await openLogin(tester);
+      await fillCounselorSignUp(
+        tester,
+        email: 'sana@clinic',
+        password: 'alllowercase1!',
+      );
+      expect(find.byKey(const ValueKey('pw-missing-upper')), findsOneWidget);
+      expect(
+        find.text('Weak password. Please meet all the rules below.'),
+        findsOneWidget,
+      );
+      expect(
+        find.text('Please enter a valid email, like name@example.com.'),
+        findsOneWidget,
+      );
+      expect(auth.actions, isEmpty);
+    });
+
+    testWidgets('email is sent trimmed in lower case', (tester) async {
+      final auth = await openLogin(
+        tester,
+        auth: FakeAuthService(loggedIn: false, sessionOnSignUp: true),
+      );
+      await fillCounselorSignUp(tester, email: ' Sana.Malik@GMAIL.com ');
+      expect(
+        auth.actions.first,
+        startsWith('signUpCounselor sana.malik@gmail.com'),
+      );
+    });
+
     testWidgets('success: logged in, role check, counselor portal', (
       tester,
     ) async {

@@ -18,7 +18,7 @@ GOOD = {
     "full_name": "Ayesha Khan",
     "email": "Ayesha@Students.CUIWah.edu.pk",
     "department": "Computer Science",
-    "password": "long-enough-1",
+    "password": "Long-enough-1",
     "consent": True,
 }
 
@@ -113,16 +113,50 @@ def test_duplicate_email_is_refused(dev):
     "change",
     [
         {"full_name": " "},
-        {"email": "ayesha@gmail.com"},  # not a university email
-        {"email": "not-an-email"},
         {"department": ""},
-        {"password": "short7!"},  # 7 characters
-        {"password": "x" * 73},
     ],
 )
 def test_signup_validation(dev, change):
     r = dev.post("/api/v1/dev-auth/signup", json={**GOOD, **change})
     assert r.status_code == 422
+
+
+@pytest.mark.parametrize(
+    "email",
+    ["not-an-email", "a@b", "a@b.c", "a b@x.com", "a@@x.com", "@x.com", "a@x..com", "a@-.c0m"],
+)
+def test_signup_refuses_bad_emails(dev, email):
+    r = dev.post("/api/v1/dev-auth/signup", json={**GOOD, "email": email})
+    assert r.status_code == 422
+    assert r.json()["error"]["code"] == "invalid_email"
+
+
+def test_signup_allows_a_normal_email_and_saves_it_lower_case(dev, dev_app):
+    r = dev.post("/api/v1/dev-auth/signup", json={**GOOD, "email": "  Ayesha.K@GMail.com "})
+    assert r.status_code == 201
+    assert r.json()["user"]["email"] == "ayesha.k@gmail.com"
+    assert "ayesha.k@gmail.com" in dev_app.state.store.by_email
+
+
+@pytest.mark.parametrize(
+    ("password", "missing"),
+    [
+        ("Sh0rt!", "at least 8 characters"),
+        ("nocapital-1", "one capital letter"),
+        ("NOSMALL-1", "one small letter"),
+        ("No-number-here", "one number"),
+        ("NoSpecial123", "one special character"),
+        ("x" * 73, "at least 8"),  # never reached: too long first
+    ],
+)
+def test_signup_refuses_weak_passwords(dev, password, missing):
+    r = dev.post("/api/v1/dev-auth/signup", json={**GOOD, "password": password})
+    assert r.status_code == 422
+    err = r.json()["error"]
+    assert err["code"] == "weak_password"
+    if password != "x" * 73:
+        assert missing in err["message"]
+    assert password not in err["message"]  # never echo the password
 
 
 def test_signup_needs_consent(dev):
@@ -157,7 +191,7 @@ COUNSELOR = {
     "email": "Sana.Malik@gmail.com",  # counselors need not have a university email
     "title": "Clinical Psychologist",
     "fee_pkr": 1500,
-    "password": "long-enough-1",
+    "password": "Long-enough-1",
     "consent": True,
 }
 
@@ -190,7 +224,8 @@ def test_counselor_signup_is_a_counselor_and_never_verified(dev, dev_app):
         {"fee_pkr": -1},
         {"fee_pkr": 100001},
         {"email": "nope"},
-        {"password": "short7!"},
+        {"password": "Short7!"},
+        {"password": "long-enough-1"},  # no capital
     ],
 )
 def test_counselor_signup_validation(dev, change):

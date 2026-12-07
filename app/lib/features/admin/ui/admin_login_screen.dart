@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/auth/auth_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/validation/credentials.dart';
 import '../../../core/widgets/brand.dart';
 import '../../../core/widgets/primary_button.dart';
 import '../state/admin_providers.dart';
@@ -56,7 +57,7 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
     try {
       await ref
           .read(adminSessionProvider)
-          .signIn(_email.text.trim(), _password.text);
+          .signIn(normalizeEmail(_email.text), _password.text);
     } on AdminRefused catch (e) {
       _error = e.message;
     } on AuthError catch (e) {
@@ -112,9 +113,9 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
                         keyboardType: TextInputType.emailAddress,
                         autofillHints: const [AutofillHints.email],
                         decoration: const InputDecoration(labelText: 'Email'),
-                        validator: (v) => (v ?? '').contains('@')
+                        validator: (v) => isValidEmail(v ?? '')
                             ? null
-                            : 'Enter your email.',
+                            : 'Enter a valid email, like name@example.com.',
                       ),
                       const SizedBox(height: 14),
                       TextFormField(

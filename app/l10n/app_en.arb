@@ -262,7 +262,7 @@
   "authPassword": "Password",
   "authShowPassword": "Show password",
   "authHidePassword": "Hide password",
-  "authEmailInvalid": "Please enter a valid email.",
+  "authEmailInvalid": "Please enter a valid email, like name@example.com.",
   "authPasswordMissing": "Please enter your password.",
   "authSignIn": "Sign in",
   "authForgot": "Forgot password?",
@@ -288,7 +288,6 @@
       }
     }
   },
-  "authPasswordShort": "The password is too short.",
   "authAgree": "I understand MindEase gives general support and is not a medical diagnosis.",
   "authAgreeMissing": "Please tick the box to continue.",
   "authCreateAccount": "Create account",
@@ -650,8 +649,6 @@
   "authPasswordIncorrect": "The password is not right. Please try again.",
   "authUnknownEmail": "No account uses this email. Please create an account first.",
   "authInvalidDetails": "Some details are not right. Please check them and try again.",
-  "authUniEmail": "University email",
-  "authUniEmailInvalid": "Please use your university email (ending in .edu.pk).",
   "authDepartment": "Department",
   "authDepartmentMissing": "Please enter your department.",
   "authCounselorSignUpLink": "I am a counselor: create a counselor account",
@@ -750,5 +747,23 @@
   "cWaitingBody": "Thank you for joining. The MindEase admin checks every counselor account before it can be used. Please check again later.",
   "cWaitingCheck": "Check again",
   "cWaitingYourDetails": "Your details",
-  "cAccount": "Counselor account"
+  "cAccount": "Counselor account",
+  "authPasswordWeak": "Weak password. Please meet all the rules below.",
+  "pwStrength": "Password strength: {level}",
+  "pwWeak": "Weak",
+  "pwMedium": "Medium",
+  "pwStrong": "Strong",
+  "pwNeeds": "Still needed:",
+  "pwAllRules": "All rules met",
+  "pwRuleUpper": "One capital letter (A–Z)",
+  "pwRuleLower": "One small letter (a–z)",
+  "pwRuleDigit": "One number (0–9)",
+  "pwRuleSpecial": "One special character (! @ # - …)",
+  "@pwStrength": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  }
 }

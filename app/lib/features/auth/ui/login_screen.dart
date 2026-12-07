@@ -6,6 +6,7 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
 import '../../../core/routing/app_paths.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/validation/credentials.dart';
 import '../../../core/widgets/primary_button.dart';
 import 'auth_widgets.dart';
 
@@ -58,7 +59,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     await _run(
       () => ref
           .read(authServiceProvider)
-          .signIn(email: _email.text, password: _password.text),
+          .signIn(email: normalizeEmail(_email.text), password: _password.text),
     );
   }
 
@@ -138,7 +139,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   prefixIcon: const Icon(Icons.mail_outline_rounded),
                 ),
                 validator: (v) =>
-                    looksLikeEmail(v ?? '') ? null : l10n.authEmailInvalid,
+                    isValidEmail(v ?? '') ? null : l10n.authEmailInvalid,
               ),
               const SizedBox(height: 12),
               TextFormField(

@@ -97,7 +97,7 @@ void main() {
       auth.changes.listen(changes.add);
       final started = await auth.signUp(
         email: ' a@cuiwah.edu.pk ',
-        password: 'longenough',
+        password: 'Long-enough1',
         fullName: ' Ayesha ',
         department: 'CS',
       );
@@ -109,7 +109,7 @@ void main() {
         'full_name': 'Ayesha',
         'email': 'a@cuiwah.edu.pk',
         'department': 'CS',
-        'password': 'longenough',
+        'password': 'Long-enough1',
         'consent': true,
       });
       expect(store.value, contains(auth.accessToken));
@@ -124,7 +124,7 @@ void main() {
       final auth = service();
       final started = await auth.signUpCounselor(
         email: ' Sana@Example.com ',
-        password: 'longenough',
+        password: 'Long-enough1',
         fullName: ' Sana ',
         title: ' Psychologist ',
         feePkr: 1200,
@@ -134,10 +134,10 @@ void main() {
       expect(backend.requests.single, 'POST /api/v1/dev-auth/signup-counselor');
       expect(backend.bodies.single, {
         'full_name': 'Sana',
-        'email': 'Sana@Example.com',
+        'email': 'sana@example.com',
         'title': 'Psychologist',
         'fee_pkr': 1200,
-        'password': 'longenough',
+        'password': 'Long-enough1',
         'consent': true,
       });
     },
@@ -149,7 +149,7 @@ void main() {
     await expectLater(
       auth.signUp(
         email: 'a@cuiwah.edu.pk',
-        password: 'longenough',
+        password: 'Long-enough1',
         fullName: 'A',
         department: 'CS',
       ),

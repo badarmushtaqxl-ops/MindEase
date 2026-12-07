@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/validation/credentials.dart';
 import '../../../core/widgets/primary_button.dart';
 import 'auth_widgets.dart';
 
@@ -39,7 +40,9 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
       _error = null;
     });
     try {
-      await ref.read(authServiceProvider).resetPassword(_email.text);
+      await ref
+          .read(authServiceProvider)
+          .resetPassword(normalizeEmail(_email.text));
       setState(() => _sent = true);
     } catch (e) {
       setState(() => _error = authFailureText(l10n, e));
@@ -81,7 +84,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                     prefixIcon: const Icon(Icons.mail_outline_rounded),
                   ),
                   validator: (v) =>
-                      looksLikeEmail(v ?? '') ? null : l10n.authEmailInvalid,
+                      isValidEmail(v ?? '') ? null : l10n.authEmailInvalid,
                 ),
                 const SizedBox(height: 20),
                 PrimaryButton(

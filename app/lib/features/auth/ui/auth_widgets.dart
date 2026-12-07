@@ -118,16 +118,6 @@ class AuthErrorBox extends StatelessWidget {
   }
 }
 
-/// Simple email check (the server checks again).
-bool looksLikeEmail(String v) =>
-    RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(v.trim());
-
-/// University email: ends in .edu.pk (or .edu). The server checks again.
-bool looksLikeUniversityEmail(String v) {
-  final t = v.trim().toLowerCase();
-  return looksLikeEmail(t) && (t.endsWith('.edu.pk') || t.endsWith('.edu'));
-}
-
 String authFailureText(AppLocalizations l10n, Object e) => switch (e) {
   AuthError(failure: AuthFailure.invalidCredentials) => l10n.authWrongPassword,
   AuthError(failure: AuthFailure.wrongPassword) => l10n.authPasswordIncorrect,
@@ -136,7 +126,8 @@ String authFailureText(AppLocalizations l10n, Object e) => switch (e) {
   AuthError(failure: AuthFailure.suspended) => l10n.authSuspended,
   AuthError(failure: AuthFailure.emailNotConfirmed) =>
     l10n.authEmailNotConfirmed,
-  AuthError(failure: AuthFailure.weakPassword) => l10n.authPasswordShort,
+  AuthError(failure: AuthFailure.weakPassword) => l10n.authPasswordWeak,
+  AuthError(failure: AuthFailure.invalidEmail) => l10n.authEmailInvalid,
   AuthError(failure: AuthFailure.emailTaken) => l10n.authEmailTaken,
   AuthError(failure: AuthFailure.notAvailable) => l10n.authNotAvailable,
   _ => l10n.authFailed,

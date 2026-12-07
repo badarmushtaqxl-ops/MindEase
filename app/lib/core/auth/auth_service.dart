@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:supabase_flutter/supabase_flutter.dart' as supa;
 
+import '../validation/credentials.dart';
+
 /// What the API client needs from login: a token, a refresh, a log out.
 abstract class TokenSource {
   String? get accessToken;
@@ -17,6 +19,9 @@ enum AuthFailure {
   unknownEmail,
   emailNotConfirmed,
   weakPassword,
+
+  /// Not a proper name@domain.tld address.
+  invalidEmail,
   emailTaken,
   invalidDetails,
   suspended,
@@ -110,7 +115,10 @@ class SupabaseAuthService implements AuthService {
   @override
   Future<void> signIn({required String email, required String password}) =>
       _guard(
-        () => _auth.signInWithPassword(email: email.trim(), password: password),
+        () => _auth.signInWithPassword(
+          email: normalizeEmail(email),
+          password: password,
+        ),
       );
 
   @override
@@ -122,7 +130,7 @@ class SupabaseAuthService implements AuthService {
   }) async {
     final res = await _guard(
       () => _auth.signUp(
-        email: email.trim(),
+        email: normalizeEmail(email),
         password: password,
         // Profile details only; the role is never taken from the phone.
         data: {'full_name': fullName.trim(), 'department': department.trim()},
@@ -145,7 +153,7 @@ class SupabaseAuthService implements AuthService {
 
   @override
   Future<void> resetPassword(String email) =>
-      _guard(() => _auth.resetPasswordForEmail(email.trim()));
+      _guard(() => _auth.resetPasswordForEmail(normalizeEmail(email)));
 
   @override
   bool get canUseTestStudent => false;

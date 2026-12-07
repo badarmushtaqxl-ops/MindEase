@@ -1260,7 +1260,7 @@ abstract class AppLocalizations {
   /// No description provided for @authEmailInvalid.
   ///
   /// In en, this message translates to:
-  /// **'Please enter a valid email.'**
+  /// **'Please enter a valid email, like name@example.com.'**
   String get authEmailInvalid;
 
   /// No description provided for @authPasswordMissing.
@@ -1370,12 +1370,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'At least {count} characters'**
   String authPasswordRule(int count);
-
-  /// No description provided for @authPasswordShort.
-  ///
-  /// In en, this message translates to:
-  /// **'The password is too short.'**
-  String get authPasswordShort;
 
   /// No description provided for @authAgree.
   ///
@@ -2757,18 +2751,6 @@ abstract class AppLocalizations {
   /// **'Some details are not right. Please check them and try again.'**
   String get authInvalidDetails;
 
-  /// No description provided for @authUniEmail.
-  ///
-  /// In en, this message translates to:
-  /// **'University email'**
-  String get authUniEmail;
-
-  /// No description provided for @authUniEmailInvalid.
-  ///
-  /// In en, this message translates to:
-  /// **'Please use your university email (ending in .edu.pk).'**
-  String get authUniEmailInvalid;
-
   /// No description provided for @authDepartment.
   ///
   /// In en, this message translates to:
@@ -3236,6 +3218,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Counselor account'**
   String get cAccount;
+
+  /// No description provided for @authPasswordWeak.
+  ///
+  /// In en, this message translates to:
+  /// **'Weak password. Please meet all the rules below.'**
+  String get authPasswordWeak;
+
+  /// No description provided for @pwStrength.
+  ///
+  /// In en, this message translates to:
+  /// **'Password strength: {level}'**
+  String pwStrength(String level);
+
+  /// No description provided for @pwWeak.
+  ///
+  /// In en, this message translates to:
+  /// **'Weak'**
+  String get pwWeak;
+
+  /// No description provided for @pwMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get pwMedium;
+
+  /// No description provided for @pwStrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Strong'**
+  String get pwStrong;
+
+  /// No description provided for @pwNeeds.
+  ///
+  /// In en, this message translates to:
+  /// **'Still needed:'**
+  String get pwNeeds;
+
+  /// No description provided for @pwAllRules.
+  ///
+  /// In en, this message translates to:
+  /// **'All rules met'**
+  String get pwAllRules;
+
+  /// No description provided for @pwRuleUpper.
+  ///
+  /// In en, this message translates to:
+  /// **'One capital letter (A–Z)'**
+  String get pwRuleUpper;
+
+  /// No description provided for @pwRuleLower.
+  ///
+  /// In en, this message translates to:
+  /// **'One small letter (a–z)'**
+  String get pwRuleLower;
+
+  /// No description provided for @pwRuleDigit.
+  ///
+  /// In en, this message translates to:
+  /// **'One number (0–9)'**
+  String get pwRuleDigit;
+
+  /// No description provided for @pwRuleSpecial.
+  ///
+  /// In en, this message translates to:
+  /// **'One special character (! @ # - …)'**
+  String get pwRuleSpecial;
 }
 
 class _AppLocalizationsDelegate

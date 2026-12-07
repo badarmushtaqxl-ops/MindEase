@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 
 import 'auth_service.dart';
+import '../validation/credentials.dart';
 import 'session_store.dart';
 
 /// DEV ONLY login provider, until Supabase is connected: our backend's
@@ -66,7 +67,7 @@ class DevAuthService implements AuthService {
   @override
   Future<void> signIn({required String email, required String password}) =>
       _start('/api/v1/dev-auth/login', {
-        'email': email.trim(),
+        'email': normalizeEmail(email),
         'password': password,
       });
 
@@ -79,7 +80,7 @@ class DevAuthService implements AuthService {
   }) async {
     await _start('/api/v1/dev-auth/signup', {
       'full_name': fullName.trim(),
-      'email': email.trim(),
+      'email': normalizeEmail(email),
       'department': department.trim(),
       'password': password,
       'consent': true, // the screen only calls this after the box is ticked
@@ -97,7 +98,7 @@ class DevAuthService implements AuthService {
   }) async {
     await _start('/api/v1/dev-auth/signup-counselor', {
       'full_name': fullName.trim(),
-      'email': email.trim(),
+      'email': normalizeEmail(email),
       'title': title.trim(),
       'fee_pkr': feePkr,
       'password': password,
@@ -153,6 +154,8 @@ class DevAuthService implements AuthService {
       'wrong_password' => AuthFailure.wrongPassword,
       'unknown_email' => AuthFailure.unknownEmail,
       'email_taken' => AuthFailure.emailTaken,
+      'weak_password' => AuthFailure.weakPassword,
+      'invalid_email' => AuthFailure.invalidEmail,
       'account_suspended' => AuthFailure.suspended,
       'validation_error' || 'consent_required' => AuthFailure.invalidDetails,
       _ => AuthFailure.other,

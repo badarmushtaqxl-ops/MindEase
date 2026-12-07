@@ -12,6 +12,7 @@ from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field, field_validator
 
 from app.core.config import Settings, get_settings
+from app.core.credentials import is_valid_email, normalize_email, password_problem
 from app.core.errors import AppError
 from app.modules.dev.router import dev_tools_enabled
 from app.modules.dev_auth import service
@@ -38,19 +39,24 @@ Store = Annotated[DevAuthStore, Depends(get_store)]
 router = APIRouter(prefix="/api/v1/dev-auth", tags=["dev-auth"])
 
 
-def _email(v: str) -> str:
-    v = v.strip().lower()
-    if not (2 < len(v) <= 200 and "@" in v and " " not in v):
-        raise ValueError("Enter a valid email.")
-    return v
+def _check_new_account(email: str, password: str) -> None:
+    """Sign-up rules (same as the app): a proper email and a strong-enough
+    password. Clear codes, so the app can show its own translated text."""
+    if not is_valid_email(email):
+        raise AppError(422, "invalid_email", "Enter a valid email, like name@example.com.")
+    problem = password_problem(password)
+    if problem:
+        raise AppError(422, "weak_password", problem)
 
 
 class SignUpIn(BaseModel):
+    """Any valid email (normal addresses like @gmail.com are fine for the
+    demo; DECISIONS 2026-12-07). Email and password rules: _check_new_account."""
+
     full_name: str = Field(min_length=2, max_length=80)
-    email: str
+    email: str = Field(max_length=254)
     department: str = Field(min_length=2, max_length=80)
-    # bcrypt reads at most 72 bytes: longer passwords are refused, never cut.
-    password: str = Field(min_length=8, max_length=72)
+    password: str = Field(max_length=200)
     consent: bool
 
     @field_validator("full_name", "department")
@@ -63,18 +69,8 @@ class SignUpIn(BaseModel):
 
     @field_validator("email")
     @classmethod
-    def _uni(cls, v: str) -> str:
-        v = _email(v)
-        if not service.is_university_email(v):
-            raise ValueError("Use your university email.")
-        return v
-
-    @field_validator("password")
-    @classmethod
-    def _bytes(cls, v: str) -> str:
-        if len(v.encode()) > 72:
-            raise ValueError("Password is too long.")
-        return v
+    def _norm(cls, v: str) -> str:
+        return normalize_email(v)
 
 
 class CounselorSignUpIn(BaseModel):
@@ -82,10 +78,10 @@ class CounselorSignUpIn(BaseModel):
     Any valid email (counselors need not have a university address)."""
 
     full_name: str = Field(min_length=2, max_length=80)
-    email: str
+    email: str = Field(max_length=254)
     title: str = Field(min_length=2, max_length=120, description="qualification / title")
     fee_pkr: int = Field(ge=0, le=100000, description="0 = free")
-    password: str = Field(min_length=8, max_length=72)
+    password: str = Field(max_length=200)
     consent: bool
 
     @field_validator("full_name", "title")
@@ -99,24 +95,17 @@ class CounselorSignUpIn(BaseModel):
     @field_validator("email")
     @classmethod
     def _norm(cls, v: str) -> str:
-        return _email(v)
-
-    @field_validator("password")
-    @classmethod
-    def _bytes(cls, v: str) -> str:
-        if len(v.encode()) > 72:
-            raise ValueError("Password is too long.")
-        return v
+        return normalize_email(v)
 
 
 class LoginIn(BaseModel):
-    email: str
+    email: str = Field(max_length=254)
     password: str = Field(min_length=1, max_length=200)
 
     @field_validator("email")
     @classmethod
     def _norm(cls, v: str) -> str:
-        return _email(v)
+        return normalize_email(v)
 
 
 def _session(account: service.Account) -> dict:
@@ -138,6 +127,7 @@ def _session(account: service.Account) -> dict:
 
 @router.post("/signup", status_code=201)
 async def signup(body: SignUpIn, store: Store) -> dict:
+    _check_new_account(body.email, body.password)
     if not body.consent:
         raise AppError(422, "consent_required", "Please agree to the terms to create an account.")
     try:
@@ -154,6 +144,7 @@ async def signup(body: SignUpIn, store: Store) -> dict:
 
 @router.post("/signup-counselor", status_code=201)
 async def signup_counselor(body: CounselorSignUpIn, store: Store) -> dict:
+    _check_new_account(body.email, body.password)
     if not body.consent:
         raise AppError(422, "consent_required", "Please agree to the terms to create an account.")
     try:
@@ -171,6 +162,8 @@ async def signup_counselor(body: CounselorSignUpIn, store: Store) -> dict:
 
 @router.post("/login")
 async def login(body: LoginIn, store: Store) -> dict:
+    if not is_valid_email(body.email):
+        raise AppError(422, "invalid_email", "Enter a valid email, like name@example.com.")
     account = await store.find(body.email)
     if account is None:
         raise AppError(401, "unknown_email", "No account uses this email.")

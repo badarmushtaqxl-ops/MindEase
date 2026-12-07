@@ -640,7 +640,8 @@ class AppLocalizationsUr extends AppLocalizations {
   String get authHidePassword => 'پاس ورڈ چھپائیں';
 
   @override
-  String get authEmailInvalid => 'براہِ کرم درست ای میل لکھیں۔';
+  String get authEmailInvalid =>
+      'براہِ کرم درست ای میل لکھیں، جیسے name@example.com';
 
   @override
   String get authPasswordMissing => 'براہِ کرم پاس ورڈ لکھیں۔';
@@ -703,9 +704,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String authPasswordRule(int count) {
     return 'کم از کم $count حروف';
   }
-
-  @override
-  String get authPasswordShort => 'پاس ورڈ بہت چھوٹا ہے۔';
 
   @override
   String get authAgree =>
@@ -1463,13 +1461,6 @@ class AppLocalizationsUr extends AppLocalizations {
       'کچھ معلومات درست نہیں۔ دیکھ کر دوبارہ کوشش کریں۔';
 
   @override
-  String get authUniEmail => 'یونیورسٹی ای میل';
-
-  @override
-  String get authUniEmailInvalid =>
-      'اپنی یونیورسٹی ای میل استعمال کریں (آخر میں ‎.edu.pk)۔';
-
-  @override
   String get authDepartment => 'شعبہ';
 
   @override
@@ -1717,6 +1708,42 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get cAccount => 'کاؤنسلر اکاؤنٹ';
+
+  @override
+  String get authPasswordWeak =>
+      'کمزور پاس ورڈ۔ براہِ کرم نیچے دیے گئے تمام اصول پورے کریں۔';
+
+  @override
+  String pwStrength(String level) {
+    return 'پاس ورڈ کی مضبوطی: $level';
+  }
+
+  @override
+  String get pwWeak => 'کمزور';
+
+  @override
+  String get pwMedium => 'درمیانہ';
+
+  @override
+  String get pwStrong => 'مضبوط';
+
+  @override
+  String get pwNeeds => 'ابھی یہ باقی ہے:';
+
+  @override
+  String get pwAllRules => 'تمام اصول پورے ہیں';
+
+  @override
+  String get pwRuleUpper => 'ایک بڑا انگریزی حرف (A–Z)';
+
+  @override
+  String get pwRuleLower => 'ایک چھوٹا انگریزی حرف (a–z)';
+
+  @override
+  String get pwRuleDigit => 'ایک ہندسہ (0–9)';
+
+  @override
+  String get pwRuleSpecial => 'ایک خاص نشان (! @ # - …)';
 }
 
 /// The translations for Urdu, using the Latin script (`ur_Latn`).
@@ -2362,7 +2389,8 @@ class AppLocalizationsUrLatn extends AppLocalizationsUr {
   String get authHidePassword => 'Password chhupayein';
 
   @override
-  String get authEmailInvalid => 'Baraye meharbani sahi email likhein.';
+  String get authEmailInvalid =>
+      'Baraye meharbani sahi email likhein, jaise name@example.com.';
 
   @override
   String get authPasswordMissing => 'Baraye meharbani password likhein.';
@@ -2427,9 +2455,6 @@ class AppLocalizationsUrLatn extends AppLocalizationsUr {
   String authPasswordRule(int count) {
     return 'Kam az kam $count huroof';
   }
-
-  @override
-  String get authPasswordShort => 'Password bohat chhota hai.';
 
   @override
   String get authAgree =>
@@ -3199,13 +3224,6 @@ class AppLocalizationsUrLatn extends AppLocalizationsUr {
       'Kuch maloomat sahi nahi. Dekh kar dobara koshish karein.';
 
   @override
-  String get authUniEmail => 'University email';
-
-  @override
-  String get authUniEmailInvalid =>
-      'Apni university email istemal karein (aakhir mein .edu.pk).';
-
-  @override
   String get authDepartment => 'Department';
 
   @override
@@ -3459,4 +3477,40 @@ class AppLocalizationsUrLatn extends AppLocalizationsUr {
 
   @override
   String get cAccount => 'Counselor account';
+
+  @override
+  String get authPasswordWeak =>
+      'Kamzor password. Baraye meharbani neeche diye gaye tamam usool poore karein.';
+
+  @override
+  String pwStrength(String level) {
+    return 'Password ki mazbooti: $level';
+  }
+
+  @override
+  String get pwWeak => 'Kamzor';
+
+  @override
+  String get pwMedium => 'Darmiyana';
+
+  @override
+  String get pwStrong => 'Mazboot';
+
+  @override
+  String get pwNeeds => 'Abhi yeh baqi hai:';
+
+  @override
+  String get pwAllRules => 'Tamam usool poore hain';
+
+  @override
+  String get pwRuleUpper => 'Aik bara English harf (A–Z)';
+
+  @override
+  String get pwRuleLower => 'Aik chhota English harf (a–z)';
+
+  @override
+  String get pwRuleDigit => 'Aik number (0–9)';
+
+  @override
+  String get pwRuleSpecial => 'Aik khaas nishan (! @ # - …)';
 }

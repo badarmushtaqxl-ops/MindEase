@@ -6,10 +6,13 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
 import '../../../core/routing/app_paths.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/validation/credentials.dart';
+import '../../../core/widgets/password_strength.dart';
 import '../../../core/widgets/primary_button.dart';
 import 'auth_widgets.dart';
 
-/// Student sign-up: name, university email, department, password (≥ 8) and
+/// Student sign-up: name, email (any valid address for the demo), department,
+/// a password that meets every rule (strength bar, weak blocks sign-up) and
 /// the consent box. Through the one AuthService (dev provider now, Supabase
 /// later). Counselors have their own sign-up (counselor_sign_up_screen.dart).
 class SignUpScreen extends ConsumerStatefulWidget {
@@ -20,8 +23,6 @@ class SignUpScreen extends ConsumerStatefulWidget {
 }
 
 class _SignUpScreenState extends ConsumerState<SignUpScreen> {
-  static const minPassword = 8;
-
   final _form = GlobalKey<FormState>();
   final _name = TextEditingController();
   final _email = TextEditingController();
@@ -56,7 +57,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
       final started = await ref
           .read(authServiceProvider)
           .signUp(
-            email: _email.text,
+            email: normalizeEmail(_email.text),
             password: _password.text,
             fullName: _name.text,
             department: _department.text,
@@ -127,12 +128,11 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                 keyboardType: TextInputType.emailAddress,
                 autofillHints: const [AutofillHints.email],
                 decoration: InputDecoration(
-                  labelText: l10n.authUniEmail,
+                  labelText: l10n.authEmail,
                   prefixIcon: const Icon(Icons.mail_outline_rounded),
                 ),
-                validator: (v) => looksLikeUniversityEmail(v ?? '')
-                    ? null
-                    : l10n.authUniEmailInvalid,
+                validator: (v) =>
+                    isValidEmail(v ?? '') ? null : l10n.authEmailInvalid,
               ),
               const SizedBox(height: 12),
               TextFormField(
@@ -153,15 +153,15 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                 controller: _password,
                 obscureText: true,
                 autofillHints: const [AutofillHints.newPassword],
+                onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
                   labelText: l10n.authPassword,
-                  helperText: l10n.authPasswordRule(minPassword),
                   prefixIcon: const Icon(Icons.lock_outline_rounded),
                 ),
-                validator: (v) => (v ?? '').length < minPassword
-                    ? l10n.authPasswordShort
-                    : null,
+                validator: (v) =>
+                    isAllowedPassword(v ?? '') ? null : l10n.authPasswordWeak,
               ),
+              PasswordStrengthMeter(password: _password.text),
               const SizedBox(height: 8),
               CheckboxListTile(
                 key: const ValueKey('sign-up-agree'),

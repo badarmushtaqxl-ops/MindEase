@@ -638,7 +638,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authHidePassword => 'Hide password';
 
   @override
-  String get authEmailInvalid => 'Please enter a valid email.';
+  String get authEmailInvalid =>
+      'Please enter a valid email, like name@example.com.';
 
   @override
   String get authPasswordMissing => 'Please enter your password.';
@@ -704,9 +705,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String authPasswordRule(int count) {
     return 'At least $count characters';
   }
-
-  @override
-  String get authPasswordShort => 'The password is too short.';
 
   @override
   String get authAgree =>
@@ -1471,13 +1469,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Some details are not right. Please check them and try again.';
 
   @override
-  String get authUniEmail => 'University email';
-
-  @override
-  String get authUniEmailInvalid =>
-      'Please use your university email (ending in .edu.pk).';
-
-  @override
   String get authDepartment => 'Department';
 
   @override
@@ -1728,4 +1719,40 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cAccount => 'Counselor account';
+
+  @override
+  String get authPasswordWeak =>
+      'Weak password. Please meet all the rules below.';
+
+  @override
+  String pwStrength(String level) {
+    return 'Password strength: $level';
+  }
+
+  @override
+  String get pwWeak => 'Weak';
+
+  @override
+  String get pwMedium => 'Medium';
+
+  @override
+  String get pwStrong => 'Strong';
+
+  @override
+  String get pwNeeds => 'Still needed:';
+
+  @override
+  String get pwAllRules => 'All rules met';
+
+  @override
+  String get pwRuleUpper => 'One capital letter (A–Z)';
+
+  @override
+  String get pwRuleLower => 'One small letter (a–z)';
+
+  @override
+  String get pwRuleDigit => 'One number (0–9)';
+
+  @override
+  String get pwRuleSpecial => 'One special character (! @ # - …)';
 }
