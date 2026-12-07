@@ -260,3 +260,35 @@ Short log: date — decision — why.
   admin step) — the screen says so. Two dev counselors (one verified, one
   waiting, password `counselor-dev-1`) are seeded by `dev_db.ps1` →
   `scripts/seed_dev_accounts.py` (localhost only).
+- 2026-12-07 — **Phase 6: admin portal rebuilt in Flutter Web** (M10,
+  `app/lib/main_admin.dart` + feature folder `admin/`; her React portal in
+  `legacy/umayya-web-admin` is the design reference: dark green side menu,
+  coloured number cards, donut + bars). English UI only (staff tool). Same
+  `AuthService` login as the app (dev now, Supabase later; shared setup moved
+  to `core/auth/login_service.dart`), then `GET /api/v1/me`: **only role
+  admin gets in**; a student or counselor is signed out again at once with
+  "admins only" (the backend refuses them on every `/admin` route anyway).
+  The portal calls only `/api/v1/admin/*` (plus `/me`); a test checks it.
+  Pages: dashboard (account totals, stress level totals donut = latest level
+  per student in 7 / 30 / 90 days, daily active students, content use),
+  accounts (approve / remove approval for counselors — **replaces the manual
+  SQL approval** — and deactivate / reactivate anyone; own account refused
+  with 409), content (add / edit with EN / UR / Roman Urdu fields, soft delete
+  = hide, publish again, thumbnail), appointments (counts per status + time,
+  counselor, type, status — no student name, no notes), reported posts (open /
+  closed, hide / restore; kept while the community is hidden), activity log.
+  Every count under 5 shows "Hidden (<5)" (rule 14). Buttons in the admin
+  theme are sized to their label (the phone theme makes them full width).
+  **Thumbnails** are stored in the database (`app.content_thumbnails`, bytea,
+  at most 1 MB, PNG / JPEG / WebP) and served only through FastAPI
+  (`/api/v1/admin/content/{id}/thumbnail`) — no public storage bucket, one
+  door (rule 9). The type is read from the file's first bytes, not from the
+  browser's claim; anything else is refused (415). New package `file_picker`
+  (the browser's file chooser). New route `GET /api/v1/admin/appointment-counts`.
+  **Dev seed:** `seed_dev_accounts.py` now also makes the dev admin
+  (`admin@dev.mindease.edu` / `admin-dev-1`) and 18 **made-up** demo students
+  (`student01..18@demo.mindease.edu` / `student-dev-1`) with 14 days of
+  check-ins (6 low, 7 moderate, 5 high latest), favourites, ratings, 10
+  appointments with the verified dev counselor and one reported post + reply,
+  so the dashboard is not all hidden. Localhost only, safe to run again.
+  CORS default now also allows `http://localhost:5555` (the admin in Chrome).

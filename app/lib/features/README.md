@@ -14,6 +14,7 @@
 | `content/` | M6 | Umayya (ported) | Library tab, item detail (favourite, before/after rating), suggestions, 4-7-8 breathing |
 | `appointments/` | M9 (student side) | Umayya (ported) | Care tab, booking, sharing consent |
 | `counselor/` | M9 (counselor side) | Umayya (ported) | portal tabs Home · Sessions · Students · Notes · Profile: accept / decline requests (meeting link), mark completed, fee badge, shared students' level by day only, private notes, waiting-for-approval screen |
+| `admin/` | M10 | Umayya (rebuilt, web) | admin portal (`lib/main_admin.dart`): admin-only login, dashboard counts (groups < 5 hidden), accounts (approve counselors, deactivate), content manager + thumbnails, appointments monitor, reported posts, activity log |
 | `profile/` | shell | Umayya (ported) | account, app language, sharing, past check-ins, log out |
 | `chat/` | M7 | Rehan | chatbot |
 | `community/` | M11 | Rehan | hidden (`FEATURE_COMMUNITY`) |

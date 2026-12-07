@@ -1,6 +1,7 @@
 # MindEase app (Flutter)
 
 Student + Counselor portals: `lib/main_mobile.dart` (Android).
+Admin portal: `lib/main_admin.dart` (web, see "Admin portal" below).
 Features live in `lib/features/<feature>/` and import only `lib/core/`
 (see `lib/features/README.md`). UI text: `l10n/app_en.arb`, `app_ur.arb`,
 `app_ur_Latn.arb` (Roman Urdu) → generated into `lib/core/l10n/`.
@@ -37,12 +38,26 @@ password `counselor-dev-1` for both:
 | `counselor.pending@dev.mindease.edu` | not verified: "waiting for approval" screen |
 
 A counselor made with "I am a counselor: create a counselor account" on the
-auth screen is always NOT verified. Only the admin verifies (rule 11); until
-the admin portal exists, verify by hand in the local database:
-`update app.counselor_profiles set verified = true, verified_at = now() where user_id = '<id>';`
+auth screen is always NOT verified. Only the admin verifies (rule 11): in the
+admin portal, Accounts → "Waiting for approval" → Approve.
+
+The same seed makes the dev admin `admin@dev.mindease.edu` / `admin-dev-1`
+and 18 made-up demo students `student01..18@demo.mindease.edu` /
+`student-dev-1` with two weeks of check-ins, so the admin counts show.
 
     cd app
     flutter run -t lib/main_mobile.dart --dart-define-from-file=env/dev.json
+
+## Admin portal (Chrome)
+Only an admin account gets in (students and counselors are refused). The
+backend must allow the origin `http://localhost:5555` (the default
+`CORS_ORIGINS` does). Copy `env/admin.example.json` to `env/admin.json` and
+set `API_BASE_URL` to your backend on this computer
+(`http://localhost:<port>`, not 10.0.2.2), then:
+
+    cd app
+    flutter run -t lib/main_admin.dart -d chrome --web-port 5555 --dart-define-from-file=env/admin.json
+    flutter build web -t lib/main_admin.dart --dart-define-from-file=env/admin.json   # → build/web
 
 ## Run with real login (Supabase, later)
 Fill in the Supabase URL and publishable key in `env/dev.json` and remove
