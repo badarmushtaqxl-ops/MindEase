@@ -60,7 +60,6 @@ class _AppointmentsPageState extends ConsumerState<AppointmentsPage> {
                     label: 'Upcoming',
                     value: '${a.counts['upcoming']}',
                     icon: Icons.event_available_outlined,
-                    tone: Tone.info,
                   ),
                   for (final s in _statuses)
                     KpiCard(
@@ -74,19 +73,12 @@ class _AppointmentsPageState extends ConsumerState<AppointmentsPage> {
                         'rejected' => Icons.block_outlined,
                         _ => Icons.cancel_outlined,
                       },
-                      tone: switch (s) {
-                        'pending' => Tone.warning,
-                        'confirmed' || 'completed' => Tone.success,
-                        'rejected' => Tone.danger,
-                        _ => Tone.neutral,
-                      },
                     ),
                   KpiCard(
                     key: const ValueKey('appt-unpaid'),
                     label: 'Waiting for payment',
                     value: '${a.counts['unpaid']}',
                     icon: Icons.payments_outlined,
-                    tone: Tone.danger,
                   ),
                 ],
               ),

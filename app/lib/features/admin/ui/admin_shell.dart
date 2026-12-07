@@ -480,8 +480,28 @@ class _MenuItemState extends State<_MenuItem> {
         ),
       ),
     );
+    // The active page: a small gold marker on the left edge.
+    final marked = Stack(
+      children: [
+        item,
+        if (on)
+          Positioned(
+            left: 0,
+            top: 10,
+            bottom: 14,
+            child: Container(
+              key: ValueKey('nav-active-$name'),
+              width: 4,
+              decoration: BoxDecoration(
+                color: t.gold,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+          ),
+      ],
+    );
     return widget.compact
-        ? Tooltip(message: widget.section.label, child: item)
-        : item;
+        ? Tooltip(message: widget.section.label, child: marked)
+        : marked;
   }
 }

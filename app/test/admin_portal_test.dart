@@ -8,6 +8,8 @@ import 'package:mindease/core/links.dart';
 import 'package:mindease/core/providers.dart';
 import 'package:mindease/features/admin/admin.dart';
 import 'package:mindease/features/admin/data/admin_api.dart';
+import 'package:mindease/features/admin/ui/dashboard_page.dart'
+    show calmerPercent;
 
 import 'support/fake_api_client.dart';
 
@@ -253,7 +255,7 @@ Map<String, Object?> adminRoutes({
     'id': 'r1',
     'status': 'removed',
   },
-  'GET $_a/activity-log?limit=8': _activity(2),
+  'GET $_a/activity-log?limit=5': _activity(2),
   'GET $_a/activity-log?limit=10': _activity(2),
 };
 
@@ -466,35 +468,35 @@ void main() {
       expect(inCard('legend-high', find.text('Hidden (<5)')), findsOneWidget);
       expect(inCard('legend-low', find.textContaining('6  ·  46%')), findsOne);
       expect(find.textContaining('1 day(s) hidden'), findsOneWidget);
-      // Content use: views, favourites and the rating before → after.
+      // Most helpful content: opened / favourites, ONE plain "calmer" badge.
+      expect(find.text('Most helpful content'), findsOneWidget);
       expect(
-        inCard('engagement-box-breathing', find.text('4.0 → 2.5')),
-        findsOneWidget,
-      );
-      expect(
-        inCard('engagement-box-breathing', find.text('1.5 points lower')),
-        findsOneWidget,
-      );
-      expect(inCard('bar-views-box-breathing', find.text('30')), findsOne);
-      expect(inCard('bar-favourites-box-breathing', find.text('12')), findsOne);
-      expect(
-        inCard('engagement-nature-sounds', find.text('Not enough ratings yet')),
-        findsOneWidget,
-      );
-      expect(key('engagement-sleep-story'), findsNothing);
-      expect(
-        find.text('Stress before → after use (out of 10)'),
-        findsOneWidget,
-      );
-      expect(
-        find.text(
-          'Students rate their stress from 1 to 10 before and after using '
-          'an item.',
+        inCard(
+          'helpful-box-breathing',
+          find.text('Opened 30 times · 12 favourites'),
         ),
         findsOneWidget,
       );
-      expect(inCard('engagement-legend', find.text('Views')), findsOne);
-      expect(inCard('engagement-legend', find.text('Favourites')), findsOne);
+      // (4.0 − 2.5) ÷ 4.0 = 37.5 % → 38 %
+      expect(
+        inCard('calmer-box-breathing', find.text('38% calmer after use')),
+        findsOneWidget,
+      );
+      expect(
+        inCard('calmer-nature-sounds', find.text('Not enough ratings yet')),
+        findsOneWidget,
+      );
+      expect(key('opened-bar-box-breathing'), findsOneWidget);
+      expect(key('helpful-sleep-story'), findsNothing);
+      expect(find.textContaining('→'), findsNothing); // no before → after
+      expect(find.textContaining('points'), findsNothing);
+      expect(
+        find.text(
+          "Calmer = how much students' own stress rating (1–10) dropped "
+          'after using it.',
+        ),
+        findsOneWidget,
+      );
       expect(find.text('Counselor approved'), findsWidgets); // recent activity
       expect(key('demo-mode'), findsNothing); // real rule: 5
       expect(key('badge-reports'), findsOneWidget);
@@ -513,7 +515,48 @@ void main() {
       );
     });
 
-    testWidgets('content engagement shows the top 5 items only', (
+    test('calmer percent: (before − after) ÷ before, rounded', () {
+      expect(calmerPercent(7.6, 5.0), 34);
+      expect(calmerPercent(4.0, 2.5), 38);
+      expect(calmerPercent(5.0, 5.0), 0);
+      expect(calmerPercent(null, 3.0), isNull);
+    });
+
+    testWidgets('recent activity: latest 5 only, "View all" opens the log', (
+      tester,
+    ) async {
+      final p = await openPortal(
+        tester,
+        routes: {
+          ...adminRoutes(),
+          'GET $_a/activity-log?limit=5': _activity(7),
+        },
+      );
+      final feed = key('recent-activity');
+      expect(
+        find.descendant(of: feed, matching: find.text('Content updated')),
+        findsNWidgets(3), // lines 3–5 of 7
+      );
+      await tap(tester, 'activity-view-all');
+      expect(p.api.calls, contains('GET $_a/activity-log?limit=10'));
+      expect(key('page-title'), findsOneWidget);
+      expect(find.text('Activity log'), findsWidgets);
+    });
+
+    testWidgets('gold highlights: active menu marker and demo chip', (
+      tester,
+    ) async {
+      await openPortal(
+        tester,
+        routes: adminRoutes(overview: _overview(minGroup: 1)),
+      );
+      expect(key('nav-active-dashboard'), findsOneWidget);
+      expect(key('nav-active-accounts'), findsNothing);
+      expect(key('demo-mode'), findsOneWidget);
+      expect(key('page-header'), findsOneWidget);
+    });
+
+    testWidgets('most helpful content shows the top 5 items only', (
       tester,
     ) async {
       final routes = adminRoutes();
@@ -532,10 +575,10 @@ void main() {
       ];
       await openPortal(tester, routes: routes);
       for (var i = 3; i <= 7; i++) {
-        expect(key('engagement-item-$i'), findsOneWidget);
+        expect(key('helpful-item-$i'), findsOneWidget);
       }
-      expect(key('engagement-item-1'), findsNothing);
-      expect(key('engagement-item-2'), findsNothing);
+      expect(key('helpful-item-1'), findsNothing);
+      expect(key('helpful-item-2'), findsNothing);
     });
 
     testWidgets('demo setting below 5 shows the demo label', (tester) async {

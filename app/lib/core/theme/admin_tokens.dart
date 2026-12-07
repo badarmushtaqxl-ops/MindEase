@@ -24,6 +24,8 @@ class AdminTokens extends ThemeExtension<AdminTokens> {
     required this.accent,
     required this.accentSoft,
     required this.onAccent,
+    required this.gold,
+    required this.goldSoft,
     required this.sidebar,
     required this.sidebarActive,
     required this.sidebarText,
@@ -70,6 +72,11 @@ class AdminTokens extends ThemeExtension<AdminTokens> {
   final Color accentSoft;
   final Color onAccent;
 
+  // The ONE warm accent: highlights only (active menu marker, KPI icon
+  // circles, the demo chip, the selected chart toggle, chart points).
+  final Color gold;
+  final Color goldSoft;
+
   // Sidebar
   final Color sidebar;
   final Color sidebarActive;
@@ -108,7 +115,7 @@ class AdminTokens extends ThemeExtension<AdminTokens> {
 
   static const radius = 18.0;
   static const radiusSmall = 12.0;
-  static const gap = 20.0;
+  static const gap = 24.0;
 
   static const light = AdminTokens(
     canvas: Color(0xFFF6F3EC),
@@ -125,6 +132,8 @@ class AdminTokens extends ThemeExtension<AdminTokens> {
     accent: AppColors.teal,
     accentSoft: AppColors.bgGreen,
     onAccent: Colors.white,
+    gold: Color(0xFFD9A441),
+    goldSoft: Color(0xFFFBF1DC),
     sidebar: AppColors.teal,
     sidebarActive: Color(0x26FFFFFF),
     sidebarText: Colors.white,
@@ -154,10 +163,17 @@ class AdminTokens extends ThemeExtension<AdminTokens> {
   List<BoxShadow> shadowFor({bool hover = false}) => [
     BoxShadow(
       color: hover ? shadowHover : shadow,
-      blurRadius: hover ? 24 : 16,
-      offset: Offset(0, hover ? 8 : 4),
+      blurRadius: hover ? 22 : 12,
+      offset: Offset(0, hover ? 6 : 2),
     ),
   ];
+
+  /// The soft green band behind a page's header.
+  LinearGradient get headerBand => LinearGradient(
+    colors: [accentSoft, canvas],
+    begin: Alignment.centerLeft,
+    end: Alignment.centerRight,
+  );
 
   @override
   AdminTokens copyWith() => this;

@@ -81,19 +81,19 @@ class _DemoBadge extends StatelessWidget {
         key: const ValueKey('demo-mode'),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
         decoration: BoxDecoration(
-          color: t.warningSoft,
+          color: t.goldSoft,
           borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: t.warning.withValues(alpha: 0.4)),
+          border: Border.all(color: t.gold),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.science_outlined, size: 14, color: t.warning),
+            Icon(Icons.science_outlined, size: 14, color: t.gold),
             const SizedBox(width: 6),
             Text(
               'Demo mode — small groups shown',
               style: TextStyle(
-                color: t.warning,
+                color: t.text,
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
               ),
@@ -177,21 +177,18 @@ class _DashboardBody extends StatelessWidget {
               label: 'Active today',
               value: n('active_today'),
               icon: Icons.bolt_outlined,
-              tone: Tone.success,
             ),
             KpiCard(
               key: const ValueKey('kpi-checkins'),
               label: 'Check-ins this week',
               value: n('checkins_week'),
               icon: Icons.fact_check_outlined,
-              tone: Tone.info,
             ),
             KpiCard(
               key: const ValueKey('kpi-content'),
               label: 'Content items',
               value: n('content_active'),
               icon: Icons.library_books_outlined,
-              tone: Tone.highlight,
               onTap: () => context.go(AdminPaths.content),
             ),
             KpiCard(
@@ -199,9 +196,6 @@ class _DashboardBody extends StatelessWidget {
               label: 'Pending counsellors',
               value: n('counselors_waiting'),
               icon: Icons.hourglass_top_rounded,
-              tone: (o['counselors_waiting'] ?? 0) > 0
-                  ? Tone.warning
-                  : Tone.neutral,
               onTap: () => context.go(AdminPaths.accounts),
             ),
             KpiCard(
@@ -209,7 +203,6 @@ class _DashboardBody extends StatelessWidget {
               label: 'Appointments this week',
               value: n('appointments_week'),
               icon: Icons.event_available_outlined,
-              tone: Tone.accent,
               onTap: () => context.go(AdminPaths.appointments),
             ),
           ],
@@ -227,9 +220,10 @@ class _DashboardBody extends StatelessWidget {
         ),
         const SizedBox(height: AdminTokens.gap),
         _TwoUp(
-          left: _ContentEngagement(
+          left: _HelpfulContent(
             stats: d.contentStats,
             titles: d.contentTitles,
+            types: d.contentTypes,
             minGroup: min,
           ),
           right: Column(
@@ -288,7 +282,17 @@ class _ActiveChart extends StatelessWidget {
         ],
         selected: {days},
         showSelectedIcon: false,
-        style: const ButtonStyle(visualDensity: VisualDensity.compact),
+        style: ButtonStyle(
+          visualDensity: VisualDensity.compact,
+          backgroundColor: WidgetStateProperty.resolveWith(
+            (s) => s.contains(WidgetState.selected) ? t.goldSoft : null,
+          ),
+          side: WidgetStateProperty.resolveWith(
+            (s) => BorderSide(
+              color: s.contains(WidgetState.selected) ? t.gold : t.border,
+            ),
+          ),
+        ),
         onSelectionChanged: (s) => onPeriod(s.first),
       ),
       child: SizedBox(
@@ -395,7 +399,15 @@ class _ActiveChart extends StatelessWidget {
                           color: t.chartLine,
                           barWidth: 3,
                           isStrokeCapRound: true,
-                          dotData: FlDotData(show: byDay.length <= 14),
+                          dotData: FlDotData(
+                            show: byDay.length <= 14,
+                            getDotPainter: (_, _, _, _) => FlDotCirclePainter(
+                              radius: 4,
+                              color: t.gold,
+                              strokeWidth: 2,
+                              strokeColor: t.surface,
+                            ),
+                          ),
                           belowBarData: BarAreaData(
                             show: true,
                             gradient: LinearGradient(
@@ -560,20 +572,38 @@ class _LevelDonut extends StatelessWidget {
 }
 
 // ---------------------------------------------------------------------------
-// Content engagement: one row per item (top 5), Views and Favourites as
-// rounded horizontal bars with their numbers, and the stress rating before →
-// after use (out of 10).
+// Most helpful content (top 5): type icon, title, how often it is opened,
+// ONE plain badge "x% calmer after use", one thin bar for how often opened.
 // ---------------------------------------------------------------------------
 
-class _ContentEngagement extends StatelessWidget {
-  const _ContentEngagement({
+/// "34% calmer after use": how much the average stress rating (1–10) dropped,
+/// as a share of the rating before. null = too few ratings.
+int? calmerPercent(double? before, double? after) {
+  if (before == null || after == null || before <= 0) return null;
+  return ((before - after) / before * 100).round();
+}
+
+IconData contentTypeIcon(String? type) => switch (type) {
+  'exercise' => Icons.air_rounded,
+  'recitation' => Icons.menu_book_rounded,
+  'video' => Icons.play_circle_outline_rounded,
+  'music' => Icons.music_note_rounded,
+  'article' => Icons.article_outlined,
+  'story' => Icons.auto_stories_outlined,
+  _ => Icons.spa_outlined,
+};
+
+class _HelpfulContent extends StatelessWidget {
+  const _HelpfulContent({
     required this.stats,
     required this.titles,
+    required this.types,
     required this.minGroup,
   });
 
   final List<ContentStat> stats;
   final Map<String, String> titles;
+  final Map<String, String> types;
   final int minGroup;
 
   static const top = 5;
@@ -581,267 +611,163 @@ class _ContentEngagement extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
-    final used =
-        stats
-            .where((s) => (s.views ?? 0) > 0 || (s.favourites ?? 0) > 0)
-            .toList()
-          ..sort((a, b) {
-            final v = (b.views ?? 0).compareTo(a.views ?? 0);
-            return v != 0
-                ? v
-                : (b.favourites ?? 0).compareTo(a.favourites ?? 0);
-          });
-    final rows = used.take(top).toList();
-    final most = rows.fold<int>(
-      1,
-      (m, s) => math.max(m, math.max(s.views ?? 0, s.favourites ?? 0)),
-    );
-    Widget legend(Color c, String label) => Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: 14,
-          height: 10,
-          decoration: BoxDecoration(
-            color: c,
-            borderRadius: BorderRadius.circular(5),
-          ),
-        ),
-        const SizedBox(width: 6),
-        Text(
-          label,
-          style: TextStyle(
-            color: t.text,
-            fontSize: 12.5,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ],
-    );
-    final head = TextStyle(
-      color: t.textMuted,
-      fontSize: 12,
-      fontWeight: FontWeight.w700,
-    );
+    final rows =
+        (stats
+                .where((s) => (s.views ?? 0) > 0 || (s.favourites ?? 0) > 0)
+                .toList()
+              ..sort((a, b) {
+                final v = (b.views ?? 0).compareTo(a.views ?? 0);
+                return v != 0
+                    ? v
+                    : (b.favourites ?? 0).compareTo(a.favourites ?? 0);
+              }))
+            .take(top)
+            .toList();
+    final most = rows.fold<int>(1, (m, s) => math.max(m, s.views ?? 0));
     return Panel(
-      key: const ValueKey('content-engagement'),
-      title: 'Content engagement',
-      note: 'Top $top items by views',
-      icon: Icons.insights_rounded,
-      trailing: Wrap(
-        key: const ValueKey('engagement-legend'),
-        spacing: 16,
-        children: [
-          legend(t.chartLine, 'Views'),
-          legend(t.highlight, 'Favourites'),
-        ],
-      ),
+      key: const ValueKey('helpful-content'),
+      title: 'Most helpful content',
+      note: 'The $top items students open most',
+      icon: Icons.favorite_border_rounded,
       child: rows.isEmpty
           ? EmptyState(
               message:
                   'No content use to show yet (or every number is smaller '
                   'than $minGroup).',
-              icon: Icons.insights_rounded,
+              icon: Icons.favorite_border_rounded,
             )
-          : LayoutBuilder(
-              builder: (context, box) {
-                final titleW = (box.maxWidth * 0.28).clamp(120.0, 220.0);
-                const ratingW = 150.0;
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 6),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          SizedBox(
-                            width: titleW,
-                            child: Text('Content', style: head),
-                          ),
-                          const SizedBox(width: 16),
-                          Expanded(
-                            child: Text('Views · Favourites', style: head),
-                          ),
-                          const SizedBox(width: 16),
-                          SizedBox(
-                            width: ratingW,
-                            child: Text(
-                              'Stress before → after use (out of 10)',
-                              key: const ValueKey('engagement-rating-head'),
-                              textAlign: TextAlign.right,
-                              style: head,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Divider(color: t.border, height: 1),
-                    for (final s in rows)
-                      _EngagementRow(
-                        title: titles[s.contentId] ?? s.slug,
-                        stat: s,
-                        most: most,
-                        minGroup: minGroup,
-                        titleWidth: titleW,
-                        ratingWidth: ratingW,
-                      ),
-                    const SizedBox(height: 10),
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.info_outline_rounded,
-                          size: 14,
-                          color: t.textSubtle,
-                        ),
-                        const SizedBox(width: 6),
-                        Expanded(
-                          child: Text(
-                            'Students rate their stress from 1 to 10 before '
-                            'and after using an item.',
-                            key: const ValueKey('engagement-note'),
-                            style: TextStyle(color: t.textSubtle, fontSize: 12),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                );
-              },
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final s in rows)
+                  _HelpfulRow(
+                    title: titles[s.contentId] ?? s.slug,
+                    type: types[s.contentId],
+                    stat: s,
+                    most: most,
+                    minGroup: minGroup,
+                  ),
+                const SizedBox(height: 14),
+                Text(
+                  "Calmer = how much students' own stress rating (1–10) "
+                  'dropped after using it.',
+                  key: const ValueKey('helpful-note'),
+                  style: TextStyle(color: t.textSubtle, fontSize: 12),
+                ),
+              ],
             ),
     );
   }
 }
 
-class _EngagementRow extends StatelessWidget {
-  const _EngagementRow({
+class _HelpfulRow extends StatelessWidget {
+  const _HelpfulRow({
     required this.title,
+    required this.type,
     required this.stat,
     required this.most,
     required this.minGroup,
-    required this.titleWidth,
-    required this.ratingWidth,
   });
 
   final String title;
+  final String? type;
   final ContentStat stat;
   final int most;
   final int minGroup;
-  final double titleWidth;
-  final double ratingWidth;
 
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
-    Widget bar(String name, int? n, Color c) => LayoutBuilder(
-      builder: (context, box) {
-        const labelW = 72.0;
-        final room = math.max(0.0, box.maxWidth - labelW);
-        final w = n == null || n == 0 ? 0.0 : math.max(6.0, room * n / most);
-        return Row(
-          key: ValueKey('bar-$name-${stat.slug}'),
-          children: [
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 350),
-              curve: Curves.easeOutCubic,
-              width: w,
-              height: 12,
-              decoration: BoxDecoration(
-                color: c,
-                borderRadius: BorderRadius.circular(6),
+    final v = stat.views, f = stat.favourites;
+    final opened = v == null
+        ? 'Opened by fewer than $minGroup'
+        : 'Opened $v ${v == 1 ? 'time' : 'times'}';
+    final favs = f == null
+        ? 'few favourites'
+        : '$f ${f == 1 ? 'favourite' : 'favourites'}';
+    final pct = calmerPercent(stat.avgBefore, stat.avgAfter);
+    final (badge, fg, bg) = pct == null
+        ? ('Not enough ratings yet', t.textMuted, t.surfaceMuted)
+        : pct > 0
+        ? ('$pct% calmer after use', t.success, t.successSoft)
+        : ('Not calmer yet', t.textMuted, t.surfaceMuted);
+    return Padding(
+      key: ValueKey('helpful-${stat.slug}'),
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: t.accentSoft,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(contentTypeIcon(type), size: 18, color: t.accent),
               ),
-            ),
-            const SizedBox(width: 8),
-            SizedBox(
-              width: labelW - 8,
-              child: Text(
-                n == null ? hiddenText(minGroup) : '$n',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: n == null ? t.textSubtle : t.text,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: t.text,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '$opened · $favs',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: t.textMuted, fontSize: 12),
+                    ),
+                  ],
                 ),
               ),
-            ),
-          ],
-        );
-      },
-    );
-    final b = stat.avgBefore, a = stat.avgAfter;
-    final Widget rating;
-    if (b == null || a == null) {
-      rating = Text(
-        'Not enough ratings yet',
-        textAlign: TextAlign.right,
-        style: TextStyle(color: t.textSubtle, fontSize: 12),
-      );
-    } else {
-      final diff = b - a;
-      final (change, colour) = diff > 0.05
-          ? ('${diff.toStringAsFixed(1)} points lower', t.success)
-          : diff < -0.05
-          ? ('${(-diff).toStringAsFixed(1)} points higher', t.textMuted)
-          : ('No change', t.textMuted);
-      rating = Column(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          Text(
-            '${b.toStringAsFixed(1)} → ${a.toStringAsFixed(1)}',
-            style: TextStyle(
-              color: t.text,
-              fontSize: 15,
-              fontWeight: FontWeight.w800,
-            ),
+              const SizedBox(width: 12),
+              Container(
+                key: ValueKey('calmer-${stat.slug}'),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: bg,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Text(
+                  badge,
+                  style: TextStyle(
+                    color: fg,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
           ),
-          Text(
-            change,
-            style: TextStyle(
-              color: colour,
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
-      );
-    }
-    return Container(
-      key: ValueKey('engagement-${stat.slug}'),
-      padding: const EdgeInsets.symmetric(vertical: 12),
-      decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: t.border)),
-      ),
-      child: Row(
-        children: [
-          SizedBox(
-            width: titleWidth,
-            child: Text(
-              title,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: t.text,
-                fontSize: 13.5,
-                fontWeight: FontWeight.w600,
-                height: 1.3,
+          const SizedBox(height: 10),
+          Padding(
+            padding: const EdgeInsets.only(left: 48),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(4),
+              child: LinearProgressIndicator(
+                key: ValueKey('opened-bar-${stat.slug}'),
+                value: (v ?? 0) / most,
+                minHeight: 4,
+                color: t.accent,
+                backgroundColor: t.surfaceMuted,
               ),
             ),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              children: [
-                bar('views', stat.views, t.chartLine),
-                const SizedBox(height: 6),
-                bar('favourites', stat.favourites, t.highlight),
-              ],
-            ),
-          ),
-          const SizedBox(width: 16),
-          SizedBox(
-            width: ratingWidth,
-            child: Align(alignment: Alignment.centerRight, child: rating),
           ),
         ],
       ),
@@ -1005,7 +931,8 @@ class _RecentActivity extends StatelessWidget {
       icon: Icons.history_rounded,
       trailing: TextButton(
         onPressed: () => context.go(AdminPaths.activity),
-        child: const Text('See all'),
+        key: const ValueKey('activity-view-all'),
+        child: const Text('View all'),
       ),
       child: items.isEmpty
           ? const EmptyState(
@@ -1014,7 +941,7 @@ class _RecentActivity extends StatelessWidget {
             )
           : Column(
               children: [
-                for (final a in items)
+                for (final a in items.take(5))
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 6),
                     child: Row(

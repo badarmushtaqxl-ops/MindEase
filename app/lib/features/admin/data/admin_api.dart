@@ -123,6 +123,7 @@ class Dashboard {
     required this.contentStats,
     required this.contentTitles,
     required this.recent,
+    this.contentTypes = const {},
   });
 
   final Overview overview;
@@ -132,6 +133,9 @@ class Dashboard {
 
   /// content id → English title (the stats only carry the slug).
   final Map<String, String> contentTitles;
+
+  /// content id → type (exercise, recitation, video, music, article, story).
+  final Map<String, String> contentTypes;
   final List<ActivityItem> recent;
 }
 
@@ -465,17 +469,16 @@ class AdminApi {
       _api.get('$_base/active-by-day', query: q),
       _api.get('$_base/content-stats'),
       _api.get('$_base/content'),
-      _api.get('$_base/activity-log', query: {'limit': '8'}),
+      _api.get('$_base/activity-log', query: {'limit': '5'}),
     ]);
+    final content = _list(results[4]).map(AdminContent.fromJson).toList();
     return Dashboard(
       overview: Overview.fromJson(_map(results[0])),
       levels: LevelTotals.fromJson(_map(results[1])),
       byDay: _list(results[2]).map(DayCount.fromJson).toList(),
       contentStats: _list(results[3]).map(ContentStat.fromJson).toList(),
-      contentTitles: {
-        for (final c in _list(results[4]).map(AdminContent.fromJson))
-          c.id: c.titleEn,
-      },
+      contentTitles: {for (final c in content) c.id: c.titleEn},
+      contentTypes: {for (final c in content) c.id: c.type},
       recent: _list(results[5]).map(ActivityItem.fromJson).toList(),
     );
   }

@@ -61,7 +61,7 @@ class AdminPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.tokens;
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(28, 20, 28, 40),
+      padding: const EdgeInsets.all(AdminTokens.gap),
       child: Align(
         alignment: Alignment.topLeft,
         child: ConstrainedBox(
@@ -69,31 +69,47 @@ class AdminPage extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Wrap(
-                spacing: 12,
-                runSpacing: 12,
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  Wrap(
-                    spacing: 10,
-                    runSpacing: 6,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      Text(
-                        subtitle,
-                        style: TextStyle(color: t.textMuted, fontSize: 14),
-                      ),
-                      ?badge,
-                    ],
-                  ),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: actions,
-                  ),
-                ],
+              Container(
+                key: const ValueKey('page-header'),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AdminTokens.gap,
+                  vertical: 18,
+                ),
+                decoration: BoxDecoration(
+                  gradient: t.headerBand,
+                  borderRadius: BorderRadius.circular(AdminTokens.radius),
+                  border: Border.all(color: t.border),
+                ),
+                child: Wrap(
+                  spacing: 12,
+                  runSpacing: 12,
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Wrap(
+                      spacing: 10,
+                      runSpacing: 6,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(
+                          subtitle,
+                          style: TextStyle(
+                            color: t.text,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        ?badge,
+                      ],
+                    ),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: actions,
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: AdminTokens.gap),
               ...children,
@@ -110,7 +126,7 @@ class HoverCard extends StatefulWidget {
   const HoverCard({
     super.key,
     required this.child,
-    this.padding = const EdgeInsets.all(20),
+    this.padding = const EdgeInsets.all(AdminTokens.gap),
     this.color,
     this.onTap,
   });
@@ -240,7 +256,7 @@ class ResponsiveGrid extends StatelessWidget {
     super.key,
     required this.children,
     this.minWidth = 200,
-    this.gap = 16,
+    this.gap = AdminTokens.gap,
   });
 
   final List<Widget> children;
@@ -287,23 +303,19 @@ class KpiCard extends StatelessWidget {
     required this.label,
     required this.value,
     required this.icon,
-    this.tone = Tone.accent,
     this.onTap,
   });
 
   final String label;
   final String value;
   final IconData icon;
-  final Tone tone;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
-    final (fg, bg) = t.tone(tone);
     return HoverCard(
       onTap: onTap,
-      padding: const EdgeInsets.all(18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -322,12 +334,13 @@ class KpiCard extends StatelessWidget {
                 ),
               ),
               Container(
-                padding: const EdgeInsets.all(8),
+                width: 40,
+                height: 40,
                 decoration: BoxDecoration(
-                  color: bg,
-                  borderRadius: BorderRadius.circular(AdminTokens.radiusSmall),
+                  color: t.goldSoft,
+                  shape: BoxShape.circle,
                 ),
-                child: Icon(icon, size: 20, color: fg),
+                child: Icon(icon, size: 20, color: t.gold),
               ),
             ],
           ),
