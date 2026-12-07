@@ -741,6 +741,32 @@ class AppLocalizationsEn extends AppLocalizations {
       'If an account exists for this email, a reset link is on its way.';
 
   @override
+  String get authNewPasswordTitle => 'Set a new password';
+
+  @override
+  String get authNewPasswordSubtitle =>
+      'Choose a new password for your account.';
+
+  @override
+  String get authNewPassword => 'New password';
+
+  @override
+  String get authNewPasswordRepeat => 'Repeat the new password';
+
+  @override
+  String get authPasswordsDiffer => 'The two passwords are not the same.';
+
+  @override
+  String get authNewPasswordSave => 'Save new password';
+
+  @override
+  String get authNewPasswordSaved => 'Your new password is saved.';
+
+  @override
+  String get authSamePassword =>
+      'Please choose a password you have not used before.';
+
+  @override
   String get tabHome => 'Home';
 
   @override

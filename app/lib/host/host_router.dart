@@ -27,7 +27,10 @@ class RouterGate {
     required this.isLoggedIn,
     required this.introSeen,
     required this.me,
+    this.inPasswordRecovery = _never,
   });
+
+  static bool _never() => false;
 
   /// null in DEV fake-login mode: no login screen, no redirect.
   final bool Function()? isLoggedIn;
@@ -35,6 +38,9 @@ class RouterGate {
 
   /// The backend's view of the user, once loaded (null while loading).
   final Me? Function() me;
+
+  /// The reset email's link opened the app: only "Set new password".
+  final bool Function() inPasswordRecovery;
 }
 
 const _openPaths = {AppPaths.intro, AppPaths.login};
@@ -52,6 +58,12 @@ GoRouter buildHostRouter(
       final loggedIn = gate.isLoggedIn;
       final loc = state.matchedLocation;
       final open = _openPaths.any((p) => loc == p || loc.startsWith('$p/'));
+      if (gate.inPasswordRecovery()) {
+        return loc == AppPaths.newPassword ? null : AppPaths.newPassword;
+      }
+      if (loc == AppPaths.newPassword) {
+        return loggedIn == null || loggedIn() ? AppPaths.home : AppPaths.login;
+      }
       if (loggedIn != null && !loggedIn()) {
         if (open) return null;
         return gate.introSeen() ? AppPaths.login : AppPaths.intro;

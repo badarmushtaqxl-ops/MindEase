@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/routing/app_paths.dart';
 import 'ui/counselor_sign_up_screen.dart';
 import 'ui/login_screen.dart';
+import 'ui/new_password_screen.dart';
 import 'ui/reset_password_screen.dart';
 import 'ui/sign_up_screen.dart';
 
@@ -18,6 +19,10 @@ List<RouteBase> authRoutes() => [
         builder: (_, _) => const CounselorSignUpScreen(),
       ),
       GoRoute(path: 'reset', builder: (_, _) => const ResetPasswordScreen()),
+      GoRoute(
+        path: 'new-password',
+        builder: (_, _) => const NewPasswordScreen(),
+      ),
     ],
   ),
 ];

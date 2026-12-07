@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:supabase_flutter/supabase_flutter.dart' as supa;
 
 import '../validation/credentials.dart';
@@ -25,6 +26,9 @@ enum AuthFailure {
   emailTaken,
   invalidDetails,
   suspended,
+
+  /// The new password is the same as the old one (reset).
+  samePassword,
 
   /// The login provider cannot do this (Supabase counselor sign-up).
   notAvailable,
@@ -79,24 +83,61 @@ abstract class AuthService implements TokenSource {
     required int feePkr,
   });
 
+  /// Sends the reset email. Its link opens the app (phone: [resetDeepLink],
+  /// web: this page), which then shows "Set new password".
   Future<void> resetPassword(String email);
+
+  /// True after the reset link opened the app: the user is logged in only to
+  /// choose a new password, and the router shows only that screen.
+  bool get inPasswordRecovery;
+
+  /// Sets the new password and ends the recovery state (user stays logged in).
+  Future<void> setNewPassword(String password);
 
   /// DEV ONLY: "Continue as test student" (the dev student from dev_db.ps1).
   bool get canUseTestStudent;
   Future<void> continueAsTestStudent();
 }
 
-/// Supabase Auth, for when the project is connected. Supabase keeps its own
-/// session on the phone; [restore] has nothing to do.
+/// Where the phone's reset link lands (AndroidManifest intent filter; also in
+/// Supabase → Authentication → URL Configuration → Redirect URLs).
+const resetDeepLink = 'pk.edu.cuiwah.mindease://reset-password';
+
+/// Supabase Auth (AUTH_PROVIDER=supabase). Supabase keeps its own session on
+/// the phone / in the browser; [restore] has nothing to do. The role is never
+/// sent from here: the database's sign-up trigger makes a student, or an
+/// UNVERIFIED counselor for the counselor form (migration 0018).
 class SupabaseAuthService implements AuthService {
-  SupabaseAuthService(this._auth);
+  SupabaseAuthService(this._auth) {
+    // The auth stream replays its latest event, so a reset link handled
+    // during Supabase.initialize is still seen here.
+    _sub = _auth.onAuthStateChange.listen((c) {
+      if (c.event == supa.AuthChangeEvent.passwordRecovery) _recovery = true;
+      if (c.event == supa.AuthChangeEvent.signedOut) _recovery = false;
+    });
+  }
 
   final supa.GoTrueClient _auth;
+  // Lives as long as the app.
+  // ignore: unused_field
+  late final StreamSubscription<supa.AuthState> _sub;
+  bool _recovery = false;
 
   @override
   Stream<void> get changes => _auth.onAuthStateChange.where(
     (c) => c.event != supa.AuthChangeEvent.tokenRefreshed,
   );
+
+  @override
+  bool get inPasswordRecovery => _recovery && isLoggedIn;
+
+  @override
+  Future<void> setNewPassword(String password) async {
+    await _guard(
+      () => _auth.updateUser(supa.UserAttributes(password: password)),
+    );
+    _recovery = false;
+  }
 
   supa.Session? get _session => _auth.currentSession;
 
@@ -133,15 +174,18 @@ class SupabaseAuthService implements AuthService {
         email: normalizeEmail(email),
         password: password,
         // Profile details only; the role is never taken from the phone.
-        data: {'full_name': fullName.trim(), 'department': department.trim()},
+        data: {
+          'account_type': 'student',
+          'full_name': fullName.trim(),
+          'department': department.trim(),
+        },
       ),
     );
     return res.session != null;
   }
 
-  /// Not with Supabase yet: the phone may never set its own role, so a
-  /// counselor account needs a backend step (or the admin) that does not
-  /// exist yet. Only the dev login can do it for now.
+  /// The account starts as an UNVERIFIED counselor (the sign-up trigger);
+  /// nothing the phone sends can make it verified or an admin.
   @override
   Future<bool> signUpCounselor({
     required String email,
@@ -149,11 +193,30 @@ class SupabaseAuthService implements AuthService {
     required String fullName,
     required String title,
     required int feePkr,
-  }) async => throw const AuthError(AuthFailure.notAvailable);
+  }) async {
+    final res = await _guard(
+      () => _auth.signUp(
+        email: normalizeEmail(email),
+        password: password,
+        data: {
+          'account_type': 'counselor',
+          'full_name': fullName.trim(),
+          'title': title.trim(),
+          'fee_pkr': '$feePkr',
+        },
+      ),
+    );
+    return res.session != null;
+  }
 
   @override
-  Future<void> resetPassword(String email) =>
-      _guard(() => _auth.resetPasswordForEmail(normalizeEmail(email)));
+  Future<void> resetPassword(String email) => _guard(
+    () => _auth.resetPasswordForEmail(
+      normalizeEmail(email),
+      // Web (admin): back to this page; phone: the app's deep link.
+      redirectTo: kIsWeb ? '${Uri.base.origin}/' : resetDeepLink,
+    ),
+  );
 
   @override
   bool get canUseTestStudent => false;
@@ -182,6 +245,10 @@ class SupabaseAuthService implements AuthService {
         'invalid_credentials' => AuthFailure.invalidCredentials,
         'email_not_confirmed' => AuthFailure.emailNotConfirmed,
         'weak_password' => AuthFailure.weakPassword,
+        'email_address_invalid' ||
+        'validation_failed' => AuthFailure.invalidEmail,
+        'user_banned' => AuthFailure.suspended,
+        'same_password' => AuthFailure.samePassword,
         'user_already_exists' || 'email_exists' => AuthFailure.emailTaken,
         _ => AuthFailure.other,
       });

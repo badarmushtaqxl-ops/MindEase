@@ -74,9 +74,13 @@ class FakeAuthService implements AuthService {
     this.sessionOnSignUp = false,
     this.loggedIn = true,
     this.testStudent = false,
+    this.recovery = false,
   });
 
   AuthFailure? failWith;
+
+  /// Opened by a reset link: only "Set new password" is shown.
+  bool recovery;
   bool sessionOnSignUp;
   bool loggedIn;
   bool testStudent;
@@ -106,6 +110,17 @@ class FakeAuthService implements AuthService {
 
   @override
   bool get canUseTestStudent => testStudent;
+
+  @override
+  bool get inPasswordRecovery => recovery && loggedIn;
+
+  @override
+  Future<void> setNewPassword(String password) async {
+    actions.add('setNewPassword');
+    _maybeFail();
+    recovery = false;
+    _changes.add(null);
+  }
 
   @override
   Future<void> restore() async => actions.add('restore');

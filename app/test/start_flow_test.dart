@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mindease/core/providers.dart';
 import 'package:mindease/main_mobile.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -104,6 +105,40 @@ void main() {
     await tester.tap(key('logout-confirm'));
     await tester.pumpAndSettle();
     expect(auth.actions, ['signOut']);
+    expect(key('auth-create-account'), findsOneWidget);
+  });
+
+  testWidgets('a reset link opens only "Set a new password", then Home', (
+    tester,
+  ) async {
+    final auth = FakeAuthService(recovery: true);
+    await startApp(tester, auth: auth, introSeen: true);
+    expect(key('new-password'), findsOneWidget);
+    expect(key('home-checkin'), findsNothing);
+
+    await tester.enterText(key('new-password'), 'New-pass-1');
+    await tester.enterText(key('new-password-repeat'), 'Other-pass-1');
+    await tapKey(tester, 'new-password-save');
+    expect(auth.actions, isEmpty);
+
+    await tester.enterText(key('new-password-repeat'), 'New-pass-1');
+    await tapKey(tester, 'new-password-save');
+    expect(auth.actions, ['setNewPassword']);
+    expect(key('home-checkin'), findsOneWidget);
+  });
+
+  testWidgets('"Set a new password" is not reachable without a reset link', (
+    tester,
+  ) async {
+    await startApp(
+      tester,
+      auth: FakeAuthService(loggedIn: false),
+      introSeen: true,
+    );
+    final router = GoRouter.of(tester.element(key('auth-create-account')));
+    router.go('/login/new-password');
+    await tester.pumpAndSettle();
+    expect(key('new-password'), findsNothing);
     expect(key('auth-create-account'), findsOneWidget);
   });
 }

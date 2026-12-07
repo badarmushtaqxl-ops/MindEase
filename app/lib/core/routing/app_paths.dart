@@ -13,6 +13,9 @@ class AppPaths {
   static const counselorSignUp = '/login/counselor-sign-up';
   static const resetPassword = '/login/reset';
 
+  /// After the reset email's link opened the app.
+  static const newPassword = '/login/new-password';
+
   // ── Student bottom tabs (home shell) ────────────────────────────────
   static const home = '/home';
   static const habits = '/habits';

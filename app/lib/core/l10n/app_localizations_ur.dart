@@ -740,6 +740,31 @@ class AppLocalizationsUr extends AppLocalizations {
       'اگر اس ای میل کا اکاؤنٹ ہے تو لنک بھیج دیا گیا ہے۔';
 
   @override
+  String get authNewPasswordTitle => 'نیا پاس ورڈ بنائیں';
+
+  @override
+  String get authNewPasswordSubtitle => 'اپنے اکاؤنٹ کے لیے نیا پاس ورڈ چنیں۔';
+
+  @override
+  String get authNewPassword => 'نیا پاس ورڈ';
+
+  @override
+  String get authNewPasswordRepeat => 'نیا پاس ورڈ دوبارہ لکھیں';
+
+  @override
+  String get authPasswordsDiffer => 'دونوں پاس ورڈ ایک جیسے نہیں ہیں۔';
+
+  @override
+  String get authNewPasswordSave => 'نیا پاس ورڈ محفوظ کریں';
+
+  @override
+  String get authNewPasswordSaved => 'آپ کا نیا پاس ورڈ محفوظ ہو گیا ہے۔';
+
+  @override
+  String get authSamePassword =>
+      'براہ کرم ایسا پاس ورڈ چنیں جو پہلے استعمال نہ ہوا ہو۔';
+
+  @override
   String get tabHome => 'ہوم';
 
   @override
@@ -2490,6 +2515,32 @@ class AppLocalizationsUrLatn extends AppLocalizationsUr {
   @override
   String get authResetSent =>
       'Agar is email ka account hai to link bhej diya gaya hai.';
+
+  @override
+  String get authNewPasswordTitle => 'Naya password banayein';
+
+  @override
+  String get authNewPasswordSubtitle =>
+      'Apne account ke liye naya password chunein.';
+
+  @override
+  String get authNewPassword => 'Naya password';
+
+  @override
+  String get authNewPasswordRepeat => 'Naya password dobara likhein';
+
+  @override
+  String get authPasswordsDiffer => 'Dono password aik jaise nahi hain.';
+
+  @override
+  String get authNewPasswordSave => 'Naya password save karein';
+
+  @override
+  String get authNewPasswordSaved => 'Aap ka naya password save ho gaya hai.';
+
+  @override
+  String get authSamePassword =>
+      'Barah-e-karam aisa password chunein jo pehle istemal na hua ho.';
 
   @override
   String get tabHome => 'Home';

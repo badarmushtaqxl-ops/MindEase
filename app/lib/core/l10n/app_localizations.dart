@@ -1431,6 +1431,54 @@ abstract class AppLocalizations {
   /// **'If an account exists for this email, a reset link is on its way.'**
   String get authResetSent;
 
+  /// No description provided for @authNewPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a new password'**
+  String get authNewPasswordTitle;
+
+  /// No description provided for @authNewPasswordSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a new password for your account.'**
+  String get authNewPasswordSubtitle;
+
+  /// No description provided for @authNewPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get authNewPassword;
+
+  /// No description provided for @authNewPasswordRepeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat the new password'**
+  String get authNewPasswordRepeat;
+
+  /// No description provided for @authPasswordsDiffer.
+  ///
+  /// In en, this message translates to:
+  /// **'The two passwords are not the same.'**
+  String get authPasswordsDiffer;
+
+  /// No description provided for @authNewPasswordSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save new password'**
+  String get authNewPasswordSave;
+
+  /// No description provided for @authNewPasswordSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your new password is saved.'**
+  String get authNewPasswordSaved;
+
+  /// No description provided for @authSamePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Please choose a password you have not used before.'**
+  String get authSamePassword;
+
   /// No description provided for @tabHome.
   ///
   /// In en, this message translates to:

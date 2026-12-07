@@ -116,6 +116,14 @@ class DevAuthService implements AuthService {
   @override
   Future<void> resetPassword(String email) async {}
 
+  /// No reset link in dev, so never in the recovery state.
+  @override
+  bool get inPasswordRecovery => false;
+
+  @override
+  Future<void> setNewPassword(String password) async =>
+      throw const AuthError(AuthFailure.notAvailable);
+
   /// Dev tokens last 30 days; there is nothing to refresh.
   @override
   Future<bool> refresh() async => false;

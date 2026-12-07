@@ -7,6 +7,7 @@ import 'state/admin_session.dart';
 import 'ui/accounts_page.dart';
 import 'ui/activity_page.dart';
 import 'ui/admin_login_screen.dart';
+import 'ui/admin_new_password_screen.dart';
 import 'ui/admin_shell.dart';
 import 'ui/appointments_page.dart';
 import 'ui/content_page.dart';
@@ -26,8 +27,12 @@ GoRouter buildAdminRouter(AdminSession session, {String? initial}) {
         AdminGate.checking =>
           at == AdminPaths.checking ? null : AdminPaths.checking,
         AdminGate.signedOut => at == AdminPaths.login ? null : AdminPaths.login,
+        AdminGate.newPassword =>
+          at == AdminPaths.newPassword ? null : AdminPaths.newPassword,
         AdminGate.admin =>
-          at == AdminPaths.login || at == AdminPaths.checking
+          at == AdminPaths.login ||
+                  at == AdminPaths.checking ||
+                  at == AdminPaths.newPassword
               ? AdminPaths.dashboard
               : null,
       };
@@ -37,6 +42,10 @@ GoRouter buildAdminRouter(AdminSession session, {String? initial}) {
       GoRoute(
         path: AdminPaths.login,
         pageBuilder: (_, _) => page(const AdminLoginScreen()),
+      ),
+      GoRoute(
+        path: AdminPaths.newPassword,
+        pageBuilder: (_, _) => page(const AdminNewPasswordScreen()),
       ),
       GoRoute(
         path: AdminPaths.checking,

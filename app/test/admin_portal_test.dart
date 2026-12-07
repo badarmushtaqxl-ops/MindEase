@@ -313,6 +313,7 @@ Future<Portal> openPortal(
   WidgetTester tester, {
   Map<String, Object?>? routes,
   bool loggedIn = true,
+  bool recovery = false,
   Size size = const Size(1366, 900),
   PickedImage? pick,
 }) async {
@@ -320,7 +321,7 @@ Future<Portal> openPortal(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final api = RoutedApiClient(routes ?? adminRoutes());
-  final auth = FakeAuthService(loggedIn: loggedIn);
+  final auth = FakeAuthService(loggedIn: loggedIn, recovery: recovery);
   final picked = <PickedImage?>[];
   final opened = <String>[];
   await tester.pumpWidget(
@@ -367,6 +368,54 @@ void main() {
       expect(p.auth.actions, contains('signIn admin@dev.mindease.edu'));
       expect(find.text('Dashboard'), findsWidgets);
       expect(key('chart-levels'), findsOneWidget);
+    });
+
+    testWidgets('forgot password sends the link to the typed email', (
+      tester,
+    ) async {
+      final p = await openPortal(tester, loggedIn: false);
+      await tap(tester, 'admin-forgot');
+      await tester.enterText(key('admin-reset-email'), ' Admin@Example.com ');
+      await tap(tester, 'admin-reset-send');
+      expect(p.auth.actions, ['reset admin@example.com']);
+      expect(find.textContaining('reset link is on its way'), findsOneWidget);
+    });
+
+    testWidgets('the reset link opens "Set a new password", then the '
+        'dashboard', (tester) async {
+      final p = await openPortal(tester, recovery: true);
+      expect(key('admin-new-password'), findsOneWidget);
+      expect(key('chart-levels'), findsNothing);
+      await tester.enterText(key('admin-new-password'), 'weak');
+      await tester.enterText(key('admin-new-password-repeat'), 'weak');
+      await tap(tester, 'admin-new-password-save');
+      expect(p.auth.actions, isEmpty);
+      await tester.enterText(key('admin-new-password'), 'New-pass-1');
+      await tester.enterText(key('admin-new-password-repeat'), 'New-pass-2');
+      await tap(tester, 'admin-new-password-save');
+      expect(p.auth.actions, isEmpty);
+      await tester.enterText(key('admin-new-password-repeat'), 'New-pass-1');
+      await tap(tester, 'admin-new-password-save');
+      expect(p.auth.actions, ['setNewPassword']);
+      expect(key('chart-levels'), findsOneWidget);
+    });
+
+    testWidgets('a student who reset through the portal is signed out', (
+      tester,
+    ) async {
+      final p = await openPortal(
+        tester,
+        recovery: true,
+        routes: {
+          ...adminRoutes(),
+          'GET /api/v1/me': {'id': 'x', 'role': 'student'},
+        },
+      );
+      await tester.enterText(key('admin-new-password'), 'New-pass-1');
+      await tester.enterText(key('admin-new-password-repeat'), 'New-pass-1');
+      await tap(tester, 'admin-new-password-save');
+      expect(p.auth.actions, ['setNewPassword', 'signOut']);
+      expect(key('admin-sign-in'), findsOneWidget);
     });
 
     for (final role in ['student', 'counselor']) {

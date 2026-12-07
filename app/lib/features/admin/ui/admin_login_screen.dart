@@ -68,6 +68,31 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
     if (mounted) setState(() => _busy = false);
   }
 
+  /// Asks for the email and sends the reset link (it opens this portal).
+  /// The same answer whether or not the email has an account.
+  Future<void> _forgot() async {
+    final address = await showDialog<String>(
+      context: context,
+      builder: (_) => _ResetDialog(initial: _email.text.trim()),
+    );
+    if (address == null || !mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await ref.read(adminSessionProvider).sendReset(address);
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text(
+            'If an account exists for this email, a reset link is on its way.',
+          ),
+        ),
+      );
+    } catch (_) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Could not send the link. Try again.')),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
@@ -139,6 +164,14 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
                         validator: (v) =>
                             (v ?? '').isEmpty ? 'Enter your password.' : null,
                       ),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: TextButton(
+                          key: const ValueKey('admin-forgot'),
+                          onPressed: _busy ? null : _forgot,
+                          child: const Text('Forgot password?'),
+                        ),
+                      ),
                       if (_error != null) ...[
                         const SizedBox(height: 14),
                         Container(
@@ -169,6 +202,62 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Asks for the email for the reset link. Owns its text field, so nothing is
+/// disposed while the dialog is still closing.
+class _ResetDialog extends StatefulWidget {
+  const _ResetDialog({required this.initial});
+
+  final String initial;
+
+  @override
+  State<_ResetDialog> createState() => _ResetDialogState();
+}
+
+class _ResetDialogState extends State<_ResetDialog> {
+  final _key = GlobalKey<FormState>();
+  late final _email = TextEditingController(text: widget.initial);
+
+  @override
+  void dispose() {
+    _email.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Reset password'),
+      content: Form(
+        key: _key,
+        child: TextFormField(
+          key: const ValueKey('admin-reset-email'),
+          controller: _email,
+          autofocus: true,
+          decoration: const InputDecoration(labelText: 'Email'),
+          validator: (v) => isValidEmail(v ?? '')
+              ? null
+              : 'Enter a valid email, like name@example.com.',
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          key: const ValueKey('admin-reset-send'),
+          onPressed: () {
+            if (_key.currentState!.validate()) {
+              Navigator.pop(context, normalizeEmail(_email.text));
+            }
+          },
+          child: const Text('Send link'),
+        ),
+      ],
     );
   }
 }

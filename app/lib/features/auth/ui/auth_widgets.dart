@@ -130,6 +130,7 @@ String authFailureText(AppLocalizations l10n, Object e) => switch (e) {
   AuthError(failure: AuthFailure.invalidEmail) => l10n.authEmailInvalid,
   AuthError(failure: AuthFailure.emailTaken) => l10n.authEmailTaken,
   AuthError(failure: AuthFailure.notAvailable) => l10n.authNotAvailable,
+  AuthError(failure: AuthFailure.samePassword) => l10n.authSamePassword,
   _ => l10n.authFailed,
 };
 
