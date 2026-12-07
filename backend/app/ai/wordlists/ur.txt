@@ -1,0 +1,17 @@
+# Urdu script: common chat spellings → one spelling.
+# One rule per line:   written form = replacement
+# Matched as whole words (letters are unified first: ي→ی, ك→ک, ه→ہ).
+# Never map a real word to another one (e.g. نئی = "new" is NOT نہیں).
+
+نہی = نہیں
+ھے = ہے
+ھیں = ہیں
+بہوت = بہت
+بوہت = بہت
+ٹنشن = ٹینشن
+ٹینشنز = ٹینشن
+امتحانات = امتحان
+پیپرز = پیپر
+اسائنمنٹس = اسائنمنٹ
+بچّے = بچے
+پیسہ = پیسے

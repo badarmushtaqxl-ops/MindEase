@@ -24,22 +24,23 @@ through Polar test mode).
 - Final Year Project, BS Computer Science, COMSATS University Islamabad, Wah Campus.
 - Supervisor: **Ma'am Seema Islam**.
 - Team: **Muhammad Rehan Khalid**
-- Module 1 — Multilingual Stress Questionnaire and Scoring (60-question bank, 10 shuffled from all 60 each check-in, three languages, PSS-10-style scoring, AI score suggestion)
+- Module 1 — Multilingual Stress Questionnaire and Scoring (60-question bank, 10 shuffled from all 60 each check-in, three languages, PSS-10-style scoring, ML score suggestion for written answers)
 - Module 2 — Voice and Text Check-in (Daily Diary) (Whisper speech to text, ML stress model, topics, safety check)
 - Module 5 — Explainable AI (XAI) and Insights (SHAP per area, word-level SHAP for the diary, easy sentences)
 - Module 7 — AI Chatbot and Conversational Support
 - Module 11 — Community Support
 - Module 12 — Payments and Appointment Billing (Polar)
+- **Scoring** (decided 2026-12-06): `app/scoring/` combine and levels (S = 0.5Q + 0.3D + 0.2H)
 - Shared core he leads: **ML training (`ml/`), speech, the AI provider adapter**,
   backend auth (JWT check, role guard)
 
-**Umayya Wahid**
-- Module 3 — Habit Tracking and Stress Level Detection (habit scores, weighted combine, level) — **already started**
-- Module 4 — Personal Baseline and Trigger Analysis (baseline, trend, exams, weekly summary)
-- Module 6 — Recommendations and Content Library (suggestions, favourites, play again, own items, ratings)
-- Module 8 — Adaptive Study and Recovery Planner — **already started**
-- Module 9 — Counselor Portal and Professional Support
-- Module 10 — Admin Portal and Content Management (Flutter Web) — **already started**
+**Umayya Wahid** (decided 2026-12-06)
+- Module 3 — Habit Tracking (sleep, screen time, steps; her sub-score curves are used inside H)
+- Module 4 — **only** the 7-day / 30-day stress trend chart (baseline, exams, weekly summary not in scope now)
+- Module 6 — Content Library + breathing exercise + suggestions (favourites, ratings)
+- Module 9 — Booking + Counsellor dashboard (built by her)
+- Module 10 — Admin Portal (rebuilt in **Flutter Web**, `app/lib/main_admin.dart`, her React portal is the design reference)
+- **Module 8 (planner) is NOT in scope now.**
 - Shared core she leads: **Supabase schema and RLS policies**, consent model,
   the mobile app shell and the admin web shell (navigation, theme, localisation)
 
@@ -47,7 +48,8 @@ through Polar test mode).
 > M11 Umayya). Tell the supervisor and update the module table in the SRDS (Table 1).
 
 **Built together (pair on the seams):**
-- The check-in pipeline: M1 + M2 (Rehan) feed M3 (Umayya), which feeds M5 (Rehan).
+- The check-in pipeline: M1 + M2 (Rehan) and M3 habits (Umayya) feed the backend
+  scoring (Rehan: combine, level), which feeds M5 (Rehan).
 - Booking: M9 (Umayya) creates the appointment, M12 (Rehan) takes the payment.
 - Community: M11 (Rehan) uses the counselor label from M9 (Umayya); reported
   posts are reviewed in M10 (Umayya).
@@ -67,9 +69,9 @@ through Polar test mode).
 | Migrations | Supabase CLI SQL migrations in `supabase/migrations/` (tables, RLS policies, functions) |
 | Scoring and XAI | Plain Python (question bank scoring, weighted average, exact SHAP for the linear score) + the `shap` library (checks, and word-level reasons for the diary) |
 | Speech to text | **Whisper** via Hugging Face `transformers` / `faster-whisper` (model size chosen in the Whisper spike) |
-| ML models | **Model A** diary text (used in the app): multilingual sentence embeddings `paraphrase-multilingual-MiniLM-L12-v2` (Hugging Face) + Logistic Regression (scikit-learn); TF-IDF + LR as baseline · **Model C** stress level on survey answers (after the pilot): Gradient Boosting explained with SHAP TreeExplainer |
+| ML models | **Model A** diary text (used in the app): **chosen by measurement** on our own Urdu / Roman Urdu test set from five candidates (TF-IDF + LR / SVM, `paraphrase-multilingual-MiniLM-L12-v2` embeddings + LR / RF / MLP), rules in master plan §9.8. **Currently `stress_text_v1` = TF-IDF + Logistic Regression** (scikit-learn) — see `ml/MODEL_CARD.md`. It scores the diary (D) **and** suggests an option (1–5) for written questionnaire answers · **Model C** stress level on survey answers (after the pilot): Gradient Boosting explained with SHAP TreeExplainer |
 | Datasets | **Dreaddit** (English, stress / not stress) + **our own Urdu / Roman Urdu labelled set** (200–300 sentences); public student-stress survey datasets optional for model C |
-| AI language model | **Provider to be confirmed** (Phase 0 spike). Score suggestion, topics, transliteration, chat, post check. Always through one `AIProvider` adapter, only from the backend |
+| AI language model | **Provider to be confirmed** (Phase 0 spike). **Chatbot replies only** (SRDS 2.5.2, 3.3.4). Always through one `AIProvider` adapter, only from the backend. Transliteration and AI checks of community posts are a **later option**, not used now |
 | Payments | Polar **sandbox** (test mode), checkout sessions + `order.paid` webhook |
 | Video / voice sessions | In-app chat + a meeting link (Jitsi Meet) per appointment — confirm in Phase 0 |
 | Quality | pytest, ruff, `flutter analyze`, `flutter test`, GitHub Actions |
@@ -106,6 +108,8 @@ app/                           ← the Flutter project
   l10n/                        ← app_en.arb, app_ur.arb, app_ur_Latn.arb (Roman Urdu)
 ml/                            ← notebooks, train_lr.py, train_tf.py, evaluate.py (data/ NOT in git)
 scripts/                       ← create_admin.py, seed_demo.py, check_rls.py
+legacy/umayya-flutter/         ← Umayya's earlier Flutter app: REFERENCE ONLY, screens are moved into app/
+legacy/umayya-web-admin/       ← Umayya's earlier React admin: design reference for main_admin.dart
 ```
 
 ---
@@ -129,11 +133,14 @@ Break none of these. If a task seems to need breaking one, stop and ask.
 
 **AI**
 5. **AI and ML never set the stress level directly.** The level comes only from
-   the scoring rules in `app/scoring/`. Whisper turns speech into text; our ML
-   model gives the diary score D (one input to the rules); the language model
-   may only suggest an option score for a written answer (the student confirms
-   or changes it), find topics, transliterate, check posts and write chat replies.
-   *(SRDS 5.6 still says "not a trained ML model" — update that sentence.)*
+   the scoring rules in `app/scoring/`. Whisper turns speech into text. Our
+   **trained text model** (the SRDS's "trained text model", runs on our server)
+   gives the diary score D (one input to the rules) **and suggests an option
+   (1–5) for a written questionnaire answer** — the student confirms or changes
+   it. Diary topics come from **keywords**. The **AI language model API writes
+   chatbot replies only.** Transliteration (Urdu ↔ Roman Urdu) and AI checks of
+   community posts are later options, not used now; community safety is user
+   reports + the safety keyword list.
 6. AI never sees a student's name, email, university ID or any other identity
    field. It sees only the text that needs analysis (and, for the chatbot, the
    latest level and top reasons **only if the student consented**).
@@ -187,8 +194,18 @@ Break none of these. If a task seems to need breaking one, stop and ask.
    required for a result.
 21a. Every check-in, for every student, picks 10 questions **from all 60**: one
    from each of the 6 areas plus 4 more, at most 3 repeats from that student's
-   previous check-in, in shuffled order. Score: item = answer − 1 (0–4), raw =
+   previous check-in, in shuffled order; questions not yet seen in the
+   student's current cycle are preferred (rotation, DECISIONS 2026-12-01). Score: item = answer − 1 (0–4), raw =
    sum (0–40), Q = raw / 40 × 100 — the PSS-10 method. No item is reversed.
+
+21b. **Taking the check-in again.** A student may take the check-in again on the
+   same day ("Take it again"). Every attempt is its own assessment with a NEW set
+   of 10 (rule 21a; "previous check-in" = the previous attempt, even the same
+   day). All attempts are saved and never changed. **The LATEST submitted attempt
+   of a day is THE check-in of that day**: the day's result, M3 combine, M4
+   baseline and trends use only it (view `app.daily_checkins`, or
+   `questionnaire.service.latest_for_day()`), never "any assessment of that
+   day". The diary stays one per day and belongs to every attempt of that day.
 
 **Honesty**
 22. "Done" means: tests pass **and** it was run end-to-end on a real phone or
@@ -217,6 +234,12 @@ cd app && flutter run -t lib/main_admin.dart -d chrome   # admin portal
 cd app && flutter analyze && flutter test
 cd app && flutter build apk -t lib/main_mobile.dart --release
 cloudflared tunnel --url http://localhost:8000  # public URL for Polar webhooks (or ngrok)
+
+# Real Supabase project (Phase 7; files backend/.env.supabase, app/env/*.prod.json — git-ignored)
+cd backend; $env:MINDEASE_ENV_FILE=".env.supabase"; .venv\Scripts\python -m uvicorn app.main:app --reload
+cd app && flutter run -t lib/main_mobile.dart --dart-define-from-file=env/prod.json
+cd app && flutter run -t lib/main_admin.dart -d chrome --web-port 5555 --dart-define-from-file=env/admin.prod.json
+backend\.venv\Scripts\python scripts\check_supabase_login.py   # every role against Supabase
 ```
 
 - **Module boundary:** a module may call another module's `service.py`
@@ -250,7 +273,11 @@ cloudflared tunnel --url http://localhost:8000  # public URL for Polar webhooks 
 
 ## 8. Current status
 
-**Phase:** 0 — Setup. **For the next 2 days follow `docs/TWO-DAY-PLAN.md`**
+**Integration (2026-12-06):** branch `integration/v1` = `rehan/checkin` + Umayya's
+`main`. Her apps are in `legacy/` (reference only); the ONE Flutter app is `app/`.
+Plan and questions: `docs/INTEGRATION-REPORT.md`. Decisions: `docs/DECISIONS.md` 2026-12-06.
+
+**Phase:** 0 — Setup. **Focus now: M1, M2, M5 until perfect (chatbot later).** `scripts/e2e_check.py` checks them end to end against the dev backend. **For the next 2 days follow `docs/TWO-DAY-PLAN.md`**
 (one working check-in flow for the demo). Rehan's step-by-step prompts are in
 `docs/REHAN-PROMPTS.md`. After the demo, continue with master plan §23.3–23.4.
 
@@ -261,9 +288,11 @@ cloudflared tunnel --url http://localhost:8000  # public URL for Polar webhooks 
 - `docs/design/` — screenshots of the existing MindEase design; new screens must
   use the same colours, fonts, rounded cards and dark green main button
 
-**Already exists (reference):** Flutter UI with intro screens, role-based
-sign-up and demo access, admin dashboard layout; **Umayya has started M3, M8 and
-M10** (move this work into the new folders on day 1, do not restart it);
+**Already exists (reference):** Umayya's Flutter app (intro, sign-up / login,
+student dashboard, habits, content library, breathing, booking, counsellor
+dashboard) and React admin portal, now in `legacy/` — move her screens into
+`app/lib/features/` keeping their design, do not restart them. Her 4-question
+assessment, word-list diary and in-app scoring are **retired** (M1, M2 and backend scoring replace them);
 prototype backend (FastAPI + SQLite, `mindease_v9`); approved SRDS with 11 diagrams.
 
 **Next steps (days 1–7)**
@@ -271,13 +300,25 @@ prototype backend (FastAPI + SQLite, `mindease_v9`); approved SRDS with 11 diagr
 - [ ] Supabase project, schema `app` not exposed, roles `mindease_api` and `mindease_system`
 - [ ] Migrations: users/profiles, consents, `question_bank` (the 60 items from the Student Stress Detection Questionnaire) + `answer_options` (1–5)
 - [ ] FastAPI `/health`, JWT check against Supabase JWKS, role guard, "no open doors" test
-- [ ] Flutter: existing UI + Umayya's M3/M8/M10 work into `lib/core` + `lib/features`, real Supabase login, three portals
+- [x] **Phase 4 student app (2026-12-07):** her screens moved into `app/lib/features/` (onboarding, auth, home tabs, habits, result, trends, content + breathing, appointments, profile + consent), dio + Riverpod + go_router, 3 languages, daily flow questions → diary → habits → result + SHAP + suggestions (+ counselor after High); 410 Flutter tests incl. layout on 3 phones × 3 languages — **partial:** not run on a phone or against the real backend/Supabase (no emulator on this laptop); Urdu / Roman Urdu texts are drafts; sign-up has no backend profile step yet (DECISIONS 2026-12-07); counselor portal (M9) and admin (M10) not ported yet; M12 payment step missing
+- [x] **Phase 5 counselor portal (2026-12-07):** `app/lib/features/counselor/` — requests (accept with optional meeting link / decline), upcoming + finished sessions (mark completed), fee badge, students with active consent → level + score by day only (never diary / chat), private notes (author only), profile, notifications, "waiting for approval" for unverified counselors; counselor sign-up on the auth screen (dev login → always unverified); 2 dev counselors seeded (DECISIONS 2026-12-07); 3 languages, layout test on 3 phones — **partial:** not run on a phone or against the running dev backend; counselor sign-up not possible with Supabase yet; profile editing (bio, session types, languages) not in the app
+- [x] **Phase 6 admin portal (2026-12-07):** Flutter Web `lib/main_admin.dart` + `app/lib/features/admin/` — admin-only login (same dev login; students / counselors refused), dashboard (account totals, stress level donut, daily active students, content use; groups < 5 hidden), accounts (approve / remove approval for counselors — replaces the manual SQL — deactivate / reactivate), content manager (add / edit EN / UR / Roman Urdu, hide, publish again, thumbnail upload stored in the DB), appointments (counts + list, no student names), reported posts, activity log; only `/api/v1/admin/*`; dev admin + made-up demo students seeded (DECISIONS 2026-12-07); 27 widget tests incl. layout on 3 window sizes; `flutter build web` works — **partial:** not yet clicked through in Chrome against the running dev backend (no uvicorn during this session)
+- [x] **Admin polish + sign-up rules (2026-12-07):** email (lower case, proper format, gmail allowed) and password rules (8+, capital, small, number, special; live Weak / Medium / Strong bar in 3 languages) the same in the app and the backend, with tests; admin redesign (side menu with icons, top bar with search + profile menu, KPI cards with trend arrows, 7/14/30-day active students chart, stress donut, content engagement bars, recent activity, quick actions, skeletons, empty states; all colours in `core/theme/admin_tokens.dart`, no dark mode yet); `GET /admin/overview` + content views; `ADMIN_MIN_GROUP_SIZE` (5, 1 in dev only → "Demo mode" label); small demo seed (1 admin, 2 counselors, 5 students, 4 appointments, 8 log lines, 4 weeks of check-ins); 22 calming content items with checked official links (`docs/CONTENT-SOURCES.md`) and our own thumbnails; 36 admin widget tests incl. layout on 4 window sizes, 609 Flutter tests, backend unit + DB tests pass, `flutter build web` works — **partial:** not clicked through in Chrome against the running dev backend; every content link still to be ticked by Rehan; Urdu / Roman Urdu content texts are drafts
+- [x] **Admin tidy-up (2026-12-07):** KPI cards without trend lines; clearer content engagement (top 5, Views / Favourites bars with numbers, stress before → after out of 10); activity log 10 at a time with "Show more" and the exact item in "On" (student emails masked); content preview with videos / recitation playing inside the portal (YouTube iframe, web only), text for articles / exercises, "Open link"; all seeded links re-checked (none broken); 40 admin widget tests, 613 Flutter tests, backend unit + DB tests pass, `flutter build web` works — **partial:** the in-portal player not yet tried in Chrome (tests use a placeholder)
+- [x] **Dashboard polish (2026-12-07):** "Most helpful content" card (top 5, opened / favourites, one "x% calmer after use" badge), recent activity = latest 5 + "View all", one gold accent in the tokens for highlights only, green header band, 24 px spacing; 43 admin widget tests, 616 Flutter tests, `flutter build web` works — **partial:** not yet looked at in Chrome
+- [x] **Real start flow + dev login (2026-12-07):** splash → 3-page intro (first time) → Create account / Sign in → role check → Home or counselor home; logout → auth screen; no automatic fake login. Backend dev-only `/api/v1/dev-auth` (APP_ENV=dev + local DB): bcrypt passwords, Supabase-shaped JWT; app `AuthService` interface (dev now, Supabase later), session in secure storage, "Continue as test student" in debug builds (DECISIONS 2026-12-07) — **partial:** not run on a phone or against the running dev backend (no emulator here); department only in the dev table
+- [x] **Phase 7 real Supabase (2026-12-07):** own project "Mindease" (Mumbai), 18 migrations pushed, roles checked, 60 questions + 22 content items seeded; Supabase Auth in the app and the admin web (`AUTH_PROVIDER=supabase`), backend checks ES256 tokens by JWKS; sign-up trigger makes a student or an unverified counselor (never admin); reset by email link → "Set a new password" (phone deep link / admin web); dev-auth unchanged for dev; test accounts in `docs/TEST-ACCOUNTS.md`; `scripts/check_supabase_login.py` passes for every role (sign in, /me role, allowed + refused routes, wrong password, logout, sign-up incl. a "make me admin" attempt) — **clicked through in Chrome by Rehan (2026-12-07):** admin login, dashboard with real counts (groups < 5 hidden), student refused, approving counselor2 — **partial:** phone not tried yet (sign in / log out per role, student + counselor sign-up, counselor portal after approval, password reset by email link; to test on a real phone at the end); reset email only reaches the project team's addresses (free plan, no custom SMTP); access tokens stay valid until expiry after logout (DECISIONS 2026-12-07)
+- [x] **Phase 8 checks + viva prep (2026-12-07):** ML models load one after another with one lock (torch circular-import crash fixed, test); `scripts/seed_supabase_demo.py` put 20 made-up "(demo)" students (no password, 4 weeks of data) in the real project, `--remove --yes` deletes them — remove before real volunteers; `scripts/e2e_supabase_check.py` runs the whole student / counselor / admin / security demo by API against the real project and cleans up (45 PASS, 0 FAIL); 1344 backend tests + ruff, migrations + RLS + 75 DB tests, `flutter analyze` (no issues) and 621 Flutter tests pass; `docs/VIVA-CHECKLIST.md` (start commands, accounts, demo order, what to say, known limits) — **partial:** still not run on a real phone
 - [ ] M1: pick 10 from all 60, shuffle, EN / UR / Roman switch, PSS-10-style scoring + tests
 - [ ] Urdu and Roman Urdu versions of the 60 questions drafted and checked
-- [ ] M3: habits form, combine with re-balancing, level + tests
+- [x] **Phase 3 backend (2026-12-06):** migrations + RLS for habits, results, content, counselors, consents, appointments, notes, notifications, activity log, admin count functions; `combine()` + habit curves; `POST /checkins/{id}/result` (one transaction, replaces the dev stub); routes for M3, M4 trends, M6, M9, M10 (counts only); route + DB tests pass on the throwaway DB — **partial:** not run on a phone, M12 payments not started, her screens not ported yet (Phase 5)
+- [x] M3: habits form in the app (backend done), level + tests — **partial:** not clicked through on a phone
 - [ ] **Language-model spike:** 30 samples in three languages → provider chosen
-- [ ] **Whisper spike:** 20 clips → model chosen, WER written down
-- [ ] **ML:** Dreaddit + own Urdu / Roman Urdu set → model A (embeddings + LR) and the TF-IDF baseline; metrics per language saved
+- [x] **M7 chatbot:** sessions/messages + RLS, adapter (fake + Gemini), safety first (danger text never sent), redaction, reply check, daily limit; reply in the language **and script the student wrote in** (`app/ai/language.py`); system prompt for all of student life (studies, exams, time, habits, relationships, career, general) with the limits; memory = last 12 messages of the chat; "My chats" (open / continue / delete), new chat; voice message (`POST /chat/voice`, Whisper, edit before send); speaker on replies (phone text-to-speech, `flutter_tts`) — **partial:** tested only with the fake provider; no real AI key tried; not yet run on a phone (mic, speaker, Urdu voice availability unchecked)
+- [x] **M11 community (first version):** posts, replies, support, report → hidden, anonymous aliases, safety hold, RLS, admin moderation API for M10 — **HIDDEN for now** (`FEATURE_COMMUNITY=false` in backend `.env` and the app's dart-define; code and tables stay, DECISIONS 2026-12-06); not yet run on a phone; activity log for admin decisions waits for `activity_log.py`
+- [ ] **Whisper spike:** 20 clips → model chosen, WER written down — **partial:** voice diary built (`POST /diary/voice`, app mic button); only 6 synthetic English clips checked (base vs small, `ml/MODEL_CARD.md`); 20 real phone clips incl. Urdu still to do
+- [x] **ML:** Dreaddit + own Urdu / Roman Urdu set → five candidates compared, model A chosen by measurement (v1: TF-IDF + LR); metrics per language in `ml/models/metrics_v1.json` — **partial:** own set is a draft, must be checked by both members and grown, then re-run
+- [x] **M2 text normaliser + 11 diary topics** (2026-12-06): short forms / chat spelling / misspellings from `backend/app/ai/wordlists/*.txt` before model, topics and safety; topics by keywords then multilingual embeddings; "General stress" when none — **partial:** word lists and embedding thresholds hand-made, to be reviewed by both members; not yet clicked through on a phone
 - [ ] Day 7: full check-in on a phone, first deploy
 
 **Known open problems (to settle with the supervisor):**
@@ -286,8 +327,11 @@ prototype backend (FastAPI + SQLite, `mindease_v9`); approved SRDS with 11 diagr
   Cronbach's alpha per area), get ethics/research approval, and never call it a
   validated diagnostic instrument (its own scoring note says so).
 - App wording "recently" instead of "past 4 weeks" — agree with the supervisor.
-- SRDS 5.6 says no trained ML model; now the diary score uses one. Update SRDS 2.5.2, 3.3.4 and 5.6.
 - M10 / M11 swap must be shown in the SRDS module table.
+- M8 planner and most of M4 (baseline, exams, weekly summary) are out of scope
+  for now (2026-12-06) — tell the supervisor; the SRDS still lists them.
+- Umayya's live Supabase project (`public` tables, direct access from her apps)
+  must move to our design (schema `app`, FastAPI only) — see INTEGRATION-REPORT §4.3.
 - AI provider and backend hosting are not fixed yet.
 - Use case diagram: Book Appointment «include» Pay vs one free appointment after
   a High result. Agree which one is final.
@@ -300,7 +344,18 @@ prototype backend (FastAPI + SQLite, `mindease_v9`); approved SRDS with 11 diagr
 
 ## 9. Change log
 
+- 2026-12-06 — Integration decisions (owners, one app in `app/`, Flutter Web admin,
+  S = 0.5Q + 0.3D + 0.2H with her habit curves, counts hide groups < 5, M8 out of
+  scope, M4 = trend chart only). Umayya's apps moved to `legacy/`.
 - 2026-11-28 — Plan written from the approved proposal (12 modules) and the SRDS.
+- 2026-11-30 — AI roles follow the updated SRDS: the trained text model scores the
+  diary and suggests 1–5 for written answers; diary topics by keywords; the
+  language model API is for chatbot replies only; transliteration and AI post
+  checks are later options (community = reports + safety keywords).
+- 2026-11-30 — Diary Model A is chosen by measurement on our own Urdu / Roman Urdu
+  test set (master plan §9.3, §9.8). v1 = TF-IDF + Logistic Regression: 0.868
+  macro-F1 on our own set vs 0.697 for embeddings + LR, which fails on Roman Urdu
+  (`ml/MODEL_CARD.md`). Replaces "embeddings + LR" as the fixed choice.
 - 2026-11-30 — ML model for the diary: multilingual embeddings + Logistic Regression
   (Dreaddit + own Urdu / Roman Urdu set); DAIC-WOZ dropped (not needed).
 - 2026-11-30 — Question bank = the team's 60-item Student Stress Detection

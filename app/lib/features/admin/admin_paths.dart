@@ -1,0 +1,39 @@
+import 'package:flutter/material.dart';
+
+/// Admin portal pages (web). One place for the paths and the side menu.
+class AdminPaths {
+  const AdminPaths._();
+
+  static const login = '/login';
+  static const checking = '/checking';
+  static const newPassword = '/new-password';
+  static const dashboard = '/dashboard';
+  static const accounts = '/accounts';
+  static const content = '/content';
+  static const appointments = '/appointments';
+  static const reports = '/reports';
+  static const activity = '/activity';
+}
+
+typedef AdminSection = ({String path, String label, IconData icon});
+
+const adminSections = <AdminSection>[
+  (
+    path: AdminPaths.dashboard,
+    label: 'Dashboard',
+    icon: Icons.space_dashboard_outlined,
+  ),
+  (path: AdminPaths.accounts, label: 'Accounts', icon: Icons.people_outline),
+  (
+    path: AdminPaths.content,
+    label: 'Content',
+    icon: Icons.library_books_outlined,
+  ),
+  (
+    path: AdminPaths.appointments,
+    label: 'Appointments',
+    icon: Icons.event_note_outlined,
+  ),
+  (path: AdminPaths.reports, label: 'Reports', icon: Icons.flag_outlined),
+  (path: AdminPaths.activity, label: 'Activity log', icon: Icons.history),
+];

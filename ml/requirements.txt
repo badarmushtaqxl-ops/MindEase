@@ -1,0 +1,11 @@
+# Training / comparison only (ml/). Install into the backend venv:
+#   backend\.venv\Scripts\python -m pip install -r ml\requirements.txt
+# torch CPU first (smaller):  pip install torch --index-url https://download.pytorch.org/whl/cpu
+torch
+sentence-transformers>=5
+scikit-learn>=1.9,<1.10
+joblib
+numpy
+pandas
+pyarrow
+huggingface_hub

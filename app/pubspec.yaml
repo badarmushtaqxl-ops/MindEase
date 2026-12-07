@@ -1,0 +1,46 @@
+name: mindease
+description: "A new Flutter project."
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.13.4
+
+dependencies:
+  dio: ^5.11.1
+  file_picker: ^13.5.0
+  fl_chart: ^1.3.2
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  flutter_riverpod: ^3.5.0
+  flutter_secure_storage: ^11.2.0
+  flutter_svg: ^2.5.1
+  flutter_tts: ^4.2.5
+  go_router: ^18.1.4
+  google_fonts: ^6.3.3
+  intl: ^0.20.3
+  path_provider: ^2.1.6
+  # 12.x: permission_handler_android 13.x builds with compileSdk 36 (14.x needs 37,
+  # which our Android Gradle plugin 9.1 cannot use). Do not upgrade until AGP supports 37.
+  permission_handler: 12.0.1
+  record: ^7.2.0
+  shared_preferences: ^2.5.6
+  supabase_flutter: ^2.18.3
+  url_launcher: ^6.3.3
+  web: ^1.1.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  generate: true  # l10n: app/l10n/*.arb → lib/core/l10n/ (see l10n.yaml)
+  fonts:
+    # Urdu questions (Nastaliq). Bundled so it works offline. Licence: assets/fonts/OFL.txt
+    - family: NotoNastaliqUrdu
+      fonts:
+        - asset: assets/fonts/NotoNastaliqUrdu.ttf

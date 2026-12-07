@@ -1,0 +1,777 @@
+{
+  "@@locale": "en",
+  "notDiagnosis": "MindEase gives general support and is not a medical diagnosis.",
+  "commonRetry": "Try again",
+  "commonLoading": "Loading…",
+  "checkinTitle": "Today's check-in",
+  "checkinIntro": "10 quick questions, about 2 minutes",
+  "checkinStart": "Start",
+  "checkinContinue": "Continue",
+  "checkinProgressSoFar": "{answered} of {total} answered",
+  "@checkinProgressSoFar": {
+    "placeholders": {
+      "answered": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "checkinDoneTitle": "Done for today",
+  "checkinDoneBody": "You have finished today's questions. You can take it again with new questions; your latest attempt counts for today.",
+  "checkinSeeResult": "See my result",
+  "checkinProgress": "{current} / {total}",
+  "@checkinProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "checkinInstruction": "Think about how you have felt recently.",
+  "checkinLanguageLabel": "Question language",
+  "checkinLangEn": "EN",
+  "checkinLangUr": "اردو",
+  "checkinLangRoman": "Roman",
+  "checkinShowAllThree": "Show all three",
+  "checkinBack": "Back",
+  "checkinNext": "Next",
+  "checkinReviewAction": "Review answers",
+  "checkinSaving": "Saving…",
+  "checkinSaveFailed": "Your answer was not saved. Please check your connection and try again.",
+  "checkinReviewTitle": "Review your answers",
+  "checkinReviewHint": "Tap an answer to change it.",
+  "checkinNotAnswered": "Not answered",
+  "checkinSubmit": "Submit",
+  "checkinSubmitBlocked": "Please answer all {total} questions first.",
+  "@checkinSubmitBlocked": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "checkinResultTitle": "Your questionnaire result",
+  "checkinResultScore": "Questionnaire score",
+  "checkinResultOutOf": "out of 100",
+  "checkinResultLevel": "Estimated stress level",
+  "checkinResultOnlyQuestions": "Based on your 10 answers only. Your full result with diary and habits comes next.",
+  "checkinFinish": "Done",
+  "levelLow": "Low",
+  "levelModerate": "Moderate",
+  "levelHigh": "High",
+  "diaryTitle": "Today's diary",
+  "diaryIntro": "Write a few lines about your day, in English, Urdu or Roman Urdu. This is optional.",
+  "diaryHint": "How was your day? What is on your mind?",
+  "diaryLanguage": "Writing in",
+  "diarySave": "Save diary",
+  "diaryUpdate": "Save changes",
+  "diarySaved": "Diary saved",
+  "diaryTopics": "Topics we noticed",
+  "diaryContinue": "Continue",
+  "diarySkip": "Skip diary",
+  "diaryPrivate": "Your diary is private. Only you can read it, unless you choose to share it with a counselor.",
+  "helpTitle": "You matter, and you do not have to face this alone.",
+  "helpTrusted": "Talk to someone you trust right now, a friend or family member.",
+  "helpCounselor": "Talk to a counselor at your university.",
+  "helpHelpline": "Call a mental health helpline. (Numbers will be added after we check them.)",
+  "helpEmergency": "If you are in immediate danger, call emergency services.",
+  "helpNotEmergency": "MindEase is not an emergency service.",
+  "helpClose": "Close",
+  "reviewDiaryTitle": "Today's diary",
+  "reviewDiaryEmpty": "No diary yet. You can write one after you submit, or now.",
+  "reviewDiaryWrite": "Write diary",
+  "topic_studies": "Studies / exams",
+  "topic_exams": "Exams",
+  "topic_sleep": "Sleep",
+  "topic_family": "Family",
+  "topic_friends": "Friends",
+  "topic_money": "Money",
+  "topic_health": "Health / body",
+  "topic_assignments": "Assignments / deadlines",
+  "topic_work": "Work / job",
+  "topic_caregiving": "Caring for children or relatives",
+  "topic_relationships": "Relationships / friends",
+  "topic_future": "Future / career",
+  "topic_loneliness": "Loneliness",
+  "topic_other": "General stress",
+  "explainTitle": "Why this result?",
+  "explainDiaryTitle": "Why this diary score?",
+  "explainChartHint": "Bars going up added to your stress. Bars going down helped lower it.",
+  "explainRaised": "added",
+  "explainLowered": "helped",
+  "explainNoWords": "No single words stood out in your diary.",
+  "explainPreviewTitle": "Your result today",
+  "explainPreviewNote": "Questionnaire, diary and habits together. Skipped parts are left out.",
+  "checkinWriteInstead": "Write instead",
+  "checkinWriteHint": "Answer in your own words (English, Urdu or Roman Urdu)",
+  "checkinGetSuggestion": "Suggest an option",
+  "checkinSuggested": "Suggested: {option}",
+  "@checkinSuggested": {
+    "placeholders": {
+      "option": {
+        "type": "String"
+      }
+    }
+  },
+  "checkinSuggestionNote": "Only a suggestion from our text model. You decide.",
+  "checkinConfirm": "Confirm",
+  "checkinChange": "Change",
+  "checkinPickOption": "Please tap the option that fits best.",
+  "checkinWrittenSaved": "Saved with your own words.",
+  "diaryRecord": "Record a voice note",
+  "diaryStop": "Stop",
+  "diaryRecording": "Recording… {time} / 2:00",
+  "@diaryRecording": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "diaryConverting": "Converting…",
+  "diaryVoiceCheck": "Check the text and fix any words before you save.",
+  "diaryMicDenied": "MindEase needs the microphone for voice notes. You can still type your diary.",
+  "diaryOpenSettings": "Settings",
+  "diaryVoiceDown": "Voice is not available right now. Please type your diary instead.",
+  "chatTitle": "Talk it through",
+  "chatNew": "New chat",
+  "chatHint": "Ask anything or write how you feel…",
+  "chatSend": "Send",
+  "chatAiLabel": "AI-generated",
+  "chatEmpty": "Hi! I'm the MindEase assistant. Ask me about studies, exams, planning your time, health habits, relationships or your career — or just tell me how your day went.",
+  "chatUseResult": "Use my latest result",
+  "chatUseResultHelp": "Only your stress level and top reasons are shared with the assistant, never your diary.",
+  "chatTalkCounselor": "Talk to a counselor",
+  "chatSuggestCounselor": "A university counselor may help with this.",
+  "chatTyping": "The assistant is typing…",
+  "chatBusy": "The assistant is busy, please try again in a minute.",
+  "chatLimit": "You have reached today's chat limit. Please come back tomorrow, or talk to a counselor.",
+  "chatCounselorSoon": "Booking a counselor is coming soon.",
+  "communityTitle": "Community",
+  "communityNewPost": "New post",
+  "communityMyPosts": "My posts",
+  "communityEmpty": "No posts yet. Be the first to share.",
+  "communityMyEmpty": "You have not posted yet.",
+  "communityPostAs": "You post as {alias}. Your real name is never shown.",
+  "communityRules": "Be kind. Do not share names, phone numbers or private details. Unkind posts can be reported.",
+  "communityHint": "Share what is on your mind…",
+  "communityPublish": "Post",
+  "communitySave": "Save",
+  "communityEdit": "Edit",
+  "communityDelete": "Delete",
+  "communityDeleteConfirm": "Delete this post?",
+  "communityCancel": "Cancel",
+  "communityNotPublished": "Your post was not published.",
+  "communityEditNotSaved": "Your change was not saved.",
+  "communityPosted": "Posted.",
+  "communityReport": "Report",
+  "communityReportTitle": "Why are you reporting this?",
+  "communityReportSent": "Thank you. It is hidden while it is reviewed.",
+  "communityReasonUnkind": "Unkind or bullying",
+  "communityReasonHarmful": "Harmful or unsafe",
+  "communityReasonSpam": "Spam or advertising",
+  "communityReasonPrivate": "Shares private details",
+  "communityReasonOther": "Something else",
+  "communityReplies": "Replies",
+  "communityReplyHint": "Write a kind reply…",
+  "communityReplySend": "Reply",
+  "communitySupport": "Support",
+  "communityCounselor": "Counselor",
+  "communityStatusHeld": "Not published",
+  "communityStatusReview": "Under review",
+  "communityStatusRemoved": "Removed",
+  "@communityPostAs": {
+    "placeholders": {
+      "alias": {
+        "type": "String"
+      }
+    }
+  },
+  "checkinAgain": "Take it again",
+  "checkinAttemptsToday": "Finished today: {count}",
+  "checkinHistory": "My past check-ins",
+  "checkinHistoryEmpty": "No finished check-ins yet.",
+  "checkinAttempt": "Attempt {n}",
+  "checkinCountsForDay": "Counts for this day",
+  "@checkinAttemptsToday": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@checkinAttempt": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "chatMyChats": "My chats",
+  "chatNoChats": "No chats yet. Start a new one.",
+  "chatUntitled": "New chat",
+  "chatDelete": "Delete chat",
+  "chatDeleteConfirm": "Delete this chat? Its messages are removed for good.",
+  "chatDeleteYes": "Delete",
+  "chatCancel": "Cancel",
+  "chatRecord": "Speak your message",
+  "chatStopRecording": "Stop and convert",
+  "chatRecording": "Recording… {time} / 2:00",
+  "@chatRecording": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "chatConverting": "Converting…",
+  "chatVoiceCheck": "Check the text and fix any words, then send.",
+  "chatMicDenied": "MindEase needs the microphone for voice messages. You can still type.",
+  "chatVoiceDown": "Voice is not available right now. Please type your message instead.",
+  "chatListen": "Read aloud",
+  "chatStopListening": "Stop reading",
+  "chatNoVoice": "This phone has no voice for this language. Install one in the phone's text-to-speech settings.",
+  "commonError": "Something went wrong. Please try again.",
+  "chatDeleted": "Chat deleted",
+  "checkinHistoryStart": "Start a check-in",
+  "brandBreathe": "Breathe",
+  "brandReflect": "Reflect",
+  "brandHeal": "Heal",
+  "splashCompanion": "Your mental wellness companion ♡",
+  "introTitle": "Good things take time…",
+  "introBody": "A gentle, private space to check in with your stress, build daily habits and find support on campus.",
+  "introStart": "Let's get started",
+  "authWelcome": "Welcome to your calmer space",
+  "authChooseRole": "Choose how you would like to continue.",
+  "authRoleStudent": "Student",
+  "authRoleStudentHelp": "Check in, build habits and find support.",
+  "authRoleCounselor": "Counselor",
+  "authRoleCounselorHelp": "Manage sessions and support students.",
+  "authStudentTitle": "Student sign in",
+  "authStudentSubtitle": "Take a calm moment for your mind and check in today.",
+  "authCounselorTitle": "Counselor sign in",
+  "authCounselorQualification": "Qualification / title",
+  "authCounselorSubtitle": "Manage sessions and support the students who booked you.",
+  "authCounselorNote": "Counselors can create an account too. The MindEase admin checks every counselor account before it can be used.",
+  "authEmail": "Email",
+  "authPassword": "Password",
+  "authShowPassword": "Show password",
+  "authHidePassword": "Hide password",
+  "authEmailInvalid": "Please enter a valid email, like name@example.com.",
+  "authPasswordMissing": "Please enter your password.",
+  "authSignIn": "Sign in",
+  "authForgot": "Forgot password?",
+  "authNewStudent": "New student? Create an account",
+  "authWrongPassword": "Email or password is not right.",
+  "authEmailNotConfirmed": "Please confirm your email first (check your inbox).",
+  "authEmailTaken": "An account with this email already exists. Please sign in.",
+  "authFailed": "Could not sign in. Check your internet and try again.",
+  "authNotStudent": "This is not a student account. Choose “Counselor” instead.",
+  "authNotCounselor": "This is not a counselor account. Choose “Student” instead.",
+  "authAdminUseWeb": "Admin accounts use the MindEase admin website, not this app.",
+  "authProfileMissing": "Your account is not set up yet. Please try again later or contact the MindEase team.",
+  "authSuspended": "This account is suspended. Please contact the MindEase team.",
+  "authSignUpTitle": "Create a student account",
+  "authSignUpSubtitle": "Your private space for stress check-ins and support.",
+  "authFullName": "Full name",
+  "authNameMissing": "Please enter your name.",
+  "authPasswordRule": "At least {count} characters",
+  "@authPasswordRule": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "authAgree": "I understand MindEase gives general support and is not a medical diagnosis.",
+  "authAgreeMissing": "Please tick the box to continue.",
+  "authCreateAccount": "Create account",
+  "authSignUpDone": "Account created",
+  "authSignUpDoneBody": "If you got an email, confirm it first. Then sign in as a student.",
+  "authBackToLogin": "Back to sign in",
+  "authResetTitle": "Reset your password",
+  "authResetSubtitle": "We will email you a link to choose a new password.",
+  "authResetSend": "Send link",
+  "authResetSent": "If an account exists for this email, a reset link is on its way.",
+  "authNewPasswordTitle": "Set a new password",
+  "authNewPasswordSubtitle": "Choose a new password for your account.",
+  "authNewPassword": "New password",
+  "authNewPasswordRepeat": "Repeat the new password",
+  "authPasswordsDiffer": "The two passwords are not the same.",
+  "authNewPasswordSave": "Save new password",
+  "authNewPasswordSaved": "Your new password is saved.",
+  "authSamePassword": "Please choose a password you have not used before.",
+  "tabHome": "Home",
+  "tabHabits": "Habits",
+  "tabLibrary": "Library",
+  "tabCare": "Care",
+  "tabProfile": "Profile",
+  "homeHello": "Hello",
+  "homeHelloSub": "Take a slow breath. How are you today?",
+  "tabHabitsTitle": "Your habits",
+  "tabHabitsSub": "Sleep, screen time and steps",
+  "tabLibraryTitle": "Wellness library",
+  "tabLibrarySub": "Short exercises, articles and sounds to feel calmer",
+  "tabCareTitle": "Care and support",
+  "tabCareSub": "Talk to a university counselor",
+  "tabProfileTitle": "Profile and privacy",
+  "tabProfileSub": "Your account, language and sharing",
+  "homeCheckinTitle": "Daily check-in",
+  "homeCheckinBody": "10 short questions, your diary and your habits. About 5 minutes.",
+  "homeStartCheckin": "Start check-in",
+  "homeYourLevel": "Your stress level",
+  "homeWhy": "Why?",
+  "homeNoResult": "No result yet. Your first check-in will show your estimated stress level here.",
+  "homeLevelFrom": "From your check-in on {date}",
+  "@homeLevelFrom": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "homeDiary": "Private diary",
+  "homeDiarySub": "Write or speak about your day — only you can read it",
+  "homeChat": "Talk it through",
+  "homeChatSub": "Chat with the MindEase assistant (AI)",
+  "homeBreathing": "Quick calm: 4-7-8 breathing",
+  "homeBreathingSub": "Breathe in 4 · hold 7 · breathe out 8",
+  "homeCare": "Talk to a counselor",
+  "homeCareSub": "Book a private session",
+  "homeCommunity": "Community",
+  "homeCommunitySub": "Anonymous support from other students",
+  "notifTitle": "Notifications",
+  "notifEmpty": "Nothing new.",
+  "notifBooked": "Your appointment request was sent.",
+  "notifConfirmed": "Your appointment is confirmed.",
+  "notifRejected": "The counselor could not take this appointment. Please choose another time.",
+  "notifCancelled": "An appointment was cancelled.",
+  "notifCompleted": "An appointment is marked as done.",
+  "notifOther": "You have an update.",
+  "counselorPortalTitle": "Counselor portal",
+  "counselorPortalSub": "Thank you for supporting students",
+  "profileLogout": "Log out",
+  "resultOutOf100": "/ 100",
+  "trendsTitle": "Last {days} days",
+  "@trendsTitle": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "trends7d": "7d",
+  "trends30d": "30d",
+  "trendsEmpty": "Your progress shows here after your check-ins.",
+  "trendsAverage": "Average: {score}",
+  "@trendsAverage": {
+    "placeholders": {
+      "score": {
+        "type": "String"
+      }
+    }
+  },
+  "habitsTitle": "Today's habits",
+  "habitsStep": "Check-in · habits",
+  "habitsIntro": "Add today's sleep, screen time and steps. Skip any you don't know.",
+  "habitsSleep": "Sleep",
+  "habitsSleepHint": "Hours slept last night (e.g. 6.5)",
+  "habitsSleepField": "Sleep hours",
+  "habitsScreen": "Screen time",
+  "habitsScreenHint": "Phone and computer, not for study",
+  "habitsHours": "Hours",
+  "habitsMinutes": "Minutes",
+  "habitsSteps": "Steps",
+  "habitsStepsHint": "From your phone or watch",
+  "habitsStepsField": "Steps today",
+  "habitsSkipped": "Skipped",
+  "habitsClear": "Clear",
+  "habitsPhoneNote": "Your habits are one part of your result. Skipped habits are simply left out.",
+  "habitsSleepInvalid": "Sleep must be between 0 and 24 hours.",
+  "habitsScreenInvalid": "Screen time must be up to 24 hours, minutes 0–59.",
+  "habitsStepsInvalid": "Steps must be a whole number up to 100,000.",
+  "habitsSaveFailed": "Could not save. Check your internet and try again.",
+  "habitsSave": "Save habits",
+  "habitsSaveContinue": "Save and see my result",
+  "habitsSkipAll": "Skip habits for today",
+  "habitsToday": "Today's habits",
+  "habitsLog": "Add",
+  "habitsEdit": "Edit",
+  "habitsHoursShort": "{hours} h",
+  "@habitsHoursShort": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "habitsSleepShort": "Sleep",
+  "habitsScreenShort": "Screen",
+  "habitsStepsShort": "Steps",
+  "habitsLast7": "Last 7 days",
+  "habitsNoData": "No data",
+  "habitsNoneYet": "No habits saved in the last 7 days.",
+  "resultTitle": "Your result",
+  "resultWorking": "Putting your check-in together…",
+  "resultHeading": "Estimated stress level from today's check-in",
+  "resultLowSentence": "Your estimated stress level is low today. Keep doing what helps you.",
+  "resultModerateSentence": "Your estimated stress level is moderate. Short breaks and good sleep may help.",
+  "resultHighSentence": "Your estimated stress level is high today. You do not have to handle it alone.",
+  "resultParts": "What went into it",
+  "resultPartQuestions": "Questions",
+  "resultPartDiary": "Diary",
+  "resultPartHabits": "Habits",
+  "resultPartValue": "{score} · {weight}",
+  "@resultPartValue": {
+    "placeholders": {
+      "score": {
+        "type": "String"
+      },
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "resultPartsNote": "The percent is how much each part counted. Skipped parts are left out and the others count more.",
+  "resultCounselorTitle": "Talking to someone can help",
+  "resultCounselorBody": "A university counselor can listen and help you plan the next days. Booking is private.",
+  "resultMayHelp": "What may help now",
+  "resultDone": "Done",
+  "contentTypeExercise": "Exercise",
+  "contentTypeArticle": "Article",
+  "contentTypeStory": "Story",
+  "contentTypeMusic": "Music",
+  "contentTypeVideo": "Video",
+  "contentTypeRecitation": "Recitation",
+  "contentMinutes": "{minutes} min",
+  "@contentMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "contentSearch": "Search exercises, articles, music…",
+  "contentAll": "All",
+  "contentFavourites": "Favourites",
+  "contentNone": "Nothing matches your search or filter.",
+  "contentNoFavourites": "No favourites yet. Tap the heart on an item to keep it here.",
+  "contentSuggested": "Suggested for you",
+  "contentForLevel": "For your level",
+  "contentForTopic": "About {topic}",
+  "@contentForTopic": {
+    "placeholders": {
+      "topic": {
+        "type": "String"
+      }
+    }
+  },
+  "contentDetailTitle": "Wellness library",
+  "contentFavourite": "Add to favourites",
+  "contentUnfavourite": "Remove from favourites",
+  "contentFavouriteFailed": "Could not update favourites right now.",
+  "contentAvgImprovement": "Students felt on average {points} points calmer after this.",
+  "@contentAvgImprovement": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "contentStart": "Start",
+  "contentOpen": "Open",
+  "contentOpenFailed": "Could not open this link on your phone.",
+  "ratingTitle": "How stressed do you feel?",
+  "ratingHelp": "Optional. 1 = calm, 10 = very stressed. It helps us suggest what works for you.",
+  "ratingBefore": "Before",
+  "ratingAfter": "After",
+  "ratingCalm": "Calm",
+  "ratingVery": "Very stressed",
+  "ratingSave": "Save rating",
+  "ratingSaved": "Saved: before {before}, after {after}.",
+  "@ratingSaved": {
+    "placeholders": {
+      "before": {
+        "type": "int"
+      },
+      "after": {
+        "type": "int"
+      }
+    }
+  },
+  "ratingSavedBetter": "Saved: from {before} to {after}. Nice — you feel a little calmer.",
+  "@ratingSavedBetter": {
+    "placeholders": {
+      "before": {
+        "type": "int"
+      },
+      "after": {
+        "type": "int"
+      }
+    }
+  },
+  "ratingFailed": "Could not save your rating. Please try again.",
+  "breathTitle": "4-7-8 breathing",
+  "breathPattern": "Breathe in 4 s · hold 7 s · breathe out 8 s · 4 rounds",
+  "breathReady": "Ready",
+  "breathReadyHelp": "Sit comfortably and press Start when you are ready.",
+  "breathIn": "Breathe in",
+  "breathInHelp": "Breathe in gently through your nose.",
+  "breathHold": "Hold",
+  "breathHoldHelp": "Hold your breath comfortably, without straining.",
+  "breathOut": "Breathe out",
+  "breathOutHelp": "Breathe out slowly through your mouth.",
+  "breathPaused": "Paused",
+  "breathPausedHelp": "Press Resume to go on.",
+  "breathDone": "Well done",
+  "breathDoneHelp": "Take a moment to notice how you feel now.",
+  "breathRound": "Round {round} of {total}",
+  "@breathRound": {
+    "placeholders": {
+      "round": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "breathStart": "Start",
+  "breathResume": "Resume",
+  "breathAgain": "Start again",
+  "breathPause": "Pause",
+  "breathFinish": "Finish",
+  "sessionVideo": "Video",
+  "sessionVoice": "Voice call",
+  "sessionChat": "Chat",
+  "sessionInPerson": "In person",
+  "bookFree": "Free",
+  "bookFeePkr": "PKR {fee}",
+  "@bookFeePkr": {
+    "placeholders": {
+      "fee": {
+        "type": "int"
+      }
+    }
+  },
+  "apptPending": "Waiting",
+  "apptConfirmed": "Confirmed",
+  "apptRejected": "Not possible",
+  "apptCancelled": "Cancelled",
+  "apptCompleted": "Done",
+  "apptJoin": "Join",
+  "apptCancel": "Cancel",
+  "apptKeep": "Keep it",
+  "apptCancelTitle": "Cancel this appointment?",
+  "apptCancelBody": "The counselor will be told. You can book again any time.",
+  "apptPaymentLater": "Fee PKR {fee}: the payment step comes later (test mode).",
+  "@apptPaymentLater": {
+    "placeholders": {
+      "fee": {
+        "type": "int"
+      }
+    }
+  },
+  "careMySessions": "Your sessions",
+  "careNoSessions": "No sessions booked.",
+  "careCounselors": "University counselors",
+  "careNoCounselors": "No counselors are available right now.",
+  "careBook": "Book a private session",
+  "careCounselor": "Counselor",
+  "carePrivacy": "Booking does not share your diary or results. Sharing is a separate choice in Profile.",
+  "bookTitle": "Book a session",
+  "bookCounselor": "Counselor",
+  "bookType": "Type of session",
+  "bookDay": "Day",
+  "bookTime": "Time",
+  "bookNote": "Reason for the visit (optional)",
+  "bookNoteHelp": "Only this counselor can read it.",
+  "bookFeeFree": "This session is free.",
+  "bookFeePaid": "Fee: PKR {fee}. The counselor confirms first; the payment step comes later (test mode).",
+  "@bookFeePaid": {
+    "placeholders": {
+      "fee": {
+        "type": "int"
+      }
+    }
+  },
+  "bookSubmit": "Send request",
+  "bookSlotTaken": "This time was just booked. Please pick another.",
+  "bookTooSoon": "Please choose a time at least 30 minutes from now.",
+  "bookCounselorGone": "This counselor is not available any more.",
+  "bookFailed": "Could not send the request. Check your internet and try again.",
+  "bookSentTitle": "Request sent",
+  "bookSentBody": "You will get a notification when the counselor answers.",
+  "bookSeeSessions": "See my sessions",
+  "consentSharing": "Sharing on: this counselor can see your results, habits, diary and chats.",
+  "consentNotSharing": "Not sharing.",
+  "consentConfirmTitle": "Share with {name}?",
+  "@consentConfirmTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "consentConfirmBody": "They will see your results, trends, habits, diary and chats while sharing is on. You can turn it off any time; it stops at once.",
+  "consentYes": "Share",
+  "consentNo": "Cancel",
+  "consentOn": "Sharing with {name} is on.",
+  "@consentOn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "consentOff": "Sharing with {name} stopped.",
+  "@consentOff": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profileStudent": "Student account",
+  "profileLanguage": "App language",
+  "profileLanguageHelp": "The check-in questions can also be shown in another language on their own screen.",
+  "profileSharing": "Sharing with counselors",
+  "profileSharingHelp": "Off by default. Turn it on only for a counselor you trust.",
+  "profileHistory": "My past check-ins",
+  "profileLogoutAsk": "Log out of MindEase on this phone?",
+  "introSkip": "Skip",
+  "introNext": "Next",
+  "intro2Title": "Check in, in two minutes",
+  "intro2Body": "Answer 10 short questions, write or speak about your day, and add your sleep, screen time and steps if you like.",
+  "intro3Title": "See why, and get support",
+  "intro3Body": "See your estimated stress level with the main reasons in easy words, then try calm content, breathing, or talk to a counselor.",
+  "authWelcomeSubtitle": "Create an account or sign in to continue.",
+  "authSignInTitle": "Sign in",
+  "authSignInSubtitle": "Students and counselors sign in here.",
+  "authHaveAccount": "I already have an account",
+  "authPasswordIncorrect": "The password is not right. Please try again.",
+  "authUnknownEmail": "No account uses this email. Please create an account first.",
+  "authInvalidDetails": "Some details are not right. Please check them and try again.",
+  "authDepartment": "Department",
+  "authDepartmentMissing": "Please enter your department.",
+  "authCounselorSignUpLink": "I am a counselor: create a counselor account",
+  "authCounselorSignUpTitle": "Counselor account",
+  "authCounselorSignUpSubtitle": "The MindEase admin checks your details before students can book you.",
+  "authCounselorTitleHelp": "For example: Clinical Psychologist, MPhil",
+  "authCounselorTitleMissing": "Please enter your qualification or title.",
+  "authCounselorFee": "Fee per session in PKR (0 = free)",
+  "authCounselorFeeInvalid": "Enter a fee from 0 to 100000.",
+  "authCounselorCreate": "Create counselor account",
+  "authNotAvailable": "This is not available yet.",
+  "notifNewRequest": "A student sent a new session request.",
+  "notifStudentCancelled": "A student cancelled a session.",
+  "notifConsentGiven": "A student started sharing their stress levels with you.",
+  "notifConsentWithdrawn": "A student stopped sharing with you.",
+  "cTabSessions": "Sessions",
+  "cTabStudents": "Students",
+  "cTabNotes": "Notes",
+  "cSessionsSub": "Requests and sessions",
+  "cStudentsSub": "Students who share their levels with you",
+  "cNotesSub": "Private notes: only you can read them",
+  "cProfileSub": "Your card for students",
+  "cStatToday": "Today",
+  "cStatRequests": "Requests",
+  "cStatSharing": "Sharing",
+  "cRequests": "New requests",
+  "cNoRequests": "No new requests.",
+  "cUpcoming": "Upcoming sessions",
+  "cNoUpcoming": "No upcoming sessions. New bookings appear under New requests.",
+  "cToComplete": "Finished: mark as completed",
+  "cPast": "Earlier sessions",
+  "cNoPast": "No earlier sessions yet.",
+  "cAccept": "Accept",
+  "cDecline": "Decline",
+  "cComplete": "Mark completed",
+  "cAccepted": "Session accepted. The student is told.",
+  "cDeclined": "Request declined. The student is told.",
+  "cCompleted": "Marked as completed.",
+  "cNotAllowed": "This session cannot be changed now. The list is updated.",
+  "cAcceptTitle": "Accept this session?",
+  "cMeetingLink": "Meeting link (optional)",
+  "cMeetingLinkHelp": "Starts with https://, for example a Jitsi Meet link.",
+  "cLinkInvalid": "The link must start with https://",
+  "cDeclineTitle": "Decline this request?",
+  "cDeclineBody": "The student will be told and can choose another time.",
+  "cGoBack": "Go back",
+  "cStudent": "Student",
+  "cStudentNote": "Student's note: {note}",
+  "@cStudentNote": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "cPaid": "Paid",
+  "cUnpaid": "Not paid yet",
+  "cSharedHelp": "Only students who turned sharing on for you appear here. You see their stress level and trend only, never their diary or chats.",
+  "cNoStudents": "No student is sharing with you yet.",
+  "cSharingSince": "Sharing since {date}",
+  "@cSharingSince": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "cLevelsTitle": "Stress level by day",
+  "cLatest": "Latest estimated level",
+  "cNoResults": "No check-ins shared yet.",
+  "cNoLonger": "This student is not sharing with you any more.",
+  "cScore": "Score {score}",
+  "@cScore": {
+    "placeholders": {
+      "score": {
+        "type": "String"
+      }
+    }
+  },
+  "cOnlyLevels": "Diary and chat stay private to the student.",
+  "cNewNote": "New note",
+  "cEditNote": "Edit note",
+  "cNoteHint": "Write what you noticed in the session…",
+  "cNoteSave": "Save note",
+  "cNoteUpdate": "Update note",
+  "cNoteSaved": "Note saved.",
+  "cNoteDeleted": "Note deleted.",
+  "cNoteDeleteTitle": "Delete this note?",
+  "cDelete": "Delete",
+  "cNoNotes": "No notes yet.",
+  "cNoNoteStudents": "You can write notes after you accept a session.",
+  "cNoteEmpty": "Please write the note first.",
+  "cVerified": "Verified by MindEase",
+  "cFee": "Fee",
+  "cWaitingTitle": "Waiting for approval",
+  "cWaitingBody": "Thank you for joining. The MindEase admin checks every counselor account before it can be used. Please check again later.",
+  "cWaitingCheck": "Check again",
+  "cWaitingYourDetails": "Your details",
+  "cAccount": "Counselor account",
+  "authPasswordWeak": "Weak password. Please meet all the rules below.",
+  "pwStrength": "Password strength: {level}",
+  "pwWeak": "Weak",
+  "pwMedium": "Medium",
+  "pwStrong": "Strong",
+  "pwNeeds": "Still needed:",
+  "pwAllRules": "All rules met",
+  "pwRuleUpper": "One capital letter (A–Z)",
+  "pwRuleLower": "One small letter (a–z)",
+  "pwRuleDigit": "One number (0–9)",
+  "pwRuleSpecial": "One special character (! @ # - …)",
+  "@pwStrength": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  }
+}
