@@ -9,7 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import get_settings
 from app.core.deps import CurrentUser, current_user
 from app.core.errors import install_error_handlers
-from app.ml import embedder, speech, text_model
+from app.ml import loading
 from app.modules.admin.router import router as admin_router
 from app.modules.appointments.router import (
     appointments_router,
@@ -59,10 +59,9 @@ async def lifespan(_app: FastAPI):
     # Load the diary model in the background at start-up (§9.3) so the first
     # diary is not slow. Not in tests (they use a fake model).
     if get_settings().app_env != "test":
-        loop = asyncio.get_running_loop()
-        loop.run_in_executor(None, text_model.get_model)
-        loop.run_in_executor(None, speech.warm_up)  # Whisper too (if installed)
-        loop.run_in_executor(None, embedder.warm_up)  # topic embeddings (if installed)
+        # ONE worker thread, models one after another (diary model, topic
+        # embedder, Whisper): two threads importing torch at once crashed.
+        asyncio.get_running_loop().run_in_executor(None, loading.warm_up_all)
     yield
 
 

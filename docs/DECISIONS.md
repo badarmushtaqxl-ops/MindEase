@@ -397,3 +397,12 @@ Short log: date — decision — why.
   checked). An access token already handed out stays valid until it expires
   (Supabase default 1 hour) — JWTs are not checked against a session list.
   Accepted for now; shorten the JWT expiry in Supabase if needed.
+- 2026-12-07 — **ML models load one after another.** Start-up used three
+  worker threads (diary model, Whisper, topic embedder); two imported `torch`
+  at the same time and start-up failed with "partially initialized module
+  'torch' has no attribute 'Tensor' (circular import)". Now every loader takes
+  one shared lock (`app/ml/loading.py`, `LOAD_LOCK`) and start-up runs
+  `warm_up_all()` in ONE thread: Whisper first, then the diary model, then the
+  embedder (Whisper's large buffer failed to allocate after torch on a laptop
+  with ~2 GB free RAM). Each backend process with all models takes about
+  1.5 GB, so do not run more than two at once on the 16 GB laptop.

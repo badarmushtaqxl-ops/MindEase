@@ -7,16 +7,16 @@ Runs only on the backend (CLAUDE.md rule 8). The text never leaves the server.
 """
 
 import logging
-import threading
 from collections.abc import Callable
 
 import numpy as np
 
 from app.core.config import get_settings
+from app.ml.loading import LOAD_LOCK
 
 log = logging.getLogger(__name__)
 
-_lock = threading.Lock()
+_lock = LOAD_LOCK  # shared with every model loader (app/ml/loading.py)
 _model = None
 _failed = False
 

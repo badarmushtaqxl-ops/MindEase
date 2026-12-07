@@ -13,11 +13,11 @@ import contextlib
 import logging
 import os
 import tempfile
-import threading
 from functools import lru_cache
 from pathlib import Path
 
 from app.core.config import get_settings
+from app.ml.loading import LOAD_LOCK
 
 log = logging.getLogger(__name__)
 
@@ -41,7 +41,7 @@ def stt_model_name() -> str:
     return f"faster-whisper-{get_settings().whisper_model}"
 
 
-_lock = threading.Lock()
+_lock = LOAD_LOCK  # shared with every model loader (app/ml/loading.py)
 
 
 @lru_cache

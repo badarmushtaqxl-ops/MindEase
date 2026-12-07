@@ -10,7 +10,6 @@ Runs only in the backend (CLAUDE.md rule 8); the text never leaves the server.
 import asyncio
 import logging
 import re
-import threading
 from functools import lru_cache
 from pathlib import Path
 
@@ -18,6 +17,7 @@ import numpy as np
 
 from app.ai.normalise import normalise_text
 from app.core.config import get_settings
+from app.ml.loading import LOAD_LOCK
 
 log = logging.getLogger(__name__)
 
@@ -113,7 +113,7 @@ class StressTextModel:
         return sorted(((shown[k], v) for k, v in merged.items()), key=lambda kv: -abs(kv[1]))
 
 
-_lock = threading.Lock()
+_lock = LOAD_LOCK  # shared with every model loader (app/ml/loading.py)
 
 
 @lru_cache
