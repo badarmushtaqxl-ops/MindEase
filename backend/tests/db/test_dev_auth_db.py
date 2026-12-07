@@ -115,6 +115,15 @@ async def test_dev_admin_and_demo_seed(admin, api, make_user, monkeypatch):
             )
             >= 1
         )
+        # Demo log lines name their target (content title, appointment, counselor).
+        assert (
+            await admin.fetchval(
+                "select count(*) from app.activity_log where target_id is not null "
+                "and action = any($1::text[])",
+                list(service.DEMO_ACTIONS),
+            )
+            >= 5
+        )
         # Old v1 demo students are gone.
         assert not await admin.fetchval(
             "select count(*) from app.users where id = $1", service.demo_student_id(17)

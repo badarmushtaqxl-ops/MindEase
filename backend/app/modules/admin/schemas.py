@@ -86,6 +86,10 @@ class ActivityItem(BaseModel):
     category: str
     target_kind: str | None
     target_id: UUID | None
+    target_name: str | None = Field(
+        default=None,
+        description="account name (a student's email masked), content title or appointment time",
+    )
     created_at: datetime
 
 

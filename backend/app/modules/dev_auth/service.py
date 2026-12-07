@@ -295,7 +295,7 @@ DEV_ADMIN_ID = uuid.UUID("d0000000-0000-4000-8000-000000000021")
 DEV_ADMIN_EMAIL = "admin@dev.mindease.edu"
 DEV_ADMIN_PASSWORD = "Admin-dev-1"  # noqa: S105 (local dev database only)
 DEMO_STUDENT_PASSWORD = "Student-dev-1"  # noqa: S105 (local dev database only)
-DEMO_SEED_VERSION = "2"  # v1 = 18 students (removed on the first v2 run)
+DEMO_SEED_VERSION = "3"  # v1 = 18 students; v3 = activity log entries name their target
 DEMO_DAYS = 28
 OLD_DEMO_STUDENTS = 18
 # (name, the shape of the stress score over the four weeks)
@@ -543,22 +543,47 @@ async def _seed_appointments(conn) -> None:
         )
 
 
-# (actor: admin / counselor / student / system, action, category, target kind, days ago)
+# (actor: admin / counselor / student / system, action, category, target kind,
+#  target: content slug / demo student index of the appointment / "counselor", days ago)
 DEMO_ACTIVITY = (
-    ("system", "demo_data_loaded", "system", None, 0),
-    ("student", "checkin_finished", "checkin", None, 0),
-    ("student", "appointment_booked", "appointment", None, 1),
-    ("counselor", "appointment_confirmed", "appointment", "appointment", 1),
-    ("admin", "content_thumbnail_set", "content", "content", 2),
-    ("counselor", "appointment_completed", "appointment", "appointment", 3),
-    ("admin", "content_updated", "content", "content", 4),
-    ("admin", "counselor_approved", "account", "user", 6),
+    ("system", "demo_data_loaded", "system", None, None, 0),
+    ("student", "checkin_finished", "checkin", None, None, 0),
+    ("student", "appointment_booked", "appointment", "appointment", 2, 1),
+    ("counselor", "appointment_confirmed", "appointment", "appointment", 1, 1),
+    ("admin", "content_thumbnail_set", "content", "content", "breathing-478", 2),
+    ("counselor", "appointment_completed", "appointment", "appointment", 0, 3),
+    ("admin", "content_updated", "content", "content", "meditation-de-stress-5", 4),
+    ("admin", "counselor_approved", "account", "user", "counselor", 6),
 )
+DEMO_ACTIONS = tuple(a[1] for a in DEMO_ACTIVITY)
+
+
+async def _demo_target(conn, kind, ref):
+    if kind == "content":
+        q, p = "select id from app.content_items where slug = :r", {"r": ref}
+    elif kind == "appointment":
+        q, p = (
+            "select id from app.appointments where student_id = :r limit 1",
+            {"r": demo_student_id(ref)},
+        )
+    elif kind == "user":
+        return DEV_COUNSELORS[0].id
+    else:
+        return None
+    return (await conn.execute(text(q), p)).scalar()
 
 
 async def _seed_activity(conn) -> None:
     actors = {"admin": DEV_ADMIN_ID, "counselor": DEV_COUNSELORS[0].id}
-    for role, action, category, kind, ago in DEMO_ACTIVITY:
+    # Older demo lines (without a target) go; real lines stay.
+    await conn.execute(
+        text(
+            "delete from app.activity_log where target_id is null and action = any(:a) "
+            "and (actor_id is null or actor_id = any(:ids))"
+        ),
+        {"a": list(DEMO_ACTIONS), "ids": list(actors.values())},
+    )
+    for role, action, category, kind, ref, ago in DEMO_ACTIVITY:
         actor = actors.get(role)
         if (
             actor is not None
@@ -571,10 +596,19 @@ async def _seed_activity(conn) -> None:
         await conn.execute(
             text(
                 "insert into app.activity_log (actor_id, actor_role, action, category, "
-                "target_kind, created_at) values (:a, :r, :act, :cat, :k, "
+                "target_kind, target_id, created_at) values (:a, :r, :act, :cat, :k, :t, "
                 "now() - make_interval(days => :ago, hours => :h))"
             ),
-            {"a": actor, "r": role, "act": action, "cat": category, "k": kind, "ago": ago, "h": 2},
+            {
+                "a": actor,
+                "r": role,
+                "act": action,
+                "cat": category,
+                "k": kind,
+                "t": await _demo_target(conn, kind, ref),
+                "ago": ago,
+                "h": 2,
+            },
         )
 
 

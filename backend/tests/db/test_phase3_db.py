@@ -425,6 +425,13 @@ async def test_admin_accounts_content_reports_and_log(api, make_user):
     actions = [entry["action"] for entry in log]
     assert {"content_created", "content_deactivated", "account_deactivated"} <= set(actions)
     assert all(entry["actor_name"] is None for entry in log if entry["actor_role"] == "student")
+    # The "On" column names the item: the content title, the account.
+    named = {e["action"]: e["target_name"] for e in log}
+    assert named["content_created"] == "Made-up tip"
+    assert named["account_deactivated"]
+    for e in log:
+        if e["target_kind"] == "user" and e["target_name"] and "@" in e["target_name"]:
+            assert "***@" in e["target_name"]  # emails are always masked
 
 
 async def test_admin_never_reaches_private_records(api, make_user):

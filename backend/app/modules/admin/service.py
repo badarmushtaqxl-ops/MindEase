@@ -134,12 +134,29 @@ async def verify_counselor(session: AsyncSession, user_id: UUID, verified: bool)
 
 
 async def activity_log(session: AsyncSession, limit: int) -> list[dict]:
+    # target_name (the "On" column): a counselor's / admin's name, a student's
+    # MASKED email (students stay unnamed), the content title, or the
+    # appointment's time and counselor. Never text from a post, diary or note.
     rows = (
         await session.execute(
             text(
                 "select l.id, l.actor_role, "
                 "case when l.actor_role <> 'student' then u.full_name end as actor_name, "
-                "l.action, l.category, l.target_kind, l.target_id, l.created_at "
+                "l.action, l.category, l.target_kind, l.target_id, l.created_at, "
+                "case l.target_kind "
+                "when 'user' then (select case when t.role = 'student' "
+                r"  then coalesce(regexp_replace(t.email, '^(.)[^@]*', '\1***'), 'A student') "
+                r"  else coalesce(t.full_name, regexp_replace(t.email, '^(.)[^@]*', '\1***'), "
+                "  'An account') end from app.users t where t.id = l.target_id) "
+                "when 'content' then (select c.title ->> 'en' from app.content_items c "
+                "  where c.id = l.target_id) "
+                "when 'appointment' then (select 'Appointment ' "
+                "  || to_char(a.starts_at, 'DD Mon YYYY HH24:MI') "
+                "  || coalesce(' with ' || app.party_name(a.counselor_id), '') "
+                "  from app.appointments a where a.id = l.target_id) "
+                "when 'post' then 'Reported post' "
+                "when 'reply' then 'Reported reply' "
+                "end as target_name "
                 "from app.activity_log l left join app.users u on u.id = l.actor_id "
                 "order by l.created_at desc limit :n"
             ),
