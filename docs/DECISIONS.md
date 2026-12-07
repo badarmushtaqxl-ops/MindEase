@@ -337,3 +337,16 @@ Short log: date — decision — why.
   checked by Rehan before the demo. Urdu / Roman Urdu texts are drafts.
   Thumbnails are our own pictures drawn by `scripts/content_thumbnails.py`
   (no copied images); an uploaded picture is never replaced.
+- 2026-12-07 — **Admin portal tidy-up.** KPI cards show only the icon, the
+  number and its label (no trend lines). Content engagement: top 5 items,
+  Views and Favourites as rounded horizontal bars with their numbers, and a
+  column "Stress before → after use (out of 10)" (the ratings are 1–10) with
+  "x points lower" or "Not enough ratings yet". Activity log: the latest 10,
+  "Show more" asks for 10 more; the "On" column names the exact item
+  (`target_name` from the backend: a counselor's / admin's name, a student's
+  **masked** email like `s***@demo.mindease.edu`, the content title or the
+  appointment time). Content preview: videos and Quran recitation play inside
+  the portal through a YouTube iframe on `youtube-nocookie.com` (web only,
+  `core/widgets/embed/`, needs the `web` package; on the phone and in tests a
+  placeholder), articles and exercises show their text, plus "Open link".
+  All seeded links were checked again: none broken.

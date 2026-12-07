@@ -12,6 +12,11 @@ video was public, playable and from the channel named below (YouTube oEmbed or
 the watch page). Thumbnails are our own pictures drawn by
 `scripts/content_thumbnails.py` — no picture is taken from these sources.
 
+Checked again on 2026-12-07 (second pass, for the admin preview): all 20
+different links load (NHS / WHO pages HTTP 200), all 9 YouTube videos are
+public, playable **and embeddable** (they play inside the admin preview).
+**No link was broken, so none was replaced.**
+
 **Before the demo, Rehan opens every link once more and ticks it.** Links and
 videos can be removed by their owners; if one is gone, hide the item in the
 admin portal (Content → Hide) and replace the link.
