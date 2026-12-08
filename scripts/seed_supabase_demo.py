@@ -1,13 +1,17 @@
 r"""Fill the REAL Supabase project with clearly marked DEMO data (made-up only).
 
 The admin dashboard hides every group smaller than 5 (rule 14), so with only
-the 5 test students it shows almost nothing. This adds 20 made-up students so
+the 5 test students it shows almost nothing. This adds 50 made-up students so
 every chart shows numbers under the real rule:
 
-  * 20 students "<name> (demo)", emails demo01..demo20@demo.mindease.edu,
+  * 50 students "<name> (demo)", emails demo01..demo50@demo.mindease.edu,
     marked `raw_app_meta_data.mindease_demo = true`, NO password (nobody can
-    log in with them)
-  * 30 days of check-ins (latest result: 7 low, 7 moderate, 6 high), each
+    log in with them); each has an age (18–26) and a department, and joins
+    through the real sign-up trigger (which only accepts letters, so it gets
+    "Ali H Demo" and the shown name becomes "Ali H. (demo)" right after)
+  * varied use: some check in nearly every day, some every other day, a few
+    joined only days ago; score shapes steady / calming / wavy / exams
+  * 30 days of check-ins (latest result: 17 low, 18 moderate, 15 high), each
     scored by the REAL rules (`app/scoring`: habit curves + combine + levels;
     no diary, so the weights are re-balanced over Q and H — rule 21)
   * habits (sleep, screen time, steps; some days skipped)
@@ -53,29 +57,47 @@ DEMO_TAG = "demo-seed"  # in scoring_version, so a demo row is visible as such
 DEMO_DAYS = 30
 COUNSELOR_EMAIL = "counselor1@mindease-test.com"
 
-# (made-up name, latest level, shape of the score over the 30 days, joined days ago)
-DEMO_STUDENTS = (
-    ("Ali H. (demo)", "low", "steady", 44),
-    ("Amna F. (demo)", "low", "calming", 43),
-    ("Danish K. (demo)", "low", "steady", 42),
-    ("Fatima Z. (demo)", "low", "calming", 41),
-    ("Hamza N. (demo)", "low", "wavy", 40),
-    ("Iqra S. (demo)", "low", "steady", 39),
-    ("Junaid A. (demo)", "low", "steady", 3),
-    ("Kinza M. (demo)", "moderate", "exams", 44),
-    ("Mahnoor R. (demo)", "moderate", "wavy", 43),
-    ("Noman J. (demo)", "moderate", "calming", 42),
-    ("Omer B. (demo)", "moderate", "steady", 41),
-    ("Rabia T. (demo)", "moderate", "exams", 40),
-    ("Saad W. (demo)", "moderate", "wavy", 38),
-    ("Sana Q. (demo)", "moderate", "steady", 5),
-    ("Taha L. (demo)", "high", "exams", 44),
-    ("Urooj P. (demo)", "high", "steady", 43),
-    ("Waleed C. (demo)", "high", "exams", 42),
-    ("Yusra D. (demo)", "high", "wavy", 41),
-    ("Zain E. (demo)", "high", "calming", 39),
-    ("Areeba G. (demo)", "high", "exams", 6),
-)
+# Made-up first names + surname initials (no real person). 50 students.
+_FIRST = (
+    "Ali Amna Danish Fatima Hamza Iqra Junaid Kinza Mahnoor Noman "
+    "Omer Rabia Saad Sana Taha Urooj Waleed Yusra Zain Areeba "
+    "Bilal Hira Faizan Laiba Usman Aiman Haris Maryam Talha Zoya "
+    "Ahmed Noor Fahad Eman Shayan Anam Rayyan Hafsa Moiz Ayesha "
+    "Hassan Mehwish Arham Sidra Huzaifa Alishba Shahzaib Javeria Imran Komal"
+).split()
+_INITIALS = "HFKZNSAMRJBTWLQPDCGEVYXOI"
+# latest level per student: 17 low, 18 moderate, 15 high (all groups >= 5)
+_LEVELS = ("low",) * 17 + ("moderate",) * 18 + ("high",) * 15
+_PATTERNS = ("steady", "calming", "wavy", "exams", "steady", "wavy", "calming")
+_DEPARTMENTS = ("cs", "se", "ece", "me", "ce", "ms", "math", "phy", "hum", "other")
+# how often a student skips a day (0 = every day): varied habits of use
+_SKIP = (0.05, 0.15, 0.25, 0.35, 0.5)
+
+
+def _students() -> tuple[tuple[str, str, str, int, int, str, float], ...]:
+    """(shown name, latest level, score shape, joined days ago, age,
+    department code, skip chance) for each made-up student. Every 7th
+    student joined recently (a newcomer with a short history)."""
+    rows = []
+    for i, first in enumerate(_FIRST):
+        level = _LEVELS[(i * 7) % 50]  # spread the levels over the list
+        joined = 2 + (i * 3) % 18 if i % 7 == 6 else 35 + i % 12
+        rows.append(
+            (
+                f"{first} {_INITIALS[i % len(_INITIALS)]}. (demo)",
+                level,
+                "exams" if level == "high" and i % 3 == 0 else _PATTERNS[i % len(_PATTERNS)],
+                joined,
+                18 + (i * 5) % 9,  # 18–26
+                _DEPARTMENTS[i % len(_DEPARTMENTS)],
+                _SKIP[i % len(_SKIP)],
+            )
+        )
+    return tuple(rows)
+
+
+# (shown name, latest level, shape, joined days ago, age, department, skip chance)
+DEMO_STUDENTS = _students()
 LEVEL_TARGET = {"low": 22.0, "moderate": 51.0, "high": 80.0}
 
 # (slug, favourites, (before, after) ratings 1–10) — 5+ so the admin sees them
@@ -89,7 +111,18 @@ DEMO_CONTENT_USE = (
     ("music-weightless", 2, ()),
 )
 # breathing screen ratings (no content item): (student index, before, after)
-DEMO_BREATHING = ((0, 6, 4), (7, 7, 5), (8, 8, 5), (14, 9, 6), (15, 8, 6), (16, 7, 6))
+DEMO_BREATHING = (
+    (0, 6, 4),
+    (7, 7, 5),
+    (8, 8, 5),
+    (14, 9, 6),
+    (15, 8, 6),
+    (16, 7, 6),
+    (22, 8, 5),
+    (31, 7, 4),
+    (40, 6, 5),
+    (45, 9, 7),
+)
 
 # (student index, hours from now, status, session type, consent given)
 DEMO_APPOINTMENTS = (
@@ -99,8 +132,18 @@ DEMO_APPOINTMENTS = (
     (19, 50, "pending", "chat", False),
     (17, 74, "pending", "voice", False),
     (10, -30, "cancelled", "video", False),
+    (25, -120, "completed", "voice", True),
+    (33, 100, "confirmed", "chat", True),
+    (41, -10, "cancelled", "chat", False),
+    (48, 30, "pending", "video", False),
 )
 MEETING_LINK = "https://meet.jit.si/mindease-demo-session"
+
+
+def sign_up_name(shown: str) -> str:
+    """'Ali H. (demo)' → 'Ali H Demo': what the sign-up name rule accepts."""
+    first, initial, _ = shown.split(" ", 2)
+    return f"{first} {initial.rstrip('.')} Demo"
 
 
 def demo_email(i: int) -> str:
@@ -154,10 +197,10 @@ def demo_plan(today: date) -> list[DemoCheckin]:
     `today` → same rows). Scores come from the real scoring functions."""
     rng = random.Random(2026)  # noqa: S311 (made-up demo data, not security)
     rows: list[DemoCheckin] = []
-    for i, (_, level, pattern, joined) in enumerate(DEMO_STUDENTS):
+    for i, (_, level, pattern, joined, _age, _dept, skip_chance) in enumerate(DEMO_STUDENTS):
         first_back = min(DEMO_DAYS - 1, joined - 1)
         for back in range(first_back, -1, -1):
-            skip = rng.random() < 0.2
+            skip = rng.random() < skip_chance
             if back > 1 and skip:  # everyone checks in today and yesterday
                 continue
             t = (DEMO_DAYS - 1 - back) / (DEMO_DAYS - 1)
@@ -224,7 +267,7 @@ async def _student_ids(conn) -> dict[int, uuid.UUID]:
     row as a student) and return {index: id}."""
     ids: dict[int, uuid.UUID] = {}
     now = datetime.now(UTC)
-    for i, (name, _, _, joined) in enumerate(DEMO_STUDENTS):
+    for i, (name, _, _, joined, age, dept, _skip) in enumerate(DEMO_STUDENTS):
         email = demo_email(i)
         uid = await conn.fetchval("select id from auth.users where email = $1", email)
         if uid is None:
@@ -241,9 +284,24 @@ async def _student_ids(conn) -> dict[int, uuid.UUID]:
                 email,
                 created,
                 json.dumps({"provider": "email", "providers": ["email"], DEMO_FLAG: True}),
-                json.dumps({"full_name": name, "account_type": "student", DEMO_FLAG: True}),
+                # The sign-up trigger accepts letters only, so it gets the name
+                # without "(demo)"; the shown name is set right after.
+                json.dumps(
+                    {
+                        "full_name": sign_up_name(name),
+                        "account_type": "student",
+                        "age": age,
+                        "department": dept,
+                        DEMO_FLAG: True,
+                    }
+                ),
             )
-            await conn.execute("update app.users set created_at = $2 where id = $1", uid, created)
+            await conn.execute(
+                "update app.users set created_at = $2, full_name = $3 where id = $1",
+                uid,
+                created,
+                name,
+            )
         ids[i] = uid
     return ids
 
