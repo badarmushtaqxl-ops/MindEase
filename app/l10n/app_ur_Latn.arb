@@ -573,5 +573,13 @@
   "profileNotSet": "Abhi shamil nahi",
   "profileCompleteTitle": "Apni profile mukammal karein",
   "profileCompleteBody": "Apni umar aur department shamil karein. Aap inhein kisi bhi waqt Profile mein badal sakte hain.",
-  "profileCompleteSkip": "Abhi nahi"
+  "profileCompleteSkip": "Abhi nahi",
+  "netOfflineBanner": "Internet connection nahin hai",
+  "netServerDownBanner": "Is waqt MindEase se rabta nahin ho raha",
+  "netOfflineBody": "Internet connection nahin hai. Aap ka kaam isi phone par mehfooz hai. Connect ho kar dobara koshish karein.",
+  "netServerDownBody": "Aap online hain, lekin MindEase ka server jawab nahin de raha. Thori dair baad dobara koshish karein.",
+  "netTimeout": "Server bohat dair laga raha hai. Baraye meharbani dobara koshish karein.",
+  "netNeedsInternet": "Is ke liye internet chahiye. Connect ho kar dobara koshish karein.",
+  "netBackOnline": "Dobara online",
+  "netDraftRestored": "Aap ne pehle jo likha tha woh mehfooz rakha gaya."
 }

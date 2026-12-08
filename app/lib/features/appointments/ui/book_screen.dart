@@ -16,6 +16,7 @@ import '../data/appointments_api.dart';
 import '../state/appointments_providers.dart';
 import 'appointment_widgets.dart';
 import 'care_tab.dart' show CounselorCard;
+import '../../../core/network/network_banner.dart';
 
 /// M9 — book a session (Umayya's book_appointment_screen): counselor, type,
 /// day (next 7), time (every 30 min, 9:00–16:30), an optional private note.
@@ -77,7 +78,7 @@ class _BookScreenState extends ConsumerState<BookScreen> {
     'slot_taken' => l10n.bookSlotTaken,
     'time_too_soon' => l10n.bookTooSoon,
     'counselor_not_found' => l10n.bookCounselorGone,
-    _ when e.isNetwork => l10n.bookFailed,
+    _ when e.isNetwork => apiErrorText(l10n, e),
     _ => e.message,
   };
 

@@ -7,6 +7,7 @@ import 'core/auth/me.dart';
 import 'core/config/app_config.dart';
 import 'core/l10n/app_language.dart';
 import 'core/l10n/app_localizations.dart';
+import 'core/network/network_banner.dart';
 import 'core/providers.dart';
 import 'core/theme/app_theme.dart';
 import 'features/onboarding/onboarding.dart';
@@ -49,6 +50,10 @@ Widget _direction(BuildContext context, Widget? child) {
       ? Directionality(textDirection: TextDirection.ltr, child: child!)
       : child!;
 }
+
+/// Roman Urdu direction + the "no internet" banner above every screen.
+Widget _appBuilder(BuildContext context, Widget? child) =>
+    _direction(context, NetworkBanner(child: child!));
 
 class MindEaseApp extends ConsumerStatefulWidget {
   const MindEaseApp({super.key, this.useGoogleFonts = true});
@@ -105,7 +110,7 @@ class _MindEaseAppState extends ConsumerState<MindEaseApp> {
       locale: language?.locale,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
-      builder: _direction,
+      builder: _appBuilder,
     );
   }
 }

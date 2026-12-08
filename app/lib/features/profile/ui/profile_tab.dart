@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/drafts/draft_store.dart';
 import '../../../core/l10n/app_language.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
@@ -43,7 +44,10 @@ class ProfileTab extends ConsumerWidget {
         ],
       ),
     );
-    if (ok == true) await ref.read(authServiceProvider).signOut();
+    if (ok != true) return;
+    // Unsent words stay on this phone only for this account.
+    await ref.read(draftStoreProvider).clearAll();
+    await ref.read(authServiceProvider).signOut();
   }
 
   @override

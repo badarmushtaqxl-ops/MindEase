@@ -8,6 +8,7 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/voice/voice_recorder.dart';
 import '../data/chat_api.dart';
+import '../../../core/network/network_banner.dart';
 
 /// Mic in the chat (M7): tap → record (stops by itself at 2:00) → tap again →
 /// Whisper on our server → the text goes into the message box, where the
@@ -102,7 +103,7 @@ class _ChatMicButtonState extends ConsumerState<ChatMicButton> {
       if (!mounted) return;
       _message(
         e is ApiException
-            ? e.message
+            ? apiErrorText(AppLocalizations.of(context), e)
             : AppLocalizations.of(context).chatVoiceDown,
       );
     } finally {

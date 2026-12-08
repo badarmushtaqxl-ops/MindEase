@@ -16,6 +16,7 @@ import '../../../core/widgets/state_views.dart';
 import '../data/appointments_api.dart';
 import '../state/appointments_providers.dart';
 import 'appointment_widgets.dart';
+import '../../../core/network/network_banner.dart';
 
 /// The Care tab (Umayya's care tab + appointment cards): my sessions, then
 /// the verified counselors with "Book".
@@ -217,7 +218,11 @@ class _AppointmentCard extends ConsumerWidget {
       ref.invalidate(myAppointmentsProvider);
     } on ApiException catch (e) {
       if (context.mounted) {
-        showAppSnack(context, e.message, kind: SnackKind.error);
+        showAppSnack(
+          context,
+          apiErrorText(AppLocalizations.of(context), e),
+          kind: SnackKind.error,
+        );
       }
     }
   }

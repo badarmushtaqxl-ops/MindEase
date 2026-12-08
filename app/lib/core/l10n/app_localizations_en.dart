@@ -1898,4 +1898,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileCompleteSkip => 'Skip for now';
+
+  @override
+  String get netOfflineBanner => 'No internet connection';
+
+  @override
+  String get netServerDownBanner => 'Cannot reach MindEase right now';
+
+  @override
+  String get netOfflineBody =>
+      'No internet connection. Your work is kept on this phone. Connect and try again.';
+
+  @override
+  String get netServerDownBody =>
+      'You are online, but the MindEase server is not answering. Please try again in a moment.';
+
+  @override
+  String get netTimeout => 'The server is taking too long. Please try again.';
+
+  @override
+  String get netNeedsInternet =>
+      'This needs the internet. Connect and try again.';
+
+  @override
+  String get netBackOnline => 'Back online';
+
+  @override
+  String get netDraftRestored => 'We kept what you wrote earlier.';
 }

@@ -13,6 +13,7 @@ import '../../../core/widgets/state_views.dart';
 import '../data/counselor_api.dart';
 import '../state/counselor_providers.dart';
 import 'counselor_widgets.dart';
+import '../../../core/network/network_banner.dart';
 
 /// Private session notes: only the counselor who wrote a note can read it
 /// (rule 15, RLS). A note can be written for a student with a confirmed or
@@ -61,7 +62,9 @@ class _CounselorNotesTabState extends ConsumerState<CounselorNotesTab> {
       _reset();
       showAppSnack(context, l10n.cNoteSaved, kind: SnackKind.success);
     } on ApiException catch (e) {
-      if (mounted) showAppSnack(context, e.message, kind: SnackKind.error);
+      if (mounted) {
+        showAppSnack(context, apiErrorText(l10n, e), kind: SnackKind.error);
+      }
     } catch (_) {
       if (mounted) {
         showAppSnack(context, l10n.commonError, kind: SnackKind.error);

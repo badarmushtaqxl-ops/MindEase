@@ -1,9 +1,13 @@
+import 'dart:async';
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/widgets/app_snack.dart';
 import '../../../core/api/api_client.dart';
+import '../../../core/drafts/draft_store.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/l10n/topic_labels.dart';
 import '../../../core/theme/app_colors.dart';
@@ -16,15 +20,22 @@ import '../../../core/widgets/state_views.dart';
 import '../data/diary_api.dart';
 import '../data/diary_models.dart';
 import 'voice_note_bar.dart';
+import '../../../core/network/network_banner.dart';
 
 /// M2 typed diary: text box, language chip, Save. If the backend's safety
 /// check fires, the help message is shown FIRST, before topics or anything else.
+/// What the student types is kept on the phone (draft) until it is saved, so
+/// no internet or a closed app never loses it.
 class DiaryScreen extends ConsumerStatefulWidget {
   const DiaryScreen({super.key, this.next, required this.homePath});
 
   /// Where Continue / Skip goes (e.g. the result). null → back to the caller.
   final String? next;
   final String homePath;
+
+  /// One diary per day: one draft per day.
+  static String draftKey(DateTime day) =>
+      'diary.${day.year}-${day.month}-${day.day}';
 
   @override
   ConsumerState<DiaryScreen> createState() => _DiaryScreenState();
@@ -40,8 +51,14 @@ class _DiaryScreenState extends ConsumerState<DiaryScreen> {
   /// 'voice' once a voice note filled the text (the student may still edit it).
   String _source = 'text';
 
+  Timer? _keepTimer;
+
+  late final DraftStore _drafts = ref.read(draftStoreProvider);
+  late final String _key = DiaryScreen.draftKey(DateTime.now());
+
   @override
   void dispose() {
+    _keepTimer?.cancel();
     _text.dispose();
     super.dispose();
   }
@@ -54,6 +71,45 @@ class _DiaryScreenState extends ConsumerState<DiaryScreen> {
       _text.text = entry.text;
       _language = entry.language;
     }
+    unawaited(_restoreDraft(entry));
+  }
+
+  /// Words typed earlier but not saved (no internet, app closed) come back.
+  Future<void> _restoreDraft(DiaryEntry? entry) async {
+    try {
+      final raw = await _drafts.read(_key);
+      if (raw == null || !mounted) return;
+      final j = jsonDecode(raw) as Map<String, dynamic>;
+      final text = j['text'] as String? ?? '';
+      if (text.trim().isEmpty || text == entry?.text) return;
+      setState(() {
+        _text.text = text;
+        _language = DiaryLanguage.fromApi(j['lang'] as String?);
+        _source = j['source'] == 'voice' ? 'voice' : 'text';
+      });
+      showAppSnack(context, AppLocalizations.of(context).netDraftRestored);
+    } catch (_) {
+      // A broken draft is simply forgotten.
+    }
+  }
+
+  void _keepSoon() {
+    _keepTimer?.cancel();
+    _keepTimer = Timer(const Duration(milliseconds: 600), () {
+      final text = _text.text;
+      unawaited(
+        text.trim().isEmpty || text == _saved?.text
+            ? _drafts.remove(_key)
+            : _drafts.write(
+                _key,
+                jsonEncode({
+                  'text': text,
+                  'lang': _language.apiCode,
+                  'source': _source,
+                }),
+              ),
+      );
+    });
   }
 
   Future<void> _save() async {
@@ -65,6 +121,8 @@ class _DiaryScreenState extends ConsumerState<DiaryScreen> {
       final entry = _saved == null
           ? await api.create(text, _language, source: _source)
           : await api.update(_saved!.id, text, _language, source: _source);
+      _keepTimer?.cancel();
+      await _drafts.remove(_key);
       if (!mounted) return;
       setState(() => _saving = false);
       // Danger signals win: the help message comes before anything else
@@ -89,7 +147,7 @@ class _DiaryScreenState extends ConsumerState<DiaryScreen> {
       showAppSnack(
         context,
         e is ApiException
-            ? e.message
+            ? apiErrorText(AppLocalizations.of(context), e)
             : AppLocalizations.of(context).commonError,
         kind: SnackKind.error,
       );
@@ -185,7 +243,10 @@ class _DiaryScreenState extends ConsumerState<DiaryScreen> {
                               : null,
                         ),
                         selected: _language == lang,
-                        onSelected: (_) => setState(() => _language = lang),
+                        onSelected: (_) {
+                          setState(() => _language = lang);
+                          _keepSoon();
+                        },
                       ),
                   ],
                 ),
@@ -205,7 +266,10 @@ class _DiaryScreenState extends ConsumerState<DiaryScreen> {
             style: fieldStyle,
             textAlign: TextAlign.start,
             decoration: InputDecoration(hintText: l10n.diaryHint),
-            onChanged: (_) => setState(() {}),
+            onChanged: (_) {
+              setState(() {});
+              _keepSoon();
+            },
           ),
         ),
         VoiceNoteBar(
@@ -214,6 +278,7 @@ class _DiaryScreenState extends ConsumerState<DiaryScreen> {
             final before = _text.text.trim();
             _text.text = before.isEmpty ? spoken : '$before $spoken';
             _source = 'voice';
+            _keepSoon();
           }),
         ),
         const SizedBox(height: 12),

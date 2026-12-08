@@ -8,6 +8,7 @@ import '../../../core/widgets/app_snack.dart';
 import '../../../core/widgets/state_views.dart';
 import '../data/appointments_api.dart';
 import '../state/appointments_providers.dart';
+import '../../../core/network/network_banner.dart';
 
 /// Sharing consent per counselor (rule 13): while on, that counselor may see
 /// this student's results, trends, habits, diary and chats. Off works at once.
@@ -54,7 +55,11 @@ class ConsentList extends ConsumerWidget {
       }
     } on ApiException catch (e) {
       if (context.mounted) {
-        showAppSnack(context, e.message, kind: SnackKind.error);
+        showAppSnack(
+          context,
+          apiErrorText(AppLocalizations.of(context), e),
+          kind: SnackKind.error,
+        );
       }
     }
   }

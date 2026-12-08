@@ -1,8 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+
+import 'dart:convert';
+
 import 'package:mindease/core/api/api_client.dart';
+import 'package:mindease/core/drafts/draft_store.dart';
+import 'package:mindease/core/network/network_status.dart';
+import 'package:mindease/features/checkin/state/checkin_controller.dart';
+import 'package:mindease/features/checkin/state/written_draft.dart';
 import 'package:mindease/core/l10n/app_localizations.dart';
 import 'package:mindease/core/providers.dart';
 import 'package:mindease/core/theme/app_theme.dart';
@@ -24,6 +32,7 @@ class FakeCheckinApi implements CheckinApi {
   FakeCheckinApi({
     this.answers = const {},
     this.failSaves = false,
+    this.failCode = ApiException.network,
     this.diary,
     this.suggestion = const OptionSuggestion(safetyFlag: false, option: 4),
   });
@@ -31,7 +40,12 @@ class FakeCheckinApi implements CheckinApi {
   final Map<String, int> answers;
   final TodayDiaryPreview? diary;
   bool failSaves;
+
+  /// network_error / offline = no connection (the answer is kept on the
+  /// phone); any other code = the server refused it.
+  String failCode;
   OptionSuggestion suggestion;
+  int submitCalls = 0;
   final saved = <SavedAnswer>[];
 
   /// written_text sent with each save (null = a plain tap).
@@ -84,7 +98,7 @@ class FakeCheckinApi implements CheckinApi {
   }) async {
     writtenSent.add(writtenText);
     if (failSaves) {
-      throw const ApiException(code: ApiException.network, message: 'offline');
+      throw ApiException(code: failCode, message: 'not saved');
     }
     saved.add((
       id: assessmentId,
@@ -104,8 +118,10 @@ class FakeCheckinApi implements CheckinApi {
       );
 
   @override
-  Future<QuestionnaireResult> submit(String assessmentId) =>
-      questionnaire(assessmentId);
+  Future<QuestionnaireResult> submit(String assessmentId) {
+    submitCalls++;
+    return questionnaire(assessmentId);
+  }
 
   @override
   Future<TodayDiaryPreview?> todayDiary() async => diary;
@@ -154,6 +170,7 @@ Future<void> pumpScreen(
   Widget screen,
   FakeCheckinApi api, {
   Map<String, Object> prefs = const {},
+  List<Override> overrides = const [],
 }) async {
   tester.view.physicalSize = const Size(1080, 2600);
   tester.view.devicePixelRatio = 1.0;
@@ -165,6 +182,7 @@ Future<void> pumpScreen(
       overrides: [
         sharedPreferencesProvider.overrideWithValue(p),
         checkinApiProvider.overrideWithValue(api),
+        ...overrides,
       ],
       child: MaterialApp(
         theme: AppTheme.light(useGoogleFonts: false),
@@ -175,6 +193,18 @@ Future<void> pumpScreen(
     ),
   );
   await tester.pumpAndSettle();
+}
+
+/// No real network check in tests: always online, server up.
+class FakeProbe implements NetworkProbe {
+  @override
+  Stream<bool> get networkChanges => const Stream.empty();
+
+  @override
+  Future<bool> hasNetwork() async => true;
+
+  @override
+  Future<bool> serverUp() async => true;
 }
 
 Finder inSwitch(String label) => find.descendant(
@@ -301,10 +331,10 @@ void main() {
       expect(find.text('1 / 10'), findsOneWidget);
     });
 
-    testWidgets('a failed save is undone and the student is told', (
+    testWidgets('a refused save is undone and the student is told', (
       tester,
     ) async {
-      final api = FakeCheckinApi(failSaves: true);
+      final api = FakeCheckinApi(failSaves: true, failCode: 'not_allowed');
       await pumpScreen(tester, const QuestionScreen(), api);
       await tester.tap(find.byKey(const ValueKey('answer-3')));
       await tester.pumpAndSettle();
@@ -325,6 +355,129 @@ void main() {
       await pumpScreen(tester, const QuestionScreen(), api);
       expect(find.text('3 / 10'), findsOneWidget);
     });
+  });
+
+  group('no internet', () {
+    const draftKey = 'checkin.a-1';
+    const offlineText =
+        'No internet connection. Your work is kept on this phone. '
+        'Connect and try again.';
+
+    ProviderContainer containerOf(WidgetTester tester) =>
+        ProviderScope.containerOf(tester.element(find.byType(QuestionScreen)));
+
+    testWidgets('the answer stays, is kept on the phone and sent later', (
+      tester,
+    ) async {
+      final drafts = MemoryDraftStore();
+      final api = FakeCheckinApi(failSaves: true);
+      await pumpScreen(
+        tester,
+        const QuestionScreen(),
+        api,
+        overrides: [
+          draftStoreProvider.overrideWithValue(drafts),
+          networkProbeProvider.overrideWithValue(FakeProbe()),
+        ],
+      );
+      await tester.tap(find.byKey(const ValueKey('answer-3')));
+      await tester.pumpAndSettle();
+      expect(find.text(offlineText), findsOneWidget);
+      // Not undone: the student can go on.
+      final next = find.byKey(const ValueKey('next'));
+      expect(tester.widget<FilledButton>(next).onPressed, isNotNull);
+      final kept = jsonDecode(drafts.values[draftKey]!) as Map;
+      expect(kept['answers'], {
+        'Q1': {'o': 3, 'l': 'en'},
+      });
+
+      // The network comes back: the kept answer is sent, the draft goes.
+      api.failSaves = false;
+      final net = containerOf(tester).read(networkStatusProvider.notifier);
+      net.setForTest(NetworkStatus.offline);
+      net.setForTest(NetworkStatus.online);
+      await tester.pumpAndSettle();
+      expect(api.saved.map((a) => (a.qid, a.option)), [('Q1', 3)]);
+      expect(drafts.values.containsKey(draftKey), isFalse);
+      expect(
+        containerOf(tester).read(checkinControllerProvider).value!.waiting,
+        isEmpty,
+      );
+      await tester.pump(const Duration(seconds: 4));
+    });
+
+    testWidgets('kept answers and written words come back on opening', (
+      tester,
+    ) async {
+      final drafts = MemoryDraftStore()
+        ..values[draftKey] = jsonEncode({
+          'answers': {
+            'Q1': {'o': 4, 'l': 'ur'},
+          },
+          'written': {'Q2': 'Raat ko neend nahi aati'},
+        });
+      final api = FakeCheckinApi(failSaves: true);
+      await pumpScreen(
+        tester,
+        const QuestionScreen(),
+        api,
+        overrides: [
+          draftStoreProvider.overrideWithValue(drafts),
+          networkProbeProvider.overrideWithValue(FakeProbe()),
+        ],
+      );
+      expect(find.text('2 / 10'), findsOneWidget);
+      final c = containerOf(tester);
+      final session = c.read(checkinControllerProvider).value!;
+      expect(session.answers['Q1'], 4);
+      expect(session.waiting, {'Q1'});
+      expect(
+        c.read(writtenDraftsProvider)['Q2']!.text,
+        'Raat ko neend nahi aati',
+      );
+      await tester.pump(const Duration(seconds: 1));
+    });
+
+    test(
+      'submit sends kept answers first; still offline → nothing lost',
+      () async {
+        final drafts = MemoryDraftStore()
+          ..values[draftKey] = jsonEncode({
+            'answers': {
+              'Q10': {'o': 2, 'l': 'en'},
+            },
+          });
+        final api = FakeCheckinApi(
+          answers: {for (var i = 1; i <= 9; i++) 'Q$i': 3},
+          failSaves: true,
+        );
+        final c = ProviderContainer(
+          retry: (_, _) => null,
+          overrides: [
+            checkinApiProvider.overrideWithValue(api),
+            draftStoreProvider.overrideWithValue(drafts),
+            networkProbeProvider.overrideWithValue(FakeProbe()),
+          ],
+        );
+        addTearDown(c.dispose);
+        final s = await c.read(checkinControllerProvider.future);
+        expect(s.allAnswered, isTrue);
+        final ctl = c.read(checkinControllerProvider.notifier);
+
+        await expectLater(
+          ctl.submit(),
+          throwsA(isA<ApiException>().having((e) => e.code, 'code', 'offline')),
+        );
+        expect(api.submitCalls, 0);
+        expect(drafts.values.containsKey(draftKey), isTrue);
+
+        api.failSaves = false;
+        await ctl.submit();
+        expect(api.saved.map((a) => (a.qid, a.option)), [('Q10', 2)]);
+        expect(api.submitCalls, 1);
+        expect(drafts.values, isEmpty);
+      },
+    );
   });
 
   group('written answers', () {

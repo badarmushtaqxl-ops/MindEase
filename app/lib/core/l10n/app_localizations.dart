@@ -3542,6 +3542,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Skip for now'**
   String get profileCompleteSkip;
+
+  /// No description provided for @netOfflineBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection'**
+  String get netOfflineBanner;
+
+  /// No description provided for @netServerDownBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot reach MindEase right now'**
+  String get netServerDownBanner;
+
+  /// No description provided for @netOfflineBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection. Your work is kept on this phone. Connect and try again.'**
+  String get netOfflineBody;
+
+  /// No description provided for @netServerDownBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You are online, but the MindEase server is not answering. Please try again in a moment.'**
+  String get netServerDownBody;
+
+  /// No description provided for @netTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'The server is taking too long. Please try again.'**
+  String get netTimeout;
+
+  /// No description provided for @netNeedsInternet.
+  ///
+  /// In en, this message translates to:
+  /// **'This needs the internet. Connect and try again.'**
+  String get netNeedsInternet;
+
+  /// No description provided for @netBackOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Back online'**
+  String get netBackOnline;
+
+  /// No description provided for @netDraftRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'We kept what you wrote earlier.'**
+  String get netDraftRestored;
 }
 
 class _AppLocalizationsDelegate

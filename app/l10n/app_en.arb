@@ -832,5 +832,13 @@
   "profileNotSet": "Not added yet",
   "profileCompleteTitle": "Complete your profile",
   "profileCompleteBody": "Add your age and department. You can change them any time in Profile.",
-  "profileCompleteSkip": "Skip for now"
+  "profileCompleteSkip": "Skip for now",
+  "netOfflineBanner": "No internet connection",
+  "netServerDownBanner": "Cannot reach MindEase right now",
+  "netOfflineBody": "No internet connection. Your work is kept on this phone. Connect and try again.",
+  "netServerDownBody": "You are online, but the MindEase server is not answering. Please try again in a moment.",
+  "netTimeout": "The server is taking too long. Please try again.",
+  "netNeedsInternet": "This needs the internet. Connect and try again.",
+  "netBackOnline": "Back online",
+  "netDraftRestored": "We kept what you wrote earlier."
 }

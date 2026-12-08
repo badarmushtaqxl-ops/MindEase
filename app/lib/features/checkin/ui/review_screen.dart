@@ -17,6 +17,7 @@ import '../state/checkin_controller.dart';
 import '../state/question_display.dart';
 import 'widgets/question_language_scope.dart';
 import 'widgets/question_text.dart';
+import '../../../core/network/network_banner.dart';
 
 /// All 10 answers; tap one to change it; Submit when all are answered.
 class ReviewScreen extends ConsumerStatefulWidget {
@@ -46,7 +47,7 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
       showAppSnack(
         context,
         e is ApiException
-            ? e.message
+            ? apiErrorText(l10n, e)
             : l10n.checkinSubmitBlocked(
                 ref.read(checkinControllerProvider).value?.total ?? 10,
               ),

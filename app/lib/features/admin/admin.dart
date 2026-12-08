@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/l10n/app_localizations.dart';
+import '../../core/network/network_banner.dart';
 import '../../core/theme/admin_tokens.dart';
 import '../../core/theme/app_theme.dart';
 import 'admin_routes.dart';
@@ -58,6 +59,7 @@ class _AdminPortalAppState extends ConsumerState<AdminPortalApp> {
       locale: const Locale('en'),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
+      builder: (_, child) => NetworkBanner(child: child!),
     );
   }
 }

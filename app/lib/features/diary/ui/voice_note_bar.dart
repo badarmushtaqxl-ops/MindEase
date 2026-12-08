@@ -9,6 +9,7 @@ import '../../../core/theme/app_colors.dart';
 import '../data/diary_api.dart';
 import '../data/diary_models.dart';
 import '../../../core/voice/voice_recorder.dart';
+import '../../../core/network/network_banner.dart';
 
 /// Microphone for the diary (M2, MASTER-PLAN §9.2): tap to record (timer,
 /// stops by itself at 2:00), tap Stop → "Converting…" → the text goes into the
@@ -98,7 +99,7 @@ class _VoiceNoteBarState extends ConsumerState<VoiceNoteBar> {
       if (!mounted) return;
       _message(
         e is ApiException
-            ? e.message
+            ? apiErrorText(AppLocalizations.of(context), e)
             : AppLocalizations.of(context).diaryVoiceDown,
       );
     } finally {

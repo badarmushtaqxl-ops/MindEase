@@ -41,6 +41,21 @@ class QuestionScreen extends ConsumerWidget {
       },
     );
 
+    // No internet: the answer stays on screen and on the phone; say so once
+    // per offline spell (the first kept answer).
+    ref.listen(
+      checkinControllerProvider.select((s) => s.value?.waiting.length ?? 0),
+      (before, now) {
+        if ((before ?? 0) == 0 && now > 0) {
+          showAppSnack(
+            context,
+            AppLocalizations.of(context).netOfflineBody,
+            kind: SnackKind.info,
+          );
+        }
+      },
+    );
+
     return session.when(
       loading: () => Scaffold(
         appBar: AppBar(),

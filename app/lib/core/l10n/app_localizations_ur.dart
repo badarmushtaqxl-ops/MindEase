@@ -1886,6 +1886,34 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get profileCompleteSkip => 'ابھی نہیں';
+
+  @override
+  String get netOfflineBanner => 'انٹرنیٹ کنکشن نہیں ہے';
+
+  @override
+  String get netServerDownBanner => 'اس وقت مائنڈ ایز سے رابطہ نہیں ہو رہا';
+
+  @override
+  String get netOfflineBody =>
+      'انٹرنیٹ کنکشن نہیں ہے۔ آپ کا کام اسی فون پر محفوظ ہے۔ کنکٹ ہو کر دوبارہ کوشش کریں۔';
+
+  @override
+  String get netServerDownBody =>
+      'آپ آن لائن ہیں، لیکن مائنڈ ایز کا سرور جواب نہیں دے رہا۔ تھوڑی دیر بعد دوبارہ کوشش کریں۔';
+
+  @override
+  String get netTimeout =>
+      'سرور بہت دیر لگا رہا ہے۔ براہ کرم دوبارہ کوشش کریں۔';
+
+  @override
+  String get netNeedsInternet =>
+      'اس کے لیے انٹرنیٹ چاہیے۔ کنکٹ ہو کر دوبارہ کوشش کریں۔';
+
+  @override
+  String get netBackOnline => 'دوبارہ آن لائن';
+
+  @override
+  String get netDraftRestored => 'آپ نے پہلے جو لکھا تھا وہ محفوظ رکھا گیا۔';
 }
 
 /// The translations for Urdu, using the Latin script (`ur_Latn`).
@@ -3802,4 +3830,33 @@ class AppLocalizationsUrLatn extends AppLocalizationsUr {
 
   @override
   String get profileCompleteSkip => 'Abhi nahi';
+
+  @override
+  String get netOfflineBanner => 'Internet connection nahin hai';
+
+  @override
+  String get netServerDownBanner => 'Is waqt MindEase se rabta nahin ho raha';
+
+  @override
+  String get netOfflineBody =>
+      'Internet connection nahin hai. Aap ka kaam isi phone par mehfooz hai. Connect ho kar dobara koshish karein.';
+
+  @override
+  String get netServerDownBody =>
+      'Aap online hain, lekin MindEase ka server jawab nahin de raha. Thori dair baad dobara koshish karein.';
+
+  @override
+  String get netTimeout =>
+      'Server bohat dair laga raha hai. Baraye meharbani dobara koshish karein.';
+
+  @override
+  String get netNeedsInternet =>
+      'Is ke liye internet chahiye. Connect ho kar dobara koshish karein.';
+
+  @override
+  String get netBackOnline => 'Dobara online';
+
+  @override
+  String get netDraftRestored =>
+      'Aap ne pehle jo likha tha woh mehfooz rakha gaya.';
 }

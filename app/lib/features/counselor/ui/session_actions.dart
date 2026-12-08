@@ -6,6 +6,7 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/widgets/app_snack.dart';
 import '../data/counselor_api.dart';
 import '../state/counselor_providers.dart';
+import '../../../core/network/network_banner.dart';
 
 /// Accept (with an optional https meeting link), decline, mark completed.
 /// The database's status guard decides what is allowed; when it says no
@@ -73,7 +74,7 @@ class SessionActions {
         'status_change_not_allowed' ||
         'appointment_not_found' => l10n.cNotAllowed,
         'validation_error' => l10n.cLinkInvalid,
-        _ => e.message,
+        _ => apiErrorText(l10n, e),
       };
       showAppSnack(context, text, kind: SnackKind.error);
     } catch (_) {

@@ -19,7 +19,10 @@ class ApiException implements Exception {
   static const network = 'network_error';
   static const timeout = 'timeout';
 
-  bool get isNetwork => code == network || code == timeout;
+  /// The device has no network: the request was not even started.
+  static const offline = 'offline';
+
+  bool get isNetwork => code == network || code == timeout || code == offline;
 
   @override
   String toString() => 'ApiException($statusCode, $code): $message';
@@ -29,8 +32,14 @@ class ApiException implements Exception {
 /// Supabase access token. On a 401 it refreshes the session once and retries;
 /// if that fails, it logs the user out (MASTER-PLAN §8.3).
 class ApiClient {
-  ApiClient({required String baseUrl, required this._tokens, Dio? dio})
-    : _dio = dio ?? Dio() {
+  ApiClient({
+    required String baseUrl,
+    required this._tokens,
+    Dio? dio,
+    this.isOffline,
+    this.onReached,
+    this.onUnreachable,
+  }) : _dio = dio ?? Dio() {
     _dio.options
       ..baseUrl = baseUrl
       ..connectTimeout = const Duration(seconds: 10)
@@ -44,6 +53,14 @@ class ApiClient {
 
   final Dio _dio;
   final TokenSource _tokens;
+
+  /// The network status (core/network): true → fail at once with
+  /// [ApiException.offline] instead of waiting for a timeout.
+  final bool Function()? isOffline;
+
+  /// Told after every request: the server answered / could not be reached.
+  final void Function()? onReached;
+  final void Function()? onUnreachable;
 
   static const _retriedKey = 'mindease_retried';
 
@@ -132,9 +149,23 @@ class ApiClient {
       _send(() => _dio.delete<dynamic>(path));
 
   Future<dynamic> _send(Future<Response<dynamic>> Function() call) async {
+    if (isOffline?.call() ?? false) {
+      throw const ApiException(
+        code: ApiException.offline,
+        message: 'No internet connection. Please connect and try again.',
+      );
+    }
     try {
-      return (await call()).data;
+      final r = await call();
+      onReached?.call();
+      return r.data;
     } on DioException catch (e) {
+      if (e.response != null) {
+        onReached?.call();
+      } else if (e.type == DioExceptionType.connectionError ||
+          e.type == DioExceptionType.connectionTimeout) {
+        onUnreachable?.call();
+      }
       throw toApiException(e);
     }
   }

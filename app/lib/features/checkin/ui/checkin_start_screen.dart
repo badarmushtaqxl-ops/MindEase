@@ -15,6 +15,7 @@ import '../checkin_routes.dart';
 import '../data/checkin_api.dart';
 import '../data/checkin_models.dart';
 import '../state/checkin_controller.dart';
+import '../../../core/network/network_banner.dart';
 
 /// "Today's check-in" card: Start / Continue, or "Done for today" with a
 /// button to the result and "Take it again" (a new attempt with new questions;
@@ -39,7 +40,7 @@ class CheckinStartScreen extends ConsumerWidget {
         showAppSnack(
           context,
           e is ApiException
-              ? e.message
+              ? apiErrorText(AppLocalizations.of(context), e)
               : AppLocalizations.of(context).commonError,
           kind: SnackKind.error,
         );

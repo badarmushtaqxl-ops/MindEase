@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mindease/core/api/api_client.dart';
+import 'package:mindease/core/drafts/draft_store.dart';
 import 'package:mindease/core/l10n/app_localizations.dart';
 import 'package:mindease/core/theme/app_theme.dart';
 import 'package:mindease/features/diary/data/diary_api.dart';
@@ -24,6 +25,9 @@ class FakeDiaryApi implements DiaryApi {
   final updated = <(String, String, String)>[];
   final sources = <String>[];
   String transcript = 'kal exam hai aur neend nahi aayi';
+
+  /// Thrown by create / update (e.g. no internet).
+  ApiException? saveError;
   Object? transcribeError;
   final transcribed = <String>[];
 
@@ -44,6 +48,7 @@ class FakeDiaryApi implements DiaryApi {
     DiaryLanguage language, {
     String source = 'text',
   }) async {
+    if (saveError != null) throw saveError!;
     sources.add(source);
     created.add((text, language.apiCode));
     return _entry(text, language);
@@ -103,6 +108,7 @@ Future<void> pumpDiary(
   WidgetTester tester,
   FakeDiaryApi api, {
   FakeRecorder? recorder,
+  DraftStore? drafts,
 }) async {
   tester.view.physicalSize = const Size(1080, 2400);
   tester.view.devicePixelRatio = 1.0;
@@ -113,6 +119,7 @@ Future<void> pumpDiary(
       overrides: [
         diaryApiProvider.overrideWithValue(api),
         voiceRecorderProvider.overrideWithValue(recorder ?? FakeRecorder()),
+        draftStoreProvider.overrideWithValue(drafts ?? MemoryDraftStore()),
       ],
       child: MaterialApp(
         theme: AppTheme.light(useGoogleFonts: false),
@@ -133,6 +140,82 @@ Future<void> writeAndSave(WidgetTester tester, String text) async {
 }
 
 void main() {
+  group('draft (no internet)', () {
+    final key = DiaryScreen.draftKey(DateTime.now());
+
+    testWidgets('typed words are kept on the phone and come back', (
+      tester,
+    ) async {
+      final drafts = MemoryDraftStore();
+      await pumpDiary(tester, FakeDiaryApi(), drafts: drafts);
+      await tester.tap(find.byKey(const ValueKey('diary-lang-ur_latn')));
+      await tester.enterText(
+        find.byKey(const ValueKey('diary-text')),
+        'Aaj bohat thakan thi',
+      );
+      await tester.pump(const Duration(seconds: 1));
+      expect(drafts.values[key], contains('Aaj bohat thakan thi'));
+
+      // The app closed before saving: opening the diary again restores it.
+      await tester.pumpWidget(const SizedBox());
+      await pumpDiary(tester, FakeDiaryApi(), drafts: drafts);
+      final field = tester.widget<TextField>(
+        find.byKey(const ValueKey('diary-text')),
+      );
+      expect(field.controller!.text, 'Aaj bohat thakan thi');
+      expect(find.text('We kept what you wrote earlier.'), findsOneWidget);
+      final roman = tester.widget<ChoiceChip>(
+        find.byKey(const ValueKey('diary-lang-ur_latn')),
+      );
+      expect(roman.selected, isTrue);
+      await tester.pump(const Duration(seconds: 4)); // the snack goes
+    });
+
+    testWidgets('saving without internet keeps the words and says why', (
+      tester,
+    ) async {
+      final drafts = MemoryDraftStore();
+      final api = FakeDiaryApi()
+        ..saveError = const ApiException(
+          code: ApiException.offline,
+          message: 'offline',
+        );
+      await pumpDiary(tester, api, drafts: drafts);
+      await writeAndSave(tester, 'A long tiring day');
+      expect(
+        find.text(
+          'No internet connection. Your work is kept on this phone. '
+          'Connect and try again.',
+        ),
+        findsOneWidget,
+      );
+      expect(drafts.values[key], contains('A long tiring day'));
+      expect(
+        tester
+            .widget<TextField>(find.byKey(const ValueKey('diary-text')))
+            .controller!
+            .text,
+        'A long tiring day',
+      );
+
+      // Back online: saving works and the draft is gone.
+      api.saveError = null;
+      await tester.pump(const Duration(seconds: 4));
+      await tester.tap(find.byKey(const ValueKey('diary-save')));
+      await tester.pumpAndSettle();
+      expect(api.created, [('A long tiring day', 'en')]);
+      expect(drafts.values.containsKey(key), isFalse);
+    });
+
+    testWidgets('a saved diary leaves no draft behind', (tester) async {
+      final drafts = MemoryDraftStore();
+      await pumpDiary(tester, FakeDiaryApi(), drafts: drafts);
+      await writeAndSave(tester, 'Just a long day');
+      await tester.pump(const Duration(seconds: 1));
+      expect(drafts.values, isEmpty);
+    });
+  });
+
   testWidgets('saving sends the text and language, then shows topics', (
     tester,
   ) async {

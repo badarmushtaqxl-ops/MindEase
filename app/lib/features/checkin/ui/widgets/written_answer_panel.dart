@@ -12,6 +12,7 @@ import '../../data/checkin_api.dart';
 import '../../data/checkin_models.dart';
 import '../../state/checkin_controller.dart';
 import '../../state/written_draft.dart';
+import '../../../../core/network/network_banner.dart';
 
 /// "Write instead" under the five options: the student types in their own
 /// words, our text model SUGGESTS an option, the student taps Confirm or
@@ -91,7 +92,7 @@ class _WrittenAnswerPanelState extends ConsumerState<WrittenAnswerPanel> {
       showAppSnack(
         context,
         e is ApiException
-            ? e.message
+            ? apiErrorText(AppLocalizations.of(context), e)
             : AppLocalizations.of(context).commonError,
         kind: SnackKind.error,
       );
