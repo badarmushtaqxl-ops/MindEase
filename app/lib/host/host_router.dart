@@ -28,6 +28,7 @@ class RouterGate {
     required this.introSeen,
     required this.me,
     this.inPasswordRecovery = _never,
+    this.linkProblem = _never,
   });
 
   static bool _never() => false;
@@ -41,6 +42,9 @@ class RouterGate {
 
   /// The reset email's link opened the app: only "Set new password".
   final bool Function() inPasswordRecovery;
+
+  /// An email link opened the app but did not work (expired / used).
+  final bool Function() linkProblem;
 }
 
 const _openPaths = {AppPaths.intro, AppPaths.login};
@@ -58,6 +62,9 @@ GoRouter buildHostRouter(
       final loggedIn = gate.isLoggedIn;
       final loc = state.matchedLocation;
       final open = _openPaths.any((p) => loc == p || loc.startsWith('$p/'));
+      if (gate.linkProblem()) {
+        return loc == AppPaths.linkProblem ? null : AppPaths.linkProblem;
+      }
       if (gate.inPasswordRecovery()) {
         return loc == AppPaths.newPassword ? null : AppPaths.newPassword;
       }
@@ -83,7 +90,8 @@ GoRouter buildHostRouter(
       ...onboardingRoutes(),
       ...authRoutes(),
       StatefulShellRoute.indexedStack(
-        builder: (_, _, shell) => StudentShell(shell: shell),
+        builder: (_, _, shell) =>
+            CompleteProfileGate(child: StudentShell(shell: shell)),
         branches: [
           _tab(AppPaths.home, const HomeTab()),
           _tab(AppPaths.habits, const HabitsTab(trend: TrendChartCard())),

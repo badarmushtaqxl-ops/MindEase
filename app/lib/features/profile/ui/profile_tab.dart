@@ -9,8 +9,11 @@ import '../../../core/routing/app_paths.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_card.dart';
+import '../../../core/widgets/form_fields.dart';
 import '../../../core/widgets/not_diagnosis_note.dart';
 import '../../../core/widgets/section_label.dart';
+import '../data/profile_api.dart';
+import 'edit_profile_sheet.dart';
 
 /// The Profile tab (Umayya's "Student Profile & Privacy"): account, app
 /// language, sharing per counselor, past check-ins, log out.
@@ -58,34 +61,7 @@ class ProfileTab extends ConsumerWidget {
     return ListView(
       padding: AppTheme.pagePadding,
       children: [
-        AppCard(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            children: [
-              const CircleAvatar(
-                backgroundColor: AppColors.bgGreen,
-                child: Icon(Icons.person_outline, color: AppColors.teal),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.profileStudent,
-                      style: const TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                    Text(
-                      email ?? '',
-                      key: const ValueKey('profile-email'),
-                      style: const TextStyle(color: AppColors.textMid),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
+        _AccountCard(email: email),
         const SizedBox(height: 16),
         SectionLabel(l10n.profileLanguage),
         Wrap(
@@ -151,6 +127,136 @@ class ProfileTab extends ConsumerWidget {
           ),
           icon: const Icon(Icons.logout_rounded),
           label: Text(l10n.profileLogout),
+        ),
+      ],
+    );
+  }
+}
+
+/// Name, email, age and department, with "Edit profile".
+class _AccountCard extends ConsumerWidget {
+  const _AccountCard({required this.email});
+
+  final String? email;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final profile = ref.watch(profileProvider);
+    final p = profile.value;
+    final name = (p?.fullName ?? '').isEmpty
+        ? l10n.profileStudent
+        : p!.fullName;
+    return AppCard(
+      key: const ValueKey('profile-card'),
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              CircleAvatar(
+                radius: 24,
+                backgroundColor: AppColors.bgGreen,
+                child: Text(
+                  name.characters.first.toUpperCase(),
+                  style: const TextStyle(
+                    color: AppColors.teal,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 18,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      name,
+                      key: const ValueKey('profile-name-text'),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 16,
+                      ),
+                    ),
+                    Text(
+                      email ?? p?.email ?? '',
+                      key: const ValueKey('profile-email'),
+                      style: const TextStyle(color: AppColors.textMid),
+                    ),
+                  ],
+                ),
+              ),
+              if (p != null)
+                IconButton(
+                  key: const ValueKey('profile-edit'),
+                  tooltip: l10n.profileEdit,
+                  color: AppColors.teal,
+                  icon: const Icon(Icons.edit_outlined),
+                  onPressed: () => showEditProfileSheet(context, p),
+                ),
+            ],
+          ),
+          if (p != null) ...[
+            const SizedBox(height: 12),
+            const Divider(height: 1, color: AppColors.borderLight),
+            const SizedBox(height: 12),
+            _Fact(
+              icon: Icons.cake_outlined,
+              label: l10n.authAge,
+              value: p.age == null ? null : '${p.age}',
+              valueKey: 'profile-age-text',
+            ),
+            const SizedBox(height: 8),
+            _Fact(
+              icon: Icons.apartment_rounded,
+              label: l10n.authDepartment,
+              value: p.department == null
+                  ? null
+                  : departmentLabel(l10n, p.department!),
+              valueKey: 'profile-department-text',
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _Fact extends StatelessWidget {
+  const _Fact({
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.valueKey,
+  });
+
+  final IconData icon;
+  final String label;
+  final String? value;
+  final String valueKey;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Row(
+      children: [
+        Icon(icon, size: 18, color: AppColors.textMid),
+        const SizedBox(width: 10),
+        Text(label, style: const TextStyle(color: AppColors.textMid)),
+        const Spacer(),
+        Flexible(
+          child: Text(
+            value ?? l10n.profileNotSet,
+            key: ValueKey(valueKey),
+            textAlign: TextAlign.end,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontWeight: FontWeight.w600,
+              color: value == null ? AppColors.textGray : AppColors.textDark,
+            ),
+          ),
         ),
       ],
     );
