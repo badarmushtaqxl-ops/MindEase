@@ -123,7 +123,7 @@ class CountUp extends StatelessWidget {
     required this.value,
     required this.format,
     this.style,
-    this.duration = const Duration(milliseconds: 700),
+    this.duration = Motion.slow,
     this.textAlign,
   });
 
@@ -189,7 +189,7 @@ class SuccessCheck extends StatelessWidget {
   Widget build(BuildContext context) {
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
-      duration: Motion.of(context, const Duration(milliseconds: 450)),
+      duration: Motion.of(context, Motion.slow),
       curve: Motion.enter,
       builder: (_, t, _) => CustomPaint(
         key: const ValueKey('success-check'),

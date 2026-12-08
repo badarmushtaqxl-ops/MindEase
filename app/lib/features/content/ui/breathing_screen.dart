@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_client.dart';
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/motion/motion.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_snack.dart';
@@ -140,14 +141,17 @@ class _BreathingScreenState extends ConsumerState<BreathingScreen> {
           SizedBox(
             height: 220,
             child: Center(
+              // In time with the words: the circle grows for exactly the
+              // seconds left of "Breathe in" and shrinks for those of
+              // "Breathe out" (also after a pause). Reduce motion: it simply
+              // changes size.
               child: AnimatedScale(
                 scale: scale,
-                duration: Duration(
-                  seconds: phase == BreathPhase.inhale
-                      ? BreathingScreen.inhale
-                      : (phase == BreathPhase.exhale
-                            ? BreathingScreen.exhale
-                            : 1),
+                duration: Motion.of(
+                  context,
+                  phase == BreathPhase.inhale || phase == BreathPhase.exhale
+                      ? Duration(seconds: left)
+                      : Motion.slow,
                 ),
                 curve: Curves.easeInOut,
                 child: Container(
@@ -163,14 +167,17 @@ class _BreathingScreenState extends ConsumerState<BreathingScreen> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
-                        title,
-                        key: const ValueKey('breath-phase'),
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.w900,
-                          color: AppColors.teal,
+                      AnimatedSwitcher(
+                        duration: Motion.of(context, Motion.medium),
+                        child: Text(
+                          title,
+                          key: ValueKey('breath-phase-$phase'),
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w900,
+                            color: AppColors.teal,
+                          ),
                         ),
                       ),
                       if (left > 0)

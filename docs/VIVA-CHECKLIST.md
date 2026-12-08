@@ -59,7 +59,7 @@ again only if they were removed):
 
 ```powershell
 backend\.venv\Scripts\python scripts\seed_supabase_demo.py          # shows the plan, writes nothing
-backend\.venv\Scripts\python scripts\seed_supabase_demo.py --yes    # writes 20 made-up "(demo)" students
+backend\.venv\Scripts\python scripts\seed_supabase_demo.py --yes    # writes 50 made-up "(demo)" students
 backend\.venv\Scripts\python scripts\seed_supabase_demo.py --remove --yes   # deletes them again
 ```
 
@@ -118,7 +118,7 @@ Full list and notes: `docs/TEST-ACCOUNTS.md`. Made-up people, TEST passwords.
 
 For "a new counselor waits for approval", sign up a new counselor in the app
 during the demo (any made-up email, password like `Demo-Pass-1`) and approve
-it in the admin portal. The 20 "(demo)" students have no password: nobody can
+it in the admin portal. The 50 "(demo)" students have no password: nobody can
 log in with them, they only fill the charts.
 
 ---
@@ -238,8 +238,12 @@ left open by mistake.
 - **Chatbot runs in demo mode** (a fake provider gives fixed replies). The
   real AI provider is not chosen yet. The safety check, the AI-generated label
   and the daily limit work.
-- **Password reset email only reaches the project owner's address** (Supabase
-  free plan, no own email server). Other accounts cannot get the reset link.
+- **Emails need our Gmail SMTP set up** (`docs/EMAIL-SETUP.md`). Without it
+  the free plan only emails the project owner, so confirm and reset links
+  cannot reach other accounts.
+- **Offline:** check-in answers, written answers and the diary text are kept
+  on the phone and sent when the network is back; other screens (booking,
+  chat, content) need the internet and say so.
 - **M8 (study planner) and M12 (payments with Polar) are not built.** Paid
   counselors can be booked but no payment is taken. Most of M4 (baseline,
   exams, weekly summary) is out of scope; only the 7 / 30-day trend chart is

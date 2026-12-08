@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../../../core/api/api_client.dart';
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/motion/motion.dart';
 import '../../../core/routing/app_paths.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
@@ -266,15 +267,48 @@ class _Done extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return EmptyView(
+    final text = Theme.of(context).textTheme;
+    // A check mark draws itself: the request was sent.
+    return Center(
       key: const ValueKey('book-done'),
-      icon: Icons.event_available_rounded,
-      message: '${l10n.bookSentTitle}\n${l10n.bookSentBody}',
-      action: PrimaryButton(
-        key: const ValueKey('book-to-care'),
-        label: l10n.bookSeeSessions,
-        showArrow: false,
-        onPressed: () => context.go(AppPaths.care),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(28),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SuccessCheck(size: 88),
+            const SizedBox(height: 20),
+            FadeSlideIn(
+              delay: Motion.medium,
+              child: Column(
+                children: [
+                  Text(
+                    l10n.bookSentTitle,
+                    textAlign: TextAlign.center,
+                    style: text.titleLarge?.copyWith(
+                      color: AppColors.primaryDark,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    l10n.bookSentBody,
+                    textAlign: TextAlign.center,
+                    style: text.bodyMedium?.copyWith(
+                      color: AppColors.textMuted,
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  PrimaryButton(
+                    key: const ValueKey('book-to-care'),
+                    label: l10n.bookSeeSessions,
+                    showArrow: false,
+                    onPressed: () => context.go(AppPaths.care),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

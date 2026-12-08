@@ -108,7 +108,10 @@ class _ChatListScreenState extends ConsumerState<ChatListScreen> {
           label: Text(l10n.chatNew),
         ),
         body: list.when(
-          loading: () => LoadingView(message: l10n.commonLoading),
+          loading: () => const Padding(
+            padding: EdgeInsets.all(20),
+            child: SkeletonList(count: 4, height: 72),
+          ),
           error: (e, _) => ErrorView(
             error: e,
             onRetry: () => ref.invalidate(chatListProvider),

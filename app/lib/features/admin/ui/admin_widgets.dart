@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../../core/motion/motion.dart';
+
 import 'package:intl/intl.dart';
 
 import '../../../core/api/api_client.dart';
@@ -345,19 +348,47 @@ class KpiCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 6),
-          Text(
-            value,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+          // A plain count counts up once; "Hidden (< 5)" and other words
+          // just fade in.
+          _KpiValue(
+            value: value,
             style: TextStyle(
               color: t.text,
               fontSize: 28,
               fontWeight: FontWeight.w800,
               height: 1.1,
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
         ],
       ),
+    );
+  }
+}
+
+class _KpiValue extends StatelessWidget {
+  const _KpiValue({required this.value, required this.style});
+
+  final String value;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) {
+    final n = int.tryParse(value);
+    if (n == null) {
+      return FadeSlideIn(
+        child: Text(
+          value,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: style,
+        ),
+      );
+    }
+    return CountUp(
+      value: n.toDouble(),
+      format: (v) => v.round().toString(),
+      style: style,
     );
   }
 }

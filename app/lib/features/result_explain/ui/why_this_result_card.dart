@@ -1,4 +1,7 @@
 import 'package:fl_chart/fl_chart.dart';
+
+import '../../../core/motion/motion.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -36,16 +39,24 @@ class WhyThisResultCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final lang = language ?? languageOf(context);
     final expl = ref.watch(explanationProvider(resultId));
-    return expl.when(
-      loading: () =>
-          const Padding(padding: EdgeInsets.all(24), child: LoadingView()),
-      error: (e, _) => ErrorView(
-        error: e,
-        onRetry: () => ref.invalidate(explanationProvider(resultId)),
-      ),
-      data: (x) => Directionality(
-        textDirection: lang == 'ur' ? TextDirection.rtl : TextDirection.ltr,
-        child: _ExplanationBody(explanation: x, lang: lang),
+    // The card opens smoothly from the loading space to its full height.
+    return AnimatedSize(
+      duration: Motion.of(context, Motion.slow),
+      curve: Motion.move,
+      alignment: Alignment.topCenter,
+      child: expl.when(
+        loading: () =>
+            const Padding(padding: EdgeInsets.all(24), child: LoadingView()),
+        error: (e, _) => ErrorView(
+          error: e,
+          onRetry: () => ref.invalidate(explanationProvider(resultId)),
+        ),
+        data: (x) => FadeSlideIn(
+          child: Directionality(
+            textDirection: lang == 'ur' ? TextDirection.rtl : TextDirection.ltr,
+            child: _ExplanationBody(explanation: x, lang: lang),
+          ),
+        ),
       ),
     );
   }
@@ -210,8 +221,19 @@ class _ContributionChart extends StatelessWidget {
       1,
       (m, p) => p.phi.abs() > m ? p.phi.abs() : m,
     );
+    // The bars grow from the middle line to their value once; the scale is
+    // fixed from the start so nothing jumps.
+    return GrowIn(
+      value: 1,
+      delay: Motion.fast,
+      builder: (context, t) => _chart(maxAbs, t),
+    );
+  }
+
+  Widget _chart(double maxAbs, double t) {
     return BarChart(
       key: const ValueKey('why-chart'),
+      duration: Duration.zero,
       BarChartData(
         minY: -maxAbs * 1.15,
         maxY: maxAbs * 1.15,
@@ -250,7 +272,7 @@ class _ContributionChart extends StatelessWidget {
               x: i,
               barRods: [
                 BarChartRodData(
-                  toY: p.phi,
+                  toY: p.phi * t,
                   width: 14,
                   color: p.phi >= 0 ? AppColors.levelHigh : AppColors.levelLow,
                   borderRadius: BorderRadius.circular(4),

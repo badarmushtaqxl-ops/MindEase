@@ -35,7 +35,7 @@ class TodayHabitsCard extends ConsumerWidget {
           ),
         ),
         today.when(
-          loading: () => const SizedBox(height: 80, child: LoadingView()),
+          loading: () => const SkeletonBox(height: 80, radius: 18),
           error: (e, _) => ErrorView(
             error: e,
             onRetry: () => ref.invalidate(recentHabitsProvider),

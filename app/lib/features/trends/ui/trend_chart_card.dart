@@ -64,7 +64,7 @@ class _TrendChartCardState extends ConsumerState<TrendChartCard> {
           ),
           const SizedBox(height: 12),
           trends.when(
-            loading: () => const SizedBox(height: 130, child: LoadingView()),
+            loading: () => const SkeletonBox(height: 130, radius: 14),
             error: (e, _) => ErrorView(
               error: e,
               onRetry: () => ref.invalidate(trendsProvider(_days)),

@@ -32,7 +32,7 @@ class HabitsTab extends ConsumerWidget {
           const SizedBox(height: 16),
           SectionLabel(l10n.habitsLast7),
           recent.when(
-            loading: () => const SizedBox(height: 100, child: LoadingView()),
+            loading: () => const SkeletonList(count: 1, height: 100),
             error: (e, _) => ErrorView(
               error: e,
               onRetry: () => ref.invalidate(recentHabitsProvider),

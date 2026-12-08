@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import '../../../core/motion/motion.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -140,29 +142,32 @@ class _LibraryTabState extends ConsumerState<LibraryTab> {
           ),
           const SizedBox(height: 12),
           items.when(
-            loading: () => const SizedBox(height: 160, child: LoadingView()),
+            loading: () => const SkeletonList(count: 4),
             error: (e, _) => ErrorView(
               error: e,
               onRetry: () => ref.invalidate(libraryItemsProvider),
             ),
             data: (list) => list.isEmpty
-                ? Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 24),
-                    child: Text(
-                      filter.favourites
-                          ? l10n.contentNoFavourites
-                          : l10n.contentNone,
-                      key: const ValueKey('library-empty'),
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(color: AppColors.textMid),
-                    ),
+                ? EmptyView(
+                    key: const ValueKey('library-empty'),
+                    icon: filter.favourites
+                        ? Icons.favorite_outline_rounded
+                        : Icons.search_off_rounded,
+                    message: filter.favourites
+                        ? l10n.contentNoFavourites
+                        : l10n.contentNone,
                   )
                 : Column(
                     children: [
-                      for (final it in list)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 10),
-                          child: ContentCard(item: it),
+                      // Cards rise in one after another (first six only).
+                      for (final (i, it) in list.indexed)
+                        FadeSlideIn(
+                          key: ValueKey('card-in-${it.id}'),
+                          delay: Duration(milliseconds: 40 * (i < 6 ? i : 6)),
+                          child: Padding(
+                            padding: const EdgeInsets.only(bottom: 10),
+                            child: ContentCard(item: it),
+                          ),
                         ),
                     ],
                   ),

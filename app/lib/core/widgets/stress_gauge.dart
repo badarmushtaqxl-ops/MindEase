@@ -1,5 +1,7 @@
 import 'dart:math';
 
+import '../motion/motion.dart';
+
 import 'package:flutter/material.dart';
 
 import '../models/stress_level.dart';
@@ -37,48 +39,67 @@ class StressGauge extends StatelessWidget {
     StressLevel.high => AppColors.red,
   };
 
+  /// How long the arc and the number take to reach the score.
+  static const fill = Motion.slow;
+
   @override
   Widget build(BuildContext context) {
+    // The arc and the number rise together from 0 to the score once; the
+    // last frame shows exactly the backend's score (never a rounded one).
     return Column(
       children: [
-        SizedBox(
-          height: 130,
-          width: 220,
-          child: CustomPaint(
-            painter: _GaugePainter(
-              fraction: (score / 100).clamp(0.0, 1.0),
-              color: colorFor(level),
-            ),
-            child: Align(
-              alignment: const Alignment(0, 0.55),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    format(score),
-                    key: const ValueKey('gauge-score'),
-                    style: const TextStyle(
-                      fontSize: 30,
-                      fontWeight: FontWeight.w900,
-                      color: AppColors.textDark,
-                      height: 1,
+        TweenAnimationBuilder<double>(
+          tween: Tween(begin: 0, end: score),
+          duration: Motion.of(context, fill),
+          curve: Motion.enter,
+          builder: (context, v, _) => SizedBox(
+            height: 130,
+            width: 220,
+            child: CustomPaint(
+              painter: _GaugePainter(
+                fraction: (v / 100).clamp(0.0, 1.0),
+                color: colorFor(level),
+              ),
+              child: Align(
+                alignment: const Alignment(0, 0.55),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Semantics(
+                      label: format(score),
+                      excludeSemantics: true,
+                      child: Text(
+                        v == score ? format(score) : v.toStringAsFixed(0),
+                        key: const ValueKey('gauge-score'),
+                        style: const TextStyle(
+                          fontSize: 30,
+                          fontWeight: FontWeight.w900,
+                          color: AppColors.textDark,
+                          height: 1,
+                          fontFeatures: [FontFeature.tabularFigures()],
+                        ),
+                      ),
                     ),
-                  ),
-                  Text(
-                    outOfLabel,
-                    style: const TextStyle(
-                      fontSize: 11,
-                      color: AppColors.textMid,
-                      fontWeight: FontWeight.w600,
+                    Text(
+                      outOfLabel,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: AppColors.textMid,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
         ),
         const SizedBox(height: 6),
-        LevelBadge(level: level),
+        // The level arrives right after the number.
+        FadeSlideIn(
+          delay: fill,
+          child: LevelBadge(level: level),
+        ),
       ],
     );
   }

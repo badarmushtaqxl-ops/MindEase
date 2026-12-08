@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../../core/motion/motion.dart';
+
 import 'package:go_router/go_router.dart';
 
 import '../../../core/l10n/app_language.dart';
@@ -131,10 +134,12 @@ class ContentCard extends StatelessWidget {
           if (item.isFavourite)
             const Padding(
               padding: EdgeInsetsDirectional.only(start: 6),
-              child: Icon(
-                Icons.favorite_rounded,
-                color: AppColors.red,
-                size: 18,
+              child: PopIn(
+                child: Icon(
+                  Icons.favorite_rounded,
+                  color: AppColors.red,
+                  size: 18,
+                ),
               ),
             ),
         ],

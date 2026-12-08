@@ -39,7 +39,7 @@ class LatestLevelCard extends ConsumerWidget {
                   ),
           ),
           trends.when(
-            loading: () => const SizedBox(height: 120, child: LoadingView()),
+            loading: () => const SkeletonBox(height: 120, radius: 18),
             error: (e, _) => ErrorView(
               error: e,
               onRetry: () => ref.invalidate(trendsProvider(30)),

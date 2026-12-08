@@ -27,7 +27,10 @@ class HistoryScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.checkinHistory)),
       body: items.when(
-        loading: () => LoadingView(message: l10n.commonLoading),
+        loading: () => const Padding(
+          padding: EdgeInsets.all(20),
+          child: SkeletonList(count: 4, height: 72),
+        ),
         error: (e, _) => ErrorView(
           error: e,
           onRetry: () => ref.invalidate(checkinHistoryProvider),

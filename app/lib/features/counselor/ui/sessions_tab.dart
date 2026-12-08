@@ -25,7 +25,10 @@ class CounselorSessionsTab extends ConsumerWidget {
     return ref
         .watch(sessionsProvider)
         .when(
-          loading: () => LoadingView(message: l10n.commonLoading),
+          loading: () => const Padding(
+            padding: EdgeInsets.all(20),
+            child: SkeletonList(count: 3),
+          ),
           error: (e, _) => ErrorView(
             error: e,
             onRetry: () => ref.invalidate(sessionsProvider),

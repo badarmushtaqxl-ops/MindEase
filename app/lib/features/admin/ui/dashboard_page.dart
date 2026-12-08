@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import '../../../core/motion/motion.dart';
+
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -307,120 +309,129 @@ class _ActiveChart extends StatelessWidget {
               )
             : Stack(
                 children: [
-                  LineChart(
-                    LineChartData(
-                      minY: 0,
-                      maxY: maxY,
-                      minX: 0,
-                      maxX: math.max(1, byDay.length - 1).toDouble(),
-                      gridData: FlGridData(
-                        drawVerticalLine: false,
-                        horizontalInterval: math
-                            .max(1, (maxY / 4).ceil())
-                            .toDouble(),
-                        getDrawingHorizontalLine: (_) =>
-                            FlLine(color: t.border, strokeWidth: 1),
-                      ),
-                      borderData: FlBorderData(show: false),
-                      titlesData: FlTitlesData(
-                        topTitles: const AxisTitles(),
-                        rightTitles: const AxisTitles(),
-                        leftTitles: AxisTitles(
-                          sideTitles: SideTitles(
-                            showTitles: true,
-                            reservedSize: 32,
-                            interval: math.max(1, (maxY / 4).ceil()).toDouble(),
-                            getTitlesWidget: (v, meta) => v == meta.max
-                                ? const SizedBox()
-                                : Text(
-                                    v.toInt().toString(),
+                  // The line rises from the floor when the data (or the
+                  // period) arrives.
+                  GrowIn(
+                    key: ValueKey('grow-$days'),
+                    value: 1,
+                    builder: (context, g) => LineChart(
+                      duration: Duration.zero,
+                      LineChartData(
+                        minY: 0,
+                        maxY: maxY,
+                        minX: 0,
+                        maxX: math.max(1, byDay.length - 1).toDouble(),
+                        gridData: FlGridData(
+                          drawVerticalLine: false,
+                          horizontalInterval: math
+                              .max(1, (maxY / 4).ceil())
+                              .toDouble(),
+                          getDrawingHorizontalLine: (_) =>
+                              FlLine(color: t.border, strokeWidth: 1),
+                        ),
+                        borderData: FlBorderData(show: false),
+                        titlesData: FlTitlesData(
+                          topTitles: const AxisTitles(),
+                          rightTitles: const AxisTitles(),
+                          leftTitles: AxisTitles(
+                            sideTitles: SideTitles(
+                              showTitles: true,
+                              reservedSize: 32,
+                              interval: math
+                                  .max(1, (maxY / 4).ceil())
+                                  .toDouble(),
+                              getTitlesWidget: (v, meta) => v == meta.max
+                                  ? const SizedBox()
+                                  : Text(
+                                      v.toInt().toString(),
+                                      style: TextStyle(
+                                        color: t.textSubtle,
+                                        fontSize: 11,
+                                      ),
+                                    ),
+                            ),
+                          ),
+                          bottomTitles: AxisTitles(
+                            sideTitles: SideTitles(
+                              showTitles: true,
+                              reservedSize: 28,
+                              interval: days <= 7 ? 1 : (days <= 14 ? 2 : 5),
+                              getTitlesWidget: (v, meta) {
+                                final i = v.round();
+                                if (i < 0 || i >= byDay.length || v != i) {
+                                  return const SizedBox();
+                                }
+                                return Padding(
+                                  padding: const EdgeInsets.only(top: 6),
+                                  child: Text(
+                                    fmt.format(byDay[i].day),
                                     style: TextStyle(
                                       color: t.textSubtle,
                                       fontSize: 11,
                                     ),
                                   ),
+                                );
+                              },
+                            ),
                           ),
                         ),
-                        bottomTitles: AxisTitles(
-                          sideTitles: SideTitles(
-                            showTitles: true,
-                            reservedSize: 28,
-                            interval: days <= 7 ? 1 : (days <= 14 ? 2 : 5),
-                            getTitlesWidget: (v, meta) {
-                              final i = v.round();
-                              if (i < 0 || i >= byDay.length || v != i) {
-                                return const SizedBox();
-                              }
-                              return Padding(
-                                padding: const EdgeInsets.only(top: 6),
-                                child: Text(
-                                  fmt.format(byDay[i].day),
-                                  style: TextStyle(
-                                    color: t.textSubtle,
-                                    fontSize: 11,
+                        lineTouchData: LineTouchData(
+                          touchTooltipData: LineTouchTooltipData(
+                            getTooltipColor: (_) => t.text,
+                            getTooltipItems: (spots) => [
+                              for (final s in spots)
+                                LineTooltipItem(
+                                  '${fmt.format(byDay[s.x.toInt()].day)}\n'
+                                  '${s.y.toInt()} students',
+                                  TextStyle(
+                                    color: t.surface,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
                                   ),
                                 ),
-                              );
-                            },
+                            ],
                           ),
                         ),
-                      ),
-                      lineTouchData: LineTouchData(
-                        touchTooltipData: LineTouchTooltipData(
-                          getTooltipColor: (_) => t.text,
-                          getTooltipItems: (spots) => [
-                            for (final s in spots)
-                              LineTooltipItem(
-                                '${fmt.format(byDay[s.x.toInt()].day)}\n'
-                                '${s.y.toInt()} students',
-                                TextStyle(
-                                  color: t.surface,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                ),
+                        lineBarsData: [
+                          LineChartBarData(
+                            spots: [
+                              for (var i = 0; i < byDay.length; i++)
+                                byDay[i].students == null
+                                    ? FlSpot.nullSpot
+                                    : FlSpot(
+                                        i.toDouble(),
+                                        byDay[i].students! * g,
+                                      ),
+                            ],
+                            isCurved: true,
+                            preventCurveOverShooting: true,
+                            curveSmoothness: 0.3,
+                            color: t.chartLine,
+                            barWidth: 3,
+                            isStrokeCapRound: true,
+                            dotData: FlDotData(
+                              show: byDay.length <= 14,
+                              getDotPainter: (_, _, _, _) => FlDotCirclePainter(
+                                radius: 4,
+                                color: t.gold,
+                                strokeWidth: 2,
+                                strokeColor: t.surface,
                               ),
-                          ],
-                        ),
+                            ),
+                            belowBarData: BarAreaData(
+                              show: true,
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [
+                                  t.chartArea,
+                                  t.chartArea.withValues(alpha: 0),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                      lineBarsData: [
-                        LineChartBarData(
-                          spots: [
-                            for (var i = 0; i < byDay.length; i++)
-                              byDay[i].students == null
-                                  ? FlSpot.nullSpot
-                                  : FlSpot(
-                                      i.toDouble(),
-                                      byDay[i].students!.toDouble(),
-                                    ),
-                          ],
-                          isCurved: true,
-                          preventCurveOverShooting: true,
-                          curveSmoothness: 0.3,
-                          color: t.chartLine,
-                          barWidth: 3,
-                          isStrokeCapRound: true,
-                          dotData: FlDotData(
-                            show: byDay.length <= 14,
-                            getDotPainter: (_, _, _, _) => FlDotCirclePainter(
-                              radius: 4,
-                              color: t.gold,
-                              strokeWidth: 2,
-                              strokeColor: t.surface,
-                            ),
-                          ),
-                          belowBarData: BarAreaData(
-                            show: true,
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [
-                                t.chartArea,
-                                t.chartArea.withValues(alpha: 0),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
                     ),
                   ),
                   if (loading)
@@ -489,28 +500,41 @@ class _LevelDonut extends StatelessWidget {
                     child: Stack(
                       alignment: Alignment.center,
                       children: [
-                        PieChart(
-                          PieChartData(
-                            sectionsSpace: 3,
-                            centerSpaceRadius: 52,
-                            startDegreeOffset: -90,
-                            sections: [
-                              for (final r in rows)
-                                if ((r.$2 ?? 0) > 0)
+                        // The ring sweeps round once from the top.
+                        GrowIn(
+                          value: 1,
+                          builder: (context, g) => PieChart(
+                            duration: Duration.zero,
+                            PieChartData(
+                              sectionsSpace: g < 1 ? 0 : 3,
+                              centerSpaceRadius: 52,
+                              startDegreeOffset: -90,
+                              sections: [
+                                for (final r in rows)
+                                  if ((r.$2 ?? 0) > 0)
+                                    PieChartSectionData(
+                                      value: r.$2! * g,
+                                      color: r.$3,
+                                      radius: 26,
+                                      showTitle: false,
+                                    ),
+                                if (g < 1)
                                   PieChartSectionData(
-                                    value: r.$2!.toDouble(),
-                                    color: r.$3,
+                                    value: total * (1 - g),
+                                    color: Colors.transparent,
                                     radius: 26,
                                     showTitle: false,
                                   ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
                         Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Text(
-                              '$total',
+                            CountUp(
+                              value: total.toDouble(),
+                              format: (v) => v.round().toString(),
                               style: TextStyle(
                                 color: t.text,
                                 fontSize: 24,
@@ -760,12 +784,15 @@ class _HelpfulRow extends StatelessWidget {
             padding: const EdgeInsets.only(left: 48),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(4),
-              child: LinearProgressIndicator(
-                key: ValueKey('opened-bar-${stat.slug}'),
+              child: GrowIn(
                 value: (v ?? 0) / most,
-                minHeight: 4,
-                color: t.accent,
-                backgroundColor: t.surfaceMuted,
+                builder: (context, x) => LinearProgressIndicator(
+                  key: ValueKey('opened-bar-${stat.slug}'),
+                  value: x,
+                  minHeight: 4,
+                  color: t.accent,
+                  backgroundColor: t.surfaceMuted,
+                ),
               ),
             ),
           ),

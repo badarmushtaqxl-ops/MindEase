@@ -38,7 +38,7 @@ class CareTab extends ConsumerWidget {
         children: [
           SectionLabel(l10n.careMySessions),
           mine.when(
-            loading: () => const SizedBox(height: 80, child: LoadingView()),
+            loading: () => const SkeletonList(count: 1, height: 72),
             error: (e, _) => ErrorView(
               error: e,
               onRetry: () => ref.invalidate(myAppointmentsProvider),
@@ -67,7 +67,7 @@ class CareTab extends ConsumerWidget {
           const SizedBox(height: 18),
           SectionLabel(l10n.careCounselors),
           counselors.when(
-            loading: () => const SizedBox(height: 80, child: LoadingView()),
+            loading: () => const SkeletonList(count: 1, height: 72),
             error: (e, _) => ErrorView(
               error: e,
               onRetry: () => ref.invalidate(counselorsProvider),

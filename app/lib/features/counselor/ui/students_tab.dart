@@ -39,7 +39,10 @@ class CounselorStudentsTab extends ConsumerWidget {
     return ref
         .watch(sharedStudentsProvider)
         .when(
-          loading: () => LoadingView(message: l10n.commonLoading),
+          loading: () => const Padding(
+            padding: EdgeInsets.all(20),
+            child: SkeletonList(count: 3, height: 72),
+          ),
           error: (e, _) => ErrorView(
             error: e,
             onRetry: () => ref.invalidate(sharedStudentsProvider),

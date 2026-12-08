@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/motion/motion.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/brand.dart';
 
@@ -37,25 +38,29 @@ class SplashScreen extends StatelessWidget {
             child: Center(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.all(28),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const MindEaseBrandLogo(
-                      size: 92,
-                      showWordmark: true,
-                      showTagline: true,
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      l10n.splashCompanion,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.textMid,
+                // The logo fades and rises in gently once.
+                child: FadeSlideIn(
+                  duration: Motion.slow,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const MindEaseBrandLogo(
+                        size: 92,
+                        showWordmark: true,
+                        showTagline: true,
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: 16),
+                      Text(
+                        l10n.splashCompanion,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textMid,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../motion/motion.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 
@@ -35,16 +36,25 @@ class AppCard extends StatelessWidget {
           ),
         ],
       ),
-      child: Material(
-        color: color ?? (selected ? AppColors.mint : AppColors.surface),
-        shape: RoundedRectangleBorder(
-          borderRadius: radius,
-          side: BorderSide(
-            color: selected ? AppColors.mintBorder : AppColors.border,
-            width: selected ? 1.5 : 1,
-          ),
+      child: TweenAnimationBuilder<Color?>(
+        // The "chosen" mint fades in instead of jumping.
+        tween: ColorTween(
+          end: color ?? (selected ? AppColors.mint : AppColors.surface),
         ),
-        clipBehavior: Clip.antiAlias,
+        duration: Motion.of(context, Motion.fast),
+        builder: (context, fill, child) => Material(
+          color: fill,
+          animationDuration: Motion.of(context, Motion.fast),
+          shape: RoundedRectangleBorder(
+            borderRadius: radius,
+            side: BorderSide(
+              color: selected ? AppColors.mintBorder : AppColors.border,
+              width: selected ? 1.5 : 1,
+            ),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: child,
+        ),
         child: InkWell(
           onTap: onTap,
           child: Padding(padding: padding, child: child),

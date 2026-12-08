@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../../core/motion/motion.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -121,10 +124,16 @@ class _QuestionPage extends ConsumerWidget {
           Row(
             children: [
               Expanded(
-                child: LinearProgressIndicator(
-                  value: (session.index + 1) / session.total,
-                  minHeight: 8,
-                  borderRadius: BorderRadius.circular(8),
+                // The bar fills smoothly from one question to the next.
+                child: TweenAnimationBuilder<double>(
+                  tween: Tween(end: (session.index + 1) / session.total),
+                  duration: Motion.of(context, Motion.slow),
+                  curve: Motion.move,
+                  builder: (_, v, _) => LinearProgressIndicator(
+                    value: v,
+                    minHeight: 8,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
                 ),
               ),
               const SizedBox(width: 12),
@@ -141,11 +150,15 @@ class _QuestionPage extends ConsumerWidget {
             style: text.bodySmall?.copyWith(color: AppColors.textMuted),
           ),
           const SizedBox(height: 12),
-          AppCard(
-            child: QuestionText(
-              texts: q.text,
-              language: language,
-              showAll: showAll,
+          _QuestionSlide(
+            index: session.index,
+            child: AppCard(
+              key: ValueKey('question-card-${q.id}'),
+              child: QuestionText(
+                texts: q.text,
+                language: language,
+                showAll: showAll,
+              ),
             ),
           ),
           const SizedBox(height: 16),
@@ -228,6 +241,62 @@ class _QuestionPage extends ConsumerWidget {
   }
 }
 
+/// The question card slides in from the side it comes from: from the right
+/// on Next, from the left on Back (mirrored for Urdu).
+class _QuestionSlide extends StatefulWidget {
+  const _QuestionSlide({required this.index, required this.child});
+
+  final int index;
+  final Widget child;
+
+  @override
+  State<_QuestionSlide> createState() => _QuestionSlideState();
+}
+
+class _QuestionSlideState extends State<_QuestionSlide> {
+  late int _last = widget.index;
+  double _from = 1;
+
+  @override
+  void didUpdateWidget(_QuestionSlide old) {
+    super.didUpdateWidget(old);
+    if (widget.index != _last) {
+      _from = widget.index > _last ? 1 : -1;
+      _last = widget.index;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final dx = (rtl ? -_from : _from) * 0.12;
+    return AnimatedSwitcher(
+      duration: Motion.of(context, Motion.medium),
+      switchInCurve: Motion.enter,
+      switchOutCurve: Curves.easeIn,
+      // Only the new card takes space; the old one fades out on top.
+      layoutBuilder: (current, previous) => Stack(
+        alignment: Alignment.topCenter,
+        children: [...previous, ?current],
+      ),
+      transitionBuilder: (child, a) {
+        final incoming = child.key == widget.child.key;
+        return FadeTransition(
+          opacity: a,
+          child: SlideTransition(
+            position: Tween(
+              begin: Offset(incoming ? dx : -dx, 0),
+              end: Offset.zero,
+            ).animate(a),
+            child: child,
+          ),
+        );
+      },
+      child: widget.child,
+    );
+  }
+}
+
 class _AnswerButton extends StatelessWidget {
   const _AnswerButton({
     super.key,
@@ -257,11 +326,17 @@ class _AnswerButton extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
         child: Row(
           children: [
-            Icon(
-              selected
-                  ? Icons.radio_button_checked_rounded
-                  : Icons.radio_button_unchecked_rounded,
-              color: selected ? AppColors.primary : AppColors.textMuted,
+            AnimatedSwitcher(
+              duration: Motion.of(context, Motion.fast),
+              transitionBuilder: (child, a) =>
+                  ScaleTransition(scale: a, child: child),
+              child: Icon(
+                selected
+                    ? Icons.radio_button_checked_rounded
+                    : Icons.radio_button_unchecked_rounded,
+                key: ValueKey(selected),
+                color: selected ? AppColors.primary : AppColors.textMuted,
+              ),
             ),
             const SizedBox(width: 12),
             Expanded(

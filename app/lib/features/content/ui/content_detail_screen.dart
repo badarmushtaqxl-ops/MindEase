@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../../core/motion/motion.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -37,11 +40,21 @@ class ContentDetailScreen extends ConsumerWidget {
               tooltip: it.isFavourite
                   ? l10n.contentUnfavourite
                   : l10n.contentFavourite,
-              icon: Icon(
-                it.isFavourite
-                    ? Icons.favorite_rounded
-                    : Icons.favorite_outline_rounded,
-                color: AppColors.red,
+              // The heart pops when it fills; it just fades when emptied.
+              icon: AnimatedSwitcher(
+                duration: Motion.of(context, Motion.slow),
+                switchInCurve: Curves.easeOutBack,
+                transitionBuilder: (child, a) => ScaleTransition(
+                  scale: Tween(begin: 0.6, end: 1.0).animate(a),
+                  child: FadeTransition(opacity: a, child: child),
+                ),
+                child: Icon(
+                  it.isFavourite
+                      ? Icons.favorite_rounded
+                      : Icons.favorite_outline_rounded,
+                  key: ValueKey(it.isFavourite),
+                  color: AppColors.red,
+                ),
               ),
               onPressed: () => _toggleFavourite(context, ref, it),
             ),
