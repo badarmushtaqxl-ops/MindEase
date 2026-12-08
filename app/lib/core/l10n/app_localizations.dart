@@ -1296,7 +1296,7 @@ abstract class AppLocalizations {
   /// No description provided for @authEmailNotConfirmed.
   ///
   /// In en, this message translates to:
-  /// **'Please confirm your email first (check your inbox).'**
+  /// **'Your email is not confirmed yet. Open the link we sent you, or send it again.'**
   String get authEmailNotConfirmed;
 
   /// No description provided for @authEmailTaken.
@@ -1458,7 +1458,7 @@ abstract class AppLocalizations {
   /// No description provided for @authPasswordsDiffer.
   ///
   /// In en, this message translates to:
-  /// **'The two passwords are not the same.'**
+  /// **'Passwords do not match.'**
   String get authPasswordsDiffer;
 
   /// No description provided for @authNewPasswordSave.
@@ -2808,7 +2808,7 @@ abstract class AppLocalizations {
   /// No description provided for @authDepartmentMissing.
   ///
   /// In en, this message translates to:
-  /// **'Please enter your department.'**
+  /// **'Please choose your department.'**
   String get authDepartmentMissing;
 
   /// No description provided for @authCounselorSignUpLink.
@@ -3332,6 +3332,216 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'One special character (! @ # - …)'**
   String get pwRuleSpecial;
+
+  /// No description provided for @authNameLettersOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your name using letters only.'**
+  String get authNameLettersOnly;
+
+  /// No description provided for @authAge.
+  ///
+  /// In en, this message translates to:
+  /// **'Age'**
+  String get authAge;
+
+  /// No description provided for @authAgeMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Please choose your age ({min} to {max}).'**
+  String authAgeMissing(int min, int max);
+
+  /// No description provided for @deptCs.
+  ///
+  /// In en, this message translates to:
+  /// **'Computer Science'**
+  String get deptCs;
+
+  /// No description provided for @deptSe.
+  ///
+  /// In en, this message translates to:
+  /// **'Software Engineering'**
+  String get deptSe;
+
+  /// No description provided for @deptEce.
+  ///
+  /// In en, this message translates to:
+  /// **'Electrical and Computer Engineering'**
+  String get deptEce;
+
+  /// No description provided for @deptMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Mechanical Engineering'**
+  String get deptMe;
+
+  /// No description provided for @deptCe.
+  ///
+  /// In en, this message translates to:
+  /// **'Civil Engineering'**
+  String get deptCe;
+
+  /// No description provided for @deptMs.
+  ///
+  /// In en, this message translates to:
+  /// **'Management Sciences'**
+  String get deptMs;
+
+  /// No description provided for @deptMath.
+  ///
+  /// In en, this message translates to:
+  /// **'Mathematics'**
+  String get deptMath;
+
+  /// No description provided for @deptPhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Physics'**
+  String get deptPhy;
+
+  /// No description provided for @deptHum.
+  ///
+  /// In en, this message translates to:
+  /// **'Humanities'**
+  String get deptHum;
+
+  /// No description provided for @deptOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get deptOther;
+
+  /// No description provided for @authConfirmPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm password'**
+  String get authConfirmPassword;
+
+  /// No description provided for @authFormIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in every field correctly to continue.'**
+  String get authFormIncomplete;
+
+  /// No description provided for @authCheckEmailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your inbox'**
+  String get authCheckEmailTitle;
+
+  /// No description provided for @authCheckEmailBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a link to {email}. Check your inbox (and the spam folder) and open the link on this phone to confirm your account.'**
+  String authCheckEmailBody(String email);
+
+  /// No description provided for @authResend.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend email'**
+  String get authResend;
+
+  /// No description provided for @authResendIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend in {seconds} s'**
+  String authResendIn(int seconds);
+
+  /// No description provided for @authResent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent again. Please check your inbox.'**
+  String get authResent;
+
+  /// No description provided for @authRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many emails in a short time. Please wait a minute and try again.'**
+  String get authRateLimited;
+
+  /// No description provided for @authLinkProblemTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This link no longer works'**
+  String get authLinkProblemTitle;
+
+  /// No description provided for @authLinkExpiredBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The link has expired or was already used. If you already confirmed your email, just sign in. Otherwise ask for a new link below.'**
+  String get authLinkExpiredBody;
+
+  /// No description provided for @authLinkInvalidBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Something is wrong with this link. Please ask for a new one below.'**
+  String get authLinkInvalidBody;
+
+  /// No description provided for @authSendNewConfirmLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a new confirmation link'**
+  String get authSendNewConfirmLink;
+
+  /// No description provided for @authSendNewResetLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a new reset link'**
+  String get authSendNewResetLink;
+
+  /// No description provided for @authNewPasswordSavedSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Your new password is saved. Please sign in with it.'**
+  String get authNewPasswordSavedSignIn;
+
+  /// No description provided for @profileEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit profile'**
+  String get profileEdit;
+
+  /// No description provided for @profileSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get profileSave;
+
+  /// No description provided for @profileSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile saved'**
+  String get profileSaved;
+
+  /// No description provided for @profileSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save. Please try again.'**
+  String get profileSaveFailed;
+
+  /// No description provided for @profileNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not added yet'**
+  String get profileNotSet;
+
+  /// No description provided for @profileCompleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete your profile'**
+  String get profileCompleteTitle;
+
+  /// No description provided for @profileCompleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your age and department. You can change them any time in Profile.'**
+  String get profileCompleteBody;
+
+  /// No description provided for @profileCompleteSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip for now'**
+  String get profileCompleteSkip;
 }
 
 class _AppLocalizationsDelegate

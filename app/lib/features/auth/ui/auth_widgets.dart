@@ -9,6 +9,7 @@ import '../../../core/providers.dart';
 import '../../../core/routing/app_paths.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/motion/motion.dart';
 import '../../../core/widgets/brand.dart';
 
 /// Cream page with the botanical corners and the logo on top, used by all
@@ -97,7 +98,7 @@ class AuthTitle extends StatelessWidget {
   }
 }
 
-/// Red box with the error message.
+/// Soft box with the error message (fades in; at once with reduce motion).
 class AuthErrorBox extends StatelessWidget {
   const AuthErrorBox(this.message, {super.key});
 
@@ -105,15 +106,87 @@ class AuthErrorBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      key: const ValueKey('auth-error'),
-      margin: const EdgeInsets.only(bottom: 14),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppColors.redBg,
-        borderRadius: BorderRadius.circular(14),
+    return FadeSlideIn(
+      child: Container(
+        key: const ValueKey('auth-error'),
+        margin: const EdgeInsets.only(bottom: 14),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: AppColors.redBg,
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Icon(
+              Icons.info_outline_rounded,
+              size: 20,
+              color: AppColors.redText,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                message,
+                style: const TextStyle(color: AppColors.redText),
+              ),
+            ),
+          ],
+        ),
       ),
-      child: Text(message, style: const TextStyle(color: AppColors.redText)),
+    );
+  }
+}
+
+/// Calm green box for good news ("Sent again", "link on its way").
+class AuthNoteBox extends StatelessWidget {
+  const AuthNoteBox(this.message, {super.key});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return FadeSlideIn(
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 14),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: AppColors.bgGreen,
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Row(
+          children: [
+            const Icon(
+              Icons.check_circle_outline_rounded,
+              size: 20,
+              color: AppColors.teal,
+            ),
+            const SizedBox(width: 10),
+            Expanded(child: Text(message)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A big icon in a soft green circle, at the top of a message screen.
+class AuthIconBadge extends StatelessWidget {
+  const AuthIconBadge({super.key, required this.icon});
+
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    return PopIn(
+      child: Container(
+        width: 76,
+        height: 76,
+        decoration: const BoxDecoration(
+          color: AppColors.bgGreen,
+          shape: BoxShape.circle,
+        ),
+        child: Icon(icon, size: 36, color: AppColors.teal),
+      ),
     );
   }
 }
@@ -131,6 +204,7 @@ String authFailureText(AppLocalizations l10n, Object e) => switch (e) {
   AuthError(failure: AuthFailure.emailTaken) => l10n.authEmailTaken,
   AuthError(failure: AuthFailure.notAvailable) => l10n.authNotAvailable,
   AuthError(failure: AuthFailure.samePassword) => l10n.authSamePassword,
+  AuthError(failure: AuthFailure.rateLimited) => l10n.authRateLimited,
   _ => l10n.authFailed,
 };
 

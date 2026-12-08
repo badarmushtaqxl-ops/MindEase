@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mindease/core/auth/auth_service.dart';
 import 'package:mindease/core/providers.dart';
 import 'package:mindease/main_mobile.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -54,6 +55,7 @@ void main() {
     await tapKey(tester, 'auth-sign-in');
     await tester.enterText(key('login-email'), 'a@cuiwah.edu.pk');
     await tester.enterText(key('login-password'), 'secret123');
+    await tester.pump();
     await tapKey(tester, 'login-submit');
     expect(key('home-checkin'), findsOneWidget);
   });
@@ -108,7 +110,7 @@ void main() {
     expect(key('auth-create-account'), findsOneWidget);
   });
 
-  testWidgets('a reset link opens only "Set a new password", then Home', (
+  testWidgets('a reset link opens only "Set a new password", then sign in', (
     tester,
   ) async {
     final auth = FakeAuthService(recovery: true);
@@ -118,13 +120,35 @@ void main() {
 
     await tester.enterText(key('new-password'), 'New-pass-1');
     await tester.enterText(key('new-password-repeat'), 'Other-pass-1');
+    await tester.pump();
+    expect(find.text('Passwords do not match.'), findsOneWidget);
     await tapKey(tester, 'new-password-save');
     expect(auth.actions, isEmpty);
 
     await tester.enterText(key('new-password-repeat'), 'New-pass-1');
+    await tester.pump();
     await tapKey(tester, 'new-password-save');
-    expect(auth.actions, ['setNewPassword']);
-    expect(key('home-checkin'), findsOneWidget);
+    expect(auth.actions, ['setNewPassword', 'signOut']);
+    expect(key('new-password-saved'), findsOneWidget);
+    expect(key('auth-create-account'), findsOneWidget);
+  });
+
+  testWidgets('an expired email link: "This link no longer works", new link', (
+    tester,
+  ) async {
+    final auth = FakeAuthService(loggedIn: false)
+      ..problem = AuthLinkProblem.expired;
+    await startApp(tester, auth: auth, introSeen: true);
+    expect(find.text('This link no longer works'), findsOneWidget);
+    expect(auth.linkProblem, isNull); // seen: the student may leave
+    await tester.enterText(key('link-problem-email'), 'Me@Uni.edu.pk');
+    await tester.pump();
+    await tapKey(tester, 'link-problem-confirm');
+    expect(auth.actions, ['resend me@uni.edu.pk']);
+    expect(key('link-problem-sent'), findsOneWidget);
+    await tapKey(tester, 'link-problem-sign-in');
+    expect(key('login-email'), findsNothing);
+    expect(key('auth-sign-in'), findsOneWidget);
   });
 
   testWidgets('"Set a new password" is not reachable without a reset link', (

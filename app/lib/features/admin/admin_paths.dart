@@ -7,6 +7,8 @@ class AdminPaths {
   static const login = '/login';
   static const checking = '/checking';
   static const newPassword = '/new-password';
+  static const emailConfirmed = '/email-confirmed';
+  static const linkProblem = '/link-problem';
   static const dashboard = '/dashboard';
   static const accounts = '/accounts';
   static const content = '/content';

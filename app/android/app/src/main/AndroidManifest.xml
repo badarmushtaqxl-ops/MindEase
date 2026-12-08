@@ -35,6 +35,13 @@
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data android:scheme="pk.edu.cuiwah.mindease" android:host="reset-password"/>
             </intent-filter>
+            <!-- Supabase "Confirm your email" link (confirmDeepLink). -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="pk.edu.cuiwah.mindease" android:host="confirm-email"/>
+            </intent-filter>
         </activity>
         <!-- Links are read by supabase_flutter (app_links), not as router paths. -->
         <meta-data

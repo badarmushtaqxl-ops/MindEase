@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mindease/core/auth/auth_service.dart';
 import 'package:mindease/core/api/api_client.dart';
 import 'package:mindease/core/links.dart';
 import 'package:mindease/core/providers.dart';
@@ -314,6 +315,8 @@ Future<Portal> openPortal(
   Map<String, Object?>? routes,
   bool loggedIn = true,
   bool recovery = false,
+  AuthLinkProblem? linkProblem,
+  bool openedByEmailLink = false,
   Size size = const Size(1366, 900),
   PickedImage? pick,
 }) async {
@@ -321,7 +324,8 @@ Future<Portal> openPortal(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final api = RoutedApiClient(routes ?? adminRoutes());
-  final auth = FakeAuthService(loggedIn: loggedIn, recovery: recovery);
+  final auth = FakeAuthService(loggedIn: loggedIn, recovery: recovery)
+    ..problem = linkProblem;
   final picked = <PickedImage?>[];
   final opened = <String>[];
   await tester.pumpWidget(
@@ -330,6 +334,7 @@ Future<Portal> openPortal(
       overrides: [
         apiClientProvider.overrideWithValue(api),
         authServiceProvider.overrideWithValue(auth),
+        openedByEmailLinkProvider.overrideWithValue(openedByEmailLink),
         linkOpenerProvider.overrideWithValue((url) async {
           opened.add(url);
           return true;
@@ -381,40 +386,72 @@ void main() {
       expect(find.textContaining('reset link is on its way'), findsOneWidget);
     });
 
-    testWidgets('the reset link opens "Set a new password", then the '
-        'dashboard', (tester) async {
+    testWidgets('the reset link opens "Set a new password", then sign in '
+        'again', (tester) async {
       final p = await openPortal(tester, recovery: true);
       expect(key('admin-new-password'), findsOneWidget);
       expect(key('chart-levels'), findsNothing);
+      bool saveOn() =>
+          tester
+              .widget<FilledButton>(
+                find.descendant(
+                  of: key('admin-new-password-save'),
+                  matching: find.byType(FilledButton),
+                ),
+              )
+              .onPressed !=
+          null;
       await tester.enterText(key('admin-new-password'), 'weak');
       await tester.enterText(key('admin-new-password-repeat'), 'weak');
-      await tap(tester, 'admin-new-password-save');
-      expect(p.auth.actions, isEmpty);
+      await tester.pump();
+      expect(saveOn(), isFalse);
       await tester.enterText(key('admin-new-password'), 'New-pass-1');
       await tester.enterText(key('admin-new-password-repeat'), 'New-pass-2');
-      await tap(tester, 'admin-new-password-save');
-      expect(p.auth.actions, isEmpty);
+      await tester.pump();
+      expect(find.text('Passwords do not match.'), findsOneWidget);
+      expect(saveOn(), isFalse);
+      // Each field has its own eye.
+      expect(key('admin-new-password-eye'), findsOneWidget);
+      expect(key('admin-new-password-repeat-eye'), findsOneWidget);
       await tester.enterText(key('admin-new-password-repeat'), 'New-pass-1');
       await tap(tester, 'admin-new-password-save');
-      expect(p.auth.actions, ['setNewPassword']);
-      expect(key('chart-levels'), findsOneWidget);
+      expect(p.auth.actions, ['setNewPassword', 'signOut']);
+      expect(key('admin-sign-in'), findsOneWidget);
+      expect(key('admin-password-saved'), findsOneWidget);
     });
 
-    testWidgets('a student who reset through the portal is signed out', (
+    testWidgets('an expired link: clear page, a new link, back to sign in', (
       tester,
     ) async {
       final p = await openPortal(
         tester,
-        recovery: true,
+        loggedIn: false,
+        linkProblem: AuthLinkProblem.expired,
+      );
+      expect(find.text('This link no longer works'), findsOneWidget);
+      await tester.enterText(key('admin-link-email'), 'Admin@Example.com');
+      await tester.pump();
+      await tap(tester, 'resend-email');
+      expect(p.auth.actions, ['reset admin@example.com']);
+      expect(key('admin-link-message'), findsOneWidget);
+      await tap(tester, 'admin-link-to-login');
+      expect(key('admin-sign-in'), findsOneWidget);
+    });
+
+    testWidgets('a student confirming the email here: "Email confirmed", '
+        'not let in', (tester) async {
+      final p = await openPortal(
+        tester,
+        openedByEmailLink: true,
         routes: {
           ...adminRoutes(),
           'GET /api/v1/me': {'id': 'x', 'role': 'student'},
         },
       );
-      await tester.enterText(key('admin-new-password'), 'New-pass-1');
-      await tester.enterText(key('admin-new-password-repeat'), 'New-pass-1');
-      await tap(tester, 'admin-new-password-save');
-      expect(p.auth.actions, ['setNewPassword', 'signOut']);
+      expect(find.text('Email confirmed'), findsOneWidget);
+      expect(p.auth.actions, ['signOut']);
+      expect(key('chart-levels'), findsNothing);
+      await tap(tester, 'admin-confirmed-to-login');
       expect(key('admin-sign-in'), findsOneWidget);
     });
 
@@ -446,7 +483,7 @@ void main() {
       await tester.enterText(key('admin-password'), 'x');
       await tap(tester, 'admin-sign-in');
       expect(
-        find.text('Enter a valid email, like name@example.com.'),
+        find.text('Please enter a valid email, like name@example.com.'),
         findsOneWidget,
       );
       expect(p.auth.actions, isEmpty);

@@ -76,12 +76,14 @@ class DevAuthService implements AuthService {
     required String email,
     required String password,
     required String fullName,
+    required int age,
     required String department,
   }) async {
     await _start('/api/v1/dev-auth/signup', {
-      'full_name': fullName.trim(),
+      'full_name': normalizeName(fullName),
       'email': normalizeEmail(email),
-      'department': department.trim(),
+      'age': age,
+      'department': department,
       'password': password,
       'consent': true, // the screen only calls this after the box is ticked
     });
@@ -97,7 +99,7 @@ class DevAuthService implements AuthService {
     required int feePkr,
   }) async {
     await _start('/api/v1/dev-auth/signup-counselor', {
-      'full_name': fullName.trim(),
+      'full_name': normalizeName(fullName),
       'email': normalizeEmail(email),
       'title': title.trim(),
       'fee_pkr': feePkr,
@@ -115,6 +117,17 @@ class DevAuthService implements AuthService {
   /// (it never tells whether an account exists).
   @override
   Future<void> resetPassword(String email) async {}
+
+  /// Dev accounts need no email confirmation (a session starts at once).
+  @override
+  Future<void> resendConfirmation(String email) async {}
+
+  /// No email links in dev.
+  @override
+  AuthLinkProblem? get linkProblem => null;
+
+  @override
+  void clearLinkProblem() {}
 
   /// No reset link in dev, so never in the recovery state.
   @override
@@ -165,7 +178,11 @@ class DevAuthService implements AuthService {
       'weak_password' => AuthFailure.weakPassword,
       'invalid_email' => AuthFailure.invalidEmail,
       'account_suspended' => AuthFailure.suspended,
-      'validation_error' || 'consent_required' => AuthFailure.invalidDetails,
+      'validation_error' ||
+      'consent_required' ||
+      'invalid_name' ||
+      'age_out_of_range' ||
+      'unknown_department' => AuthFailure.invalidDetails,
       _ => AuthFailure.other,
     };
   }

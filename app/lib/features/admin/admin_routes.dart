@@ -6,6 +6,7 @@ import 'admin_paths.dart';
 import 'state/admin_session.dart';
 import 'ui/accounts_page.dart';
 import 'ui/activity_page.dart';
+import 'ui/admin_link_screens.dart';
 import 'ui/admin_login_screen.dart';
 import 'ui/admin_new_password_screen.dart';
 import 'ui/admin_shell.dart';
@@ -29,10 +30,16 @@ GoRouter buildAdminRouter(AdminSession session, {String? initial}) {
         AdminGate.signedOut => at == AdminPaths.login ? null : AdminPaths.login,
         AdminGate.newPassword =>
           at == AdminPaths.newPassword ? null : AdminPaths.newPassword,
+        AdminGate.emailConfirmed =>
+          at == AdminPaths.emailConfirmed ? null : AdminPaths.emailConfirmed,
+        AdminGate.linkProblem =>
+          at == AdminPaths.linkProblem ? null : AdminPaths.linkProblem,
         AdminGate.admin =>
           at == AdminPaths.login ||
                   at == AdminPaths.checking ||
-                  at == AdminPaths.newPassword
+                  at == AdminPaths.newPassword ||
+                  at == AdminPaths.emailConfirmed ||
+                  at == AdminPaths.linkProblem
               ? AdminPaths.dashboard
               : null,
       };
@@ -46,6 +53,14 @@ GoRouter buildAdminRouter(AdminSession session, {String? initial}) {
       GoRoute(
         path: AdminPaths.newPassword,
         pageBuilder: (_, _) => page(const AdminNewPasswordScreen()),
+      ),
+      GoRoute(
+        path: AdminPaths.emailConfirmed,
+        pageBuilder: (_, _) => page(const AdminEmailConfirmedScreen()),
+      ),
+      GoRoute(
+        path: AdminPaths.linkProblem,
+        pageBuilder: (_, _) => page(const AdminLinkProblemScreen()),
       ),
       GoRoute(
         path: AdminPaths.checking,

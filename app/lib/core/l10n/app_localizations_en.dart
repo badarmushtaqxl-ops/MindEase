@@ -658,7 +658,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authEmailNotConfirmed =>
-      'Please confirm your email first (check your inbox).';
+      'Your email is not confirmed yet. Open the link we sent you, or send it again.';
 
   @override
   String get authEmailTaken =>
@@ -754,7 +754,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authNewPasswordRepeat => 'Repeat the new password';
 
   @override
-  String get authPasswordsDiffer => 'The two passwords are not the same.';
+  String get authPasswordsDiffer => 'Passwords do not match.';
 
   @override
   String get authNewPasswordSave => 'Save new password';
@@ -1498,7 +1498,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authDepartment => 'Department';
 
   @override
-  String get authDepartmentMissing => 'Please enter your department.';
+  String get authDepartmentMissing => 'Please choose your department.';
 
   @override
   String get authCounselorSignUpLink =>
@@ -1781,4 +1781,121 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pwRuleSpecial => 'One special character (! @ # - …)';
+
+  @override
+  String get authNameLettersOnly =>
+      'Please enter your name using letters only.';
+
+  @override
+  String get authAge => 'Age';
+
+  @override
+  String authAgeMissing(int min, int max) {
+    return 'Please choose your age ($min to $max).';
+  }
+
+  @override
+  String get deptCs => 'Computer Science';
+
+  @override
+  String get deptSe => 'Software Engineering';
+
+  @override
+  String get deptEce => 'Electrical and Computer Engineering';
+
+  @override
+  String get deptMe => 'Mechanical Engineering';
+
+  @override
+  String get deptCe => 'Civil Engineering';
+
+  @override
+  String get deptMs => 'Management Sciences';
+
+  @override
+  String get deptMath => 'Mathematics';
+
+  @override
+  String get deptPhy => 'Physics';
+
+  @override
+  String get deptHum => 'Humanities';
+
+  @override
+  String get deptOther => 'Other';
+
+  @override
+  String get authConfirmPassword => 'Confirm password';
+
+  @override
+  String get authFormIncomplete => 'Fill in every field correctly to continue.';
+
+  @override
+  String get authCheckEmailTitle => 'Check your inbox';
+
+  @override
+  String authCheckEmailBody(String email) {
+    return 'We sent a link to $email. Check your inbox (and the spam folder) and open the link on this phone to confirm your account.';
+  }
+
+  @override
+  String get authResend => 'Resend email';
+
+  @override
+  String authResendIn(int seconds) {
+    return 'Resend in $seconds s';
+  }
+
+  @override
+  String get authResent => 'Sent again. Please check your inbox.';
+
+  @override
+  String get authRateLimited =>
+      'Too many emails in a short time. Please wait a minute and try again.';
+
+  @override
+  String get authLinkProblemTitle => 'This link no longer works';
+
+  @override
+  String get authLinkExpiredBody =>
+      'The link has expired or was already used. If you already confirmed your email, just sign in. Otherwise ask for a new link below.';
+
+  @override
+  String get authLinkInvalidBody =>
+      'Something is wrong with this link. Please ask for a new one below.';
+
+  @override
+  String get authSendNewConfirmLink => 'Send a new confirmation link';
+
+  @override
+  String get authSendNewResetLink => 'Send a new reset link';
+
+  @override
+  String get authNewPasswordSavedSignIn =>
+      'Your new password is saved. Please sign in with it.';
+
+  @override
+  String get profileEdit => 'Edit profile';
+
+  @override
+  String get profileSave => 'Save';
+
+  @override
+  String get profileSaved => 'Profile saved';
+
+  @override
+  String get profileSaveFailed => 'Could not save. Please try again.';
+
+  @override
+  String get profileNotSet => 'Not added yet';
+
+  @override
+  String get profileCompleteTitle => 'Complete your profile';
+
+  @override
+  String get profileCompleteBody =>
+      'Add your age and department. You can change them any time in Profile.';
+
+  @override
+  String get profileCompleteSkip => 'Skip for now';
 }

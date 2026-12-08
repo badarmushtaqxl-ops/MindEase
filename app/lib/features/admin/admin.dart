@@ -13,7 +13,7 @@ import 'state/admin_providers.dart';
 
 export 'admin_paths.dart' show AdminPaths;
 export 'state/admin_providers.dart'
-    show adminSessionProvider, imagePickerProvider;
+    show adminSessionProvider, imagePickerProvider, openedByEmailLinkProvider;
 
 /// The whole admin web app. English UI (the admin portal is staff-only),
 /// the same green-and-cream theme as the phone app.

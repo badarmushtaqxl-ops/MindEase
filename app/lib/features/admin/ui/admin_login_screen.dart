@@ -2,19 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/auth/auth_service.dart';
-import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../core/validation/credentials.dart';
-import '../../../core/widgets/brand.dart';
+import '../../../core/widgets/form_fields.dart';
 import '../../../core/widgets/primary_button.dart';
 import '../state/admin_providers.dart';
 import '../state/admin_session.dart';
+import 'admin_auth_frame.dart';
 
 String _failureText(AuthFailure f) => switch (f) {
   AuthFailure.invalidCredentials ||
   AuthFailure.wrongPassword ||
   AuthFailure.unknownEmail => 'Email or password is not right.',
   AuthFailure.emailNotConfirmed => 'Please confirm your email first.',
+  AuthFailure.rateLimited =>
+    'Too many tries in a short time. Please wait a minute.',
   AuthFailure.suspended => 'This account is suspended.',
   _ => 'Could not sign in. Please try again.',
 };
@@ -32,13 +33,16 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
   final _email = TextEditingController();
   final _password = TextEditingController();
   bool _busy = false;
-  bool _hide = true;
+  bool _saved = false;
   String? _error;
 
   @override
   void initState() {
     super.initState();
-    _error = ref.read(adminSessionProvider).notice;
+    final session = ref.read(adminSessionProvider);
+    _error = session.notice;
+    _saved = session.saved;
+    session.saved = false;
   }
 
   @override
@@ -53,6 +57,7 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
     setState(() {
       _busy = true;
       _error = null;
+      _saved = false;
     });
     try {
       await ref
@@ -86,6 +91,16 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
           ),
         ),
       );
+    } on AuthError catch (e) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            e.failure == AuthFailure.rateLimited
+                ? 'Too many emails in a short time. Please wait a minute.'
+                : 'Could not send the link. Try again.',
+          ),
+        ),
+      );
     } catch (_) {
       messenger.showSnackBar(
         const SnackBar(content: Text('Could not send the link. Try again.')),
@@ -95,113 +110,70 @@ class _AdminLoginScreenState extends ConsumerState<AdminLoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    return Scaffold(
-      body: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 420),
-            child: Container(
-              padding: const EdgeInsets.all(32),
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(AppTheme.radiusCard),
-                border: Border.all(color: AppColors.borderLight),
-              ),
-              child: Form(
-                key: _form,
-                child: AutofillGroup(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      const Center(child: MindEaseBrandLogo(size: 64)),
-                      const SizedBox(height: 16),
-                      Text(
-                        'Admin portal',
-                        textAlign: TextAlign.center,
-                        style: text.headlineSmall,
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        'Sign in with an admin account. Students and '
-                        'counsellors use the MindEase app.',
-                        textAlign: TextAlign.center,
-                        style: text.bodyMedium?.copyWith(
-                          color: AppColors.textMuted,
-                        ),
-                      ),
-                      const SizedBox(height: 24),
-                      TextFormField(
-                        key: const ValueKey('admin-email'),
-                        controller: _email,
-                        keyboardType: TextInputType.emailAddress,
-                        autofillHints: const [AutofillHints.email],
-                        decoration: const InputDecoration(labelText: 'Email'),
-                        validator: (v) => isValidEmail(v ?? '')
-                            ? null
-                            : 'Enter a valid email, like name@example.com.',
-                      ),
-                      const SizedBox(height: 14),
-                      TextFormField(
-                        key: const ValueKey('admin-password'),
-                        controller: _password,
-                        obscureText: _hide,
-                        autofillHints: const [AutofillHints.password],
-                        onFieldSubmitted: (_) => _busy ? null : _submit(),
-                        decoration: InputDecoration(
-                          labelText: 'Password',
-                          suffixIcon: IconButton(
-                            tooltip: _hide ? 'Show password' : 'Hide password',
-                            onPressed: () => setState(() => _hide = !_hide),
-                            icon: Icon(
-                              _hide
-                                  ? Icons.visibility_outlined
-                                  : Icons.visibility_off_outlined,
-                            ),
-                          ),
-                        ),
-                        validator: (v) =>
-                            (v ?? '').isEmpty ? 'Enter your password.' : null,
-                      ),
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: TextButton(
-                          key: const ValueKey('admin-forgot'),
-                          onPressed: _busy ? null : _forgot,
-                          child: const Text('Forgot password?'),
-                        ),
-                      ),
-                      if (_error != null) ...[
-                        const SizedBox(height: 14),
-                        Container(
-                          key: const ValueKey('admin-login-error'),
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: AppColors.redBg,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Text(
-                            _error!,
-                            style: const TextStyle(color: AppColors.redText),
-                          ),
-                        ),
-                      ],
-                      const SizedBox(height: 22),
-                      PrimaryButton(
-                        key: const ValueKey('admin-sign-in'),
-                        label: 'Sign in',
-                        loading: _busy,
-                        onPressed: _submit,
-                      ),
-                    ],
+    final valid = isValidEmail(_email.text) && _password.text.isNotEmpty;
+    return AdminAuthFrame(
+      title: 'Sign in',
+      subtitle:
+          'Use an admin account. Students and counselors use the MindEase '
+          'app.',
+      children: [
+        Form(
+          key: _form,
+          child: AutofillGroup(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (_saved) ...[
+                  const AdminFormMessage(
+                    'Your new password is saved. Please sign in with it.',
+                    key: ValueKey('admin-password-saved'),
+                    good: true,
+                  ),
+                  const SizedBox(height: 14),
+                ],
+                EmailField(
+                  fieldKey: const ValueKey('admin-email'),
+                  controller: _email,
+                  onChanged: (_) => setState(() {}),
+                ),
+                const SizedBox(height: 14),
+                PasswordField(
+                  fieldKey: const ValueKey('admin-password'),
+                  controller: _password,
+                  label: 'Password',
+                  autovalidate: false,
+                  onChanged: (_) => setState(() {}),
+                  onFieldSubmitted: (_) => _busy || !valid ? null : _submit(),
+                  validator: (v) =>
+                      (v ?? '').isEmpty ? 'Enter your password.' : null,
+                ),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    key: const ValueKey('admin-forgot'),
+                    onPressed: _busy ? null : _forgot,
+                    child: const Text('Forgot password?'),
                   ),
                 ),
-              ),
+                if (_error != null) ...[
+                  const SizedBox(height: 8),
+                  AdminFormMessage(
+                    _error!,
+                    key: const ValueKey('admin-login-error'),
+                  ),
+                ],
+                const SizedBox(height: 22),
+                PrimaryButton(
+                  key: const ValueKey('admin-sign-in'),
+                  label: 'Sign in',
+                  loading: _busy,
+                  onPressed: valid ? _submit : null,
+                ),
+              ],
             ),
           ),
         ),
-      ),
+      ],
     );
   }
 }

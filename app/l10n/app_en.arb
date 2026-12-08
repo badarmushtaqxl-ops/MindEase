@@ -268,7 +268,7 @@
   "authForgot": "Forgot password?",
   "authNewStudent": "New student? Create an account",
   "authWrongPassword": "Email or password is not right.",
-  "authEmailNotConfirmed": "Please confirm your email first (check your inbox).",
+  "authEmailNotConfirmed": "Your email is not confirmed yet. Open the link we sent you, or send it again.",
   "authEmailTaken": "An account with this email already exists. Please sign in.",
   "authFailed": "Could not sign in. Check your internet and try again.",
   "authNotStudent": "This is not a student account. Choose “Counselor” instead.",
@@ -302,7 +302,7 @@
   "authNewPasswordSubtitle": "Choose a new password for your account.",
   "authNewPassword": "New password",
   "authNewPasswordRepeat": "Repeat the new password",
-  "authPasswordsDiffer": "The two passwords are not the same.",
+  "authPasswordsDiffer": "Passwords do not match.",
   "authNewPasswordSave": "Save new password",
   "authNewPasswordSaved": "Your new password is saved.",
   "authSamePassword": "Please choose a password you have not used before.",
@@ -658,7 +658,7 @@
   "authUnknownEmail": "No account uses this email. Please create an account first.",
   "authInvalidDetails": "Some details are not right. Please check them and try again.",
   "authDepartment": "Department",
-  "authDepartmentMissing": "Please enter your department.",
+  "authDepartmentMissing": "Please choose your department.",
   "authCounselorSignUpLink": "I am a counselor: create a counselor account",
   "authCounselorSignUpTitle": "Counselor account",
   "authCounselorSignUpSubtitle": "The MindEase admin checks your details before students can book you.",
@@ -773,5 +773,64 @@
         "type": "String"
       }
     }
-  }
+  },
+  "authNameLettersOnly": "Please enter your name using letters only.",
+  "authAge": "Age",
+  "authAgeMissing": "Please choose your age ({min} to {max}).",
+  "@authAgeMissing": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "deptCs": "Computer Science",
+  "deptSe": "Software Engineering",
+  "deptEce": "Electrical and Computer Engineering",
+  "deptMe": "Mechanical Engineering",
+  "deptCe": "Civil Engineering",
+  "deptMs": "Management Sciences",
+  "deptMath": "Mathematics",
+  "deptPhy": "Physics",
+  "deptHum": "Humanities",
+  "deptOther": "Other",
+  "authConfirmPassword": "Confirm password",
+  "authFormIncomplete": "Fill in every field correctly to continue.",
+  "authCheckEmailTitle": "Check your inbox",
+  "authCheckEmailBody": "We sent a link to {email}. Check your inbox (and the spam folder) and open the link on this phone to confirm your account.",
+  "@authCheckEmailBody": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "authResend": "Resend email",
+  "authResendIn": "Resend in {seconds} s",
+  "@authResendIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "authResent": "Sent again. Please check your inbox.",
+  "authRateLimited": "Too many emails in a short time. Please wait a minute and try again.",
+  "authLinkProblemTitle": "This link no longer works",
+  "authLinkExpiredBody": "The link has expired or was already used. If you already confirmed your email, just sign in. Otherwise ask for a new link below.",
+  "authLinkInvalidBody": "Something is wrong with this link. Please ask for a new one below.",
+  "authSendNewConfirmLink": "Send a new confirmation link",
+  "authSendNewResetLink": "Send a new reset link",
+  "authNewPasswordSavedSignIn": "Your new password is saved. Please sign in with it.",
+  "profileEdit": "Edit profile",
+  "profileSave": "Save",
+  "profileSaved": "Profile saved",
+  "profileSaveFailed": "Could not save. Please try again.",
+  "profileNotSet": "Not added yet",
+  "profileCompleteTitle": "Complete your profile",
+  "profileCompleteBody": "Add your age and department. You can change them any time in Profile.",
+  "profileCompleteSkip": "Skip for now"
 }

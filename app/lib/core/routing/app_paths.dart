@@ -16,6 +16,14 @@ class AppPaths {
   /// After the reset email's link opened the app.
   static const newPassword = '/login/new-password';
 
+  /// After sign-up when the email must be confirmed first ("Check your inbox").
+  static const checkEmail = '/login/check-email';
+  static String checkEmailFor(String email) =>
+      '$checkEmail?email=${Uri.encodeComponent(email)}';
+
+  /// An email link opened the app but had expired / was already used.
+  static const linkProblem = '/login/link-problem';
+
   // ── Student bottom tabs (home shell) ────────────────────────────────
   static const home = '/home';
   static const habits = '/habits';

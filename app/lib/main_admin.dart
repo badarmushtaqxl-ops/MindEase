@@ -18,15 +18,30 @@ Future<void> main() async {
     runApp(const _ConfigMissingApp());
     return;
   }
+  // Read before Supabase starts: it removes the link's code from the URL.
+  final fromLink = _openedByEmailLink(Uri.base);
   final auth = await createLoginService();
   await auth.restore(); // a saved session survives a page reload
   runApp(
     ProviderScope(
       retry: (_, _) => null,
-      overrides: [authServiceProvider.overrideWithValue(auth)],
+      overrides: [
+        authServiceProvider.overrideWithValue(auth),
+        openedByEmailLinkProvider.overrideWithValue(fromLink),
+      ],
       child: const AdminPortalApp(),
     ),
   );
+}
+
+/// A Supabase email link brings `?code=…` (PKCE), `#access_token=…` or an
+/// `error_code` in the address.
+bool _openedByEmailLink(Uri uri) {
+  final fragment = Uri.splitQueryString(
+    uri.fragment.contains('=') ? uri.fragment : '',
+  );
+  return uri.queryParameters.containsKey('code') ||
+      fragment.containsKey('access_token');
 }
 
 class _ConfigMissingApp extends StatelessWidget {

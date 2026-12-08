@@ -6,7 +6,9 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
 import '../../../core/routing/app_paths.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/auth/auth_service.dart';
 import '../../../core/validation/credentials.dart';
+import '../../../core/widgets/form_fields.dart';
 import '../../../core/widgets/primary_button.dart';
 import 'auth_widgets.dart';
 
@@ -26,8 +28,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _password = TextEditingController();
   bool _signIn = false;
   bool _busy = false;
-  bool _hidePassword = true;
   String? _error;
+
+  /// The last login failed because the email is not confirmed: offer Resend.
+  bool _unconfirmed = false;
+  String? _note;
 
   @override
   void dispose() {
@@ -41,6 +46,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     setState(() {
       _busy = true;
       _error = null;
+      _note = null;
+      _unconfirmed = false;
     });
     try {
       await login();
@@ -48,14 +55,35 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       final error = await finishLogin(context, ref);
       if (mounted && error != null) setState(() => _error = error);
     } catch (e) {
-      if (mounted) setState(() => _error = authFailureText(l10n, e));
+      if (mounted) {
+        setState(() {
+          _error = authFailureText(l10n, e);
+          _unconfirmed =
+              e is AuthError && e.failure == AuthFailure.emailNotConfirmed;
+        });
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
 
+  bool get _valid => isValidEmail(_email.text) && _password.text.isNotEmpty;
+
+  Future<void> _resend() async {
+    final l10n = AppLocalizations.of(context);
+    try {
+      await ref
+          .read(authServiceProvider)
+          .resendConfirmation(normalizeEmail(_email.text));
+      if (mounted) setState(() => _note = l10n.authResent);
+    } catch (e) {
+      if (mounted) setState(() => _error = authFailureText(l10n, e));
+      rethrow;
+    }
+  }
+
   Future<void> _submit() async {
-    if (!_form.currentState!.validate()) return;
+    if (!_form.currentState!.validate() || !_valid) return;
     await _run(
       () => ref
           .read(authServiceProvider)
@@ -129,40 +157,21 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (_error != null) AuthErrorBox(_error!),
-              TextFormField(
-                key: const ValueKey('login-email'),
+              if (_note != null)
+                AuthNoteBox(_note!, key: const ValueKey('login-note')),
+              EmailField(
+                fieldKey: const ValueKey('login-email'),
                 controller: _email,
-                keyboardType: TextInputType.emailAddress,
-                autofillHints: const [AutofillHints.email],
-                decoration: InputDecoration(
-                  labelText: l10n.authEmail,
-                  prefixIcon: const Icon(Icons.mail_outline_rounded),
-                ),
-                validator: (v) =>
-                    isValidEmail(v ?? '') ? null : l10n.authEmailInvalid,
+                onChanged: (_) => setState(() {}),
               ),
               const SizedBox(height: 12),
-              TextFormField(
-                key: const ValueKey('login-password'),
+              PasswordField(
+                fieldKey: const ValueKey('login-password'),
                 controller: _password,
-                obscureText: _hidePassword,
-                autofillHints: const [AutofillHints.password],
-                decoration: InputDecoration(
-                  labelText: l10n.authPassword,
-                  prefixIcon: const Icon(Icons.lock_outline_rounded),
-                  suffixIcon: IconButton(
-                    tooltip: _hidePassword
-                        ? l10n.authShowPassword
-                        : l10n.authHidePassword,
-                    icon: Icon(
-                      _hidePassword
-                          ? Icons.visibility_outlined
-                          : Icons.visibility_off_outlined,
-                    ),
-                    onPressed: () =>
-                        setState(() => _hidePassword = !_hidePassword),
-                  ),
-                ),
+                label: l10n.authPassword,
+                autovalidate: false,
+                textInputAction: TextInputAction.done,
+                onChanged: (_) => setState(() {}),
                 validator: (v) =>
                     (v ?? '').isEmpty ? l10n.authPasswordMissing : null,
                 onFieldSubmitted: (_) => _submit(),
@@ -172,8 +181,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 key: const ValueKey('login-submit'),
                 label: l10n.authSignIn,
                 loading: _busy,
-                onPressed: _submit,
+                onPressed: _valid ? _submit : null,
               ),
+              if (_unconfirmed) ...[
+                const SizedBox(height: 12),
+                ResendButton(onSend: _resend),
+              ],
               const SizedBox(height: 8),
               TextButton(
                 key: const ValueKey('login-forgot'),

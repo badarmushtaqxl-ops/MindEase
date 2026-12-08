@@ -160,7 +160,7 @@ final screens = [
     },
     textField: 'login-password',
   ),
-  const ScreenCase('sign_up', AppPaths.signUp, textField: 'sign-up-department'),
+  const ScreenCase('sign_up', AppPaths.signUp, textField: 'sign-up-email'),
   const ScreenCase('reset_password', AppPaths.resetPassword),
   const ScreenCase('home', AppPaths.home),
   const ScreenCase('habits_tab', AppPaths.habits),

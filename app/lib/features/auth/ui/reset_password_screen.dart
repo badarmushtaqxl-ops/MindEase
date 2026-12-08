@@ -6,11 +6,13 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/validation/credentials.dart';
+import '../../../core/widgets/form_fields.dart';
 import '../../../core/widgets/primary_button.dart';
 import 'auth_widgets.dart';
 
 /// "Forgot password?": Supabase sends a reset link. The same message is shown
-/// whether or not the email has an account (no account probing).
+/// whether or not the email has an account (no account probing). "Resend"
+/// waits 60 s between two emails.
 class ResetPasswordScreen extends ConsumerStatefulWidget {
   const ResetPasswordScreen({super.key});
 
@@ -40,9 +42,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
       _error = null;
     });
     try {
-      await ref
-          .read(authServiceProvider)
-          .resetPassword(normalizeEmail(_email.text));
+      await _send();
       setState(() => _sent = true);
     } catch (e) {
       setState(() => _error = authFailureText(l10n, e));
@@ -51,6 +51,9 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
     }
   }
 
+  Future<void> _send() =>
+      ref.read(authServiceProvider).resetPassword(normalizeEmail(_email.text));
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -58,7 +61,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
       onBack: () => context.pop(),
       children: [
         AuthTitle(title: l10n.authResetTitle, subtitle: l10n.authResetSubtitle),
-        if (_sent)
+        if (_sent) ...[
           Container(
             key: const ValueKey('reset-sent'),
             padding: const EdgeInsets.all(14),
@@ -66,32 +69,53 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
               color: AppColors.bgGreen,
               borderRadius: BorderRadius.circular(14),
             ),
-            child: Text(l10n.authResetSent),
-          )
-        else
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.mark_email_read_outlined,
+                  color: AppColors.teal,
+                ),
+                const SizedBox(width: 12),
+                Expanded(child: Text(l10n.authResetSent)),
+              ],
+            ),
+          ),
+          if (_error != null) ...[
+            const SizedBox(height: 12),
+            AuthErrorBox(_error!),
+          ],
+          const SizedBox(height: 16),
+          ResendButton(
+            startCoolingDown: true,
+            onSend: () async {
+              setState(() => _error = null);
+              try {
+                await _send();
+              } catch (e) {
+                if (mounted) setState(() => _error = authFailureText(l10n, e));
+                rethrow;
+              }
+            },
+          ),
+        ] else
           Form(
             key: _form,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (_error != null) AuthErrorBox(_error!),
-                TextFormField(
-                  key: const ValueKey('reset-email'),
+                EmailField(
+                  fieldKey: const ValueKey('reset-email'),
                   controller: _email,
-                  keyboardType: TextInputType.emailAddress,
-                  decoration: InputDecoration(
-                    labelText: l10n.authEmail,
-                    prefixIcon: const Icon(Icons.mail_outline_rounded),
-                  ),
-                  validator: (v) =>
-                      isValidEmail(v ?? '') ? null : l10n.authEmailInvalid,
+                  onChanged: (_) => setState(() {}),
+                  onFieldSubmitted: (_) => _submit(),
                 ),
                 const SizedBox(height: 20),
                 PrimaryButton(
                   key: const ValueKey('reset-submit'),
                   label: l10n.authResetSend,
                   loading: _busy,
-                  onPressed: _submit,
+                  onPressed: isValidEmail(_email.text) ? _submit : null,
                 ),
               ],
             ),

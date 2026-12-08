@@ -32,7 +32,19 @@ enum AuthFailure {
 
   /// The login provider cannot do this (Supabase counselor sign-up).
   notAvailable,
+
+  /// Too many emails in a short time (Supabase rate limit).
+  rateLimited,
   other,
+}
+
+/// Why an email link (confirm sign-up, reset password) did not work.
+enum AuthLinkProblem {
+  /// Expired or already used (Supabase `otp_expired`, a used PKCE code).
+  expired,
+
+  /// Any other problem with the link.
+  invalid,
 }
 
 class AuthError implements Exception {
@@ -65,12 +77,24 @@ abstract class AuthService implements TokenSource {
 
   /// Student sign-up. Returns true when a session started at once; false when
   /// the student must confirm the email first (Supabase with confirmation on).
+  /// [age] and [department] (a code, e.g. "cs") follow credentials.dart; the
+  /// server checks them again (sign-up trigger / dev-auth).
   Future<bool> signUp({
     required String email,
     required String password,
     required String fullName,
+    required int age,
     required String department,
   });
+
+  /// Sends the "Confirm your email" email again (after sign-up, or when a
+  /// login says the email is not confirmed yet).
+  Future<void> resendConfirmation(String email);
+
+  /// Set when an email link opened the app but did not work (expired or used).
+  /// The router then shows the "link problem" screen.
+  AuthLinkProblem? get linkProblem;
+  void clearLinkProblem();
 
   /// Counselor sign-up. The account starts NOT verified: the portal shows
   /// "waiting for approval" until the admin checks it (rule 11). Returns
@@ -103,6 +127,44 @@ abstract class AuthService implements TokenSource {
 /// Supabase → Authentication → URL Configuration → Redirect URLs).
 const resetDeepLink = 'pk.edu.cuiwah.mindease://reset-password';
 
+/// Where the phone's "Confirm your email" link lands (same two places).
+const confirmDeepLink = 'pk.edu.cuiwah.mindease://confirm-email';
+
+/// One stream with the events of all [streams] (no extra package needed).
+Stream<void> mergeStreams(List<Stream<dynamic>> streams) {
+  late final StreamController<void> out;
+  final subs = <StreamSubscription<dynamic>>[];
+  out = StreamController<void>.broadcast(
+    onListen: () {
+      for (final s in streams) {
+        subs.add(s.listen((_) => out.add(null), onError: (Object _) {}));
+      }
+    },
+    onCancel: () {
+      for (final s in subs) {
+        s.cancel();
+      }
+      subs.clear();
+    },
+  );
+  return out.stream;
+}
+
+/// Supabase's error in a link → what the screen says.
+AuthLinkProblem linkProblemOf(Object error) {
+  if (error is supa.AuthException) {
+    final codes = {error.statusCode, error.code};
+    if (codes.contains('otp_expired') ||
+        codes.contains('flow_state_not_found') ||
+        codes.contains('flow_state_expired') ||
+        codes.contains('bad_code_verifier') ||
+        error.message.toLowerCase().contains('expired')) {
+      return AuthLinkProblem.expired;
+    }
+  }
+  return AuthLinkProblem.invalid;
+}
+
 /// Supabase Auth (AUTH_PROVIDER=supabase). Supabase keeps its own session on
 /// the phone / in the browser; [restore] has nothing to do. The role is never
 /// sent from here: the database's sign-up trigger makes a student, or an
@@ -111,11 +173,37 @@ class SupabaseAuthService implements AuthService {
   SupabaseAuthService(this._auth) {
     // The auth stream replays its latest event, so a reset link handled
     // during Supabase.initialize is still seen here.
-    _sub = _auth.onAuthStateChange.listen((c) {
-      if (c.event == supa.AuthChangeEvent.passwordRecovery) _recovery = true;
-      if (c.event == supa.AuthChangeEvent.signedOut) _recovery = false;
-    });
+    _sub = _auth.onAuthStateChange.listen(
+      (c) {
+        if (c.event == supa.AuthChangeEvent.passwordRecovery) _recovery = true;
+        if (c.event == supa.AuthChangeEvent.signedOut) _recovery = false;
+      },
+      // A link that did not work (expired / used): supabase_flutter puts the
+      // error on this stream (getSessionFromUrl → notifyException).
+      onError: (Object e) {
+        _linkProblem = linkProblemOf(e);
+        _problems.add(null);
+      },
+    );
   }
+
+  final _problems = StreamController<void>.broadcast();
+  AuthLinkProblem? _linkProblem;
+
+  @override
+  AuthLinkProblem? get linkProblem => _linkProblem;
+
+  @override
+  void clearLinkProblem() => _linkProblem = null;
+
+  @override
+  Future<void> resendConfirmation(String email) => _guard(
+    () => _auth.resend(
+      type: supa.OtpType.signup,
+      email: normalizeEmail(email),
+      emailRedirectTo: kIsWeb ? '${Uri.base.origin}/' : confirmDeepLink,
+    ),
+  );
 
   final supa.GoTrueClient _auth;
   // Lives as long as the app.
@@ -124,9 +212,12 @@ class SupabaseAuthService implements AuthService {
   bool _recovery = false;
 
   @override
-  Stream<void> get changes => _auth.onAuthStateChange.where(
-    (c) => c.event != supa.AuthChangeEvent.tokenRefreshed,
-  );
+  Stream<void> get changes => mergeStreams([
+    _auth.onAuthStateChange
+        .where((c) => c.event != supa.AuthChangeEvent.tokenRefreshed)
+        .handleError((Object _) {}),
+    _problems.stream,
+  ]);
 
   @override
   bool get inPasswordRecovery => _recovery && isLoggedIn;
@@ -167,17 +258,21 @@ class SupabaseAuthService implements AuthService {
     required String email,
     required String password,
     required String fullName,
+    required int age,
     required String department,
   }) async {
     final res = await _guard(
       () => _auth.signUp(
         email: normalizeEmail(email),
         password: password,
-        // Profile details only; the role is never taken from the phone.
+        emailRedirectTo: kIsWeb ? '${Uri.base.origin}/' : confirmDeepLink,
+        // Profile details only; the role is never taken from the phone. The
+        // sign-up trigger checks them again and refuses bad ones (0019).
         data: {
           'account_type': 'student',
-          'full_name': fullName.trim(),
-          'department': department.trim(),
+          'full_name': normalizeName(fullName),
+          'age': age,
+          'department': department,
         },
       ),
     );
@@ -198,9 +293,10 @@ class SupabaseAuthService implements AuthService {
       () => _auth.signUp(
         email: normalizeEmail(email),
         password: password,
+        emailRedirectTo: kIsWeb ? '${Uri.base.origin}/' : confirmDeepLink,
         data: {
           'account_type': 'counselor',
-          'full_name': fullName.trim(),
+          'full_name': normalizeName(fullName),
           'title': title.trim(),
           'fee_pkr': '$feePkr',
         },
@@ -250,7 +346,17 @@ class SupabaseAuthService implements AuthService {
         'user_banned' => AuthFailure.suspended,
         'same_password' => AuthFailure.samePassword,
         'user_already_exists' || 'email_exists' => AuthFailure.emailTaken,
-        _ => AuthFailure.other,
+        'over_email_send_rate_limit' ||
+        'over_request_rate_limit' => AuthFailure.rateLimited,
+        // The sign-up trigger refused the details (bad name / age /
+        // department): Supabase says only "Database error saving new user".
+        'unexpected_failure' => AuthFailure.invalidDetails,
+        _ =>
+          e.statusCode == '429'
+              ? AuthFailure.rateLimited
+              : e.message.contains('Database error saving new user')
+              ? AuthFailure.invalidDetails
+              : AuthFailure.other,
       });
     }
   }

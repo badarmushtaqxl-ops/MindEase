@@ -11,11 +11,15 @@ final adminApiProvider = Provider<AdminApi>(
   (ref) => AdminApi(ref.watch(apiClientProvider)),
 );
 
+/// main_admin.dart overrides this: was the page opened from an email link?
+final openedByEmailLinkProvider = Provider<bool>((ref) => false);
+
 /// The portal's login gate (one per app).
 final adminSessionProvider = Provider<AdminSession>((ref) {
   final session = AdminSession(
     ref.watch(authServiceProvider),
     ref.watch(apiClientProvider),
+    openedByEmailLink: ref.watch(openedByEmailLinkProvider),
   );
   ref.onDispose(session.dispose);
   return session;

@@ -69,6 +69,7 @@ class _MindEaseAppState extends ConsumerState<MindEaseApp> {
       me: () => ref.read(meProvider).value,
       inPasswordRecovery: () =>
           ref.read(authServiceProvider).inPasswordRecovery,
+      linkProblem: () => ref.read(authServiceProvider).linkProblem != null,
     ),
     refresh: _refresh,
   );

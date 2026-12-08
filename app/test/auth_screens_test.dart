@@ -37,39 +37,70 @@ Future<void> fillLogin(WidgetTester tester) async {
     find.byKey(const ValueKey('login-password')),
     'secret123',
   );
+  await tester.pump();
   await tapKey(tester, 'login-submit');
+}
+
+/// Picks [label] from the dropdown with [key] (the menu opens on tap).
+Future<void> pickFromDropdown(
+  WidgetTester tester,
+  String key,
+  String label,
+) async {
+  await tapKey(tester, key);
+  await tester.tap(find.text(label).hitTestable().last);
+  await tester.pumpAndSettle();
 }
 
 Future<void> fillSignUp(
   WidgetTester tester, {
   String name = 'Test Student',
   String email = 'new@cuiwah.edu.pk',
-  String department = 'Computer Science',
+  int? age = 20,
+  String? department = 'Computer Science',
   String password = 'Long-enough1',
+  String? confirm,
   bool agree = true,
+  bool submit = true,
 }) async {
   await tapKey(tester, 'auth-create-account');
-  await tester.enterText(find.byKey(const ValueKey('sign-up-name')), name);
-  await tester.enterText(find.byKey(const ValueKey('sign-up-email')), email);
-  await tester.enterText(
-    find.byKey(const ValueKey('sign-up-department')),
-    department,
-  );
-  await tester.enterText(
-    find.byKey(const ValueKey('sign-up-password')),
-    password,
-  );
+  Future<void> type(String k, String v) async {
+    await scrollToKey(tester, k);
+    await tester.enterText(find.byKey(ValueKey(k)), v);
+    await tester.pump();
+  }
+
+  await type('sign-up-name', name);
+  await type('sign-up-email', email);
+  if (age != null) await pickFromDropdown(tester, 'sign-up-age', '$age');
+  if (department != null) {
+    await pickFromDropdown(tester, 'sign-up-department', department);
+  }
+  await type('sign-up-password', password);
+  await type('sign-up-confirm', confirm ?? password);
   if (agree) await tapKey(tester, 'sign-up-agree');
-  await tapKey(tester, 'sign-up-submit');
+  if (submit) await tapKey(tester, 'sign-up-submit');
+}
+
+/// The main button is there but switched off (form not valid yet).
+bool buttonEnabled(WidgetTester tester, String key) {
+  final button = tester.widget<FilledButton>(
+    find.descendant(
+      of: find.byKey(ValueKey(key)),
+      matching: find.byType(FilledButton),
+    ),
+  );
+  return button.onPressed != null;
 }
 
 Future<void> fillCounselorSignUp(
   WidgetTester tester, {
-  String name = 'Dr. Test Counselor',
+  String name = 'Dr Test Counselor',
   String email = 'counselor@example.com',
   String title = 'Clinical Psychologist',
   String fee = '1500',
   String password = 'Long-enough1',
+  String? confirm,
   bool agree = true,
 }) async {
   await tapKey(tester, 'auth-counselor-sign-up');
@@ -83,6 +114,7 @@ Future<void> fillCounselorSignUp(
   await type('c-sign-up-title', title);
   await type('c-sign-up-fee', fee);
   await type('c-sign-up-password', password);
+  await type('c-sign-up-confirm', confirm ?? password);
   if (agree) await tapKey(tester, 'c-sign-up-agree');
   await tapKey(tester, 'c-sign-up-submit');
 }
@@ -154,13 +186,58 @@ void main() {
     ) async {
       final auth = await openLogin(tester);
       await tapKey(tester, 'auth-sign-in');
-      await tapKey(tester, 'login-submit');
+      expect(buttonEnabled(tester, 'login-submit'), isFalse);
+      await tester.enterText(
+        find.byKey(const ValueKey('login-email')),
+        'me@gmail',
+      );
+      await tester.pump();
       expect(
         find.text('Please enter a valid email, like name@example.com.'),
         findsOneWidget,
       );
-      expect(find.text('Please enter your password.'), findsOneWidget);
+      await tapKey(tester, 'login-submit');
       expect(auth.actions, isEmpty);
+    });
+
+    testWidgets('the eye shows and hides the password', (tester) async {
+      await openLogin(tester);
+      await tapKey(tester, 'auth-sign-in');
+      bool hidden() => tester
+          .widget<EditableText>(
+            find.descendant(
+              of: find.byKey(const ValueKey('login-password')),
+              matching: find.byType(EditableText),
+            ),
+          )
+          .obscureText;
+      expect(hidden(), isTrue);
+      await tapKey(tester, 'login-password-eye');
+      expect(hidden(), isFalse);
+      await tapKey(tester, 'login-password-eye');
+      expect(hidden(), isTrue);
+    });
+
+    testWidgets('email not confirmed: says so and offers Resend', (
+      tester,
+    ) async {
+      final auth = await openLogin(
+        tester,
+        auth: FakeAuthService(
+          loggedIn: false,
+          failWith: AuthFailure.emailNotConfirmed,
+        ),
+      );
+      await fillLogin(tester);
+      expect(find.textContaining('not confirmed yet'), findsOneWidget);
+      auth.failWith = null;
+      await tapKey(tester, 'resend-email');
+      expect(auth.actions.last, 'resend a@uni.edu.pk');
+      expect(find.byKey(const ValueKey('login-note')), findsOneWidget);
+      // 60 s cool-down before the next one.
+      expect(find.text('Resend in 60 s'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 61));
+      expect(find.text('Resend email'), findsOneWidget);
     });
 
     testWidgets('student: role check, then Home', (tester) async {
@@ -262,32 +339,114 @@ void main() {
   });
 
   group('create account', () {
-    testWidgets('needs the consent tick', (tester) async {
+    testWidgets('needs the consent tick: button stays off', (tester) async {
       final auth = await openLogin(tester);
       await fillSignUp(tester, agree: false);
-      expect(find.text('Please tick the box to continue.'), findsOneWidget);
+      expect(buttonEnabled(tester, 'sign-up-submit'), isFalse);
+      expect(find.byKey(const ValueKey('form-incomplete')), findsOneWidget);
       expect(auth.actions, isEmpty);
     });
 
-    testWidgets('checks name, email, department, password', (tester) async {
+    testWidgets('a new form: the button is off until every field is valid', (
+      tester,
+    ) async {
+      await openLogin(tester);
+      await tapKey(tester, 'auth-create-account');
+      expect(buttonEnabled(tester, 'sign-up-submit'), isFalse);
+      await openLogin(tester);
+      await fillSignUp(tester, submit: false);
+      expect(buttonEnabled(tester, 'sign-up-submit'), isTrue);
+      expect(find.byKey(const ValueKey('form-incomplete')), findsNothing);
+    });
+
+    testWidgets('checks name, email and password under each field', (
+      tester,
+    ) async {
       final auth = await openLogin(tester);
       await fillSignUp(
         tester,
         name: ' ',
         email: 'me@gmail',
-        department: '',
         password: 'short',
+        confirm: 'short',
       );
-      expect(find.text('Please enter your name.'), findsOneWidget);
+      expect(
+        find.text('Please enter your name using letters only.'),
+        findsOneWidget,
+      );
       expect(
         find.text('Please enter a valid email, like name@example.com.'),
         findsOneWidget,
       );
-      expect(find.text('Please enter your department.'), findsOneWidget);
       expect(
         find.text('Weak password. Please meet all the rules below.'),
         findsOneWidget,
       );
+      expect(auth.actions, isEmpty);
+    });
+
+    for (final name in ['Ali2', 'M. Ali', 'Abdul-Rehman', 'Ali@x', 'A']) {
+      testWidgets('name "$name" is refused (letters only)', (tester) async {
+        final auth = await openLogin(tester);
+        await fillSignUp(tester, name: name);
+        expect(
+          find.text('Please enter your name using letters only.'),
+          findsOneWidget,
+        );
+        expect(auth.actions, isEmpty);
+      });
+    }
+
+    testWidgets('an Urdu name is fine; spaces are tidied', (tester) async {
+      final auth = await openLogin(
+        tester,
+        auth: FakeAuthService(loggedIn: false, sessionOnSignUp: true),
+      );
+      await fillSignUp(tester, name: '  محمد   ریحان ');
+      expect(auth.actions, ['signUp new@cuiwah.edu.pk محمد ریحان 20 cs']);
+    });
+
+    testWidgets('age and department must be chosen', (tester) async {
+      final auth = await openLogin(tester);
+      await fillSignUp(tester, age: null, department: null);
+      expect(buttonEnabled(tester, 'sign-up-submit'), isFalse);
+      expect(auth.actions, isEmpty);
+    });
+
+    testWidgets('the age list is 15 to 30 and departments are the list', (
+      tester,
+    ) async {
+      await openLogin(tester);
+      await tapKey(tester, 'auth-create-account');
+      await tapKey(tester, 'sign-up-age');
+      expect(find.text('15').last, findsOneWidget);
+      expect(find.text('14'), findsNothing);
+      await tester.tap(find.text('15').last);
+      await tester.pumpAndSettle();
+      await tapKey(tester, 'sign-up-department');
+      for (final d in [
+        'Computer Science',
+        'Software Engineering',
+        'Electrical and Computer Engineering',
+      ]) {
+        expect(find.text(d), findsWidgets);
+      }
+    });
+
+    testWidgets('confirm password: "do not match" until it matches', (
+      tester,
+    ) async {
+      final auth = await openLogin(tester);
+      await fillSignUp(tester, confirm: 'Long-enough2', submit: false);
+      expect(find.text('Passwords do not match.'), findsOneWidget);
+      expect(buttonEnabled(tester, 'sign-up-submit'), isFalse);
+      await tester.enterText(
+        find.byKey(const ValueKey('sign-up-confirm')),
+        'Long-enough1',
+      );
+      await tester.pump();
+      expect(find.text('Passwords do not match.'), findsNothing);
+      expect(buttonEnabled(tester, 'sign-up-submit'), isTrue);
       expect(auth.actions, isEmpty);
     });
 
@@ -299,9 +458,7 @@ void main() {
         auth: FakeAuthService(loggedIn: false, sessionOnSignUp: true),
       );
       await fillSignUp(tester, email: '  Ayesha.K@GMail.com ');
-      expect(auth.actions, [
-        'signUp ayesha.k@gmail.com Test Student Computer Science',
-      ]);
+      expect(auth.actions, ['signUp ayesha.k@gmail.com Test Student 20 cs']);
     });
 
     for (final (password, missing) in const [
@@ -355,19 +512,39 @@ void main() {
         auth: FakeAuthService(loggedIn: false, sessionOnSignUp: true),
       );
       await fillSignUp(tester);
-      expect(auth.actions, [
-        'signUp new@cuiwah.edu.pk Test Student Computer Science',
-      ]);
+      expect(auth.actions, ['signUp new@cuiwah.edu.pk Test Student 20 cs']);
       expect(api.calls, contains('GET /api/v1/me'));
       expect(find.text('went to /home'), findsOneWidget);
     });
 
-    testWidgets('email confirmation needed: says so (Supabase later)', (
+    testWidgets('email confirmation needed: "Check your inbox" + Resend', (
       tester,
     ) async {
-      await openLogin(tester);
+      final auth = await openLogin(tester);
       await fillSignUp(tester);
-      expect(find.text('Account created'), findsOneWidget);
+      expect(find.text('Check your inbox'), findsOneWidget);
+      expect(find.textContaining('new@cuiwah.edu.pk'), findsOneWidget);
+      // The sign-up email just went out: wait 60 s before sending another.
+      expect(find.text('Resend in 60 s'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 30));
+      expect(find.text('Resend in 30 s'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 31));
+      await tapKey(tester, 'resend-email');
+      expect(auth.actions.last, 'resend new@cuiwah.edu.pk');
+      expect(find.byKey(const ValueKey('resent-note')), findsOneWidget);
+      await tester.pump(const Duration(seconds: 61));
+    });
+
+    testWidgets('server refuses the details: clear message', (tester) async {
+      await openLogin(
+        tester,
+        auth: FakeAuthService(
+          loggedIn: false,
+          failWith: AuthFailure.invalidDetails,
+        ),
+      );
+      await fillSignUp(tester);
+      expect(find.textContaining('Some details are not right'), findsOneWidget);
     });
 
     testWidgets('duplicate email', (tester) async {
@@ -394,9 +571,13 @@ void main() {
       find.byKey(const ValueKey('reset-email')),
       'who@uni.edu.pk',
     );
+    await tester.pump();
     await tapKey(tester, 'reset-submit');
     expect(auth.actions, ['reset who@uni.edu.pk']);
     expect(find.byKey(const ValueKey('reset-sent')), findsOneWidget);
+    // "Resend" waits 60 s.
+    expect(find.text('Resend in 60 s'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 61));
   });
 
   group('counselor sign-up', () {
@@ -444,7 +625,7 @@ void main() {
       );
       await fillCounselorSignUp(tester);
       expect(auth.actions, [
-        'signUpCounselor counselor@example.com Dr. Test Counselor '
+        'signUpCounselor counselor@example.com Dr Test Counselor '
             'Clinical Psychologist 1500',
       ]);
       expect(find.text('went to /counselor'), findsOneWidget);
@@ -472,7 +653,33 @@ void main() {
       final auth = await openLogin(tester);
       await fillCounselorSignUp(tester, agree: false);
       expect(auth.actions, isEmpty);
-      expect(find.byKey(const ValueKey('auth-error')), findsOneWidget);
+      expect(find.byKey(const ValueKey('form-incomplete')), findsOneWidget);
+    });
+
+    testWidgets('name with digits and different passwords are blocked', (
+      tester,
+    ) async {
+      final auth = await openLogin(tester);
+      await fillCounselorSignUp(
+        tester,
+        name: 'Dr 2',
+        confirm: 'Something-else1',
+      );
+      expect(
+        find.text('Please enter your name using letters only.'),
+        findsOneWidget,
+      );
+      expect(find.text('Passwords do not match.'), findsOneWidget);
+      expect(auth.actions, isEmpty);
+    });
+
+    testWidgets('email confirmation needed: "Check your inbox"', (
+      tester,
+    ) async {
+      await openLogin(tester);
+      await fillCounselorSignUp(tester);
+      expect(find.text('Check your inbox'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 61));
     });
 
     testWidgets('not possible with this login provider: says so', (

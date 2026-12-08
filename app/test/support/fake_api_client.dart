@@ -14,6 +14,14 @@ class RoutedApiClient extends ApiClient {
           'role': 'student',
           'preferred_language': 'en',
         },
+        // A complete profile: no "Complete your profile" sheet by default.
+        'GET /api/v1/me/profile': {
+          'full_name': 'Test Student',
+          'email': 'student@example.com',
+          'age': 21,
+          'department': 'cs',
+          'complete': true,
+        },
         ...?routes,
       },
       super(baseUrl: 'http://test', tokens: const FixedToken('t'));
@@ -140,9 +148,10 @@ class FakeAuthService implements AuthService {
     required String email,
     required String password,
     required String fullName,
+    required int age,
     required String department,
   }) async {
-    actions.add('signUp $email $fullName $department');
+    actions.add('signUp $email $fullName $age $department');
     _maybeFail();
     if (sessionOnSignUp) _set(true);
     return sessionOnSignUp;
@@ -167,6 +176,21 @@ class FakeAuthService implements AuthService {
     actions.add('testStudent');
     _maybeFail();
     _set(true);
+  }
+
+  /// Set by a test: an email link opened the app but did not work.
+  AuthLinkProblem? problem;
+
+  @override
+  AuthLinkProblem? get linkProblem => problem;
+
+  @override
+  void clearLinkProblem() => problem = null;
+
+  @override
+  Future<void> resendConfirmation(String email) async {
+    actions.add('resend $email');
+    _maybeFail();
   }
 
   @override

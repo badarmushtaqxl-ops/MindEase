@@ -87,14 +87,16 @@ bool isValidName(String name) {
   if (n.length < nameMin || n.length > nameMax) return false;
   return n
       .split(' ')
-      .every((w) => _nameWordRe.hasMatch(w) && w.replaceAll('\u200C', '') != '');
+      .every(
+        (w) => _nameWordRe.hasMatch(w) && w.replaceAll('\u200C', '') != '',
+      );
 }
 
 /// The ages a student may choose (a dropdown). To change it (e.g. to 17 or
 /// 18), change it here, in credentials.py and with a NEW migration.
 const ageMin = 15;
 const ageMax = 30;
-const ages = [for (var a = ageMin; a <= ageMax; a++) a];
+final ages = List<int>.unmodifiable([for (var a = ageMin; a <= ageMax; a++) a]);
 
 bool isValidAge(int? age) => age != null && age >= ageMin && age <= ageMax;
 

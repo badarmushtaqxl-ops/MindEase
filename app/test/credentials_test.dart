@@ -60,4 +60,70 @@ void main() {
     expect(isAllowedPassword('Aa1!${'é' * 40}'), isFalse);
     expect(isAllowedPassword('Aa1!${'x' * 68}'), isTrue);
   });
+
+  // ── Name, age, department (same cases as test_credentials.py) ──────────
+  for (final n in [
+    'Ali',
+    'Muhammad Rehan Khalid',
+    '  Umayya   Wahid  ',
+    'محمد ریحان',
+    'مُحمّد علی',
+    'Zoë Ann',
+    'Al',
+    'A' * 50,
+  ]) {
+    test('good name: "$n"', () => expect(isValidName(n), isTrue));
+  }
+
+  for (final n in [
+    '',
+    '   ',
+    'A',
+    'A' * 51,
+    'Ali2',
+    'M. Ali',
+    'Abdul-Rehman',
+    "O'Neil",
+    'Ali_Khan',
+    'Ali@home',
+    'علی۲',
+    'علی۔',
+    '\u200c\u200c',
+    'Ali\tKhan',
+    '😀 Ali',
+  ]) {
+    test('bad name: "$n"', () => expect(isValidName(n), isFalse));
+  }
+
+  test('name is trimmed and spaces collapsed', () {
+    expect(normalizeName('  Ali    Raza '), 'Ali Raza');
+  });
+
+  test('ages are 15 to 30 (one constant)', () {
+    expect(ages.first, ageMin);
+    expect(ages.last, ageMax);
+    expect((ageMin, ageMax), (15, 30));
+    expect(isValidAge(14), isFalse);
+    expect(isValidAge(31), isFalse);
+    expect(isValidAge(null), isFalse);
+    expect(isValidAge(20), isTrue);
+  });
+
+  test('departments are the one list (codes)', () {
+    expect(departments, [
+      'cs',
+      'se',
+      'ece',
+      'me',
+      'ce',
+      'ms',
+      'math',
+      'phy',
+      'hum',
+      'other',
+    ]);
+    expect(isValidDepartment('cs'), isTrue);
+    expect(isValidDepartment('Computer Science'), isFalse);
+    expect(isValidDepartment(null), isFalse);
+  });
 }

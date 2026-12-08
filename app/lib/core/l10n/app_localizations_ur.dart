@@ -660,7 +660,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get authEmailNotConfirmed =>
-      'پہلے اپنی ای میل کی تصدیق کریں (ان باکس دیکھیں)۔';
+      'آپ کی ای میل ابھی کنفرم نہیں ہوئی۔ ہمارا بھیجا ہوا لنک کھولیں، یا اسے دوبارہ بھیجیں۔';
 
   @override
   String get authEmailTaken =>
@@ -752,7 +752,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get authNewPasswordRepeat => 'نیا پاس ورڈ دوبارہ لکھیں';
 
   @override
-  String get authPasswordsDiffer => 'دونوں پاس ورڈ ایک جیسے نہیں ہیں۔';
+  String get authPasswordsDiffer => 'پاس ورڈ ایک جیسے نہیں ہیں۔';
 
   @override
   String get authNewPasswordSave => 'نیا پاس ورڈ محفوظ کریں';
@@ -1489,7 +1489,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get authDepartment => 'شعبہ';
 
   @override
-  String get authDepartmentMissing => 'اپنا شعبہ لکھیں۔';
+  String get authDepartmentMissing => 'براہ کرم اپنا شعبہ منتخب کریں۔';
 
   @override
   String get authCounselorSignUpLink =>
@@ -1769,6 +1769,123 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get pwRuleSpecial => 'ایک خاص نشان (! @ # - …)';
+
+  @override
+  String get authNameLettersOnly => 'براہ کرم اپنا نام صرف حروف میں لکھیں۔';
+
+  @override
+  String get authAge => 'عمر';
+
+  @override
+  String authAgeMissing(int min, int max) {
+    return 'براہ کرم اپنی عمر منتخب کریں ($min سے $max)۔';
+  }
+
+  @override
+  String get deptCs => 'کمپیوٹر سائنس';
+
+  @override
+  String get deptSe => 'سافٹ ویئر انجینئرنگ';
+
+  @override
+  String get deptEce => 'الیکٹریکل اینڈ کمپیوٹر انجینئرنگ';
+
+  @override
+  String get deptMe => 'مکینیکل انجینئرنگ';
+
+  @override
+  String get deptCe => 'سول انجینئرنگ';
+
+  @override
+  String get deptMs => 'مینجمنٹ سائنسز';
+
+  @override
+  String get deptMath => 'ریاضی';
+
+  @override
+  String get deptPhy => 'فزکس';
+
+  @override
+  String get deptHum => 'ہیومینیٹیز';
+
+  @override
+  String get deptOther => 'دیگر';
+
+  @override
+  String get authConfirmPassword => 'پاس ورڈ دوبارہ لکھیں';
+
+  @override
+  String get authFormIncomplete => 'آگے بڑھنے کے لیے ہر خانہ درست بھریں۔';
+
+  @override
+  String get authCheckEmailTitle => 'اپنا ان باکس دیکھیں';
+
+  @override
+  String authCheckEmailBody(String email) {
+    return 'ہم نے $email پر ایک لنک بھیجا ہے۔ اپنا ان باکس (اور اسپیم فولڈر) دیکھیں اور اسی فون پر لنک کھول کر اپنا اکاؤنٹ کنفرم کریں۔';
+  }
+
+  @override
+  String get authResend => 'ای میل دوبارہ بھیجیں';
+
+  @override
+  String authResendIn(int seconds) {
+    return '$seconds سیکنڈ بعد دوبارہ بھیجیں';
+  }
+
+  @override
+  String get authResent => 'دوبارہ بھیج دی گئی۔ براہ کرم اپنا ان باکس دیکھیں۔';
+
+  @override
+  String get authRateLimited =>
+      'تھوڑی دیر میں بہت زیادہ ای میلز۔ براہ کرم ایک منٹ انتظار کر کے دوبارہ کوشش کریں۔';
+
+  @override
+  String get authLinkProblemTitle => 'یہ لنک اب کام نہیں کرتا';
+
+  @override
+  String get authLinkExpiredBody =>
+      'یہ لنک ختم ہو چکا ہے یا پہلے استعمال ہو چکا ہے۔ اگر آپ اپنی ای میل کنفرم کر چکے ہیں تو بس سائن اِن کریں۔ ورنہ نیچے سے نیا لنک منگوائیں۔';
+
+  @override
+  String get authLinkInvalidBody =>
+      'اس لنک میں کوئی مسئلہ ہے۔ براہ کرم نیچے سے نیا لنک منگوائیں۔';
+
+  @override
+  String get authSendNewConfirmLink => 'نیا تصدیقی لنک بھیجیں';
+
+  @override
+  String get authSendNewResetLink => 'نیا ری سیٹ لنک بھیجیں';
+
+  @override
+  String get authNewPasswordSavedSignIn =>
+      'آپ کا نیا پاس ورڈ محفوظ ہو گیا ہے۔ براہ کرم اس سے سائن اِن کریں۔';
+
+  @override
+  String get profileEdit => 'پروفائل میں تبدیلی';
+
+  @override
+  String get profileSave => 'محفوظ کریں';
+
+  @override
+  String get profileSaved => 'پروفائل محفوظ ہو گئی';
+
+  @override
+  String get profileSaveFailed =>
+      'محفوظ نہیں ہو سکا۔ براہ کرم دوبارہ کوشش کریں۔';
+
+  @override
+  String get profileNotSet => 'ابھی شامل نہیں';
+
+  @override
+  String get profileCompleteTitle => 'اپنی پروفائل مکمل کریں';
+
+  @override
+  String get profileCompleteBody =>
+      'اپنی عمر اور شعبہ شامل کریں۔ آپ انہیں کسی بھی وقت پروفائل میں بدل سکتے ہیں۔';
+
+  @override
+  String get profileCompleteSkip => 'ابھی نہیں';
 }
 
 /// The translations for Urdu, using the Latin script (`ur_Latn`).
@@ -2434,7 +2551,7 @@ class AppLocalizationsUrLatn extends AppLocalizationsUr {
 
   @override
   String get authEmailNotConfirmed =>
-      'Pehle apni email confirm karein (inbox dekhein).';
+      'Aap ki email abhi confirm nahi hui. Hamara bheja hua link kholein, ya usay dobara bhejein.';
 
   @override
   String get authEmailTaken =>
@@ -2530,7 +2647,7 @@ class AppLocalizationsUrLatn extends AppLocalizationsUr {
   String get authNewPasswordRepeat => 'Naya password dobara likhein';
 
   @override
-  String get authPasswordsDiffer => 'Dono password aik jaise nahi hain.';
+  String get authPasswordsDiffer => 'Password aik jaise nahi hain.';
 
   @override
   String get authNewPasswordSave => 'Naya password save karein';
@@ -3278,7 +3395,8 @@ class AppLocalizationsUrLatn extends AppLocalizationsUr {
   String get authDepartment => 'Department';
 
   @override
-  String get authDepartmentMissing => 'Apna department likhein.';
+  String get authDepartmentMissing =>
+      'Baraye meharbani apna department chunein.';
 
   @override
   String get authCounselorSignUpLink =>
@@ -3564,4 +3682,124 @@ class AppLocalizationsUrLatn extends AppLocalizationsUr {
 
   @override
   String get pwRuleSpecial => 'Aik khaas nishan (! @ # - …)';
+
+  @override
+  String get authNameLettersOnly =>
+      'Baraye meharbani apna naam sirf huroof mein likhein.';
+
+  @override
+  String get authAge => 'Umar';
+
+  @override
+  String authAgeMissing(int min, int max) {
+    return 'Baraye meharbani apni umar chunein ($min se $max).';
+  }
+
+  @override
+  String get deptCs => 'Computer Science';
+
+  @override
+  String get deptSe => 'Software Engineering';
+
+  @override
+  String get deptEce => 'Electrical and Computer Engineering';
+
+  @override
+  String get deptMe => 'Mechanical Engineering';
+
+  @override
+  String get deptCe => 'Civil Engineering';
+
+  @override
+  String get deptMs => 'Management Sciences';
+
+  @override
+  String get deptMath => 'Mathematics (Riyazi)';
+
+  @override
+  String get deptPhy => 'Physics';
+
+  @override
+  String get deptHum => 'Humanities';
+
+  @override
+  String get deptOther => 'Deegar';
+
+  @override
+  String get authConfirmPassword => 'Password dobara likhein';
+
+  @override
+  String get authFormIncomplete =>
+      'Aage barhne ke liye har khana durust bharein.';
+
+  @override
+  String get authCheckEmailTitle => 'Apna inbox dekhein';
+
+  @override
+  String authCheckEmailBody(String email) {
+    return 'Humne $email par aik link bheja hai. Apna inbox (aur spam folder) dekhein aur isi phone par link khol kar apna account confirm karein.';
+  }
+
+  @override
+  String get authResend => 'Email dobara bhejein';
+
+  @override
+  String authResendIn(int seconds) {
+    return '$seconds second baad dobara bhejein';
+  }
+
+  @override
+  String get authResent =>
+      'Dobara bhej di gayi. Baraye meharbani apna inbox dekhein.';
+
+  @override
+  String get authRateLimited =>
+      'Thori der mein bohat zyada emails. Baraye meharbani aik minute intezar kar ke dobara koshish karein.';
+
+  @override
+  String get authLinkProblemTitle => 'Yeh link ab kaam nahi karta';
+
+  @override
+  String get authLinkExpiredBody =>
+      'Yeh link khatam ho chuka hai ya pehle istemal ho chuka hai. Agar aap apni email confirm kar chuke hain to bas sign in karein. Warna neeche se naya link mangwayein.';
+
+  @override
+  String get authLinkInvalidBody =>
+      'Is link mein koi masla hai. Baraye meharbani neeche se naya link mangwayein.';
+
+  @override
+  String get authSendNewConfirmLink => 'Naya confirmation link bhejein';
+
+  @override
+  String get authSendNewResetLink => 'Naya reset link bhejein';
+
+  @override
+  String get authNewPasswordSavedSignIn =>
+      'Aap ka naya password mehfooz ho gaya hai. Baraye meharbani is se sign in karein.';
+
+  @override
+  String get profileEdit => 'Profile badlein';
+
+  @override
+  String get profileSave => 'Mehfooz karein';
+
+  @override
+  String get profileSaved => 'Profile mehfooz ho gayi';
+
+  @override
+  String get profileSaveFailed =>
+      'Mehfooz nahi ho saka. Baraye meharbani dobara koshish karein.';
+
+  @override
+  String get profileNotSet => 'Abhi shamil nahi';
+
+  @override
+  String get profileCompleteTitle => 'Apni profile mukammal karein';
+
+  @override
+  String get profileCompleteBody =>
+      'Apni umar aur department shamil karein. Aap inhein kisi bhi waqt Profile mein badal sakte hain.';
+
+  @override
+  String get profileCompleteSkip => 'Abhi nahi';
 }

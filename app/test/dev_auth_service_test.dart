@@ -98,17 +98,19 @@ void main() {
       final started = await auth.signUp(
         email: ' a@cuiwah.edu.pk ',
         password: 'Long-enough1',
-        fullName: ' Ayesha ',
-        department: 'CS',
+        fullName: ' Ayesha   Khan ',
+        age: 20,
+        department: 'cs',
       );
       expect(started, isTrue);
       expect(auth.isLoggedIn, isTrue);
       expect(auth.accessToken, isNotNull);
       expect(auth.email, 'a@cuiwah.edu.pk');
       expect(backend.bodies.single, {
-        'full_name': 'Ayesha',
+        'full_name': 'Ayesha Khan',
         'email': 'a@cuiwah.edu.pk',
-        'department': 'CS',
+        'age': 20,
+        'department': 'cs',
         'password': 'Long-enough1',
         'consent': true,
       });
@@ -150,8 +152,9 @@ void main() {
       auth.signUp(
         email: 'a@cuiwah.edu.pk',
         password: 'Long-enough1',
-        fullName: 'A',
-        department: 'CS',
+        fullName: 'Ali',
+        age: 20,
+        department: 'cs',
       ),
       throwsA(
         isA<AuthError>().having(

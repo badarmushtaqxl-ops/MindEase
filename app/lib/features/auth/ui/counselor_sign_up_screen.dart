@@ -5,8 +5,10 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
+import '../../../core/routing/app_paths.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/validation/credentials.dart';
+import '../../../core/widgets/form_fields.dart';
 import '../../../core/widgets/password_strength.dart';
 import '../../../core/widgets/primary_button.dart';
 import 'auth_widgets.dart';
@@ -34,6 +36,7 @@ class _CounselorSignUpScreenState extends ConsumerState<CounselorSignUpScreen> {
   final _title = TextEditingController();
   final _fee = TextEditingController(text: '0');
   final _password = TextEditingController();
+  final _confirm = TextEditingController();
   bool _busy = false;
   bool _agreed = false;
   String? _error;
@@ -45,16 +48,29 @@ class _CounselorSignUpScreenState extends ConsumerState<CounselorSignUpScreen> {
     _title.dispose();
     _fee.dispose();
     _password.dispose();
+    _confirm.dispose();
     super.dispose();
   }
 
+  bool get _feeOk {
+    final fee = int.tryParse(_fee.text.trim());
+    return fee != null && fee >= 0 && fee <= CounselorSignUpScreen.maxFee;
+  }
+
+  bool get _valid =>
+      isValidName(_name.text) &&
+      isValidEmail(_email.text) &&
+      _title.text.trim().length >= 2 &&
+      _feeOk &&
+      isAllowedPassword(_password.text) &&
+      passwordsMatch(_password.text, _confirm.text) &&
+      _agreed;
+
+  void _changed([Object? _]) => setState(() {});
+
   Future<void> _submit() async {
     final l10n = AppLocalizations.of(context);
-    if (!_form.currentState!.validate()) return;
-    if (!_agreed) {
-      setState(() => _error = l10n.authAgreeMissing);
-      return;
-    }
+    if (!_form.currentState!.validate() || !_valid) return;
     setState(() {
       _busy = true;
       _error = null;
@@ -65,7 +81,7 @@ class _CounselorSignUpScreenState extends ConsumerState<CounselorSignUpScreen> {
           .signUpCounselor(
             email: normalizeEmail(_email.text),
             password: _password.text,
-            fullName: _name.text,
+            fullName: normalizeName(_name.text),
             title: _title.text,
             feePkr: int.parse(_fee.text.trim()),
           );
@@ -74,7 +90,9 @@ class _CounselorSignUpScreenState extends ConsumerState<CounselorSignUpScreen> {
         // The role check opens the counselor portal (waiting screen first).
         final error = await finishLogin(context, ref);
         if (mounted && error != null) setState(() => _error = error);
+        return;
       }
+      context.go(AppPaths.checkEmailFor(normalizeEmail(_email.text)));
     } catch (e) {
       setState(() => _error = authFailureText(l10n, e));
     } finally {
@@ -85,6 +103,7 @@ class _CounselorSignUpScreenState extends ConsumerState<CounselorSignUpScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final valid = _valid;
     return AuthPage(
       onBack: () => context.pop(),
       children: [
@@ -98,30 +117,16 @@ class _CounselorSignUpScreenState extends ConsumerState<CounselorSignUpScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (_error != null) AuthErrorBox(_error!),
-              TextFormField(
-                key: const ValueKey('c-sign-up-name'),
+              NameField(
+                fieldKey: const ValueKey('c-sign-up-name'),
                 controller: _name,
-                textCapitalization: TextCapitalization.words,
-                autofillHints: const [AutofillHints.name],
-                decoration: InputDecoration(
-                  labelText: l10n.authFullName,
-                  prefixIcon: const Icon(Icons.person_outline_rounded),
-                ),
-                validator: (v) =>
-                    (v ?? '').trim().length < 2 ? l10n.authNameMissing : null,
+                onChanged: _changed,
               ),
               const SizedBox(height: 12),
-              TextFormField(
-                key: const ValueKey('c-sign-up-email'),
+              EmailField(
+                fieldKey: const ValueKey('c-sign-up-email'),
                 controller: _email,
-                keyboardType: TextInputType.emailAddress,
-                autofillHints: const [AutofillHints.email],
-                decoration: InputDecoration(
-                  labelText: l10n.authEmail,
-                  prefixIcon: const Icon(Icons.mail_outline_rounded),
-                ),
-                validator: (v) =>
-                    isValidEmail(v ?? '') ? null : l10n.authEmailInvalid,
+                onChanged: _changed,
               ),
               const SizedBox(height: 12),
               TextFormField(
@@ -129,6 +134,8 @@ class _CounselorSignUpScreenState extends ConsumerState<CounselorSignUpScreen> {
                 controller: _title,
                 textCapitalization: TextCapitalization.words,
                 maxLength: 120,
+                autovalidateMode: AutovalidateMode.onUserInteraction,
+                onChanged: _changed,
                 decoration: InputDecoration(
                   labelText: l10n.authCounselorQualification,
                   helperText: l10n.authCounselorTitleHelp,
@@ -148,6 +155,8 @@ class _CounselorSignUpScreenState extends ConsumerState<CounselorSignUpScreen> {
                   FilteringTextInputFormatter.digitsOnly,
                   LengthLimitingTextInputFormatter(6),
                 ],
+                autovalidateMode: AutovalidateMode.onUserInteraction,
+                onChanged: _changed,
                 decoration: InputDecoration(
                   labelText: l10n.authCounselorFee,
                   prefixIcon: const Icon(Icons.payments_outlined),
@@ -162,20 +171,24 @@ class _CounselorSignUpScreenState extends ConsumerState<CounselorSignUpScreen> {
                 },
               ),
               const SizedBox(height: 12),
-              TextFormField(
-                key: const ValueKey('c-sign-up-password'),
+              PasswordField(
+                fieldKey: const ValueKey('c-sign-up-password'),
                 controller: _password,
-                obscureText: true,
+                label: l10n.authPassword,
                 autofillHints: const [AutofillHints.newPassword],
-                onChanged: (_) => setState(() {}),
-                decoration: InputDecoration(
-                  labelText: l10n.authPassword,
-                  prefixIcon: const Icon(Icons.lock_outline_rounded),
-                ),
+                textInputAction: TextInputAction.next,
+                onChanged: _changed,
                 validator: (v) =>
                     isAllowedPassword(v ?? '') ? null : l10n.authPasswordWeak,
               ),
               PasswordStrengthMeter(password: _password.text),
+              const SizedBox(height: 12),
+              ConfirmPasswordField(
+                fieldKey: const ValueKey('c-sign-up-confirm'),
+                controller: _confirm,
+                password: _password,
+                onChanged: _changed,
+              ),
               const SizedBox(height: 8),
               CheckboxListTile(
                 key: const ValueKey('c-sign-up-agree'),
@@ -194,8 +207,9 @@ class _CounselorSignUpScreenState extends ConsumerState<CounselorSignUpScreen> {
                 key: const ValueKey('c-sign-up-submit'),
                 label: l10n.authCounselorCreate,
                 loading: _busy,
-                onPressed: _submit,
+                onPressed: valid ? _submit : null,
               ),
+              FormIncompleteHint(visible: !valid && !_busy),
             ],
           ),
         ),
