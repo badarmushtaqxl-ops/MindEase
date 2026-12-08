@@ -30,6 +30,7 @@ from app.modules.dev_auth.router import router as dev_auth_router
 from app.modules.diary.router import router as diary_router
 from app.modules.explain.router import router as explain_router
 from app.modules.habits.router import router as habits_router
+from app.modules.profile.router import router as profile_router
 from app.modules.questionnaire.router import router as questionnaire_router
 from app.modules.results.router import router as results_router
 
@@ -82,6 +83,7 @@ def create_app() -> FastAPI:
         return {"status": "ok"}
 
     app.include_router(me_router)
+    app.include_router(profile_router)
     # Module routers are included here as they are built.
     app.include_router(questionnaire_router)
     app.include_router(diary_router)

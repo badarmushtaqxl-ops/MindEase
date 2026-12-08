@@ -17,7 +17,8 @@ LOCAL = "postgresql+asyncpg://postgres:dev@localhost:54330/postgres"
 GOOD = {
     "full_name": "Ayesha Khan",
     "email": "Ayesha@Students.CUIWah.edu.pk",
-    "department": "Computer Science",
+    "age": 21,
+    "department": "cs",
     "password": "Long-enough-1",
     "consent": True,
 }
@@ -29,17 +30,19 @@ class MemoryStore:
     def __init__(self):
         self.by_email: dict[str, service.Account] = {}
         self.departments: dict[str, str] = {}
+        self.ages: dict[str, int] = {}
         self.counselors: dict[str, dict] = {}
 
     async def find(self, email):
         return self.by_email.get(email)
 
-    async def create(self, *, email, full_name, department, password_hash):
+    async def create(self, *, email, full_name, age, department, password_hash):
         if email in self.by_email:
             raise service.EmailTaken
         acc = service.Account(uuid.uuid4(), email, full_name, "student", "active", password_hash)
         self.by_email[email] = acc
         self.departments[email] = department
+        self.ages[email] = age
         return acc
 
     async def create_counselor(self, *, email, full_name, title, fee_pkr, password_hash):
@@ -85,7 +88,8 @@ def test_signup_gives_a_token_the_normal_routes_accept(dev, dev_app, monkeypatch
     stored = dev_app.state.store.by_email["ayesha@students.cuiwah.edu.pk"]
     assert stored.password_hash != GOOD["password"]
     assert stored.password_hash.startswith("$2")  # bcrypt
-    assert dev_app.state.store.departments[stored.email] == "Computer Science"
+    assert dev_app.state.store.departments[stored.email] == "cs"
+    assert dev_app.state.store.ages[stored.email] == 21
 
     # The same token works on an existing route, unchanged (GET /api/v1/me).
     async def _session():
@@ -110,15 +114,28 @@ def test_duplicate_email_is_refused(dev):
 
 
 @pytest.mark.parametrize(
-    "change",
+    ("change", "code"),
     [
-        {"full_name": " "},
-        {"department": ""},
+        ({"full_name": " "}, "invalid_name"),
+        ({"full_name": "Ali2"}, "invalid_name"),
+        ({"full_name": "M. Ali"}, "invalid_name"),
+        ({"age": 14}, "age_out_of_range"),
+        ({"age": 31}, "age_out_of_range"),
+        ({"department": ""}, "unknown_department"),
+        ({"department": "Computer Science"}, "unknown_department"),
     ],
 )
-def test_signup_validation(dev, change):
+def test_signup_validation(dev, change, code):
+    """Never trust the app: the backend checks name, age and department again."""
     r = dev.post("/api/v1/dev-auth/signup", json={**GOOD, **change})
     assert r.status_code == 422
+    assert r.json()["error"]["code"] == code
+
+
+def test_signup_name_is_trimmed_and_urdu_is_fine(dev, dev_app):
+    r = dev.post("/api/v1/dev-auth/signup", json={**GOOD, "full_name": "  محمد   ریحان "})
+    assert r.status_code == 201
+    assert r.json()["user"]["full_name"] == "محمد ریحان"
 
 
 @pytest.mark.parametrize(

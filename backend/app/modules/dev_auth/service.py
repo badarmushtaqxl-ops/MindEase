@@ -152,7 +152,7 @@ class DevAuthStore:
         return await self._run(_q)
 
     async def create(
-        self, *, email: str, full_name: str, department: str, password_hash: str
+        self, *, email: str, full_name: str, age: int, department: str, password_hash: str
     ) -> Account:
         uid = uuid.uuid4()
 
@@ -165,10 +165,10 @@ class DevAuthStore:
             await conn.execute(text("insert into auth.users (id) values (:id)"), {"id": uid})
             await conn.execute(
                 text(
-                    "insert into app.users (id, role, full_name, email) "
-                    "values (:id, 'student', :n, :e)"
+                    "insert into app.users (id, role, full_name, email, age, department) "
+                    "values (:id, 'student', :n, :e, :a, :d)"
                 ),
-                {"id": uid, "n": full_name, "e": email},
+                {"id": uid, "n": full_name, "e": email, "a": age, "d": department},
             )
             await conn.execute(
                 text(

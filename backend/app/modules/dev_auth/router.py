@@ -12,7 +12,14 @@ from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field, field_validator
 
 from app.core.config import Settings, get_settings
-from app.core.credentials import is_valid_email, normalize_email, password_problem
+from app.core.credentials import (
+    is_valid_email,
+    is_valid_name,
+    normalize_email,
+    normalize_name,
+    password_problem,
+    profile_problem,
+)
 from app.core.errors import AppError
 from app.modules.dev.router import dev_tools_enabled
 from app.modules.dev_auth import service
@@ -51,21 +58,26 @@ def _check_new_account(email: str, password: str) -> None:
 
 class SignUpIn(BaseModel):
     """Any valid email (normal addresses like @gmail.com are fine for the
-    demo; DECISIONS 2026-12-07). Email and password rules: _check_new_account."""
+    demo; DECISIONS 2026-12-07). Email and password rules: _check_new_account;
+    name, age and department: profile_problem (the same rules as the app and
+    the Supabase sign-up trigger, DECISIONS 2026-12-09)."""
 
-    full_name: str = Field(min_length=2, max_length=80)
+    full_name: str = Field(max_length=200)
     email: str = Field(max_length=254)
-    department: str = Field(min_length=2, max_length=80)
+    age: int
+    department: str = Field(max_length=40)
     password: str = Field(max_length=200)
     consent: bool
 
-    @field_validator("full_name", "department")
+    @field_validator("full_name")
     @classmethod
-    def _strip(cls, v: str) -> str:
-        v = v.strip()
-        if len(v) < 2:
-            raise ValueError("Too short.")
-        return v
+    def _name(cls, v: str) -> str:
+        return normalize_name(v)
+
+    @field_validator("department")
+    @classmethod
+    def _dept(cls, v: str) -> str:
+        return v.strip()
 
     @field_validator("email")
     @classmethod
@@ -77,14 +89,19 @@ class CounselorSignUpIn(BaseModel):
     """A counselor account starts UNVERIFIED: the admin checks it first (rule 11).
     Any valid email (counselors need not have a university address)."""
 
-    full_name: str = Field(min_length=2, max_length=80)
+    full_name: str = Field(max_length=200)
     email: str = Field(max_length=254)
     title: str = Field(min_length=2, max_length=120, description="qualification / title")
     fee_pkr: int = Field(ge=0, le=100000, description="0 = free")
     password: str = Field(max_length=200)
     consent: bool
 
-    @field_validator("full_name", "title")
+    @field_validator("full_name")
+    @classmethod
+    def _name(cls, v: str) -> str:
+        return normalize_name(v)
+
+    @field_validator("title")
     @classmethod
     def _strip(cls, v: str) -> str:
         v = v.strip()
@@ -127,6 +144,9 @@ def _session(account: service.Account) -> dict:
 
 @router.post("/signup", status_code=201)
 async def signup(body: SignUpIn, store: Store) -> dict:
+    problem = profile_problem(body.full_name, body.age, body.department)
+    if problem:
+        raise AppError(422, problem[0], problem[1])
     _check_new_account(body.email, body.password)
     if not body.consent:
         raise AppError(422, "consent_required", "Please agree to the terms to create an account.")
@@ -134,6 +154,7 @@ async def signup(body: SignUpIn, store: Store) -> dict:
         account = await store.create(
             email=body.email,
             full_name=body.full_name,
+            age=body.age,
             department=body.department,
             password_hash=service.hash_password(body.password),
         )
@@ -144,6 +165,8 @@ async def signup(body: SignUpIn, store: Store) -> dict:
 
 @router.post("/signup-counselor", status_code=201)
 async def signup_counselor(body: CounselorSignUpIn, store: Store) -> dict:
+    if not is_valid_name(body.full_name):
+        raise AppError(422, "invalid_name", "Please enter your name using letters only.")
     _check_new_account(body.email, body.password)
     if not body.consent:
         raise AppError(422, "consent_required", "Please agree to the terms to create an account.")

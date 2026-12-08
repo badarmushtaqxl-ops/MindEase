@@ -20,18 +20,24 @@ async def test_create_find_and_duplicate(admin):
     acc = await store.create(
         email=email,
         full_name="Dev Test",
-        department="CS",
+        age=20,
+        department="cs",
         password_hash=service.hash_password("password1"),
     )
-    row = await admin.fetchrow("select role, email from app.users where id = $1", acc.id)
+    row = await admin.fetchrow(
+        "select role, email, age, department from app.users where id = $1", acc.id
+    )
     assert row["role"] == "student" and row["email"] == email
+    assert row["age"] == 20 and row["department"] == "cs"
 
     found = await store.find(email)
     assert found is not None and found.id == acc.id
     assert service.check_password("password1", found.password_hash)
 
     with pytest.raises(EmailTaken):
-        await store.create(email=email, full_name="Again", department="CS", password_hash="x")
+        await store.create(
+            email=email, full_name="Again", age=20, department="cs", password_hash="x"
+        )
     await admin.execute("delete from auth.users where id = $1", acc.id)
 
 
