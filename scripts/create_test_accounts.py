@@ -27,9 +27,19 @@ import httpx
 ROOT = Path(__file__).resolve().parents[1]
 DOMAIN = "mindease-test.com"
 
+# Names may hold letters only (no digits): "Test Student One".
+_WORDS = {1: "One", 2: "Two", 3: "Three", 4: "Four", 5: "Five"}
+
 # (email, password, metadata, kind) — TEST passwords only, never a real one.
 ACCOUNTS = [
-    (f"admin@{DOMAIN}", "Test-Admin-1", {"full_name": "Test Admin"}, "admin"),
+    # The sign-up trigger makes a student first (age / department required,
+    # migration 0019); the admin role is set below and those two cleared.
+    (
+        f"admin@{DOMAIN}",
+        "Test-Admin-1",
+        {"full_name": "Test Admin", "age": 30, "department": "other"},
+        "admin",
+    ),
     (
         f"counselor1@{DOMAIN}",
         "Test-Counselor-1",
@@ -58,8 +68,9 @@ ACCOUNTS = [
         f"Test-Student-{i}",
         {
             "account_type": "student",
-            "full_name": f"Test Student {i}",
-            "department": "Computer Science",
+            "full_name": f"Test Student {_WORDS[i]}",
+            "age": 19 + i,
+            "department": ("cs", "se", "ece", "ms", "math")[i - 1],
         },
         "student",
     )
@@ -115,10 +126,19 @@ async def main() -> int:
     conn = await asyncpg.connect(**_pg_params(seed), statement_cache_size=0)
     try:
         async with conn.transaction():
+            # With "Confirm email" ON these made-up addresses can never get the
+            # email (no mailbox): confirm the TEST accounts here.
+            await conn.execute(
+                "update auth.users set email_confirmed_at = coalesce(email_confirmed_at, now()) "
+                "where email = any($1::text[])",
+                [a[0] for a in ACCOUNTS],
+            )
             for email, _, _, kind in ACCOUNTS:
                 if kind == "admin":
                     await conn.execute(
-                        "update app.users set role = 'admin' where email = $1", email
+                        "update app.users set role = 'admin', age = null, department = null "
+                        "where email = $1",
+                        email,
                     )
                     await conn.execute(
                         "delete from app.counselor_profiles where user_id = "

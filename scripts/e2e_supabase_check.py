@@ -126,6 +126,16 @@ class Supa:
             headers={**self.h, "Authorization": f"Bearer {access}"},
         )
 
+    def sign_up_session(self, email: str, password: str, data: dict) -> httpx.Response:
+        """Sign up; with "Confirm email" ON (no session yet) the check confirms
+        its OWN throwaway account through the postgres connection, then logs in.
+        Returns the sign-in response (with a session) or the failed sign-up."""
+        r = self.sign_up(email, password, data)
+        if r.status_code == 200 and not body(r).get("access_token"):
+            asyncio.run(confirm_email(S["seed"], email))
+            return self.sign_in(email, password)
+        return r
+
     def login(self, email: str, password: str) -> str:
         r = self.sign_in(email, password)
         if r.status_code != 200:
@@ -167,18 +177,32 @@ S: dict = {}  # ids shared between the sections
 def student_flow(supa: Supa, api_url: str) -> None:
     sec = "Student"
     print("\nStudent")
-    r = supa.sign_up(
+    # Bad details are refused by the sign-up trigger (never trust the app).
+    bad = supa.sign_up(
+        f"e2e-bad-{TAG}@{DOMAIN}",
+        PASSWORD,
+        {"account_type": "student", "full_name": "Check 2", "age": 40, "department": "law"},
+    )
+    if bad.status_code == 200:
+        S["made_users"].append(f"e2e-bad-{TAG}@{DOMAIN}")
+    record(
+        sec,
+        "sign-up with a bad name / age / department is refused",
+        bad.status_code != 200,
+        f"HTTP {bad.status_code}",
+    )
+    S["made_users"].append(STUDENT_EMAIL)  # deleted at the end whatever happens
+    r = supa.sign_up_session(
         STUDENT_EMAIL,
         PASSWORD,
         {
             "account_type": "student",
-            "full_name": "E2E Check Student",
-            "department": "CS",
+            "full_name": "Check Student",
+            "age": 21,
+            "department": "cs",
         },
     )
     ok = r.status_code == 200 and bool(body(r).get("access_token"))
-    if ok:
-        S["made_users"].append(STUDENT_EMAIL)
     need(sec, "sign up through Supabase → session", ok, f"HTTP {r.status_code}")
     supa.sign_out(r.json()["access_token"])
 
@@ -193,6 +217,17 @@ def student_flow(supa: Supa, api_url: str) -> None:
         me.get("role") == "student",
         f"role={me.get('role')}",
     )
+    prof = body(st.get("/api/v1/me/profile"))
+    record(
+        sec,
+        "profile has the sign-up age and department",
+        prof.get("age") == 21 and prof.get("department") == "cs" and prof.get("complete"),
+        f"{prof.get('age')} {prof.get('department')}",
+    )
+    r = st.patch(
+        "/api/v1/me/profile", json={"full_name": "Check Student", "age": 99, "department": "cs"}
+    )
+    record(sec, "the backend refuses age 99", code_of(r) == "age_out_of_range", code_of(r))
 
     # M1: 10 questions from the 60, shown in Urdu
     ch = body(st.post("/api/v1/checkins/today"))
@@ -480,18 +515,17 @@ def counselor_flow(supa: Supa, api_url: str) -> None:
     )
 
     # a new counselor signs up → waits for the admin
-    r = supa.sign_up(
+    S["made_users"].append(COUNSELOR_EMAIL)
+    r = supa.sign_up_session(
         COUNSELOR_EMAIL,
         PASSWORD,
         {
             "account_type": "counselor",
-            "full_name": "E2E Check Counselor",
+            "full_name": "Check Counselor",
             "title": "Counselor (e2e check)",
             "fee_pkr": "0",
         },
     )
-    if r.status_code == 200:
-        S["made_users"].append(COUNSELOR_EMAIL)
     need(sec, "new counselor signs up through Supabase", r.status_code == 200)
     pending = Api(api_url, r.json()["access_token"])
     S["pending"] = pending
@@ -725,6 +759,21 @@ def security_flow(supa: Supa, api_url: str) -> None:
 # --------------------------------------------------------------------------- cleanup
 
 
+async def confirm_email(seed_url: str, email: str) -> None:
+    """Marks a test account's email as confirmed (only accounts this check made)."""
+    if email not in S["made_users"] and not email.startswith("e2e-"):
+        raise Abort(f"refusing to confirm {email}")
+    conn = await asyncpg.connect(**_pg_params(seed_url), statement_cache_size=0)
+    try:
+        await conn.execute(
+            "update auth.users set email_confirmed_at = coalesce(email_confirmed_at, now()) "
+            "where email = $1",
+            email,
+        )
+    finally:
+        await conn.close()
+
+
 async def cleanup(seed_url: str) -> str:
     conn = await asyncpg.connect(**_pg_params(seed_url), statement_cache_size=0)
     try:
@@ -767,6 +816,7 @@ def main() -> int:
     api_url = ap.parse_args().api.rstrip("/")
     url, key, seed = _settings()
     S["made_users"] = []
+    S["seed"] = seed
     with httpx.Client(timeout=30) as http:
         try:
             h = http.get(f"{api_url}/health")

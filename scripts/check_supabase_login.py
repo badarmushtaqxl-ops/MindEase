@@ -128,12 +128,32 @@ async def login_flow(http, supa, api, email, password, kind) -> None:
     check(again.status_code != 200, f"refresh token dead after log out ({again.status_code})")
 
 
-async def signup_flow(http, supa, api) -> list[str]:
+async def confirm_email(seed: str, email: str) -> None:
+    """Marks ONE throwaway sign-up-check account as confirmed (postgres)."""
+    if not email.startswith("signup-check-"):
+        raise SystemExit(f"refusing to confirm {email}")
+    conn = await asyncpg.connect(**_pg_params(seed), statement_cache_size=0)
+    try:
+        await conn.execute(
+            "update auth.users set email_confirmed_at = coalesce(email_confirmed_at, now()) "
+            "where email = $1",
+            email,
+        )
+    finally:
+        await conn.close()
+
+
+async def signup_flow(http, supa, api, seed) -> list[str]:
     made: list[str] = []
     tag = uuid.uuid4().hex[:8]
     print("\nsign up (new accounts, deleted at the end)")
     cases = [
-        ("student", {"account_type": "student", "full_name": "Signup Check"}, "student", None),
+        (
+            "student",
+            {"account_type": "student", "full_name": "Signup Check", "age": 20, "department": "cs"},
+            "student",
+            None,
+        ),
         (
             "counselor",
             {
@@ -145,15 +165,31 @@ async def signup_flow(http, supa, api) -> list[str]:
             "counselor",
             False,
         ),
-        ("sneaky", {"account_type": "admin", "role": "admin", "verified": True}, "student", None),
+        (
+            "sneaky",
+            {
+                "account_type": "admin",
+                "role": "admin",
+                "verified": True,
+                "full_name": "Signup Check",
+                "age": 20,
+                "department": "cs",
+            },
+            "student",
+            None,
+        ),
     ]
     for name, meta, want_role, _ in cases:
         email = f"signup-check-{name}-{tag}@{DOMAIN}"
+        made.append(email)  # deleted at the end whatever happens
         r = await supa.sign_up(email, "Signup-Check-1", meta)
+        if r.status_code == 200 and not r.json().get("access_token"):
+            # "Confirm email" is ON: confirm this throwaway account, then log in.
+            await confirm_email(seed, email)
+            r = await supa.sign_in(email, "Signup-Check-1")
         check(r.status_code == 200 and r.json().get("access_token"), f"{name}: sign up -> session")
         if r.status_code != 200:
             continue
-        made.append(email)
         access = r.json()["access_token"]
         me = await api_get(http, api, "/api/v1/me", access)
         role = me.json().get("role") if me.status_code == 200 else me.status_code
@@ -172,7 +208,19 @@ async def signup_flow(http, supa, api) -> list[str]:
         dup.status_code != 200 or not dup.json().get("access_token"),
         f"existing email cannot sign up again ({dup.status_code})",
     )
-    weak = await supa.sign_up(f"signup-check-weak-{tag}@{DOMAIN}", "weakpass", {})
+    bad = await supa.sign_up(
+        f"signup-check-bad-{tag}@{DOMAIN}",
+        "Signup-Check-1",
+        {"account_type": "student", "full_name": "Bad 2", "age": 40, "department": "law"},
+    )
+    check(bad.status_code != 200, f"bad name / age / department refused ({bad.status_code})")
+    if bad.status_code == 200:
+        made.append(f"signup-check-bad-{tag}@{DOMAIN}")
+    weak = await supa.sign_up(
+        f"signup-check-weak-{tag}@{DOMAIN}",
+        "weakpass",
+        {"account_type": "student", "full_name": "Signup Check", "age": 20, "department": "cs"},
+    )
     check(weak.status_code in (400, 422), f"weak password refused by Supabase ({weak.status_code})")
     if weak.status_code == 200:
         made.append(f"signup-check-weak-{tag}@{DOMAIN}")
@@ -195,7 +243,7 @@ async def main() -> int:
         supa = Supa(http, url, key)
         for email, password, _, kind in ACCOUNTS:
             await login_flow(http, supa, api, email, password, kind)
-        made = await signup_flow(http, supa, api)
+        made = await signup_flow(http, supa, api, seed)
     if made:
         conn = await asyncpg.connect(**_pg_params(seed), statement_cache_size=0)
         try:
