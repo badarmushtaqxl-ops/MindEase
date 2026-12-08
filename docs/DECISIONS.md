@@ -423,3 +423,32 @@ Short log: date — decision — why.
   demo by API against the real project (student, counselor, admin, security),
   with a throwaway student, counselor and content item that are deleted at the
   end. It refuses to run against the dev backend. First run: 45 PASS, 0 FAIL.
+- 2026-12-09 — Sign-up checks every field in three places with the SAME
+  rules: the app (`credentials.dart`), the backend (`credentials.py`, dev-auth
+  and `PATCH /api/v1/me/profile`) and the Supabase sign-up trigger (migration
+  0019). Supabase sign-up never passes through FastAPI, so the trigger is the
+  server-side wall: a student sign-up with a bad name, age or department is
+  refused (Supabase answers "Database error saving new user", the app says
+  "Some details are not right"). A test keeps the three copies in step.
+  Supabase dashboard "Add user" now fails for students (no metadata): make
+  accounts with `scripts/create_test_accounts.py`. — Supervisor's request;
+  never trust the app.
+- 2026-12-09 — Name = letters (English / Latin and Urdu script with vowel
+  marks) and single spaces, 2–50 characters, trimmed; no digits (also no
+  ۰–۹), dots, hyphens or symbols. Age = dropdown 15–30 (`ageMin` / `ageMax`,
+  `AGE_MIN` / `AGE_MAX`; the DB CHECK is 15–30, so making the app stricter
+  needs no migration, widening does). Department = one of 10 codes
+  (`cs, se, ece, me, ce, ms, math, phy, hum, other`), shown translated.
+  `app.users.age` / `department` are nullable: older accounts and counselors
+  have none; the app asks a student once ("Complete your profile", Skip
+  remembered per account on the phone).
+- 2026-12-09 — Email confirmation: the link opens the phone app
+  (`pk.edu.cuiwah.mindease://confirm-email`); opened on a laptop the email is
+  still confirmed (Supabase confirms before redirecting) and the admin web
+  shows "Email confirmed, now sign in on the app" when it receives the link.
+  After "Set a new password" the user is signed out and signs in with the new
+  password (app and admin). Resend waits 60 s. Steps: `docs/EMAIL-SETUP.md`.
+- 2026-12-09 — The Supabase test scripts confirm only their OWN throwaway
+  accounts (and the `@mindease-test.com` test accounts) through the postgres
+  connection, so they still pass with "Confirm email" on. Test names have
+  no digits now ("Test Student One").
