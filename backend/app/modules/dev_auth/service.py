@@ -395,7 +395,7 @@ async def _seed_admin_and_demo(conn, password_hash: str) -> None:
             p,
         )
         await _upsert_dev_login(conn, p)
-    today = (await conn.execute(text("select current_date"))).scalar_one()
+    today = (await conn.execute(text("select app.local_today()"))).scalar_one()
     for i, day, score, level in demo_checkins(today):
         await _seed_checkin(conn, demo_student_id(i), day, score, level)
     await _seed_content_use(conn, today)

@@ -458,8 +458,8 @@ async def seed() -> int:
     conn = await _connect()
     try:
         async with conn.transaction():  # all or nothing
-            # The admin counts use the database's current_date, so the demo does too.
-            today = await conn.fetchval("select current_date")
+            # The admin counts use the Karachi day (app.local_today, migration 0020).
+            today = await conn.fetchval("select app.local_today()")
             ids = await _student_ids(conn)
             added = await _seed_checkins(conn, ids, today)
             await _seed_content_use(conn, ids, today)

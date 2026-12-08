@@ -516,12 +516,11 @@ async def test_admin_appointment_counts(api, make_user):
 
 
 async def test_admin_overview_and_the_group_size_setting(api, make_user, make_result, monkeypatch):
-    import datetime as dt
-
     from app.core.config import get_settings
 
     uid, _ = await make_user("student")
-    await make_result(uid, day=dt.date.today(), level="low", score=20)
+    # The Karachi day, as the app saves it (not the laptop's or UTC's date).
+    await make_result(uid, day=local_today(), level="low", score=20)
     _, ah = await make_user("admin")
 
     monkeypatch.setenv("ADMIN_MIN_GROUP_SIZE", "5")

@@ -452,3 +452,10 @@ Short log: date — decision — why.
   accounts (and the `@mindease-test.com` test accounts) through the postgres
   connection, so they still pass with "Confirm email" on. Test names have
   no digits now ("Test Student One").
+- 2026-12-09 — The admin's "today" is the Karachi day (migration 0020).
+  Check-ins are saved under the Asia/Karachi date, but the admin counts used
+  `current_date` (UTC on Supabase), so between 00:00 and 05:00 Karachi time
+  "Active today" counted yesterday. `app.local_today()` now drives the admin
+  overview, level totals, active students, the daily chart and the default
+  day of a content view; the seeds use it too. Tests fake the clock with
+  `set local app.fake_now = '…'` (the API never sets it).

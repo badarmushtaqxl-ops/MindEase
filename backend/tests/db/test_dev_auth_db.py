@@ -108,7 +108,7 @@ async def test_dev_admin_and_demo_seed(admin, api, make_user, monkeypatch):
         assert days == service.DEMO_DAYS
         today = await admin.fetchval(
             "select count(*) from app.analysis_results "
-            "where student_id = any($1::uuid[]) and checkin_date = current_date",
+            "where student_id = any($1::uuid[]) and checkin_date = app.local_today()",
             demo,
         )
         assert today == 4  # one per student per day, not doubled; one skips today
