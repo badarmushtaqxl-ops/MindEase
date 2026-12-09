@@ -229,6 +229,13 @@ async def cleanup(seed: str) -> str:
                 ids,
                 cid,
             )
+            # Check-in lines carry no student id (privacy), so the check's own
+            # anonymous lines are found by time: only the check ran meanwhile.
+            await conn.execute(
+                "delete from app.activity_log where actor_id is null "
+                "and actor_role = 'student' and created_at >= $1",
+                S.get("started_at"),
+            )
             await conn.execute("delete from app.content_items where slug = $1", CONTENT_SLUG)
             # The admin's own sign-ins / actions during the check are check noise.
             if S.get("admin_id") and S.get("started_at"):
@@ -571,12 +578,15 @@ def admin_actions(supa: Supa, api_url: str) -> None:
     if login.status_code == 200:
         supa.sign_out(login.json()["access_token"])
 
-    r = ad.post(f"/api/v1/admin/users/{S['t1_id']}/reset-password")
+    # On t2 (t1 had a reset email a moment ago: Supabase allows one per 60 s).
+    r = ad.post(f"/api/v1/admin/users/{S['t2_id']}/reset-password")
+    S["reset_sent"] = r.status_code == 200
+    limited = r.status_code == 429 and code_of(r) == "email_rate_limited"
     record(
         sec,
-        "Reset password button: email sent",
-        r.status_code == 200,
-        f"HTTP {r.status_code} {code_of(r)}".strip(),
+        "Reset password button: email sent (or Supabase's email limit, clear message)",
+        S["reset_sent"] or limited,
+        "sent" if S["reset_sent"] else f"HTTP {r.status_code} {code_of(r)}: {body(r)}",
     )
     r = ad.post(
         "/api/v1/admin/content",
@@ -599,8 +609,12 @@ def admin_actions(supa: Supa, api_url: str) -> None:
     seen = set(actions_for(ad, T1, "Live Check Uno"))
     record(
         sec,
-        "audit log: disabled, enabled, reset email sent",
-        {"account_disabled", "account_enabled", "password_reset_sent"} <= seen,
+        "audit log: disabled, enabled (+ reset email sent on t2)",
+        {"account_disabled", "account_enabled"} <= seen
+        and (
+            not S.get("reset_sent")
+            or "password_reset_sent" in actions_for(ad, T2, "Live Check Two")
+        ),
         ", ".join(sorted(seen)),
     )
     mine = body(ad.get("/api/v1/admin/audit", params={"action": "content_added", "days": 7}))

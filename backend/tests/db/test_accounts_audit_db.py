@@ -86,7 +86,12 @@ async def test_disable_bans_ends_sessions_and_the_token_stops_working(api, admin
     r = await api.post(f"/api/v1/admin/users/{uid}/disable", headers=ah)
     assert r.status_code == 200, r.text
     assert r.json()["status"] == "suspended"
-    assert await admin.fetchval("select banned_until from auth.users where id = $1", uid)
+    # A real date (Supabase Auth fails with HTTP 500 on 'infinity').
+    assert await admin.fetchval(
+        "select banned_until > now() + interval '50 years' and banned_until <> 'infinity' "
+        "from auth.users where id = $1",
+        uid,
+    )
     assert not await admin.fetchval("select count(*) from auth.sessions where user_id = $1", uid)
     assert (await api.get("/api/v1/me", headers=h)).status_code in (401, 403)
 
