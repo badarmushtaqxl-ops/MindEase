@@ -459,3 +459,28 @@ Short log: date — decision — why.
   overview, level totals, active students, the daily chart and the default
   day of a content view; the seeds use it too. Tests fake the clock with
   `set local app.fake_now = '…'` (the API never sets it).
+- 2026-12-10 — Real data only in the Supabase project: the 50 "(demo)"
+  students, student1–5@mindease-test.com and the gmil.com typo account were
+  deleted (`scripts/cleanup_made_up.py`, approved by Rehan). Test admin and
+  counselor1 / counselor2 stay until the real admin (mindease.cuiwah@gmail.com)
+  works. `ADMIN_MIN_GROUP_SIZE` stays 5; hidden numbers say "Hidden (fewer
+  than 5)" with a tooltip.
+- 2026-12-10 — Audit log (migration 0021, `app.account_events`): students
+  are named ONLY for account events (sign-up, email confirmed, login, logout,
+  password, profile fields changed — names of fields, never values —,
+  disabled / enabled, counsellor approved / rejected). Check-ins, answers,
+  results, diaries, chats, content use, notes and IP addresses never appear.
+  Failed logins are not listed (Supabase keeps them in its own logs only).
+  Events come from our own triggers because the Supabase auth audit table is
+  empty on this project.
+- 2026-12-10 — No service role key anywhere. "Add user" shares the sign-up
+  link instead of inviting; the admin's "Reset password" calls Supabase's
+  public recover endpoint with the publishable key. Reject of a waiting
+  counsellor = disable (can be undone, logged). Role change student ↔
+  counsellor only while the account has no check-ins or appointments.
+- 2026-12-10 — Disable really blocks: the Supabase user is banned and its
+  sessions deleted, and the backend checks the token's `session_id` on every
+  request, so a disabled account or "Sign out everywhere" stops working at
+  once (not only when the token expires).
+- 2026-12-10 — Admin pages refresh by themselves every 30 s (dashboard,
+  users, audit log) and have a Refresh button; filters and page stay.
