@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/auth/sign_out.dart';
 import '../../../core/drafts/draft_store.dart';
 import '../../../core/l10n/app_language.dart';
 import '../../../core/l10n/app_localizations.dart';
@@ -10,6 +11,7 @@ import '../../../core/routing/app_paths.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_card.dart';
+import '../../../core/widgets/change_password_form.dart';
 import '../../../core/widgets/form_fields.dart';
 import '../../../core/widgets/not_diagnosis_note.dart';
 import '../../../core/widgets/section_label.dart';
@@ -47,7 +49,10 @@ class ProfileTab extends ConsumerWidget {
     if (ok != true) return;
     // Unsent words stay on this phone only for this account.
     await ref.read(draftStoreProvider).clearAll();
-    await ref.read(authServiceProvider).signOut();
+    await signOutLogged(
+      ref.read(apiClientProvider),
+      ref.read(authServiceProvider),
+    );
   }
 
   @override
@@ -115,6 +120,21 @@ class ProfileTab extends ConsumerWidget {
               const Icon(Icons.history_rounded, color: AppColors.teal),
               const SizedBox(width: 12),
               Expanded(child: Text(l10n.profileHistory)),
+              Icon(Icons.adaptive.arrow_forward_rounded, color: AppColors.teal),
+            ],
+          ),
+        ),
+        const SizedBox(height: 10),
+        AppCard(
+          key: const ValueKey('profile-change-password'),
+          onTap: () =>
+              showChangePasswordSheet(context, ref.read(authServiceProvider)),
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            children: [
+              const Icon(Icons.lock_reset_rounded, color: AppColors.teal),
+              const SizedBox(width: 12),
+              Expanded(child: Text(l10n.pwChangeTitle)),
               Icon(Icons.adaptive.arrow_forward_rounded, color: AppColors.teal),
             ],
           ),

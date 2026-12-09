@@ -21,8 +21,12 @@ class StudentShell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final me = ref.watch(meProvider);
+    // "Hello, Ali" / "السلام علیکم، علی" / "Assalam o Alaikum, Ali";
+    // plain "Hello" while the name is unknown.
+    final first = me.value?.firstName ?? '';
+    final hello = first.isEmpty ? l10n.homeHello : l10n.homeHelloName(first);
     final (title, subtitle) = switch (shell.currentIndex) {
-      0 => (l10n.homeHello, l10n.homeHelloSub),
+      0 => (hello, l10n.homeHelloSub),
       1 => (l10n.tabHabitsTitle, l10n.tabHabitsSub),
       2 => (l10n.tabLibraryTitle, l10n.tabLibrarySub),
       3 => (l10n.tabCareTitle, l10n.tabCareSub),

@@ -1925,4 +1925,36 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get netDraftRestored => 'We kept what you wrote earlier.';
+
+  @override
+  String homeHelloName(String name) {
+    return 'Hello, $name';
+  }
+
+  @override
+  String get pwChangeTitle => 'Change password';
+
+  @override
+  String get pwChangeSub =>
+      'Type your current password, then the new one twice.';
+
+  @override
+  String get pwCurrent => 'Current password';
+
+  @override
+  String get pwChangeSave => 'Change password';
+
+  @override
+  String get pwChanged =>
+      'Your password was changed. Use the new one next time you sign in.';
+
+  @override
+  String get pwWrongCurrent => 'The current password is not right.';
+
+  @override
+  String get pwChangeFailed =>
+      'The password could not be changed. Please try again.';
+
+  @override
+  String get pwTooMany => 'Too many tries. Please wait a minute and try again.';
 }

@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/auth/sign_out.dart';
 import '../../../core/l10n/app_language.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/providers.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_card.dart';
+import '../../../core/widgets/change_password_form.dart';
 import '../../../core/widgets/section_label.dart';
 import '../data/counselor_api.dart';
 import '../state/counselor_providers.dart';
@@ -32,7 +34,12 @@ Future<void> confirmLogout(BuildContext context, WidgetRef ref) async {
       ],
     ),
   );
-  if (ok == true) await ref.read(authServiceProvider).signOut();
+  if (ok == true) {
+    await signOutLogged(
+      ref.read(apiClientProvider),
+      ref.read(authServiceProvider),
+    );
+  }
 }
 
 /// The counselor's card: title, fee, verified, email; app language; log out.
@@ -139,6 +146,21 @@ class CounselorProfileTab extends ConsumerWidget {
                     ref.read(appLanguageProvider.notifier).set(lang),
               ),
           ],
+        ),
+        const SizedBox(height: 18),
+        AppCard(
+          key: const ValueKey('profile-change-password'),
+          onTap: () =>
+              showChangePasswordSheet(context, ref.read(authServiceProvider)),
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            children: [
+              const Icon(Icons.lock_reset_rounded, color: AppColors.teal),
+              const SizedBox(width: 12),
+              Expanded(child: Text(l10n.pwChangeTitle)),
+              Icon(Icons.adaptive.arrow_forward_rounded, color: AppColors.teal),
+            ],
+          ),
         ),
         const SizedBox(height: 24),
         OutlinedButton.icon(

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mindease/core/api/api_client.dart';
+import 'package:mindease/core/auth/auth_service.dart';
 import 'package:mindease/core/providers.dart';
 import 'package:mindease/main_mobile.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -25,6 +26,7 @@ Future<RoutedApiClient> startApp(
   WidgetTester tester, {
   Map<String, Object?> me = const {},
   Map<String, Object> prefs = const {},
+  FakeAuthService? auth,
 }) async {
   tester.view.physicalSize = const Size(400, 900) * 2;
   tester.view.devicePixelRatio = 2;
@@ -41,7 +43,7 @@ Future<RoutedApiClient> startApp(
       overrides: [
         sharedPreferencesProvider.overrideWithValue(sp),
         apiClientProvider.overrideWithValue(api),
-        authServiceProvider.overrideWithValue(FakeAuthService()),
+        authServiceProvider.overrideWithValue(auth ?? FakeAuthService()),
       ],
       child: const MindEaseApp(useGoogleFonts: false),
     ),
@@ -169,5 +171,79 @@ void main() {
   testWidgets('a complete profile is never asked', (tester) async {
     await startApp(tester);
     expect(find.text('Complete your profile'), findsNothing);
+  });
+
+  testWidgets('home greets by the first name, plain Hello without one', (
+    tester,
+  ) async {
+    await startApp(
+      tester,
+      me: {
+        'GET /api/v1/me': {
+          'id': 'u-1',
+          'role': 'student',
+          'preferred_language': 'en',
+          'full_name': 'Ali Raza',
+        },
+      },
+    );
+    expect(find.text('Hello, Ali'), findsOneWidget);
+
+    await startApp(tester);
+    expect(find.text('Hello'), findsOneWidget);
+  });
+
+  testWidgets('change password: needs all three, then saves and says so', (
+    tester,
+  ) async {
+    final auth = FakeAuthService();
+    await startApp(tester, auth: auth);
+    await openProfileTab(tester);
+    await tapKey(tester, 'profile-change-password');
+    expect(key('change-password-sheet'), findsOneWidget);
+    FilledButton save() => tester.widget<FilledButton>(
+      find.descendant(of: key('pw-save'), matching: find.byType(FilledButton)),
+    );
+    expect(save().onPressed, isNull);
+
+    await tester.enterText(key('pw-current'), 'Old-pass-1');
+    await tester.enterText(key('pw-new'), 'Newer-pass-2');
+    await tester.enterText(key('pw-repeat'), 'Newer-pass-3');
+    await tester.pumpAndSettle();
+    expect(save().onPressed, isNull); // the two new ones differ
+    expect(find.text('Passwords do not match.'), findsOneWidget);
+
+    await tester.enterText(key('pw-repeat'), 'Newer-pass-2');
+    await tester.pumpAndSettle();
+    await tapKey(tester, 'pw-save');
+    expect(auth.actions, contains('changePassword'));
+    expect(key('change-password-sheet'), findsNothing);
+    expect(find.textContaining('Your password was changed'), findsOneWidget);
+  });
+
+  testWidgets('change password: a wrong current password is said clearly', (
+    tester,
+  ) async {
+    final auth = FakeAuthService(failWith: AuthFailure.wrongPassword);
+    await startApp(tester, auth: auth);
+    auth.failWith = AuthFailure.wrongPassword;
+    await openProfileTab(tester);
+    await tapKey(tester, 'profile-change-password');
+    await tester.enterText(key('pw-current'), 'Wrong-pass-1');
+    await tester.enterText(key('pw-new'), 'Newer-pass-2');
+    await tester.enterText(key('pw-repeat'), 'Newer-pass-2');
+    await tester.pumpAndSettle();
+    await tapKey(tester, 'pw-save');
+    expect(find.text('The current password is not right.'), findsOneWidget);
+    expect(key('change-password-sheet'), findsOneWidget);
+  });
+
+  testWidgets('log out tells the audit log first', (tester) async {
+    final api = await startApp(tester);
+    await openProfileTab(tester);
+    await tapKey(tester, 'logout');
+    await tapKey(tester, 'logout-confirm');
+    expect(api.calls, contains('POST /api/v1/me/events'));
+    expect(api.bodies['POST /api/v1/me/events'], {'action': 'logout'});
   });
 }

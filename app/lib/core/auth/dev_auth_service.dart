@@ -142,6 +142,29 @@ class DevAuthService implements AuthService {
   Future<bool> refresh() async => false;
 
   @override
+  Future<void> changePassword({
+    required String current,
+    required String next,
+  }) async {
+    try {
+      await _dio.post<dynamic>(
+        '/api/v1/dev-auth/change-password',
+        data: {
+          'email': _email ?? '',
+          'current_password': current,
+          'new_password': next,
+        },
+      );
+    } on DioException catch (e) {
+      throw AuthError(_failure(e));
+    }
+  }
+
+  /// Dev tokens are not kept in a session list: this device only.
+  @override
+  Future<void> signOutEverywhere() => signOut();
+
+  @override
   Future<void> signOut() async {
     final was = _token != null;
     _token = null;
@@ -173,6 +196,7 @@ class DevAuthService implements AuthService {
         : '';
     return switch (code) {
       'wrong_password' => AuthFailure.wrongPassword,
+      'same_password' => AuthFailure.samePassword,
       'unknown_email' => AuthFailure.unknownEmail,
       'email_taken' => AuthFailure.emailTaken,
       'weak_password' => AuthFailure.weakPassword,

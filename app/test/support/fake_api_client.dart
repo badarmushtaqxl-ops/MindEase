@@ -22,6 +22,8 @@ class RoutedApiClient extends ApiClient {
           'department': 'cs',
           'complete': true,
         },
+        // The audit log's "logout" event (answered with nothing).
+        'POST /api/v1/me/events': null,
         ...?routes,
       },
       super(baseUrl: 'http://test', tokens: const FixedToken('t'));
@@ -132,6 +134,21 @@ class FakeAuthService implements AuthService {
 
   @override
   Future<void> restore() async => actions.add('restore');
+
+  @override
+  Future<void> changePassword({
+    required String current,
+    required String next,
+  }) async {
+    actions.add('changePassword');
+    _maybeFail();
+  }
+
+  @override
+  Future<void> signOutEverywhere() async {
+    actions.add('signOutEverywhere');
+    _set(false);
+  }
 
   @override
   Future<bool> refresh() async => false;

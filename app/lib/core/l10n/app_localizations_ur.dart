@@ -1914,6 +1914,38 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get netDraftRestored => 'آپ نے پہلے جو لکھا تھا وہ محفوظ رکھا گیا۔';
+
+  @override
+  String homeHelloName(String name) {
+    return 'السلام علیکم، $name';
+  }
+
+  @override
+  String get pwChangeTitle => 'پاس ورڈ تبدیل کریں';
+
+  @override
+  String get pwChangeSub =>
+      'اپنا موجودہ پاس ورڈ لکھیں، پھر نیا پاس ورڈ دو بار لکھیں۔';
+
+  @override
+  String get pwCurrent => 'موجودہ پاس ورڈ';
+
+  @override
+  String get pwChangeSave => 'پاس ورڈ تبدیل کریں';
+
+  @override
+  String get pwChanged =>
+      'آپ کا پاس ورڈ تبدیل ہو گیا۔ اگلی بار نئے پاس ورڈ سے سائن اِن کریں۔';
+
+  @override
+  String get pwWrongCurrent => 'موجودہ پاس ورڈ درست نہیں ہے۔';
+
+  @override
+  String get pwChangeFailed =>
+      'پاس ورڈ تبدیل نہیں ہو سکا۔ براہِ کرم دوبارہ کوشش کریں۔';
+
+  @override
+  String get pwTooMany => 'بہت زیادہ کوششیں۔ ایک منٹ رک کر دوبارہ کوشش کریں۔';
 }
 
 /// The translations for Urdu, using the Latin script (`ur_Latn`).
@@ -3859,4 +3891,37 @@ class AppLocalizationsUrLatn extends AppLocalizationsUr {
   @override
   String get netDraftRestored =>
       'Aap ne pehle jo likha tha woh mehfooz rakha gaya.';
+
+  @override
+  String homeHelloName(String name) {
+    return 'Assalam o Alaikum, $name';
+  }
+
+  @override
+  String get pwChangeTitle => 'Password tabdeel karein';
+
+  @override
+  String get pwChangeSub =>
+      'Apna mojooda password likhein, phir naya password do baar likhein.';
+
+  @override
+  String get pwCurrent => 'Mojooda password';
+
+  @override
+  String get pwChangeSave => 'Password tabdeel karein';
+
+  @override
+  String get pwChanged =>
+      'Aap ka password tabdeel ho gaya. Agli baar naye password se sign in karein.';
+
+  @override
+  String get pwWrongCurrent => 'Mojooda password durust nahin hai.';
+
+  @override
+  String get pwChangeFailed =>
+      'Password tabdeel nahin ho saka. Baraye meharbani dobara koshish karein.';
+
+  @override
+  String get pwTooMany =>
+      'Bohat zyada koshishein. Ek minute ruk kar dobara koshish karein.';
 }

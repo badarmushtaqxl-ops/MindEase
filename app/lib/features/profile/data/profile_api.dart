@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/auth/me.dart';
 import '../../../core/providers.dart';
 import '../../../core/validation/credentials.dart';
 
@@ -54,5 +55,7 @@ Future<StudentProfile> saveProfile(
       );
   final saved = StudentProfile.fromJson(Map<String, dynamic>.from(data as Map));
   ref.invalidate(profileProvider);
+  // The header greets by the first name (from /me).
+  ref.invalidate(meProvider);
   return saved;
 }

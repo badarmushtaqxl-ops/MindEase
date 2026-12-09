@@ -53,6 +53,7 @@ async def me(user: CurrentUser = Depends(current_user)) -> dict:
         "id": str(user.id),
         "role": user.role,
         "preferred_language": user.preferred_language,
+        "full_name": user.full_name,
     }
 
 

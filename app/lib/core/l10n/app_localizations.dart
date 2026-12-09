@@ -3590,6 +3590,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'We kept what you wrote earlier.'**
   String get netDraftRestored;
+
+  /// No description provided for @homeHelloName.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello, {name}'**
+  String homeHelloName(String name);
+
+  /// No description provided for @pwChangeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change password'**
+  String get pwChangeTitle;
+
+  /// No description provided for @pwChangeSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Type your current password, then the new one twice.'**
+  String get pwChangeSub;
+
+  /// No description provided for @pwCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current password'**
+  String get pwCurrent;
+
+  /// No description provided for @pwChangeSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Change password'**
+  String get pwChangeSave;
+
+  /// No description provided for @pwChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Your password was changed. Use the new one next time you sign in.'**
+  String get pwChanged;
+
+  /// No description provided for @pwWrongCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'The current password is not right.'**
+  String get pwWrongCurrent;
+
+  /// No description provided for @pwChangeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The password could not be changed. Please try again.'**
+  String get pwChangeFailed;
+
+  /// No description provided for @pwTooMany.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many tries. Please wait a minute and try again.'**
+  String get pwTooMany;
 }
 
 class _AppLocalizationsDelegate

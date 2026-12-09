@@ -581,5 +581,14 @@
   "netTimeout": "Server bohat dair laga raha hai. Baraye meharbani dobara koshish karein.",
   "netNeedsInternet": "Is ke liye internet chahiye. Connect ho kar dobara koshish karein.",
   "netBackOnline": "Dobara online",
-  "netDraftRestored": "Aap ne pehle jo likha tha woh mehfooz rakha gaya."
+  "netDraftRestored": "Aap ne pehle jo likha tha woh mehfooz rakha gaya.",
+  "homeHelloName": "Assalam o Alaikum, {name}",
+  "pwChangeTitle": "Password tabdeel karein",
+  "pwChangeSub": "Apna mojooda password likhein, phir naya password do baar likhein.",
+  "pwCurrent": "Mojooda password",
+  "pwChangeSave": "Password tabdeel karein",
+  "pwChanged": "Aap ka password tabdeel ho gaya. Agli baar naye password se sign in karein.",
+  "pwWrongCurrent": "Mojooda password durust nahin hai.",
+  "pwChangeFailed": "Password tabdeel nahin ho saka. Baraye meharbani dobara koshish karein.",
+  "pwTooMany": "Bohat zyada koshishein. Ek minute ruk kar dobara koshish karein."
 }

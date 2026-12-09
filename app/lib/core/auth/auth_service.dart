@@ -1,8 +1,10 @@
 import 'dart:async';
 
+import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:supabase_flutter/supabase_flutter.dart' as supa;
 
+import '../config/app_config.dart';
 import '../validation/credentials.dart';
 
 /// What the API client needs from login: a token, a refresh, a log out.
@@ -118,6 +120,15 @@ abstract class AuthService implements TokenSource {
   /// Sets the new password and ends the recovery state (user stays logged in).
   Future<void> setNewPassword(String password);
 
+  /// Profile / admin "Change password": checks [current] first, then saves
+  /// [next] (same password rules as sign-up). Wrong current password →
+  /// [AuthFailure.wrongPassword].
+  Future<void> changePassword({required String current, required String next});
+
+  /// "Sign out everywhere": ends the sessions on ALL devices (the backend
+  /// refuses their tokens at once, migration 0021), then this one.
+  Future<void> signOutEverywhere();
+
   /// DEV ONLY: "Continue as test student" (the dev student from dev_db.ps1).
   bool get canUseTestStudent;
   Future<void> continueAsTestStudent();
@@ -170,7 +181,14 @@ AuthLinkProblem linkProblemOf(Object error) {
 /// sent from here: the database's sign-up trigger makes a student, or an
 /// UNVERIFIED counselor for the counselor form (migration 0018).
 class SupabaseAuthService implements AuthService {
-  SupabaseAuthService(this._auth) {
+  SupabaseAuthService(
+    this._auth, {
+    Dio? http,
+    String supabaseUrl = AppConfig.supabaseUrl,
+    String publishableKey = AppConfig.supabasePublishableKey,
+  }) : _http = http ?? Dio(),
+       _url = supabaseUrl,
+       _key = publishableKey {
     // The auth stream replays its latest event, so a reset link handled
     // during Supabase.initialize is still seen here.
     _sub = _auth.onAuthStateChange.listen(
@@ -206,6 +224,9 @@ class SupabaseAuthService implements AuthService {
   );
 
   final supa.GoTrueClient _auth;
+  final Dio _http;
+  final String _url;
+  final String _key;
   // Lives as long as the app.
   // ignore: unused_field
   late final StreamSubscription<supa.AuthState> _sub;
@@ -332,6 +353,57 @@ class SupabaseAuthService implements AuthService {
 
   @override
   Future<void> signOut() => _auth.signOut();
+
+  @override
+  Future<void> signOutEverywhere() =>
+      _auth.signOut(scope: supa.SignOutScope.global);
+
+  @override
+  Future<void> changePassword({
+    required String current,
+    required String next,
+  }) async {
+    final mail = email;
+    if (mail == null) throw const AuthError(AuthFailure.other);
+    await checkPassword(mail, current);
+    await _guard(() => _auth.updateUser(supa.UserAttributes(password: next)));
+  }
+
+  /// Is [password] right? Asks Supabase for a token WITHOUT touching this
+  /// app's session, then ends that extra session at once.
+  Future<void> checkPassword(String mail, String password) async {
+    final base = _url.endsWith('/') ? _url.substring(0, _url.length - 1) : _url;
+    final Response<dynamic> res;
+    try {
+      res = await _http.post<dynamic>(
+        '$base/auth/v1/token',
+        queryParameters: const {'grant_type': 'password'},
+        data: {'email': mail, 'password': password},
+        options: Options(headers: {'apikey': _key}),
+      );
+    } on DioException catch (e) {
+      final code = e.response?.statusCode;
+      throw AuthError(switch (code) {
+        400 || 401 => AuthFailure.wrongPassword,
+        429 => AuthFailure.rateLimited,
+        _ => AuthFailure.other,
+      });
+    }
+    final token = res.data is Map ? (res.data as Map)['access_token'] : null;
+    if (token is String) {
+      try {
+        await _http.post<dynamic>(
+          '$base/auth/v1/logout',
+          queryParameters: const {'scope': 'local'},
+          options: Options(
+            headers: {'apikey': _key, 'Authorization': 'Bearer $token'},
+          ),
+        );
+      } on DioException {
+        // The extra session simply expires; the check itself worked.
+      }
+    }
+  }
 
   static Future<T> _guard<T>(Future<T> Function() call) async {
     try {

@@ -840,5 +840,15 @@
   "netTimeout": "The server is taking too long. Please try again.",
   "netNeedsInternet": "This needs the internet. Connect and try again.",
   "netBackOnline": "Back online",
-  "netDraftRestored": "We kept what you wrote earlier."
+  "netDraftRestored": "We kept what you wrote earlier.",
+  "homeHelloName": "Hello, {name}",
+  "@homeHelloName": {"placeholders": {"name": {"type": "String"}}},
+  "pwChangeTitle": "Change password",
+  "pwChangeSub": "Type your current password, then the new one twice.",
+  "pwCurrent": "Current password",
+  "pwChangeSave": "Change password",
+  "pwChanged": "Your password was changed. Use the new one next time you sign in.",
+  "pwWrongCurrent": "The current password is not right.",
+  "pwChangeFailed": "The password could not be changed. Please try again.",
+  "pwTooMany": "Too many tries. Please wait a minute and try again."
 }

@@ -30,6 +30,7 @@ class CurrentUser:
     role: str
     status: str
     preferred_language: str
+    full_name: str = ""
 
 
 def _unauthorized(code: str, message: str) -> AppError:
@@ -59,7 +60,10 @@ async def load_user(session: AsyncSession, user_id: UUID) -> CurrentUser | None:
     row = (
         (
             await session.execute(
-                text("select id, role, status, preferred_language from app.users where id = :id"),
+                text(
+                    "select id, role, status, preferred_language, full_name "
+                    "from app.users where id = :id"
+                ),
                 {"id": user_id},
             )
         )
