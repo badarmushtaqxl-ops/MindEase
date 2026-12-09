@@ -4,16 +4,16 @@ import 'package:go_router/go_router.dart';
 import '../../core/widgets/state_views.dart';
 import 'admin_paths.dart';
 import 'state/admin_session.dart';
-import 'ui/accounts_page.dart';
-import 'ui/activity_page.dart';
 import 'ui/admin_link_screens.dart';
 import 'ui/admin_login_screen.dart';
 import 'ui/admin_new_password_screen.dart';
 import 'ui/admin_shell.dart';
 import 'ui/appointments_page.dart';
+import 'ui/audit_page.dart';
 import 'ui/content_page.dart';
 import 'ui/dashboard_page.dart';
 import 'ui/reports_page.dart';
+import 'ui/users_page.dart';
 
 /// The admin portal's pages. Not signed in as an admin → the login page;
 /// every other page sits in the shell with the side menu.
@@ -76,7 +76,7 @@ GoRouter buildAdminRouter(AdminSession session, {String? initial}) {
           ),
           GoRoute(
             path: AdminPaths.accounts,
-            pageBuilder: (_, _) => page(const AccountsPage()),
+            pageBuilder: (_, _) => page(const UsersPage()),
           ),
           GoRoute(
             path: AdminPaths.content,
@@ -92,7 +92,7 @@ GoRouter buildAdminRouter(AdminSession session, {String? initial}) {
           ),
           GoRoute(
             path: AdminPaths.activity,
-            pageBuilder: (_, _) => page(const ActivityPage()),
+            pageBuilder: (_, _) => page(const AuditLogPage()),
           ),
         ],
       ),

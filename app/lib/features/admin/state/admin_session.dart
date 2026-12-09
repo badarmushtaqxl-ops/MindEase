@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../../core/api/api_client.dart';
 import '../../../core/auth/auth_service.dart';
+import '../../../core/auth/sign_out.dart';
 
 /// [newPassword]: the reset email's link opened the portal; only the
 /// "Set a new password" page until it is saved.
@@ -69,6 +70,9 @@ class AdminSession extends ChangeNotifier {
   AdminGate get gate => _gate;
   bool get isAdmin => _gate == AdminGate.admin;
   String? get email => _auth.email;
+
+  /// The admin's own account id (the Users page never offers to disable it).
+  String? myId;
 
   /// A message for the login screen after a refused or ended session.
   String? notice;
@@ -149,14 +153,27 @@ class AdminSession extends ChangeNotifier {
         'MindEase app.',
       );
     }
+    myId = '${me['id']}';
     _set(AdminGate.admin);
   }
 
+  /// Profile menu "Sign out" (logged in the audit log first).
   Future<void> signOut() async {
     notice = null;
-    await _auth.signOut();
+    await signOutLogged(_api, _auth);
     _set(AdminGate.signedOut);
   }
+
+  /// Profile menu "Sign out everywhere": every device, at once.
+  Future<void> signOutEverywhere() async {
+    notice = 'You were signed out on every device.';
+    await signOutLogged(_api, _auth, everywhere: true);
+    _set(AdminGate.signedOut);
+  }
+
+  /// Profile menu "Change password" (checks the current one first).
+  Future<void> changePassword(String current, String next) =>
+      _auth.changePassword(current: current, next: next);
 
   @override
   void dispose() {

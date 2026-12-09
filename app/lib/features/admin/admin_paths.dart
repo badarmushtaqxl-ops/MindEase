@@ -25,7 +25,11 @@ const adminSections = <AdminSection>[
     label: 'Dashboard',
     icon: Icons.space_dashboard_outlined,
   ),
-  (path: AdminPaths.accounts, label: 'Accounts', icon: Icons.people_outline),
+  (
+    path: AdminPaths.accounts,
+    label: 'Users & roles',
+    icon: Icons.manage_accounts_outlined,
+  ),
   (
     path: AdminPaths.content,
     label: 'Content',
@@ -37,5 +41,9 @@ const adminSections = <AdminSection>[
     icon: Icons.event_note_outlined,
   ),
   (path: AdminPaths.reports, label: 'Reports', icon: Icons.flag_outlined),
-  (path: AdminPaths.activity, label: 'Activity log', icon: Icons.history),
+  (
+    path: AdminPaths.activity,
+    label: 'Audit log',
+    icon: Icons.fact_check_outlined,
+  ),
 ];

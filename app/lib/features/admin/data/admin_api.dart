@@ -124,6 +124,7 @@ class Dashboard {
     required this.contentTitles,
     required this.recent,
     this.contentTypes = const {},
+    this.fetchedAt,
   });
 
   final Overview overview;
@@ -136,7 +137,12 @@ class Dashboard {
 
   /// content id → type (exercise, recitation, video, music, article, story).
   final Map<String, String> contentTypes;
-  final List<ActivityItem> recent;
+
+  /// The latest 5 audit lines (account events and admin actions).
+  final List<AuditItem> recent;
+
+  /// When these numbers were read (the "Updated" label).
+  final DateTime? fetchedAt;
 }
 
 class Account {
@@ -398,44 +404,117 @@ class ReportedItem {
   final DateTime lastReportedAt;
 }
 
-class ActivityItem {
-  const ActivityItem({
-    required this.id,
-    required this.actorRole,
-    required this.actorName,
-    required this.action,
-    required this.category,
-    required this.targetKind,
-    required this.createdAt,
-    this.targetName,
+/// A row of Users & roles: no wellbeing data at all.
+class AdminUser extends Account {
+  const AdminUser({
+    required super.id,
+    required super.fullName,
+    required super.email,
+    required super.role,
+    required super.status,
+    required super.createdAt,
+    super.counselorVerified,
+    this.lastSignInAt,
+    this.emailConfirmed = true,
+    this.hasData = false,
   });
 
-  factory ActivityItem.fromJson(Map<String, dynamic> j) => ActivityItem(
+  factory AdminUser.fromJson(Map<String, dynamic> j) {
+    final a = Account.fromJson(j);
+    return AdminUser(
+      id: a.id,
+      fullName: a.fullName,
+      email: a.email,
+      role: a.role,
+      status: a.status,
+      createdAt: a.createdAt,
+      counselorVerified: a.counselorVerified,
+      lastSignInAt: j['last_sign_in_at'] == null
+          ? null
+          : _t(j['last_sign_in_at']),
+      emailConfirmed: j['email_confirmed'] as bool? ?? true,
+      hasData: j['has_data'] as bool? ?? false,
+    );
+  }
+
+  /// null = never logged in.
+  final DateTime? lastSignInAt;
+  final bool emailConfirmed;
+
+  /// Has check-ins or appointments: the role can no longer change.
+  final bool hasData;
+
+  bool get isAdmin => role == 'admin';
+}
+
+class UserPage {
+  const UserPage(this.items, this.total, this.fetchedAt);
+
+  final List<AdminUser> items;
+  final int total;
+  final DateTime fetchedAt;
+}
+
+/// One audit line: who, what, when. Never results, answers, diaries, chats,
+/// notes or IP addresses (the backend has no such field).
+class AuditItem {
+  const AuditItem({
+    required this.id,
+    required this.createdAt,
+    required this.action,
+    this.userName,
+    this.userEmail,
+    this.userRole,
+    this.target,
+    this.details = const {},
+  });
+
+  factory AuditItem.fromJson(Map<String, dynamic> j) => AuditItem(
     id: '${j['id']}',
-    actorRole: '${j['actor_role']}',
-    actorName: j['actor_name'] as String?,
-    action: '${j['action']}',
-    category: '${j['category']}',
-    targetKind: j['target_kind'] as String?,
-    targetName: j['target_name'] as String?,
     createdAt: _t(j['created_at']),
+    action: '${j['action']}',
+    userName: j['user_name'] as String?,
+    userEmail: j['user_email'] as String?,
+    userRole: j['user_role'] as String?,
+    target: j['target'] as String?,
+    details: Map<String, dynamic>.from(j['details'] as Map? ?? const {}),
   );
 
   final String id;
-  final String actorRole;
-  final String? actorName;
-  final String action;
-  final String category;
-  final String? targetKind;
-
-  /// The exact item: an account name (a student's email masked), a content
-  /// title or an appointment's time.
-  final String? targetName;
   final DateTime createdAt;
+  final String action;
+  final String? userName;
+  final String? userEmail;
+  final String? userRole;
+  final String? target;
+  final Map<String, dynamic> details;
 
-  /// "On" column text.
-  String get targetText =>
-      targetName ?? (targetKind == null ? '—' : targetKind!);
+  /// "Name" or the email when there is no name.
+  String get who =>
+      (userName ?? '').isNotEmpty ? userName! : (userEmail ?? 'System');
+}
+
+class AuditPage {
+  const AuditPage(this.items, this.total, this.fetchedAt);
+
+  final List<AuditItem> items;
+  final int total;
+  final DateTime fetchedAt;
+}
+
+/// The signed-in admin's own account (profile menu).
+class MyAccount {
+  const MyAccount({required this.fullName, this.email, required this.role});
+
+  factory MyAccount.fromJson(Map<String, dynamic> j) => MyAccount(
+    fullName: '${j['full_name'] ?? ''}',
+    email: j['email'] as String?,
+    role: '${j['role']}',
+  );
+
+  final String fullName;
+  final String? email;
+  final String role;
 }
 
 /// A picture chosen for a thumbnail (name only to help the server; the
@@ -469,7 +548,7 @@ class AdminApi {
       _api.get('$_base/active-by-day', query: q),
       _api.get('$_base/content-stats'),
       _api.get('$_base/content'),
-      _api.get('$_base/activity-log', query: {'limit': '5'}),
+      _api.get('$_base/audit', query: {'limit': '5', 'days': '90'}),
     ]);
     final content = _list(results[4]).map(AdminContent.fromJson).toList();
     return Dashboard(
@@ -479,27 +558,100 @@ class AdminApi {
       contentStats: _list(results[3]).map(ContentStat.fromJson).toList(),
       contentTitles: {for (final c in content) c.id: c.titleEn},
       contentTypes: {for (final c in content) c.id: c.type},
-      recent: _list(results[5]).map(ActivityItem.fromJson).toList(),
+      recent: _list(_map(results[5])['items']).map(AuditItem.fromJson).toList(),
+      fetchedAt: DateTime.now(),
     );
   }
 
-  Future<List<Account>> accounts({
+  /// Users & roles: one page of accounts (name, email, role, status, last
+  /// login, joined). [sort]: joined, name or last_login.
+  Future<UserPage> users({
+    String? q,
     String? role,
     String? status,
-    String? q,
+    bool pending = false,
+    String sort = 'joined',
+    int limit = 25,
+    int offset = 0,
   }) async {
-    final query = <String, dynamic>{
-      'role': ?role,
-      'status': ?status,
-      if (q != null && q.trim().isNotEmpty) 'q': q.trim(),
-    };
-    final data = await _api.get('$_base/accounts', query: query);
-    return _list(data).map(Account.fromJson).toList();
+    final data = _map(
+      await _api.get(
+        '$_base/users',
+        query: {
+          if (q != null && q.trim().isNotEmpty) 'q': q.trim(),
+          'role': ?role,
+          'status': ?status,
+          if (pending) 'pending': 'true',
+          'sort': sort,
+          'limit': '$limit',
+          'offset': '$offset',
+        },
+      ),
+    );
+    return UserPage(
+      _list(data['items']).map(AdminUser.fromJson).toList(),
+      _n(data['total']) ?? 0,
+      DateTime.now(),
+    );
   }
 
-  /// approve / unapprove (counselors) · deactivate / reactivate (anyone).
-  Future<Account> accountAction(String id, String action) async =>
-      Account.fromJson(_map(await _api.post('$_base/accounts/$id/$action')));
+  /// disable / enable / approve / reject (reject = disable a waiting
+  /// counselor). The backend logs each one in the audit log.
+  Future<AdminUser> userAction(String id, String action) async =>
+      AdminUser.fromJson(_map(await _api.post('$_base/users/$id/$action')));
+
+  /// Name, and role student <-> counselor (refused once the account has
+  /// check-ins or appointments).
+  Future<AdminUser> editUser(
+    String id, {
+    required String fullName,
+    required String role,
+  }) async => AdminUser.fromJson(
+    _map(
+      await _api.patch(
+        '$_base/users/$id',
+        body: {'full_name': fullName, 'role': role},
+      ),
+    ),
+  );
+
+  /// Sends Supabase's "Reset your MindEase password" email to the user.
+  Future<void> sendPasswordReset(String id) =>
+      _api.post('$_base/users/$id/reset-password');
+
+  /// The audit log, newest first. [days]: 7, 30 or 90.
+  Future<AuditPage> audit({
+    String? action,
+    String? q,
+    int days = 30,
+    int limit = 25,
+    int offset = 0,
+  }) async {
+    final data = _map(
+      await _api.get(
+        '$_base/audit',
+        query: {
+          'action': ?action,
+          if (q != null && q.trim().isNotEmpty) 'q': q.trim(),
+          'days': '$days',
+          'limit': '$limit',
+          'offset': '$offset',
+        },
+      ),
+    );
+    return AuditPage(
+      _list(data['items']).map(AuditItem.fromJson).toList(),
+      _n(data['total']) ?? 0,
+      DateTime.now(),
+    );
+  }
+
+  Future<MyAccount> myAccount() async =>
+      MyAccount.fromJson(_map(await _api.get('/api/v1/me/account')));
+
+  Future<MyAccount> renameMe(String fullName) async => MyAccount.fromJson(
+    _map(await _api.patch('/api/v1/me/account', body: {'full_name': fullName})),
+  );
 
   Future<List<AdminContent>> content() async =>
       _list(await _api.get('$_base/content'))
@@ -551,9 +703,4 @@ class AdminApi {
   /// action: hide or restore. Closes the item's open reports.
   Future<void> moderate(ReportedItem item, String action) =>
       _api.post('$_base/reports/${item.kind}/${item.id}/$action');
-
-  Future<List<ActivityItem>> activityLog({int limit = 100}) async =>
-      _list(await _api.get('$_base/activity-log', query: {'limit': '$limit'}))
-          .map(ActivityItem.fromJson)
-          .toList();
 }

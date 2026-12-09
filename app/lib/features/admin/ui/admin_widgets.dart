@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../core/motion/motion.dart';
@@ -11,8 +13,36 @@ import '../../../core/widgets/app_snack.dart';
 /// Admin UI building blocks. Colours come ONLY from [AdminTokens]
 /// (context.tokens), so a dark set can be added later without widget changes.
 
-String hiddenText(int minGroup) => 'Hidden (<$minGroup)';
-const hiddenLabel = 'Hidden (<5)';
+String hiddenText(int minGroup) => 'Hidden (fewer than $minGroup)';
+const hiddenLabel = 'Hidden (fewer than 5)';
+
+/// Why a number is hidden (the info tooltip next to it).
+String hiddenTip(int minGroup) =>
+    'To protect privacy, numbers about fewer than $minGroup students are not '
+    'shown. It appears as soon as $minGroup or more students are counted.';
+
+/// "Never", "just now", "12 min ago", "2 h ago", "16 d ago".
+String lastLoginText(DateTime? t, {DateTime? now}) {
+  if (t == null) return 'Never';
+  final d = (now ?? DateTime.now()).difference(t);
+  if (d.inMinutes < 1) return 'just now';
+  if (d.inMinutes < 60) return '${d.inMinutes} min ago';
+  if (d.inHours < 24) return '${d.inHours} h ago';
+  return '${d.inDays} d ago';
+}
+
+/// "AR" for "Ali Raza", "A" for "Ali", the email's first letter otherwise.
+String initialsOf(String name, [String? email]) {
+  final words = name.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty);
+  if (words.isEmpty) {
+    final e = (email ?? '').trim();
+    return e.isEmpty ? '?' : e.characters.first.toUpperCase();
+  }
+  final first = words.first.characters.first;
+  final last = words.length > 1 ? words.last.characters.first : '';
+  return (first + last).toUpperCase();
+}
+
 const privacyLine =
     'Counts only. Small groups are hidden. Diaries, chats, counsellor notes '
     'and individual results are never shown here.';
@@ -348,7 +378,7 @@ class KpiCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 6),
-          // A plain count counts up once; "Hidden (< 5)" and other words
+          // A plain count counts up once; "Hidden (fewer than 5)" and other words
           // just fade in.
           _KpiValue(
             value: value,
@@ -374,7 +404,10 @@ class _KpiValue extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final n = int.tryParse(value);
+    if (value.startsWith('Hidden')) {
+      return FadeSlideIn(child: HiddenValue(text: value));
+    }
+    final n = int.tryParse(value.replaceAll(',', ''));
     if (n == null) {
       return FadeSlideIn(
         child: Text(
@@ -687,6 +720,148 @@ Future<bool> runAction(
       showAppSnack(context, e.message, kind: SnackKind.error);
     }
     return false;
+  }
+}
+
+/// A number that is hidden for privacy: "Hidden (fewer than 5)" in calm grey
+/// with an info icon whose tooltip says why — never a broken-looking value.
+class HiddenValue extends StatelessWidget {
+  const HiddenValue({
+    super.key,
+    this.text = hiddenLabel,
+    this.minGroup = 5,
+    this.fontSize = 15,
+  });
+
+  final String text;
+  final int minGroup;
+  final double fontSize;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    return Tooltip(
+      message: hiddenTip(minGroup),
+      waitDuration: const Duration(milliseconds: 200),
+      child: Row(
+        key: const ValueKey('hidden-value'),
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(
+            child: Text(
+              text,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: t.textMuted,
+                fontSize: fontSize,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+          const SizedBox(width: 6),
+          Icon(Icons.info_outline_rounded, size: fontSize + 2, color: t.info),
+        ],
+      ),
+    );
+  }
+}
+
+/// A round avatar with the person's initials.
+class InitialsAvatar extends StatelessWidget {
+  const InitialsAvatar({
+    super.key,
+    required this.name,
+    this.email,
+    this.radius = 16,
+  });
+
+  final String name;
+  final String? email;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    return CircleAvatar(
+      radius: radius,
+      backgroundColor: t.accentSoft,
+      child: Text(
+        initialsOf(name, email),
+        style: TextStyle(
+          color: t.accent,
+          fontSize: radius * 0.8,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
+    );
+  }
+}
+
+/// Refresh button + "Updated 14:05:31 · every 30 s". Calls [onRefresh]
+/// every [every] by itself (the page keeps its filters and scroll position,
+/// and shows the old numbers while the new ones load).
+class LiveRefresh extends StatefulWidget {
+  const LiveRefresh({
+    super.key,
+    required this.onRefresh,
+    this.updatedAt,
+    this.every = const Duration(seconds: 30),
+  });
+
+  final VoidCallback onRefresh;
+  final DateTime? updatedAt;
+  final Duration every;
+
+  @override
+  State<LiveRefresh> createState() => _LiveRefreshState();
+}
+
+class _LiveRefreshState extends State<LiveRefresh> {
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(widget.every, (_) {
+      if (mounted) widget.onRefresh();
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    final at = widget.updatedAt;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Tooltip(
+          message: 'Updates by itself every ${widget.every.inSeconds} seconds.',
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.sync_rounded, size: 15, color: t.textSubtle),
+              const SizedBox(width: 4),
+              Text(
+                at == null
+                    ? 'Live'
+                    : 'Updated ${DateFormat('HH:mm:ss').format(at)}',
+                key: const ValueKey('updated-at'),
+                style: TextStyle(color: t.textSubtle, fontSize: 12),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 10),
+        RefreshButton(onPressed: widget.onRefresh),
+      ],
+    );
   }
 }
 

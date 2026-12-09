@@ -37,6 +37,13 @@ class AppConfig {
   /// with FEATURE_COMMUNITY=true; the backend routes are off too.
   static const featureCommunity = bool.fromEnvironment('FEATURE_COMMUNITY');
 
+  /// Where new students and counsellors sign up (admin "Add user" shares
+  /// it): the student app in Chrome for the demo, or the APK's download page.
+  static const signupLink = String.fromEnvironment(
+    'SIGNUP_LINK',
+    defaultValue: 'http://localhost:3000/',
+  );
+
   static bool get isConfigured => useDevAuth
       ? apiBaseUrl.isNotEmpty
       : supabaseUrl.isNotEmpty && supabasePublishableKey.isNotEmpty;

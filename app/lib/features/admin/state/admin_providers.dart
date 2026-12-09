@@ -42,30 +42,63 @@ final adminSearchProvider = NotifierProvider<AdminSearch, String>(
   AdminSearch.new,
 );
 
-/// Counselors waiting for approval (dashboard quick action).
-final pendingCounselorsProvider = FutureProvider.autoDispose<List<Account>>(
+/// Counselors waiting for approval (dashboard quick action, Pending tab).
+final pendingCounselorsProvider = FutureProvider.autoDispose<List<AdminUser>>(
   (ref) async =>
-      (await ref
-              .watch(adminApiProvider)
-              .accounts(role: 'counselor', status: 'active'))
-          .where((a) => a.waitingForApproval)
-          .toList(),
+      (await ref.watch(adminApiProvider).users(pending: true, limit: 200))
+          .items,
+);
+
+/// Users & roles filters. [page] starts at 0 (25 per page).
+typedef UserQuery = ({
+  String q,
+  String? role,
+  String? status,
+  String sort,
+  int page,
+});
+
+const usersPerPage = 25;
+
+final usersProvider = FutureProvider.autoDispose.family<UserPage, UserQuery>(
+  (ref, f) => ref
+      .watch(adminApiProvider)
+      .users(
+        q: f.q,
+        role: f.role,
+        status: f.status,
+        sort: f.sort,
+        limit: usersPerPage,
+        offset: f.page * usersPerPage,
+      ),
+);
+
+/// Audit log filters. [days]: 7, 30 or 90. [page] starts at 0.
+typedef AuditQuery = ({String? action, String q, int days, int page});
+
+const auditPerPage = 25;
+
+final auditProvider = FutureProvider.autoDispose.family<AuditPage, AuditQuery>(
+  (ref, f) => ref
+      .watch(adminApiProvider)
+      .audit(
+        action: f.action,
+        q: f.q,
+        days: f.days,
+        limit: auditPerPage,
+        offset: f.page * auditPerPage,
+      ),
+);
+
+/// The signed-in admin's name, email and role (profile menu).
+final myAccountProvider = FutureProvider.autoDispose<MyAccount>(
+  (ref) => ref.watch(adminApiProvider).myAccount(),
 );
 
 /// Dashboard for 7, 14 or 30 days.
 final dashboardProvider = FutureProvider.autoDispose.family<Dashboard, int>(
   (ref, days) => ref.watch(adminApiProvider).dashboard(days),
 );
-
-/// Accounts filter: role, status, search text (null = all).
-typedef AccountFilter = ({String? role, String? status, String q});
-
-final accountsProvider = FutureProvider.autoDispose
-    .family<List<Account>, AccountFilter>(
-      (ref, f) => ref
-          .watch(adminApiProvider)
-          .accounts(role: f.role, status: f.status, q: f.q),
-    );
 
 final adminContentProvider = FutureProvider.autoDispose<List<AdminContent>>(
   (ref) => ref.watch(adminApiProvider).content(),
@@ -82,12 +115,6 @@ final adminAppointmentsProvider = FutureProvider.autoDispose<Appointments>(
 final reportsProvider = FutureProvider.autoDispose
     .family<List<ReportedItem>, String>(
       (ref, status) => ref.watch(adminApiProvider).reports(status),
-    );
-
-/// The newest [limit] activity lines ("Show more" asks for more).
-final activityLogProvider = FutureProvider.autoDispose
-    .family<List<ActivityItem>, int>(
-      (ref, limit) => ref.watch(adminApiProvider).activityLog(limit: limit),
     );
 
 /// Opens the browser's file chooser for a thumbnail (tests replace it).

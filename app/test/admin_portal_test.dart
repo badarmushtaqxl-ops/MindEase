@@ -1,6 +1,6 @@
-import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mindease/core/auth/auth_service.dart';
@@ -9,6 +9,8 @@ import 'package:mindease/core/links.dart';
 import 'package:mindease/core/providers.dart';
 import 'package:mindease/features/admin/admin.dart';
 import 'package:mindease/features/admin/data/admin_api.dart';
+import 'package:mindease/features/admin/ui/admin_widgets.dart' show Pill;
+import 'package:mindease/features/admin/ui/audit_page.dart' show auditCsv;
 import 'package:mindease/features/admin/ui/dashboard_page.dart'
     show calmerPercent;
 
@@ -100,6 +102,9 @@ Map<String, Object?> _account(
   String role, {
   String status = 'active',
   bool? verified,
+  String? lastLogin = '2026-12-07T08:00:00Z',
+  bool confirmed = true,
+  bool hasData = false,
 }) => {
   'id': id,
   'full_name': name,
@@ -108,7 +113,33 @@ Map<String, Object?> _account(
   'status': status,
   'created_at': '2026-12-01T10:00:00Z',
   'counselor_verified': verified,
+  'last_sign_in_at': lastLogin,
+  'email_confirmed': confirmed,
+  'has_data': hasData,
 };
+
+const _usersQ = 'sort=joined&limit=25&offset=0';
+const _pendingQ = 'pending=true&sort=joined&limit=200&offset=0';
+const _auditQ = 'days=30&limit=25&offset=0';
+
+Map<String, Object?> _page(List<Object?> items, [int? total]) => {
+  'items': items,
+  'total': total ?? items.length,
+};
+
+List<Map<String, Object?>> _users() => [
+  _account('s1', 'Demo Student 01', 'student', hasData: true),
+  _account('k1', 'Dr. Sana Malik (dev)', 'counselor', verified: true),
+  _account('k2', 'Mr. Bilal Ahmed (dev)', 'counselor', verified: false),
+  _account(
+    's2',
+    'Demo Student 02',
+    'student',
+    status: 'suspended',
+    lastLogin: null,
+  ),
+  _account('admin-1', 'Dev Admin', 'admin'),
+];
 
 Map<String, Object?> _report(String id, String kind, String status) => {
   'kind': kind,
@@ -137,9 +168,20 @@ Map<String, Object?> adminRoutes({
         {'days': d, 'low': 6, 'moderate': 7, 'high': null, 'students': 13},
     'GET $_a/active-by-day?days=$d': _days(d),
   },
-  'GET $_a/accounts?role=counselor&status=active': [
+  'GET /api/v1/me/account': {
+    'full_name': 'Dev Admin',
+    'email': 'admin@dev.mindease.edu',
+    'role': 'admin',
+  },
+  'PATCH /api/v1/me/account': (Object? body) => {
+    'full_name': (body as Map)['full_name'],
+    'email': 'admin@dev.mindease.edu',
+    'role': 'admin',
+  },
+  'POST /api/v1/me/events': null,
+  'GET $_a/users?$_pendingQ': _page([
     _account('k2', 'Mr. Bilal Ahmed (dev)', 'counselor', verified: false),
-  ],
+  ]),
   'GET $_a/content-stats': [
     {
       'content_id': 'c1',
@@ -181,33 +223,33 @@ Map<String, Object?> adminRoutes({
     ),
   ],
   'GET $_a/content/c1/thumbnail': _png.toList(),
-  'GET $_a/accounts': [
-    _account('s1', 'Demo Student 01', 'student'),
-    _account('k1', 'Dr. Sana Malik (dev)', 'counselor', verified: true),
-    _account('k2', 'Mr. Bilal Ahmed (dev)', 'counselor', verified: false),
-    _account('s2', 'Demo Student 02', 'student', status: 'suspended'),
-    _account('admin-1', 'Dev Admin', 'admin'),
-  ],
-  'POST $_a/accounts/k2/approve': _account(
+  'GET $_a/users?$_usersQ': _page(_users()),
+  'POST $_a/users/k2/approve': _account(
     'k2',
     'Mr. Bilal Ahmed (dev)',
     'counselor',
     verified: true,
   ),
-  'POST $_a/accounts/s1/deactivate': _account(
+  'POST $_a/users/k2/reject': _account(
+    'k2',
+    'Mr. Bilal Ahmed (dev)',
+    'counselor',
+    verified: false,
+    status: 'suspended',
+  ),
+  'POST $_a/users/s1/disable': _account(
     's1',
     'Demo Student 01',
     'student',
     status: 'suspended',
   ),
-  'POST $_a/accounts/s2/reactivate': _account(
-    's2',
-    'Demo Student 02',
-    'student',
-  ),
-  'POST $_a/accounts/admin-1/deactivate': const ApiException(
-    code: 'own_account',
-    message: 'You cannot change your own account.',
+  'POST $_a/users/s2/enable': _account('s2', 'Demo Student 02', 'student'),
+  'POST $_a/users/s1/reset-password': {'sent': true},
+  'PATCH $_a/users/k2': (Object? body) =>
+      _account('k2', '${(body as Map)['full_name']}', '${body['role']}'),
+  'PATCH $_a/users/s1': const ApiException(
+    code: 'role_has_data',
+    message: 'This account has check-ins or appointments.',
     statusCode: 409,
   ),
   'POST $_a/content': (Object? body) =>
@@ -256,46 +298,44 @@ Map<String, Object?> adminRoutes({
     'id': 'r1',
     'status': 'removed',
   },
-  'GET $_a/activity-log?limit=5': _activity(2),
-  'GET $_a/activity-log?limit=10': _activity(2),
+  'GET $_a/audit?limit=5&days=90': _page(_activity(2)),
+  'GET $_a/audit?$_auditQ': _page(_activity(2)),
 };
 
-/// [n] made-up log lines, newest first: an admin approving a counsellor,
-/// a student's check-in, then content edits.
+/// [n] made-up audit lines, newest first: the admin approving a
+/// counsellor, a student logging in, then content edits.
 List<Map<String, Object?>> _activity(int n) => [
   for (var i = 0; i < n; i++)
     switch (i) {
       0 => {
         'id': 'l1',
-        'actor_role': 'admin',
-        'actor_name': 'Dev Admin',
-        'action': 'counselor_approved',
-        'category': 'accounts',
-        'target_kind': 'user',
-        'target_id': 'k1',
-        'target_name': 'Dr. Sana Malik (dev)',
         'created_at': '2026-12-07T09:00:00Z',
+        'action': 'counselor_approved',
+        'user_name': 'Dev Admin',
+        'user_email': 'admin@dev.mindease.edu',
+        'user_role': 'admin',
+        'target': 'Dr. Sana Malik (dev)',
+        'details': <String, Object?>{},
       },
       1 => {
         'id': 'l2',
-        'actor_role': 'student',
-        'actor_name': null,
-        'action': 'checkin_submitted',
-        'category': 'checkin',
-        'target_kind': null,
-        'target_id': null,
         'created_at': '2026-12-07T08:00:00Z',
+        'action': 'login',
+        'user_name': 'Demo Student 01',
+        'user_email': 's1@dev.mindease.edu',
+        'user_role': 'student',
+        'target': null,
+        'details': <String, Object?>{},
       },
       _ => {
         'id': 'l${i + 1}',
-        'actor_role': 'admin',
-        'actor_name': 'Dev Admin',
-        'action': 'content_updated',
-        'category': 'content',
-        'target_kind': 'content',
-        'target_id': 'c1',
-        'target_name': 'Item number ${i + 1}',
         'created_at': '2026-12-06T08:00:00Z',
+        'action': 'content_edited',
+        'user_name': 'Dev Admin',
+        'user_email': 'admin@dev.mindease.edu',
+        'user_role': 'admin',
+        'target': 'Item number ${i + 1}',
+        'details': <String, Object?>{},
       },
     },
 ];
@@ -527,11 +567,55 @@ void main() {
     testWidgets('log out asks first, then shows the login', (tester) async {
       final p = await openPortal(tester);
       await tap(tester, 'admin-profile');
-      expect(find.text('Signed in as admin'), findsOneWidget);
-      await tap(tester, 'admin-logout');
+      expect(tester.widget<Text>(key('admin-menu-name')).data, 'Dev Admin');
+      expect(
+        tester.widget<Text>(key('admin-menu-email')).data,
+        'admin@dev.mindease.edu',
+      );
+      await tap(tester, 'admin-menu-logout');
       await tap(tester, 'confirm-ok');
       expect(p.auth.actions, contains('signOut'));
+      // The logout is written to the audit log first.
+      expect(p.api.calls, contains('POST /api/v1/me/events'));
       expect(key('admin-sign-in'), findsOneWidget);
+    });
+
+    testWidgets('sign out everywhere asks first, then ends every session', (
+      tester,
+    ) async {
+      final p = await openPortal(tester);
+      await tap(tester, 'admin-profile');
+      await tap(tester, 'admin-menu-everywhere');
+      await tap(tester, 'confirm-ok');
+      expect(p.auth.actions, contains('signOutEverywhere'));
+      expect(key('admin-sign-in'), findsOneWidget);
+    });
+
+    testWidgets('my profile: the name is saved', (tester) async {
+      final p = await openPortal(tester);
+      expect(tester.widget<Text>(key('admin-top-name')).data, 'Dev Admin');
+      await tap(tester, 'admin-profile');
+      await tap(tester, 'admin-menu-profile');
+      expect(key('my-profile'), findsOneWidget);
+      expect(find.text('admin@dev.mindease.edu'), findsWidgets);
+      await tester.enterText(key('my-name'), 'Rehan Khalid');
+      await tester.pump();
+      await tap(tester, 'my-save');
+      expect(p.api.calls, contains('PATCH /api/v1/me/account'));
+      expect(find.text('Your name is saved.'), findsOneWidget);
+    });
+
+    testWidgets('change password from the profile menu', (tester) async {
+      final p = await openPortal(tester);
+      await tap(tester, 'admin-profile');
+      await tap(tester, 'admin-menu-password');
+      expect(key('admin-change-password'), findsOneWidget);
+      await tester.enterText(key('pw-current'), 'Old-pass-1');
+      await tester.enterText(key('pw-new'), 'New-pass-1!');
+      await tester.enterText(key('pw-repeat'), 'New-pass-1!');
+      await tester.pump();
+      await tap(tester, 'pw-save');
+      expect(p.auth.actions, contains('changePassword'));
     });
   });
 
@@ -551,7 +635,10 @@ void main() {
       expect(find.textContaining('vs last week'), findsNothing);
       expect(find.text('Waiting for your review'), findsNothing);
       expect(inCard('kpi-pending', find.text('1')), findsOneWidget);
-      expect(inCard('legend-high', find.text('Hidden (<5)')), findsOneWidget);
+      expect(
+        inCard('legend-high', find.text('Hidden (fewer than 5)')),
+        findsOneWidget,
+      );
       expect(inCard('legend-low', find.textContaining('6  ·  46%')), findsOne);
       expect(find.textContaining('1 day(s) hidden'), findsOneWidget);
       // Most helpful content: opened / favourites, ONE plain "calmer" badge.
@@ -583,10 +670,29 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.text('Counselor approved'), findsWidgets); // recent activity
+      expect(find.text('Counsellor approved'), findsWidgets); // recent
       expect(key('demo-mode'), findsNothing); // real rule: 5
       expect(key('badge-reports'), findsOneWidget);
       expect(key('badge-accounts'), findsOneWidget);
+      expect(key('admin-refresh'), findsOneWidget);
+      expect(key('updated-at'), findsOneWidget);
+    });
+
+    testWidgets('Refresh asks the backend again', (tester) async {
+      final p = await openPortal(tester);
+      final before = p.api.calls.where((c) => c == 'GET $_a/overview').length;
+      await tap(tester, 'admin-refresh');
+      final after = p.api.calls.where((c) => c == 'GET $_a/overview').length;
+      expect(after, before + 1);
+    });
+
+    testWidgets('auto-refresh every 30 seconds', (tester) async {
+      final p = await openPortal(tester);
+      final before = p.api.calls.where((c) => c == 'GET $_a/overview').length;
+      await tester.pump(const Duration(seconds: 31));
+      await tester.pumpAndSettle();
+      final after = p.api.calls.where((c) => c == 'GET $_a/overview').length;
+      expect(after, greaterThan(before));
     });
 
     testWidgets('a hidden number shows "Hidden"', (tester) async {
@@ -596,8 +702,12 @@ void main() {
       );
       final card = key('kpi-active-today');
       expect(
-        find.descendant(of: card, matching: find.text('Hidden (<5)')),
+        find.descendant(of: card, matching: find.text('Hidden (fewer than 5)')),
         findsOneWidget,
+      );
+      expect(
+        find.descendant(of: card, matching: find.byType(Tooltip)),
+        findsWidgets,
       );
     });
 
@@ -615,18 +725,18 @@ void main() {
         tester,
         routes: {
           ...adminRoutes(),
-          'GET $_a/activity-log?limit=5': _activity(7),
+          'GET $_a/audit?limit=5&days=90': _page(_activity(7), 7),
         },
       );
       final feed = key('recent-activity');
       expect(
-        find.descendant(of: feed, matching: find.text('Content updated')),
+        find.descendant(of: feed, matching: find.text('Content edited')),
         findsNWidgets(3), // lines 3–5 of 7
       );
       await tap(tester, 'activity-view-all');
-      expect(p.api.calls, contains('GET $_a/activity-log?limit=10'));
+      expect(p.api.calls, contains('GET $_a/audit?$_auditQ'));
       expect(key('page-title'), findsOneWidget);
-      expect(find.text('Activity log'), findsWidgets);
+      expect(find.text('Audit log'), findsWidgets);
     });
 
     testWidgets('gold highlights: active menu marker and demo chip', (
@@ -709,7 +819,7 @@ void main() {
       expect(find.text('Mr. Bilal Ahmed (dev)'), findsOneWidget);
       await tap(tester, 'quick-approve-k2');
       await tap(tester, 'confirm-ok');
-      expect(p.api.calls, contains('POST $_a/accounts/k2/approve'));
+      expect(p.api.calls, contains('POST $_a/users/k2/approve'));
       expect(find.text('Counsellor approved.'), findsOneWidget);
     });
 
@@ -719,81 +829,171 @@ void main() {
       expect(key('content-slug'), findsOneWidget);
     });
 
-    testWidgets('search from the dashboard opens accounts', (tester) async {
+    testWidgets('search from the dashboard opens users & roles', (
+      tester,
+    ) async {
       final p = await openPortal(
         tester,
-        routes: {...adminRoutes(), 'GET $_a/accounts?q=sana': <Object?>[]},
+        routes: {...adminRoutes(), 'GET $_a/users?q=sana&$_usersQ': _page([])},
       );
       await tester.enterText(key('admin-search'), 'sana');
       await tester.testTextInput.receiveAction(TextInputAction.search);
       await tester.pumpAndSettle();
-      expect(find.text('Accounts'), findsWidgets);
-      expect(p.api.calls, contains('GET $_a/accounts?q=sana'));
+      expect(find.text('Users & roles'), findsWidgets);
+      expect(p.api.calls, contains('GET $_a/users?q=sana&$_usersQ'));
+      expect(find.text('No accounts match "sana".'), findsOneWidget);
     });
   });
 
-  group('accounts', () {
-    testWidgets('approve a waiting counsellor', (tester) async {
-      final p = await openPortal(tester);
-      await tap(tester, 'nav-accounts');
-      expect(find.text('Mr. Bilal Ahmed (dev)'), findsOneWidget);
-      expect(key('unapprove-k1'), findsOneWidget);
-      expect(key('approve-k1'), findsNothing);
-      await tap(tester, 'approve-k2');
-      await tap(tester, 'confirm-ok');
-      expect(p.api.calls, contains('POST $_a/accounts/k2/approve'));
-      expect(find.text('Counsellor approved.'), findsOneWidget);
-    });
+  group('users & roles', () {
+    Future<void> menu(WidgetTester tester, String id, String item) async {
+      await tap(tester, 'actions-$id');
+      await tester.tap(find.text(item).last);
+      await tester.pumpAndSettle();
+    }
 
-    testWidgets('waiting filter shows only unverified counsellors', (
+    testWidgets('table: role, status, last login; never wellbeing data', (
       tester,
     ) async {
       await openPortal(tester);
       await tap(tester, 'nav-accounts');
-      await tap(tester, 'filter-waiting');
-      expect(find.text('Mr. Bilal Ahmed (dev)'), findsOneWidget);
-      expect(find.text('Demo Student 01'), findsNothing);
+      expect(find.text('Users & roles'), findsWidgets);
+      expect(key('user-s1'), findsNothing); // DataRow keys are not widgets
+      expect(find.text('Demo Student 01'), findsOneWidget);
+      expect(find.text('s1@dev.mindease.edu'), findsOneWidget);
+      expect(tester.widget<Pill>(key('status-s1')).text, 'Active');
+      expect(tester.widget<Pill>(key('status-s2')).text, 'Disabled');
+      expect(tester.widget<Text>(key('last-login-s2')).data, 'Never');
+      expect(find.text('Verified'), findsOneWidget);
+      expect(find.text('Waiting'), findsOneWidget);
+      expect(find.text('You'), findsOneWidget); // the signed-in admin
+      expect(find.text('1–5 of 5'), findsOneWidget);
+      expect(find.textContaining('diary'), findsNothing);
     });
 
-    testWidgets('deactivate asks first; cancel does nothing', (tester) async {
-      final p = await openPortal(tester);
-      await tap(tester, 'nav-accounts');
-      await tap(tester, 'deactivate-s1');
-      await tap(tester, 'confirm-cancel');
-      expect(p.api.calls, isNot(contains('POST $_a/accounts/s1/deactivate')));
-      await tap(tester, 'deactivate-s1');
-      await tap(tester, 'confirm-ok');
-      expect(p.api.calls, contains('POST $_a/accounts/s1/deactivate'));
-      await tap(tester, 'reactivate-s2');
-      await tap(tester, 'confirm-ok');
-      expect(p.api.calls, contains('POST $_a/accounts/s2/reactivate'));
-    });
-
-    testWidgets('own account: the backend message is shown', (tester) async {
+    testWidgets('no Disable on your own row', (tester) async {
       await openPortal(tester);
       await tap(tester, 'nav-accounts');
-      await tap(tester, 'deactivate-admin-1');
-      await tap(tester, 'confirm-ok');
-      expect(find.text('You cannot change your own account.'), findsOneWidget);
+      await tap(tester, 'actions-admin-1');
+      expect(find.text('Disable'), findsNothing);
+      expect(find.text('Edit'), findsNothing);
     });
 
-    testWidgets('role filter and search go to the backend', (tester) async {
+    testWidgets('disable asks first; cancel does nothing', (tester) async {
+      final p = await openPortal(tester);
+      await tap(tester, 'nav-accounts');
+      await menu(tester, 's1', 'Disable');
+      await tap(tester, 'confirm-cancel');
+      expect(p.api.calls, isNot(contains('POST $_a/users/s1/disable')));
+      await menu(tester, 's1', 'Disable');
+      await tap(tester, 'confirm-ok');
+      expect(p.api.calls, contains('POST $_a/users/s1/disable'));
+      expect(find.text('Account disabled.'), findsOneWidget);
+      await menu(tester, 's2', 'Enable');
+      await tap(tester, 'confirm-ok');
+      expect(p.api.calls, contains('POST $_a/users/s2/enable'));
+    });
+
+    testWidgets('reset password sends the email after a confirm', (
+      tester,
+    ) async {
+      final p = await openPortal(tester);
+      await tap(tester, 'nav-accounts');
+      await menu(tester, 's1', 'Reset password');
+      await tap(tester, 'confirm-ok');
+      expect(p.api.calls, contains('POST $_a/users/s1/reset-password'));
+      expect(find.text('Reset email sent to s1@dev.mindease.edu.'), findsOne);
+    });
+
+    testWidgets('edit: an account with data keeps its role', (tester) async {
+      await openPortal(tester);
+      await tap(tester, 'nav-accounts');
+      await menu(tester, 's1', 'Edit');
+      expect(key('role-locked'), findsOneWidget);
+    });
+
+    testWidgets('edit: name and role are saved', (tester) async {
+      final p = await openPortal(tester);
+      await tap(tester, 'nav-accounts');
+      await menu(tester, 'k2', 'Edit');
+      expect(key('role-locked'), findsNothing);
+      await tester.enterText(key('edit-name'), 'Bilal Ahmed');
+      await tester.pump();
+      await tap(tester, 'edit-save');
+      expect(p.api.calls, contains('PATCH $_a/users/k2'));
+      expect(key('edit-save'), findsNothing); // dialog closed
+    });
+
+    testWidgets('pending requests: approve and reject', (tester) async {
+      final p = await openPortal(tester);
+      await tap(tester, 'nav-accounts');
+      await tap(tester, 'tab-pending');
+      expect(key('pending-k2'), findsOneWidget);
+      await tap(tester, 'approve-k2');
+      await tap(tester, 'confirm-ok');
+      expect(p.api.calls, contains('POST $_a/users/k2/approve'));
+      expect(find.text('Counsellor approved.'), findsOneWidget);
+      await tap(tester, 'reject-k2');
+      await tap(tester, 'confirm-ok');
+      expect(p.api.calls, contains('POST $_a/users/k2/reject'));
+    });
+
+    testWidgets('"Add user" shows the sign-up link to share', (tester) async {
+      await openPortal(tester);
+      await tap(tester, 'nav-accounts');
+      await tap(tester, 'add-user');
+      expect(key('share-signup'), findsOneWidget);
+      expect(key('signup-link'), findsOneWidget);
+      expect(key('copy-link'), findsOneWidget);
+      expect(key('copy-instructions'), findsOneWidget);
+    });
+
+    testWidgets('role filter, sort and search go to the backend', (
+      tester,
+    ) async {
       final p = await openPortal(
         tester,
         routes: {
           ...adminRoutes(),
-          'GET $_a/accounts?role=counselor': <Object?>[],
-          'GET $_a/accounts?role=counselor&q=sana': <Object?>[],
+          'GET $_a/users?role=counselor&$_usersQ': _page([]),
+          'GET $_a/users?q=sana&role=counselor&$_usersQ': _page([]),
+          'GET $_a/users?q=sana&role=counselor&sort=name&limit=25&offset=0':
+              _page([]),
         },
       );
       await tap(tester, 'nav-accounts');
       await tap(tester, 'filter-role');
       await tester.tap(find.text('Counsellors').last);
       await tester.pumpAndSettle();
-      await tester.enterText(key('admin-search'), 'sana');
+      expect(p.api.calls, contains('GET $_a/users?role=counselor&$_usersQ'));
+      await tester.enterText(key('users-search'), 'sana');
       await tester.pumpAndSettle();
-      expect(p.api.calls, contains('GET $_a/accounts?role=counselor&q=sana'));
+      expect(
+        p.api.calls,
+        contains('GET $_a/users?q=sana&role=counselor&$_usersQ'),
+      );
       expect(find.text('No accounts match "sana".'), findsOneWidget);
+    });
+
+    testWidgets('paging asks for the next 25', (tester) async {
+      final p = await openPortal(
+        tester,
+        routes: {
+          ...adminRoutes(),
+          'GET $_a/users?$_usersQ': _page(_users(), 30),
+          'GET $_a/users?sort=joined&limit=25&offset=25': _page([
+            _account('s9', 'Demo Student 09', 'student'),
+          ], 30),
+        },
+      );
+      await tap(tester, 'nav-accounts');
+      expect(find.text('1–5 of 30'), findsOneWidget);
+      await tap(tester, 'page-next');
+      expect(
+        p.api.calls,
+        contains('GET $_a/users?sort=joined&limit=25&offset=25'),
+      );
+      expect(find.text('Demo Student 09'), findsOneWidget);
     });
   });
 
@@ -962,39 +1162,103 @@ void main() {
     expect(find.text('No closed reports yet.'), findsOneWidget);
   });
 
-  testWidgets('activity log: students stay unnamed; "On" names the item', (
-    tester,
-  ) async {
-    await openPortal(tester);
-    await tap(tester, 'nav-activity');
-    expect(find.text('Dev Admin (admin)'), findsOneWidget);
-    expect(find.text('Counselor approved'), findsOneWidget);
-    expect(find.text('Student'), findsOneWidget);
-    expect(
-      find.text('Dr. Sana Malik (dev)'),
-      findsOneWidget,
-    ); // the "On" column
-    expect(key('activity-more'), findsNothing); // fewer than 10
-  });
+  group('audit log', () {
+    testWidgets('who, role, action and target', (tester) async {
+      await openPortal(tester);
+      await tap(tester, 'nav-activity');
+      expect(find.text('Audit log'), findsWidgets);
+      expect(find.text('Counsellor approved'), findsOneWidget);
+      expect(find.text('Logged in'), findsOneWidget);
+      expect(find.text('Demo Student 01'), findsOneWidget);
+      expect(find.text('Dr. Sana Malik (dev)'), findsOneWidget); // target
+      expect(find.textContaining('never shown'), findsOneWidget);
+    });
 
-  testWidgets('activity log: latest 10, then "Show more"', (tester) async {
-    final p = await openPortal(
-      tester,
-      routes: {
-        ...adminRoutes(),
-        'GET $_a/activity-log?limit=10': _activity(10),
-        'GET $_a/activity-log?limit=20': _activity(13),
-      },
-    );
-    await tap(tester, 'nav-activity');
-    expect(find.text('Showing the latest 10'), findsOneWidget);
-    expect(find.text('Item number 10'), findsOneWidget);
-    expect(find.text('Item number 11'), findsNothing);
-    await tap(tester, 'activity-more');
-    expect(p.api.calls, contains('GET $_a/activity-log?limit=20'));
-    expect(find.text('Showing the latest 13'), findsOneWidget);
-    expect(find.text('Item number 13'), findsOneWidget);
-    expect(key('activity-more'), findsNothing); // nothing older
+    testWidgets('filters go to the backend', (tester) async {
+      final p = await openPortal(
+        tester,
+        routes: {
+          ...adminRoutes(),
+          'GET $_a/audit?days=7&limit=25&offset=0': _page([]),
+          'GET $_a/audit?action=login&days=7&limit=25&offset=0': _page([]),
+        },
+      );
+      await tap(tester, 'nav-activity');
+      await tester.tap(find.text('7 days'));
+      await tester.pumpAndSettle();
+      expect(p.api.calls, contains('GET $_a/audit?days=7&limit=25&offset=0'));
+      await tap(tester, 'audit-action');
+      await tester.tap(find.text('Logged in').last);
+      await tester.pumpAndSettle();
+      expect(
+        p.api.calls,
+        contains('GET $_a/audit?action=login&days=7&limit=25&offset=0'),
+      );
+    });
+
+    testWidgets('paging: 25 at a time', (tester) async {
+      final p = await openPortal(
+        tester,
+        routes: {
+          ...adminRoutes(),
+          'GET $_a/audit?$_auditQ': _page(_activity(25), 27),
+          'GET $_a/audit?days=30&limit=25&offset=25': _page(_activity(2), 27),
+        },
+      );
+      await tap(tester, 'nav-activity');
+      expect(find.text('1–25 of 27'), findsOneWidget);
+      await tap(tester, 'audit-next');
+      expect(p.api.calls, contains('GET $_a/audit?days=30&limit=25&offset=25'));
+      expect(find.text('26–27 of 27'), findsOneWidget);
+    });
+
+    testWidgets('Export CSV asks for every line', (tester) async {
+      final p = await openPortal(
+        tester,
+        routes: {
+          ...adminRoutes(),
+          'GET $_a/audit?days=30&limit=500&offset=0': _page(_activity(3)),
+        },
+      );
+      String? copied;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData') {
+            copied = (call.arguments as Map)['text'] as String?;
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+      await tap(tester, 'nav-activity');
+      await tap(tester, 'audit-export');
+      expect(p.api.calls, contains('GET $_a/audit?days=30&limit=500&offset=0'));
+      expect(find.text('CSV copied.'), findsOneWidget);
+      expect(copied, startsWith('"Time","User"'));
+    });
+
+    test('CSV: quotes, no spreadsheet formulas', () {
+      final csv = auditCsv([
+        AuditItem.fromJson({
+          'id': 'x',
+          'created_at': '2026-12-07T09:00:00Z',
+          'action': 'profile_updated',
+          'user_name': '=HYPERLINK("x")',
+          'user_email': 'a@b.com',
+          'user_role': 'student',
+          'target': null,
+          'details': <String, Object?>{},
+        }),
+      ]);
+      expect(csv, startsWith('"Time","User"'));
+      expect(csv, contains('"\'=HYPERLINK(""x"")"'));
+    });
   });
 
   testWidgets('only /api/v1/admin/* routes (and /me) are used', (tester) async {
@@ -1010,7 +1274,10 @@ void main() {
       await tap(tester, 'nav-$page');
     }
     final other = p.api.calls.where(
-      (c) => !c.contains(' $_a/') && c != 'GET /api/v1/me',
+      (c) =>
+          !c.contains(' $_a/') &&
+          c != 'GET /api/v1/me' &&
+          c != 'GET /api/v1/me/account',
     );
     expect(other, isEmpty);
   });

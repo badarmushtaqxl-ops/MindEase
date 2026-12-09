@@ -13,6 +13,7 @@ import '../admin_paths.dart';
 import '../data/admin_api.dart';
 import '../state/admin_providers.dart';
 import 'admin_widgets.dart';
+import 'audit_actions.dart';
 import 'content_form.dart';
 
 /// Counts only (FR10.6): KPI cards, daily active students, stress level
@@ -48,7 +49,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
     return AdminPage(
       subtitle: 'How MindEase is used — totals only',
       badge: demo ? const _DemoBadge() : null,
-      actions: [RefreshButton(onPressed: _reload)],
+      actions: [LiveRefresh(onRefresh: _reload, updatedAt: d?.fetchedAt)],
       children: [
         const PrivacyNote(),
         const SizedBox(height: AdminTokens.gap),
@@ -449,7 +450,7 @@ class _ActiveChart extends StatelessWidget {
                       left: 40,
                       top: 0,
                       child: Text(
-                        '$hidden day(s) hidden (<$minGroup students)',
+                        '$hidden day(s) hidden (fewer than $minGroup students)',
                         style: TextStyle(color: t.textSubtle, fontSize: 11),
                       ),
                     ),
@@ -570,21 +571,34 @@ class _LevelDonut extends StatelessWidget {
                           ),
                           const SizedBox(width: 8),
                           Expanded(
+                            flex: 2,
                             child: Text(
                               r.$1,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: TextStyle(color: t.text, fontSize: 13),
                             ),
                           ),
-                          Text(
-                            r.$2 == null
-                                ? hiddenText(minGroup)
-                                : '${r.$2}  ·  ${pct.format(r.$2! / total)}',
-                            style: TextStyle(
-                              color: r.$2 == null ? t.textSubtle : t.text,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
+                          if (r.$2 == null)
+                            // Shrinks (with "…") in a narrow card; the
+                            // tooltip still gives the full reason.
+                            Flexible(
+                              flex: 3,
+                              child: HiddenValue(
+                                text: hiddenText(minGroup),
+                                minGroup: minGroup,
+                                fontSize: 12.5,
+                              ),
+                            )
+                          else
+                            Text(
+                              '${r.$2}  ·  ${pct.format(r.$2! / total)}',
+                              style: TextStyle(
+                                color: t.text,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
-                          ),
                         ],
                       ),
                     ),
@@ -822,7 +836,7 @@ class _QuickActions extends ConsumerWidget {
     if (!ok || !context.mounted) return;
     await runAction(
       context,
-      () => ref.read(adminApiProvider).accountAction(a.id, 'approve'),
+      () => ref.read(adminApiProvider).userAction(a.id, 'approve'),
       done: 'Counsellor approved.',
     );
     onChanged();
@@ -947,7 +961,7 @@ class _QuickActions extends ConsumerWidget {
 class _RecentActivity extends StatelessWidget {
   const _RecentActivity({required this.items});
 
-  final List<ActivityItem> items;
+  final List<AuditItem> items;
 
   @override
   Widget build(BuildContext context) {
@@ -973,14 +987,14 @@ class _RecentActivity extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(vertical: 6),
                     child: Row(
                       children: [
-                        _ActivityIcon(a.category),
+                        _ActivityIcon(a.action),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                humanize(a.action),
+                                auditLook(a.action).label,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
@@ -990,10 +1004,7 @@ class _RecentActivity extends StatelessWidget {
                                 ),
                               ),
                               Text(
-                                [
-                                  a.actorName ?? humanize(a.actorRole),
-                                  ?a.targetName,
-                                ].join(' · '),
+                                [a.who, ?a.target].join(' · '),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
@@ -1018,27 +1029,21 @@ class _RecentActivity extends StatelessWidget {
 }
 
 class _ActivityIcon extends StatelessWidget {
-  const _ActivityIcon(this.category);
+  const _ActivityIcon(this.action);
 
-  final String category;
+  final String action;
 
   @override
   Widget build(BuildContext context) {
-    final (icon, tone) = switch (category) {
-      'account' || 'auth' => (Icons.person_outline, Tone.info),
-      'content' => (Icons.library_books_outlined, Tone.highlight),
-      'appointment' || 'booking' => (Icons.event_outlined, Tone.accent),
-      'moderation' || 'community' => (Icons.flag_outlined, Tone.warning),
-      _ => (Icons.settings_outlined, Tone.neutral),
-    };
-    final (fg, bg) = context.tokens.tone(tone);
+    final look = auditLook(action);
+    final (fg, bg) = context.tokens.tone(look.tone);
     return Container(
       padding: const EdgeInsets.all(7),
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(AdminTokens.radiusSmall),
       ),
-      child: Icon(icon, size: 16, color: fg),
+      child: Icon(look.icon, size: 16, color: fg),
     );
   }
 }

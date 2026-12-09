@@ -2,7 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/api/api_client.dart';
 import '../../../core/theme/admin_tokens.dart';
+import '../../../core/validation/credentials.dart';
+import '../../../core/widgets/app_snack.dart';
+import '../../../core/widgets/change_password_form.dart';
 import '../../../core/widgets/brand.dart';
 import '../admin_paths.dart';
 import '../state/admin_providers.dart';
@@ -200,57 +204,133 @@ class _ProfileMenu extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.tokens;
     final session = ref.watch(adminSessionProvider);
-    final email = session.email ?? 'Admin';
+    final account = ref.watch(myAccountProvider).value;
+    final email = account?.email ?? session.email ?? '';
+    final name = (account?.fullName ?? '').isNotEmpty
+        ? account!.fullName
+        : 'Admin';
+    final wide = MediaQuery.sizeOf(context).width >= 700;
+
+    Future<void> onSelected(String v) async {
+      switch (v) {
+        case 'profile':
+          await showDialog<void>(
+            context: context,
+            builder: (_) => const _MyProfileDialog(),
+          );
+        case 'password':
+          await showDialog<void>(
+            context: context,
+            builder: (_) => const _ChangePasswordDialog(),
+          );
+        case 'logout':
+          final ok = await confirmAction(
+            context,
+            title: 'Sign out?',
+            message: 'You will go back to the admin sign-in page.',
+            confirm: 'Sign out',
+          );
+          if (ok) await session.signOut();
+        case 'everywhere':
+          final ok = await confirmAction(
+            context,
+            title: 'Sign out everywhere?',
+            message:
+                'This ends your admin session on every computer and phone, '
+                'including this one. You then sign in again here.',
+            confirm: 'Sign out everywhere',
+            danger: true,
+          );
+          if (!ok || !context.mounted) return;
+          await runAction(
+            context,
+            session.signOutEverywhere,
+            done: 'Signed out on every device.',
+          );
+      }
+    }
+
+    PopupMenuItem<String> item(
+      String value,
+      IconData icon,
+      String text, {
+      bool danger = false,
+    }) => PopupMenuItem<String>(
+      key: ValueKey('admin-menu-$value'),
+      value: value,
+      child: Row(
+        children: [
+          Icon(icon, size: 18, color: danger ? t.danger : t.textMuted),
+          const SizedBox(width: 10),
+          Flexible(
+            child: Text(
+              text,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: danger ? t.danger : t.text),
+            ),
+          ),
+        ],
+      ),
+    );
+
     return PopupMenuButton<String>(
       key: const ValueKey('admin-profile'),
-      tooltip: 'Account',
+      tooltip: 'Your account',
       offset: const Offset(0, 52),
+      constraints: const BoxConstraints(minWidth: 280, maxWidth: 340),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AdminTokens.radiusSmall),
       ),
       color: t.surface,
-      onSelected: (v) async {
-        if (v != 'logout') return;
-        final ok = await confirmAction(
-          context,
-          title: 'Log out?',
-          message: 'You will go back to the admin login.',
-          confirm: 'Log out',
-        );
-        if (ok) await session.signOut();
-      },
+      onSelected: onSelected,
       itemBuilder: (_) => [
         PopupMenuItem<String>(
           enabled: false,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: Row(
             children: [
-              Text(
-                'Signed in as admin',
-                style: TextStyle(color: t.textMuted, fontSize: 12),
-              ),
-              Text(
-                email,
-                style: TextStyle(color: t.text, fontWeight: FontWeight.w600),
+              InitialsAvatar(name: name, email: email, radius: 20),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      name,
+                      key: const ValueKey('admin-menu-name'),
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: t.text,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    Text(
+                      email,
+                      key: const ValueKey('admin-menu-email'),
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: t.textMuted, fontSize: 12.5),
+                    ),
+                    const SizedBox(height: 6),
+                    const Pill('Admin', tone: Tone.highlight),
+                  ],
+                ),
               ),
             ],
           ),
         ),
         const PopupMenuDivider(),
-        PopupMenuItem<String>(
-          key: const ValueKey('admin-logout'),
-          value: 'logout',
-          child: Row(
-            children: [
-              Icon(Icons.logout_rounded, size: 18, color: t.danger),
-              const SizedBox(width: 10),
-              Text('Log out', style: TextStyle(color: t.danger)),
-            ],
-          ),
+        item('profile', Icons.person_outline_rounded, 'My profile'),
+        item('password', Icons.lock_reset_rounded, 'Change password'),
+        const PopupMenuDivider(),
+        item('logout', Icons.logout_rounded, 'Sign out'),
+        item(
+          'everywhere',
+          Icons.devices_other_rounded,
+          'Sign out everywhere',
+          danger: true,
         ),
       ],
       child: Container(
-        padding: const EdgeInsets.fromLTRB(4, 4, 10, 4),
+        padding: EdgeInsets.fromLTRB(4, 4, wide ? 10 : 6, 4),
         decoration: BoxDecoration(
           border: Border.all(color: t.border),
           borderRadius: BorderRadius.circular(999),
@@ -258,22 +338,226 @@ class _ProfileMenu extends ConsumerWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            CircleAvatar(
-              radius: 16,
-              backgroundColor: t.accent,
-              child: Text(
-                email[0].toUpperCase(),
-                style: TextStyle(
-                  color: t.onAccent,
-                  fontWeight: FontWeight.w700,
+            InitialsAvatar(name: name, email: email),
+            if (wide) ...[
+              const SizedBox(width: 8),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 150),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      name,
+                      key: const ValueKey('admin-top-name'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: t.text,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    Text(
+                      'Admin',
+                      style: TextStyle(color: t.textMuted, fontSize: 11.5),
+                    ),
+                  ],
                 ),
               ),
-            ),
-            const SizedBox(width: 6),
+            ],
+            const SizedBox(width: 4),
             Icon(Icons.expand_more_rounded, size: 18, color: t.textMuted),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// My profile: name (same name rules as sign-up), email and role (read only).
+class _MyProfileDialog extends ConsumerStatefulWidget {
+  const _MyProfileDialog();
+
+  @override
+  ConsumerState<_MyProfileDialog> createState() => _MyProfileDialogState();
+}
+
+class _MyProfileDialogState extends ConsumerState<_MyProfileDialog> {
+  final _name = TextEditingController();
+  bool _filled = false;
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await ref.read(adminApiProvider).renameMe(normalizeName(_name.text));
+      ref.invalidate(myAccountProvider);
+      if (!mounted) return;
+      showAppSnack(context, 'Your name is saved.', kind: SnackKind.success);
+      Navigator.pop(context);
+      return;
+    } on ApiException catch (e) {
+      _error = e.message;
+    }
+    if (mounted) setState(() => _busy = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    final account = ref.watch(myAccountProvider);
+    final a = account.value;
+    if (a != null && !_filled) {
+      _filled = true;
+      _name.text = a.fullName;
+    }
+    final valid = isValidName(_name.text);
+    Widget fact(String label, String value, String key) => Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 70,
+            child: Text(label, style: TextStyle(color: t.textMuted)),
+          ),
+          Expanded(
+            child: Text(
+              value,
+              key: ValueKey(key),
+              style: TextStyle(color: t.text, fontWeight: FontWeight.w600),
+            ),
+          ),
+        ],
+      ),
+    );
+    return AlertDialog(
+      key: const ValueKey('my-profile'),
+      title: const Text('My profile'),
+      content: ConstrainedBox(
+        constraints: const BoxConstraints(minWidth: 360, maxWidth: 420),
+        child: a == null
+            ? (account.hasError
+                  ? ErrorState(
+                      error: account.error!,
+                      onRetry: () => ref.invalidate(myAccountProvider),
+                    )
+                  : const SizedBox(
+                      height: 120,
+                      child: Center(child: CircularProgressIndicator()),
+                    ))
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      InitialsAvatar(
+                        name: _name.text,
+                        email: a.email,
+                        radius: 26,
+                      ),
+                      const SizedBox(width: 14),
+                      const Pill('Admin', tone: Tone.highlight),
+                    ],
+                  ),
+                  const SizedBox(height: 18),
+                  TextField(
+                    key: const ValueKey('my-name'),
+                    controller: _name,
+                    onChanged: (_) => setState(() => _error = null),
+                    decoration: InputDecoration(
+                      labelText: 'Full name',
+                      errorText: _name.text.isEmpty || valid
+                          ? null
+                          : 'Letters and single spaces only (2–50).',
+                    ),
+                  ),
+                  fact('Email', a.email ?? '—', 'my-email'),
+                  fact('Role', 'Admin', 'my-role'),
+                  if (_error != null) ...[
+                    const SizedBox(height: 12),
+                    Text(_error!, style: TextStyle(color: t.danger)),
+                  ],
+                ],
+              ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: _busy ? null : () => Navigator.pop(context),
+          child: const Text('Close'),
+        ),
+        FilledButton(
+          key: const ValueKey('my-save'),
+          onPressed:
+              a == null ||
+                  _busy ||
+                  !valid ||
+                  normalizeName(_name.text) == a.fullName
+              ? null
+              : _save,
+          child: Text(_busy ? 'Saving…' : 'Save'),
+        ),
+      ],
+    );
+  }
+}
+
+/// Change password: current, new (strength bar), confirm — with eyes.
+class _ChangePasswordDialog extends ConsumerWidget {
+  const _ChangePasswordDialog();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.tokens;
+    final session = ref.read(adminSessionProvider);
+    return AlertDialog(
+      key: const ValueKey('admin-change-password'),
+      title: const Text('Change password'),
+      content: ConstrainedBox(
+        constraints: const BoxConstraints(minWidth: 360, maxWidth: 420),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'At least 8 characters with a capital letter, a small letter, '
+                'a number and a special character.',
+                style: TextStyle(color: t.textMuted, fontSize: 13),
+              ),
+              const SizedBox(height: 16),
+              ChangePasswordForm(
+                onSubmit: session.changePassword,
+                onDone: () {
+                  showAppSnack(
+                    context,
+                    'Your password was changed. Use the new one next time.',
+                    kind: SnackKind.success,
+                  );
+                  Navigator.pop(context);
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+      ],
     );
   }
 }
@@ -365,11 +649,6 @@ class _SideMenu extends ConsumerWidget {
               },
             ),
           const Spacer(),
-          if (!compact)
-            Text(
-              'Counts only — no diaries, chats or\nindividual results.',
-              style: TextStyle(color: t.sidebarTextMuted, fontSize: 11.5),
-            ),
         ],
       ),
     );
