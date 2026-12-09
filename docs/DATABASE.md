@@ -5,6 +5,9 @@ Supabase dashboard. All tables are in the private schema **`app`** (the
 Supabase Data API does not expose it, so the app can only reach it through
 FastAPI). Logins are in Supabase's own **`auth.users`**.
 
+**Size:** 29 tables in `app` (28 before migration 0021, which adds
+`app.account_events`) + `auth.users`, and one view (`app.daily_checkins`).
+
 Every table has row level security (RLS) on: even inside FastAPI a student only
 gets their own rows, a counselor only what an active consent allows, and the
 admin only counts (CLAUDE.md rules 11–15).
@@ -19,11 +22,51 @@ admin only counts (CLAUDE.md rules 11–15).
 3. For logins: **Authentication → Users** (this is `auth.users`).
 4. For your own queries: **SQL Editor → New query**, paste one of the queries
    from section 4, **Run**. The SQL Editor runs as the database owner, so it
-   sees every row; use it only with demo / test accounts, and never put diary,
-   chat or note text on a slide or in the report (rule 17, 24).
+   sees every row; never put diary, chat or note text on a slide or in the
+   report (rule 17, 24).
 
-Demo students are marked: email `demoNN@demo.mindease.edu`, name ending in
-"(demo)", and `scoring_version` starting with `demo-seed/`.
+Since 2026-12-10 the project holds **real data only**: the 50 "(demo)"
+students and student1–5@mindease-test.com were deleted
+(`scripts/cleanup_made_up.py`). The test admin and counselor1 / counselor2
+are kept for now.
+
+### Every table at a glance (row counts read on 2026-12-10, read-only)
+
+| Table | Rows | What it stores | Who reads it |
+|---|---:|---|---|
+| `auth.users` | 14 | logins (Supabase Auth): email, password hash, confirmed, last sign-in | Supabase Auth; admin Users & roles (last login, confirmed) |
+| `app.users` | 14 | one row per person: role, name, email, status, age, department | everyone their own; admin (account list, never results) |
+| `app.counselor_profiles` | 2 | counselor title, fee, session types, verified | students (booking), admin (approve) |
+| `app.account_events` | — (0021) | the audit log of account actions: sign-up, login, logout, password, profile, disabled / enabled, approved / rejected | admin Audit log only |
+| `app.question_bank` | 60 | the 60 questions in 3 languages, area | backend (picks 10) |
+| `app.answer_options` | 5 | the 5 answers in 3 languages | check-in screen |
+| `app.assessments` | 4 | one check-in attempt, raw, Q, area scores | the student; consenting counselor (level only) |
+| `app.assessment_questions` | 40 | the 10 questions picked per attempt | the student |
+| `app.assessment_answers` | 40 | answers 1–5, written words, suggested option | the student |
+| `app.journal_entries` | 4 | the diary of the day, D, topics, safety flag | the student only |
+| `app.habit_logs` | 4 | sleep, screen time, steps | the student; consenting counselor |
+| `app.analysis_results` | 4 | the saved result (Q, D, H, weights, S, level) | the student; consenting counselor; admin as counts (≥ 5) |
+| `app.result_explanations` | 4 | the saved SHAP explanation | the student |
+| `app.content_items` | 22 | library items in 3 languages | students; admin Content |
+| `app.content_thumbnails` | 22 | item pictures | students; admin |
+| `app.content_views` | 2 | who opened which item | admin as counts |
+| `app.content_favourites` | 0 | favourites | the student; admin as counts |
+| `app.activity_ratings` | 0 | stress before → after for an item / breathing | admin as averages (≥ 5) |
+| `app.chat_sessions` | 1 | chatbot conversations | the student only |
+| `app.chat_messages` | 0 | chatbot messages | the student only |
+| `app.consents` | 0 | sharing consent per counselor | the student, that counselor |
+| `app.appointments` | 1 | bookings, fee, payment status | the student, the counselor; admin as list without names |
+| `app.counselor_notes` | 0 | private counselor notes | their author only |
+| `app.notifications` | 8 | "new request", "accepted" … | the receiver |
+| `app.activity_log` | 18 | admin content / moderation actions (and older account lines) | admin Audit log |
+| `app.community_aliases` | 0 | community nicknames (M11, hidden) | — |
+| `app.community_posts` | 0 | posts (hidden) | — |
+| `app.post_replies` | 0 | replies (hidden) | — |
+| `app.post_reactions` | 0 | support reactions (hidden) | — |
+| `app.post_reports` | 0 | reports (hidden) | admin Reported posts |
+
+The 11 student accounts left are real sign-ups by the team and the
+supervisor; the 4 check-ins belong to them.
 
 ---
 
@@ -34,8 +77,9 @@ Demo students are marked: email `demoNN@demo.mindease.edu`, name ending in
 | Table | What it holds | Written by |
 |---|---|---|
 | `auth.users` | login email, password hash, email confirmed, sign-up metadata | Sign-up screens (student, counselor), password reset, Supabase Auth; `scripts/create_test_accounts.py` |
-| `app.users` | one row per person: role (student / counselor / admin), name, email, status, language, **age (15–30), department** | The sign-up trigger `app.make_profile_for_auth_user` (from the sign-up form); Profile tab → Edit (`PATCH /me/profile`); admin Accounts page (deactivate / reactivate) |
-| `app.counselor_profiles` | title, specialization, fee, session types, **verified** | Counselor sign-up (trigger, unverified); admin Accounts page → Approve |
+| `app.users` | one row per person: role (student / counselor / admin), name, email, status, language, **age (15–30), department** | The sign-up trigger `app.make_profile_for_auth_user` (from the sign-up form); Profile tab → Edit (`PATCH /me/profile`); admin Users & roles (Edit name / role, Disable / Enable) and My profile |
+| `app.counselor_profiles` | title, specialization, fee, session types, **verified** | Counselor sign-up (trigger, unverified); admin Users & roles → Pending requests → Approve |
+| `app.account_events` | audit log: who, action, when, the changed field names (never values, never IP addresses) | Triggers on `app.users` and `auth.users` (sign-up, email confirmed, login, password reset / changed); `POST /me/events` (logout, sign out everywhere); profile save; the admin actions |
 
 ### Check-in (M1 questionnaire, M2 diary, M3 habits)
 
@@ -77,7 +121,7 @@ Demo students are marked: email `demoNN@demo.mindease.edu`, name ending in
 | `app.appointments` | time, type, fee, payment status, status, meeting link (no card numbers, rule 16) | Book screen; counselor Accept / Decline / Completed; student Cancel |
 | `app.counselor_notes` | private notes, readable only by their author (rule 15) | Counselor Notes tab |
 | `app.notifications` | "new request", "accepted" … | Backend, when an appointment changes |
-| `app.activity_log` | who did what (no diary or chat text) | Backend, on admin and account actions |
+| `app.activity_log` | the admin's content and moderation actions (no diary or chat text) | Backend, on admin actions |
 
 ---
 
@@ -90,6 +134,9 @@ Demo students are marked: email `demoNN@demo.mindease.edu`, name ending in
   spaces, 2–50), age or department, and never makes an admin.
 - Answers are 1–5 (`answer_options`, `assessment_answers`); sleep hours 0–24;
   diary and notes 1–5000 characters; attempts 1–50 per day.
+- `account_events.action` is one of a fixed list; `details` is at most 300
+  characters; nobody but the admin functions can read it (RLS forced, no
+  grants).
 - Results: the app's database role may only **read and add** rows in
   `analysis_results` (no update grant), so a saved result is never changed.
 
@@ -99,12 +146,12 @@ Demo students are marked: email `demoNN@demo.mindease.edu`, name ending in
 
 Run in **SQL Editor**. All of them only read, except 10, which is rolled back.
 
-**1. How many accounts of each role (and how many are demo)?**
+**1. How many accounts of each role (and how many are disabled)?**
 
 ```sql
 select role,
-       count(*)                                         as accounts,
-       count(*) filter (where email like '%@demo.mindease.edu') as demo
+       count(*)                                        as accounts,
+       count(*) filter (where status = 'suspended')    as disabled
 from app.users
 group by role
 order by role;
@@ -223,17 +270,32 @@ where id = (select id from app.users where role = 'student' limit 1);
 rollback;
 ```
 
+**Extra: the audit log of the last 7 days (what the admin page shows)**
+
+```sql
+select e.created_at, u.email, e.action, e.details
+from app.account_events e
+join app.users u on u.id = e.user_id
+where e.created_at > now() - interval '7 days'
+order by e.created_at desc
+limit 20;
+```
+
 Also worth showing, read-only: appointments by status and payment status —
 `select status, payment_status, count(*) from app.appointments group by 1, 2;`
 — and that there is no column for a card number anywhere.
 
 ---
 
-## 5. Removing the demo data
+## 5. Removing made-up accounts
 
 ```
-backend\.venv\Scripts\python scripts\seed_supabase_demo.py --remove --yes
+backend\.venv\Scripts\python scripts\cleanup_made_up.py            # dry run: lists them
+backend\.venv\Scripts\python scripts\cleanup_made_up.py --yes      # delete
 ```
 
-Deletes every `demoNN@demo.mindease.edu` login; all their rows go with them
-(foreign keys cascade). Do this before testing with real volunteers.
+Lists every student account with name, created, last login and check-ins
+first; admins and counselors are never touched. All their rows go with them
+(foreign keys cascade). `scripts/live_check.py` deletes its own plus-address
+accounts at the end and compares every table's row count with the count
+before.
