@@ -1,5 +1,6 @@
 """DEV ONLY login provider: sign-up, login, errors, and that it is OFF outside dev."""
 
+import dataclasses
 import uuid
 
 import jwt
@@ -55,6 +56,11 @@ class MemoryStore:
 
     async def test_student(self):
         return service.Account(service.TEST_STUDENT_ID, "", "Dev Student", "student", "active", "")
+
+    async def set_password(self, email, password_hash):
+        self.by_email[email] = dataclasses.replace(
+            self.by_email[email], password_hash=password_hash
+        )
 
 
 @pytest.fixture
@@ -370,3 +376,19 @@ def test_dev_passwords_meet_the_sign_up_rules():
         service.DEMO_STUDENT_PASSWORD,
     ):
         assert password_problem(pw) is None
+
+
+def test_change_password_needs_the_current_one(dev):
+    assert dev.post("/api/v1/dev-auth/signup", json=GOOD).status_code == 201
+    email = "ayesha@students.cuiwah.edu.pk"
+    url = "/api/v1/dev-auth/change-password"
+    bad = {"email": email, "current_password": "Wrong-pass-1", "new_password": "Newer-pass-2"}
+    assert dev.post(url, json=bad).status_code == 401
+    weak = {"email": email, "current_password": GOOD["password"], "new_password": "short"}
+    assert dev.post(url, json=weak).json()["error"]["code"] == "weak_password"
+    ok = {"email": email, "current_password": GOOD["password"], "new_password": "Newer-pass-2"}
+    assert dev.post(url, json=ok).status_code == 204
+    old = dev.post("/api/v1/dev-auth/login", json={"email": email, "password": GOOD["password"]})
+    assert old.status_code == 401
+    new = dev.post("/api/v1/dev-auth/login", json={"email": email, "password": "Newer-pass-2"})
+    assert new.status_code == 200

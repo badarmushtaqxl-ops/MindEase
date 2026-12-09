@@ -151,6 +151,15 @@ class DevAuthStore:
 
         return await self._run(_q)
 
+    async def set_password(self, email: str, password_hash: str) -> None:
+        async def _q(conn):
+            await conn.execute(
+                text("update dev_auth.accounts set password_hash = :h where email = :e"),
+                {"h": password_hash, "e": email},
+            )
+
+        await self._run(_q)
+
     async def create(
         self, *, email: str, full_name: str, age: int, department: str, password_hash: str
     ) -> Account:

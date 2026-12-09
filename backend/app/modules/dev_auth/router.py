@@ -8,7 +8,7 @@ dev-mode "no open doors" test allows exactly these and nothing else.
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Response
 from pydantic import BaseModel, Field, field_validator
 
 from app.core.config import Settings, get_settings
@@ -30,6 +30,8 @@ DEV_PUBLIC_PATHS = {
     "/api/v1/dev-auth/signup-counselor",
     "/api/v1/dev-auth/login",
     "/api/v1/dev-auth/test-student",
+    # needs the current password (like the login); dev only
+    "/api/v1/dev-auth/change-password",
 }
 
 
@@ -195,6 +197,32 @@ async def login(body: LoginIn, store: Store) -> dict:
     if account.status != "active":
         raise AppError(403, "account_suspended", "This account is not active.")
     return _session(account)
+
+
+class ChangePasswordIn(BaseModel):
+    email: str = Field(max_length=254)
+    current_password: str = Field(min_length=1, max_length=200)
+    new_password: str = Field(min_length=1, max_length=200)
+
+    @field_validator("email")
+    @classmethod
+    def _norm(cls, v: str) -> str:
+        return normalize_email(v)
+
+
+@router.post("/change-password", status_code=204)
+async def change_password(body: ChangePasswordIn, store: Store) -> Response:
+    """Dev twin of Supabase "change password": the current one must be right."""
+    account = await store.find(body.email)
+    if account is None or not service.check_password(body.current_password, account.password_hash):
+        raise AppError(401, "wrong_password", "The current password is not correct.")
+    problem = password_problem(body.new_password)
+    if problem:
+        raise AppError(422, "weak_password", problem)
+    if body.new_password == body.current_password:
+        raise AppError(422, "same_password", "Choose a password you have not used here.")
+    await store.set_password(body.email, service.hash_password(body.new_password))
+    return Response(status_code=204)
 
 
 @router.post("/test-student")
