@@ -22,7 +22,7 @@ import 'content_form.dart';
 class DashboardPage extends ConsumerStatefulWidget {
   const DashboardPage({super.key});
 
-  static const periods = [7, 14, 30];
+  static const periods = [2, 7, 14, 30];
 
   @override
   ConsumerState<DashboardPage> createState() => _DashboardPageState();

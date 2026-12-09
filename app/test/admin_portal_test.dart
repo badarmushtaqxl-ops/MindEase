@@ -1,5 +1,5 @@
-
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -162,7 +162,7 @@ Map<String, Object?> adminRoutes({
   'GET /api/v1/me': {'id': 'admin-1', 'role': 'admin'},
   'GET $_a/counts': _counts(),
   'GET $_a/overview': overview ?? _overview(),
-  for (final d in const [7, 14, 30]) ...{
+  for (final d in const [2, 7, 14, 30]) ...{
     'GET $_a/level-totals?days=$d':
         levels ??
         {'days': d, 'low': 6, 'moderate': 7, 'high': null, 'students': 13},
@@ -702,14 +702,68 @@ void main() {
       );
       final card = key('kpi-active-today');
       expect(
-        find.descendant(of: card, matching: find.text('Hidden (fewer than 5)')),
+        find.descendant(of: card, matching: find.text('Hidden')),
         findsOneWidget,
+      );
+      expect(
+        find.byTooltip('Fewer than 5 students — hidden to protect privacy'),
+        findsWidgets,
       );
       expect(
         find.descendant(of: card, matching: find.byType(Tooltip)),
         findsWidgets,
       );
     });
+
+    for (final w in const [1366.0, 1920.0]) {
+      testWidgets(
+        'KPI cards: full labels, nothing cut off at ${w.toInt()} wide',
+        (tester) async {
+          await openPortal(
+            tester,
+            size: Size(w, 900),
+            routes: adminRoutes(overview: _overview(activeToday: null)),
+          );
+          expect(key('period-2'), findsOneWidget);
+          for (final label in const [
+            'Check-ins this week',
+            'Pending counsellors',
+            'Appointments this week',
+          ]) {
+            expect(find.text(label), findsOneWidget);
+          }
+          for (final card in const [
+            'kpi-students',
+            'kpi-active-today',
+            'kpi-checkins',
+            'kpi-content',
+            'kpi-pending',
+            'kpi-appointments',
+          ]) {
+            final texts = find.descendant(
+              of: key(card),
+              matching: find.byType(Text),
+            );
+            for (final e in texts.evaluate()) {
+              final text = e.widget as Text;
+              expect(text.overflow, isNot(TextOverflow.ellipsis), reason: card);
+              final para = tester.renderObject<RenderParagraph>(
+                find.descendant(
+                  of: find.byWidget(text),
+                  matching: find.byType(RichText),
+                ),
+              );
+              expect(
+                para.didExceedMaxLines,
+                isFalse,
+                reason: '$card: ${text.data}',
+              );
+            }
+          }
+          expect(tester.takeException(), isNull);
+        },
+      );
+    }
 
     test('calmer percent: (before − after) ÷ before, rounded', () {
       expect(calmerPercent(7.6, 5.0), 34);
@@ -804,7 +858,7 @@ void main() {
       expect(find.textContaining('No level to show'), findsOneWidget);
     });
 
-    for (final d in const [14, 30]) {
+    for (final d in const [2, 14, 30]) {
       testWidgets('period $d asks for $d days', (tester) async {
         final p = await openPortal(tester);
         await tap(tester, 'period-$d');

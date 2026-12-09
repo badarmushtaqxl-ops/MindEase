@@ -18,8 +18,7 @@ const hiddenLabel = 'Hidden (fewer than 5)';
 
 /// Why a number is hidden (the info tooltip next to it).
 String hiddenTip(int minGroup) =>
-    'To protect privacy, numbers about fewer than $minGroup students are not '
-    'shown. It appears as soon as $minGroup or more students are counted.';
+    'Fewer than $minGroup students — hidden to protect privacy';
 
 /// "Never", "just now", "12 min ago", "2 h ago", "16 d ago".
 String lastLoginText(DateTime? t, {DateTime? now}) {
@@ -355,10 +354,10 @@ class KpiCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
+                // The whole label, on two lines if needed — never "…".
                 child: Text(
                   label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  softWrap: true,
                   style: TextStyle(
                     color: t.textMuted,
                     fontSize: 13,
@@ -405,7 +404,13 @@ class _KpiValue extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (value.startsWith('Hidden')) {
-      return FadeSlideIn(child: HiddenValue(text: value));
+      // Short "Hidden" in a card; the tooltip gives the reason.
+      final min = int.tryParse(
+        RegExp(r'\d+').firstMatch(value)?.group(0) ?? '',
+      );
+      return FadeSlideIn(
+        child: HiddenValue(text: 'Hidden', minGroup: min ?? 5, fontSize: 22),
+      );
     }
     final n = int.tryParse(value.replaceAll(',', ''));
     if (n == null) {
@@ -750,8 +755,7 @@ class HiddenValue extends StatelessWidget {
           Flexible(
             child: Text(
               text,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+              softWrap: true,
               style: TextStyle(
                 color: t.textMuted,
                 fontSize: fontSize,
