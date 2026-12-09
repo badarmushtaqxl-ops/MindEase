@@ -24,6 +24,9 @@ class InvalidToken(Exception):
 class Claims:
     sub: UUID
     email: str | None = None
+    # Supabase puts the login session's id in every access token. The backend
+    # checks it still exists (sign out everywhere / disabled → refused at once).
+    session_id: UUID | None = None
 
 
 @lru_cache
@@ -52,7 +55,12 @@ def verify(token: str) -> Claims:
                 audience=AUDIENCE,
                 issuer=settings.jwt_issuer,
             )
-        return Claims(sub=UUID(payload["sub"]), email=payload.get("email"))
+        sid = payload.get("session_id")
+        return Claims(
+            sub=UUID(payload["sub"]),
+            email=payload.get("email"),
+            session_id=UUID(sid) if sid else None,
+        )
     except InvalidToken:
         raise
     except (jwt.PyJWTError, KeyError, ValueError) as exc:

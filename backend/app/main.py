@@ -10,6 +10,7 @@ from app.core.config import get_settings
 from app.core.deps import CurrentUser, current_user
 from app.core.errors import install_error_handlers
 from app.ml import loading
+from app.modules.account.router import router as account_router
 from app.modules.admin.router import router as admin_router
 from app.modules.appointments.router import (
     appointments_router,
@@ -84,6 +85,7 @@ def create_app() -> FastAPI:
 
     app.include_router(me_router)
     app.include_router(profile_router)
+    app.include_router(account_router)
     # Module routers are included here as they are built.
     app.include_router(questionnaire_router)
     app.include_router(diary_router)

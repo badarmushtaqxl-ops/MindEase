@@ -78,7 +78,17 @@ async def current_user(
         raise AppError(403, "profile_not_found", "Your profile is not set up yet.")
     if user.status != "active":
         raise AppError(403, "account_suspended", "This account is suspended.")
+    if claims.session_id is not None and not await session_alive(session, claims.session_id):
+        # Signed out everywhere, disabled, or the session was ended in Supabase.
+        raise _unauthorized("session_ended", "You were signed out. Please log in again.")
     return user
+
+
+async def session_alive(session: AsyncSession, session_id: UUID) -> bool:
+    """Does the token's Supabase session still exist? (migration 0021)"""
+    return bool(
+        (await session.execute(text("select app.session_alive(:s)"), {"s": session_id})).scalar()
+    )
 
 
 def require_role(*roles: str):

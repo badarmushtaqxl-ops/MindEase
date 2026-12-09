@@ -4,6 +4,10 @@
 # Nothing touches the real Supabase project. The container is removed at the end.
 
 $ErrorActionPreference = "Stop"
+# One BLAS thread: numpy's OpenBLAS otherwise fails to allocate on a laptop
+# with little free memory ("Memory allocation still failed").
+$env:OPENBLAS_NUM_THREADS = "1"
+$env:OMP_NUM_THREADS = "1"
 $name = "mindease-dbtest"
 $port = 54329
 $root = Split-Path -Parent $PSScriptRoot

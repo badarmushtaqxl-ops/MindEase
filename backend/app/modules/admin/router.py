@@ -14,12 +14,17 @@ from app.modules.admin.schemas import (
     ActiveStudents,
     ActivityItem,
     AdminAppointment,
+    AdminUser,
     AppointmentCounts,
+    AuditPage,
     ContentStat,
     Counts,
     DayCount,
     LevelTotals,
     Overview,
+    Sent,
+    UserEdit,
+    UserPage,
 )
 from app.modules.community import service as community_service
 from app.modules.community.schemas import ModerationResult, ReportedItem
@@ -137,6 +142,101 @@ async def reactivate(
     user_id: UUID, me: CurrentUser = Depends(admin), session: AsyncSession = Depends(db_session)
 ) -> dict:
     return await service.set_status(session, me, user_id, "active")
+
+
+# ---------------------------------------------------------------- users & roles
+@router.get("/users", response_model=UserPage)
+async def users(
+    q: str | None = Query(default=None, max_length=60, description="name or email"),
+    role: Literal["student", "counselor", "admin"] | None = None,
+    status: Literal["active", "suspended"] | None = None,
+    pending: bool = Query(default=False, description="counselors waiting for approval"),
+    sort: Literal["joined", "name", "last_login"] = "joined",
+    limit: int = Query(default=25, ge=1, le=200),
+    offset: int = Query(default=0, ge=0),
+    session: AsyncSession = Depends(db_session),
+) -> dict:
+    """Name, email, role, status, last login, joined. Never wellbeing data."""
+    return await service.users(
+        session,
+        q=q,
+        role=role,
+        status=status,
+        pending=pending,
+        sort=sort,
+        limit=limit,
+        offset=offset,
+    )
+
+
+@router.get("/users/{user_id}", response_model=AdminUser)
+async def one_user(user_id: UUID, session: AsyncSession = Depends(db_session)) -> dict:
+    return await service.user(session, user_id)
+
+
+@router.patch("/users/{user_id}", response_model=AdminUser)
+async def edit_user(
+    user_id: UUID, body: UserEdit, session: AsyncSession = Depends(db_session)
+) -> dict:
+    """Name, and role student <-> counselor only while the account has no
+    check-ins or appointments. Never makes an admin."""
+    return await service.update_user(session, user_id, body.full_name, body.role)
+
+
+@router.post("/users/{user_id}/reset-password", response_model=Sent)
+async def reset_password(user_id: UUID, session: AsyncSession = Depends(db_session)) -> dict:
+    """Sends Supabase's normal "Reset your MindEase password" email."""
+    await service.send_reset(session, user_id)
+    return {"sent": True}
+
+
+@router.post("/users/{user_id}/disable", response_model=AdminUser)
+async def disable(
+    user_id: UUID, me: CurrentUser = Depends(admin), session: AsyncSession = Depends(db_session)
+) -> dict:
+    """Cannot log in any more (Supabase ban + sessions ended). Undo with enable."""
+    await service.set_status(session, me, user_id, "suspended")
+    return await service.user(session, user_id)
+
+
+@router.post("/users/{user_id}/enable", response_model=AdminUser)
+async def enable(
+    user_id: UUID, me: CurrentUser = Depends(admin), session: AsyncSession = Depends(db_session)
+) -> dict:
+    await service.set_status(session, me, user_id, "active")
+    return await service.user(session, user_id)
+
+
+@router.post("/users/{user_id}/approve", response_model=AdminUser)
+async def approve_user(user_id: UUID, session: AsyncSession = Depends(db_session)) -> dict:
+    await service.verify_counselor(session, user_id, True)
+    return await service.user(session, user_id)
+
+
+@router.post("/users/{user_id}/reject", response_model=AdminUser)
+async def reject_user(user_id: UUID, session: AsyncSession = Depends(db_session)) -> dict:
+    """Reject a waiting counselor = disable the account (can be enabled again)."""
+    return await service.reject_counselor(session, user_id)
+
+
+# ---------------------------------------------------------------- audit log
+AUDIT_DAYS = (7, 30, 90)
+
+
+@router.get("/audit", response_model=AuditPage)
+async def audit(
+    action: str | None = Query(default=None, max_length=40, pattern="^[a-z_]+$"),
+    q: str | None = Query(default=None, max_length=60, description="name or email"),
+    days: int = Query(default=30, description="7, 30 or 90"),
+    limit: int = Query(default=25, ge=1, le=500),
+    offset: int = Query(default=0, ge=0),
+    session: AsyncSession = Depends(db_session),
+) -> dict:
+    """Every account action: who, what, when (plus the admin's content
+    actions). No results, answers, diaries, chats, notes or IP addresses."""
+    if days not in AUDIT_DAYS:
+        raise AppError(422, "period_days", "Choose 7, 30 or 90 days.")
+    return await service.audit(session, action=action, q=q, days=days, limit=limit, offset=offset)
 
 
 # ---------------------------------------------------------------- content (M6 data)

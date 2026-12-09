@@ -64,6 +64,15 @@ ROUTES = [
     ("GET", "/api/v1/admin/reports", {"admin"}),
     ("POST", f"/api/v1/admin/reports/post/{Z}/hide", {"admin"}),
     ("GET", "/api/v1/admin/activity-log", {"admin"}),
+    ("GET", "/api/v1/admin/users", {"admin"}),
+    ("GET", f"/api/v1/admin/users/{Z}", {"admin"}),
+    ("PATCH", f"/api/v1/admin/users/{Z}", {"admin"}),
+    ("POST", f"/api/v1/admin/users/{Z}/reset-password", {"admin"}),
+    ("POST", f"/api/v1/admin/users/{Z}/disable", {"admin"}),
+    ("POST", f"/api/v1/admin/users/{Z}/enable", {"admin"}),
+    ("POST", f"/api/v1/admin/users/{Z}/approve", {"admin"}),
+    ("POST", f"/api/v1/admin/users/{Z}/reject", {"admin"}),
+    ("GET", "/api/v1/admin/audit", {"admin"}),
 ]
 
 BODIES = {

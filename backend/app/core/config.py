@@ -41,6 +41,15 @@ class Settings(BaseSettings):
     # Only for legacy projects that sign tokens with HS256. Leave empty when the
     # project uses JWT signing keys (ES256/RS256) — then the JWKS endpoint is used.
     supabase_jwt_secret: str = ""
+    # The PUBLIC publishable key (the same one the app has; not a secret). Used
+    # only for the admin's "Reset password" button (Supabase /recover).
+    supabase_publishable_key: str = ""
+    # Where the reset link of the admin's "Reset password" opens: students and
+    # counselors → the phone app (or http://localhost:3000/ for the student app
+    # in Chrome), admins → the admin web. Both must be in Supabase → URL
+    # Configuration → Redirect URLs.
+    reset_redirect_app: str = "pk.edu.cuiwah.mindease://reset-password"
+    reset_redirect_admin: str = "http://localhost:5555/"
 
     # Database: the backend logs in as mindease_api, never as postgres/service_role.
     # postgresql+asyncpg://mindease_api:<password>@<host>:5432/postgres

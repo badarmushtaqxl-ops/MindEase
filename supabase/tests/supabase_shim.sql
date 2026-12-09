@@ -25,3 +25,24 @@ as $$
 $$;
 
 grant execute on function auth.uid() to anon, authenticated, service_role;
+
+-- The auth.users columns and auth.sessions that migration 0021 (account
+-- events, last login, disable = ban, session check) reads. Same names and
+-- types as on Supabase.
+alter table auth.users
+  add column email text,
+  add column encrypted_password text,
+  add column email_confirmed_at timestamptz,
+  add column last_sign_in_at timestamptz,
+  add column recovery_sent_at timestamptz,
+  add column banned_until timestamptz,
+  add column raw_user_meta_data jsonb,
+  add column raw_app_meta_data jsonb,
+  add column created_at timestamptz default now();
+
+create table auth.sessions (
+  id         uuid primary key,
+  user_id    uuid not null references auth.users (id) on delete cascade,
+  created_at timestamptz default now(),
+  not_after  timestamptz
+);

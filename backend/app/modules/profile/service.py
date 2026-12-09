@@ -60,6 +60,7 @@ def check(body: ProfileIn) -> tuple[str, int, str]:
 
 async def save(session: AsyncSession, user_id: UUID, body: ProfileIn) -> dict:
     name, age, department = check(body)
+    before = await get(session, user_id)
     row = (
         (
             await session.execute(
@@ -75,4 +76,11 @@ async def save(session: AsyncSession, user_id: UUID, body: ProfileIn) -> dict:
     )
     if row is None:
         raise AppError(403, "profile_not_found", "Your profile is not set up yet.")
+    changed = [k for k in ("full_name", "age", "department") if before[k] != row[k]]
+    if changed:
+        # Audit log: WHICH fields changed, never their values.
+        await session.execute(
+            text("select app.log_my_account_event('profile_updated', cast(:f as text[]))"),
+            {"f": changed},
+        )
     return _out(row)

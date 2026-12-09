@@ -113,3 +113,44 @@ class AdminAppointment(BaseModel):
     counselor_name: str | None
     session_type: str
     status: str
+
+
+class AdminUser(Account):
+    """A row of the Users & roles page (no wellbeing data)."""
+
+    last_sign_in_at: datetime | None = Field(description="null = never logged in")
+    email_confirmed: bool
+    has_data: bool = Field(description="has check-ins or appointments (role is then fixed)")
+
+
+class UserPage(BaseModel):
+    items: list[AdminUser]
+    total: int
+
+
+class UserEdit(BaseModel):
+    full_name: str = Field(max_length=200)
+    role: Literal["student", "counselor"]
+
+
+class AuditItem(BaseModel):
+    """One audit line: who, what, when. Never results, answers, diaries,
+    chats, notes or IP addresses."""
+
+    id: UUID
+    created_at: datetime
+    user_name: str | None
+    user_email: str | None
+    user_role: str | None
+    action: str
+    target: str | None
+    details: dict
+
+
+class AuditPage(BaseModel):
+    items: list[AuditItem]
+    total: int
+
+
+class Sent(BaseModel):
+    sent: bool = True
