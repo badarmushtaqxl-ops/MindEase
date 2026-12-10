@@ -3,7 +3,6 @@ real-looking numbers with the privacy limit of 3.
 
     backend\.venv\Scripts\python scripts\seed_sample_students.py                 # the plan only
     backend\.venv\Scripts\python scripts\seed_sample_students.py --yes           # add them
-    backend\.venv\Scripts\python scripts\seed_sample_students.py --yes --with-real
     backend\.venv\Scripts\python scripts\seed_sample_students.py --remove --yes  # delete them all
 
 Six students (Tayyab Ahmed, Umer Farooq, Hamza Ali, Saran Khan, Ali Raza,
@@ -22,8 +21,8 @@ with counselor1 / counselor2 (completed, confirmed, pending, cancelled) with
 consent where they met; audit log lines for sign-up, email confirmed and
 logins on the right days.
 
---with-real adds 3–4 days of check-ins for the two kept real students
-(rehanrajpoot2555@gmail.com, umayya123@gmail.com) — only with their OK.
+Safe to run again: existing sample accounts are reused, rows already there
+are skipped. Real accounts are never touched.
 
 All or nothing (one transaction). Prints no password or diary text.
 """
@@ -61,7 +60,6 @@ from app.scoring.shap_explain import diary_words_summary, explain  # noqa: E402
 FLAG = "mindease_sample"
 DAYS = 14
 GMAIL = "mindease.cuiwah"
-REAL = ("rehanrajpoot2555@gmail.com", "umayya123@gmail.com")
 COUNSELORS = ("counselor1@mindease-test.com", "counselor2@mindease-test.com")
 MEETING_LINK = "https://meet.jit.si/mindease-session"
 
@@ -88,8 +86,6 @@ STUDENTS = (
     Student("ali", "Ali Raza", 24, "me", 15, 64, 78, 0.15, True),  # assignments piling: high
     Student("fatima", "Fatima Noor", 21, "math", 14, 46, 50, 0.15, False),  # steady moderate
 )
-# The two real students (--with-real): (email, days ago, wanted score)
-REAL_DAYS = ((REAL[0], (5, 3, 1, 0), 48), (REAL[1], (6, 4, 2, 0), 80))
 
 DIARY_EN = {
     "high": (
@@ -267,7 +263,7 @@ def _attempt(who, day, n, bank, want, rng, diary) -> Attempt:
     )
 
 
-async def plan(today: date, bank: dict[str, str], with_real: bool) -> list[Attempt]:
+async def plan(today: date, bank: dict[str, str]) -> list[Attempt]:
     """Every attempt, oldest first per student. Same `today` → same plan."""
     rng = random.Random(1210)
     out: list[Attempt] = []
@@ -285,22 +281,17 @@ async def plan(today: date, bank: dict[str, str], with_real: bool) -> list[Attem
             out.append(_attempt(email_of(s), day, 1, bank, want, rng, diary))
             if rng.random() < 0.15:  # "Take it again" the same day
                 out.append(_attempt(email_of(s), day, 2, bank, want - 6, rng, diary))
-    if with_real:
-        for email, backs, want in REAL_DAYS:
-            for back in backs:
-                day = today - timedelta(days=back)
-                out.append(_attempt(email, day, 1, bank, want + rng.uniform(-4, 4), rng, None))
     return out
 
 
 # --------------------------------------------------------------------------- database
 
 
-async def _connect():
+async def _connect(db_url: str | None = None):
     import asyncpg
     from create_test_accounts import _pg_params, _settings
 
-    return await asyncpg.connect(**_pg_params(_settings()[2]), statement_cache_size=0)
+    return await asyncpg.connect(**_pg_params(db_url or _settings()[2]), statement_cache_size=0)
 
 
 def _at(day: date, hour: int) -> datetime:
@@ -308,14 +299,35 @@ def _at(day: date, hour: int) -> datetime:
     return datetime.combine(day, datetime.min.time(), UTC) + timedelta(hours=hour - 5)
 
 
+async def _event(conn, uid: uuid.UUID, action: str, when: datetime) -> None:
+    """One audit line (skipped if the same line is already there)."""
+    await conn.execute(
+        "insert into app.account_events (user_id, actor_id, actor_role, action, created_at) "
+        "select $1, $1, 'student', $2, $3 where not exists (select 1 from "
+        "app.account_events where user_id = $1 and action = $2 and created_at = $3)",
+        uid,
+        action,
+        when,
+    )
+
+
 async def _make_students(conn, password: str, today: date) -> dict[str, uuid.UUID]:
+    """Make the sample accounts, or reuse them when they are already there."""
     ids = {}
     for s in STUDENTS:
         email = email_of(s)
-        if await conn.fetchval("select 1 from auth.users where email = $1", email):
-            raise SystemExit(f"{email} already exists: run --remove --yes first")
-        uid = uuid.uuid4()
+        row = await conn.fetchrow(
+            f"select id, raw_app_meta_data ->> '{FLAG}' as flag from auth.users "  # noqa: S608
+            "where email = $1",
+            email,
+        )
         created = _at(today - timedelta(days=s.joined), 19)
+        if row is not None:
+            if row["flag"] != "true":
+                raise SystemExit(f"{email} exists but is not a sample account: not touched")
+            ids[email] = row["id"]
+            continue
+        uid = uuid.uuid4()
         await conn.execute(
             "insert into auth.users (instance_id, id, aud, role, email, encrypted_password, "
             "email_confirmed_at, last_sign_in_at, raw_app_meta_data, raw_user_meta_data, "
@@ -350,77 +362,43 @@ async def _make_students(conn, password: str, today: date) -> dict[str, uuid.UUI
             _at(today, 18),
             created,
         )
+        if not await conn.fetchval("select 1 from app.users where id = $1", uid):
+            raise SystemExit("the sign-up trigger did not make the app.users row")
         await conn.execute("update app.users set created_at = $2 where id = $1", uid, created)
-        # The audit log at the right times (the trigger wrote "now").
+        # The audit log at the right times (the triggers wrote "now").
         await conn.execute("delete from app.account_events where user_id = $1", uid)
-        for action, when in (
-            ("sign_up", created),
-            ("email_confirmed", created + timedelta(minutes=3)),
-            ("login", created + timedelta(minutes=4)),
-        ):
-            await conn.execute(
-                "insert into app.account_events (user_id, actor_id, actor_role, action, "
-                "created_at) values ($1, $1, 'student', $2, $3)",
-                uid,
-                action,
-                when,
-            )
+        await _event(conn, uid, "sign_up", created)
+        await _event(conn, uid, "email_confirmed", created + timedelta(minutes=3))
+        await _event(conn, uid, "login", created + timedelta(minutes=4))
         ids[email] = uid
     return ids
 
 
-async def _save_attempts(conn, ids: dict[str, uuid.UUID], attempts: list[Attempt]) -> None:
-    diaries_done: set[tuple[str, date]] = set()
-    habits_done: set[tuple[str, date]] = set()
-    logins: set[tuple[str, date]] = set()
+async def _save_attempts(
+    conn, ids: dict[str, uuid.UUID], attempts: list[Attempt], bank: dict[str, str]
+) -> int:
+    added = 0
     for a in attempts:
         uid = ids[a.who]
         at = _at(a.day, 17 + a.attempt)
-        aid = uuid.uuid4()
-        await conn.execute(
-            "insert into app.assessments (id, student_id, checkin_date, attempt, raw, q_score, "
-            "area_scores, status, submitted_at, scoring_version, created_at) values "
-            "($1, $2, $3, $4, $5, $6, $7::jsonb, 'submitted', $8, $9, $8)",
-            aid,
+        if await conn.fetchval(
+            "select 1 from app.assessments where student_id = $1 and checkin_date = $2 "
+            "and attempt = $3",
             uid,
             a.day,
             a.attempt,
-            a.q_part["raw"],
-            a.q_part["q_score"],
-            json.dumps(a.q_part["area_scores"]),
-            at,
-            QUESTIONNAIRE_SCORING_VERSION,
-        )
-        for pos, (qid, value) in enumerate(a.answers.items(), start=1):
-            await conn.execute(
-                "insert into app.assessment_questions (assessment_id, student_id, position, "
-                "question_id, created_at) values ($1, $2, $3, $4, $5)",
-                aid,
-                uid,
-                pos,
-                qid,
-                at,
-            )
-            await conn.execute(
-                "insert into app.assessment_answers (assessment_id, student_id, question_id, "
-                "shown_language, answer_type, confirmed_option, created_at) values "
-                "($1, $2, $3, $4, 'option', $5, $6)",
-                aid,
-                uid,
-                qid,
-                a.shown,
-                value,
-                at,
-            )
-        key = (a.who, a.day)
+        ):
+            continue  # already there from an earlier run
+        added += 1
+        await _event(conn, uid, "login", at - timedelta(minutes=20))
         dg = a.diary
-        if dg and key not in diaries_done:
-            diaries_done.add(key)
+        if dg:
             await conn.execute(
                 "insert into app.journal_entries (student_id, checkin_date, source, text, "
                 "language, topics, d_score, stress_prob, model_version, word_shap, "
                 "safety_flag, created_at, updated_at) values ($1, $2, 'text', $3, $4, "
-                "$5::jsonb, $6, $7, $8, $9::jsonb, $10, $11, $11)",
+                "$5::jsonb, $6, $7, $8, $9::jsonb, $10, $11, $11) "
+                "on conflict (student_id, checkin_date) do nothing",
                 uid,
                 a.day,
                 dg["text"],
@@ -434,17 +412,55 @@ async def _save_attempts(conn, ids: dict[str, uuid.UUID], attempts: list[Attempt
                 at - timedelta(minutes=5),
             )
         inputs = {k: v for k, v in (a.habits or {}).items() if v is not None}
-        if inputs and key not in habits_done:
-            habits_done.add(key)
+        if inputs:
             await conn.execute(
                 "insert into app.habit_logs (student_id, log_date, sleep_hours, screen_hours, "
-                "steps, created_at, updated_at) values ($1, $2, $3, $4, $5, $6, $6)",
+                "steps, created_at, updated_at) values ($1, $2, $3, $4, $5, $6, $6) "
+                "on conflict (student_id, log_date) do nothing",
                 uid,
                 a.day,
                 a.habits["sleep_hours"],
                 a.habits["screen_hours"],
                 a.habits["steps"],
                 at - timedelta(minutes=2),
+            )
+        aid = uuid.uuid4()
+        await conn.execute(
+            "insert into app.assessments (id, student_id, checkin_date, attempt, language, raw, "
+            "q_score, area_scores, status, submitted_at, scoring_version, created_at) values "
+            "($1, $2, $3, $4, $5, $6, $7, $8::jsonb, 'submitted', $9, $10, $9)",
+            aid,
+            uid,
+            a.day,
+            a.attempt,
+            a.shown,
+            a.q_part["raw"],
+            a.q_part["q_score"],
+            json.dumps(a.q_part["area_scores"]),
+            at,
+            QUESTIONNAIRE_SCORING_VERSION,
+        )
+        for pos, (qid, value) in enumerate(a.answers.items(), start=1):
+            await conn.execute(
+                "insert into app.assessment_questions (assessment_id, student_id, position, "
+                "question_id, area, created_at) values ($1, $2, $3, $4, $5, $6)",
+                aid,
+                uid,
+                pos,
+                qid,
+                bank[qid],
+                at,
+            )
+            await conn.execute(
+                "insert into app.assessment_answers (assessment_id, student_id, question_id, "
+                "shown_language, answer_type, confirmed_option, created_at, updated_at) "
+                "values ($1, $2, $3, $4, 'option', $5, $6, $6)",
+                aid,
+                uid,
+                qid,
+                a.shown,
+                value,
+                at,
             )
         rid = await conn.fetchval(
             "insert into app.analysis_results (student_id, assessment_id, checkin_date, "
@@ -474,22 +490,11 @@ async def _save_attempts(conn, ids: dict[str, uuid.UUID], attempts: list[Attempt
             aid,
             a.day,
             json.dumps(a.explanation, ensure_ascii=False),
-            json.dumps(_diary_words(dg), ensure_ascii=False),
+            json.dumps(diary_words_summary((dg or {}).get("word_shap")), ensure_ascii=False),
             f"explain-v1+{QUESTIONNAIRE_SCORING_VERSION}",
             at,
         )
-        if key not in logins and a.who not in REAL:
-            logins.add(key)
-            await conn.execute(
-                "insert into app.account_events (user_id, actor_id, actor_role, action, "
-                "created_at) values ($1, $1, 'student', 'login', $2)",
-                uid,
-                at - timedelta(minutes=20),
-            )
-
-
-def _diary_words(dg: dict | None) -> dict:
-    return diary_words_summary((dg or {}).get("word_shap"))
+    return added
 
 
 async def _content_and_care(conn, ids: list[uuid.UUID], today: date) -> None:
@@ -518,7 +523,9 @@ async def _content_and_care(conn, ids: list[uuid.UUID], today: date) -> None:
         for i, (before, after) in enumerate(ratings):
             await conn.execute(
                 "insert into app.activity_ratings (student_id, kind, content_id, before_rating, "
-                "after_rating, created_at) values ($1, 'content', $2, $3, $4, $5)",
+                "after_rating, created_at) select $1, 'content', $2, $3, $4, $5 where not "
+                "exists (select 1 from app.activity_ratings where student_id = $1 and "
+                "content_id = $2)",
                 ids[i],
                 cid,
                 before,
@@ -528,7 +535,8 @@ async def _content_and_care(conn, ids: list[uuid.UUID], today: date) -> None:
     for i, before, after in BREATHING:
         await conn.execute(
             "insert into app.activity_ratings (student_id, kind, before_rating, after_rating, "
-            "created_at) values ($1, 'breathing', $2, $3, $4)",
+            "created_at) select $1, 'breathing', $2, $3, $4 where not exists (select 1 from "
+            "app.activity_ratings where student_id = $1 and kind = 'breathing')",
             ids[i],
             before,
             after,
@@ -547,9 +555,10 @@ async def _content_and_care(conn, ids: list[uuid.UUID], today: date) -> None:
     for i, c, hours, status, kind, consent in APPOINTMENTS:
         await conn.execute(
             "insert into app.appointments (student_id, counselor_id, starts_at, session_type, "
-            "fee_pkr, payment_status, status, meeting_link, created_at) values ($1, $2, "
-            "date_trunc('hour', now()) + make_interval(hours => $3), $4, $5, 'not_needed', $6, "
-            "$7, now() - interval '5 days')",
+            "fee_pkr, payment_status, status, meeting_link, created_at) select $1, $2, "
+            "date_trunc('hour', now()) + make_interval(hours => $3), $4, $5, 'not_needed', "
+            "$6, $7, now() - interval '5 days' where not exists (select 1 from "
+            "app.appointments where student_id = $1 and counselor_id = $2)",
             ids[i],
             counselors[c]["id"],
             hours,
@@ -567,11 +576,30 @@ async def _content_and_care(conn, ids: list[uuid.UUID], today: date) -> None:
             )
 
 
-async def _bank(conn) -> dict[str, str]:
-    return {
-        r["id"]: r["area"]
-        for r in await conn.fetch("select id, area from app.question_bank where active order by id")
-    }
+async def bank_of(conn) -> dict[str, str]:
+    rows = await conn.fetch("select id, area from app.question_bank where active order by id")
+    return {r["id"]: r["area"].strip() for r in rows}
+
+
+async def seed(conn, password: str) -> tuple[int, int]:
+    """Everything in one transaction. Safe to run again: existing sample
+    accounts are reused and rows already there are skipped."""
+    today = await conn.fetchval("select app.local_today()")
+    bank = await bank_of(conn)
+    attempts = await plan(today, bank)
+    async with conn.transaction():  # all or nothing
+        ids = await _make_students(conn, password, today)
+        added = await _save_attempts(conn, ids, attempts, bank)
+        await _content_and_care(conn, [ids[email_of(s)] for s in STUDENTS], today)
+    return len(ids), added
+
+
+async def remove(conn) -> int:
+    async with conn.transaction():
+        n = await conn.execute(
+            f"delete from auth.users where raw_app_meta_data ->> '{FLAG}' = 'true'"  # noqa: S608
+        )
+    return int(n.split()[-1])
 
 
 def _print_plan(attempts: list[Attempt], today: date) -> None:
@@ -586,10 +614,6 @@ def _print_plan(attempts: list[Attempt], today: date) -> None:
             f"{len(days):>2} days, {len(mine) - len(days)} retake(s), {diaries} diaries, "
             f"latest {latest.level} ({latest.final})"
         )
-    for email in REAL:
-        mine = [a for a in attempts if a.who == email]
-        if mine:
-            print(f"  {email:<48} {len(mine)} check-ins, latest {mine[-1].level}")
     latest: dict[str, Attempt] = {}
     for a in attempts:
         if a.day > today - timedelta(days=7):
@@ -598,13 +622,30 @@ def _print_plan(attempts: list[Attempt], today: date) -> None:
     for a in latest.values():
         levels[a.level] = levels.get(a.level, 0) + 1
     print(f"  stress donut (7 days, latest per student): {levels}")
-    active = {}
+    active: dict[date, set] = {}
     for a in attempts:
         active.setdefault(a.day, set()).add(a.who)
     shown = sum(1 for v in active.values() if len(v) >= 3)
     print(f"  days with 3+ active students: {shown} of {DAYS}")
     print(f"  content: {[c[0] for c in CONTENT_USE]}; breathing ratings {len(BREATHING)}")
     print(f"  appointments: {[(a[3], COUNSELORS[a[1]].split('@')[0]) for a in APPOINTMENTS]}")
+
+
+def _ask_password() -> str | None:
+    password = getpass.getpass("Shared password for the sample students: ")
+    if password != getpass.getpass("Again: "):
+        print("The two passwords differ.")
+        return None
+    if not (
+        len(password) >= 8
+        and re.search(r"[A-Z]", password)
+        and re.search(r"[a-z]", password)
+        and re.search(r"\d", password)
+        and re.search(r"[^A-Za-z0-9]", password)
+    ):
+        print("Password: 8+ characters with a capital, a small letter, a number, a symbol.")
+        return None
+    return password
 
 
 async def main_async(args) -> int:
@@ -615,59 +656,21 @@ async def main_async(args) -> int:
                 f"select email from auth.users where raw_app_meta_data ->> '{FLAG}' = 'true'"  # noqa: S608
             )
             print("Sample accounts:", ", ".join(r["email"] for r in rows) or "none")
-            real = await conn.fetchval(
-                "select count(*) from app.assessments a join app.users u on u.id = a.student_id "
-                "where u.email = any($1::text[]) and a.scoring_version = $2",
-                list(REAL),
-                QUESTIONNAIRE_SCORING_VERSION,
-            )
             if not args.yes:
                 print("Dry run. Add --yes to delete them (their rows go with them).")
                 return 0
-            async with conn.transaction():
-                n = await conn.execute(
-                    f"delete from auth.users where raw_app_meta_data ->> '{FLAG}' = 'true'"  # noqa: S608
-                )
-            print(
-                f"deleted: {n.split()[-1]} account(s)  (real students' check-ins: {real}, "
-                "kept — remove them in the app if needed)"
-            )
+            print(f"deleted: {await remove(conn)} account(s)")
             return 0
         today = await conn.fetchval("select app.local_today()")
-        attempts = await plan(today, await _bank(conn), args.with_real)
-        _print_plan(attempts, today)
+        _print_plan(await plan(today, await bank_of(conn)), today)
         if not args.yes:
             print("Plan only. Add --yes to write it to the real project.")
             return 0
-        password = getpass.getpass("Shared password for the sample students: ")
-        if password != getpass.getpass("Again: "):
-            print("The two passwords differ.")
+        password = _ask_password()
+        if password is None:
             return 1
-        if not (
-            len(password) >= 8
-            and re.search(r"[A-Z]", password)
-            and re.search(r"[a-z]", password)
-            and re.search(r"\d", password)
-            and re.search(r"[^A-Za-z0-9]", password)
-        ):
-            print("Password: 8+ characters with a capital, a small letter, a number, a symbol.")
-            return 1
-        async with conn.transaction():  # all or nothing
-            ids = await _make_students(conn, password, today)
-            if args.with_real:
-                for email in REAL:
-                    ids[email] = await conn.fetchval(
-                        "select id from app.users where email = $1", email
-                    )
-                    if await conn.fetchval(
-                        "select 1 from app.assessments where student_id = $1 and checkin_date > $2",
-                        ids[email],
-                        today - timedelta(days=7),
-                    ):
-                        raise SystemExit(f"{email} already has check-ins this week: not touched")
-            await _save_attempts(conn, ids, attempts)
-            await _content_and_care(conn, [ids[email_of(s)] for s in STUDENTS], today)
-        print(f"added {len(STUDENTS)} sample students and {len(attempts)} check-ins")
+        students, added = await seed(conn, password)
+        print(f"sample students: {students}, new check-ins: {added}")
         return 0
     finally:
         await conn.close()
@@ -679,7 +682,6 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--yes", action="store_true")
     ap.add_argument("--remove", action="store_true")
-    ap.add_argument("--with-real", action="store_true")
     return asyncio.run(main_async(ap.parse_args()))
 
 

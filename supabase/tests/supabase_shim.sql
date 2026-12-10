@@ -46,3 +46,28 @@ create table auth.sessions (
   created_at timestamptz default now(),
   not_after  timestamptz
 );
+
+-- What scripts/seed_sample_students.py writes on Supabase: pgcrypto in the
+-- schema "extensions", the other auth.users columns and auth.identities.
+create schema if not exists extensions;
+create extension if not exists pgcrypto schema extensions;
+alter table auth.users
+  add column instance_id uuid,
+  add column aud varchar(255),
+  add column role varchar(255),
+  add column updated_at timestamptz,
+  add column confirmation_token varchar(255),
+  add column recovery_token varchar(255),
+  add column email_change_token_new varchar(255),
+  add column email_change varchar(255);
+create table auth.identities (
+  id              uuid primary key default gen_random_uuid(),
+  provider_id     text not null,
+  user_id         uuid not null references auth.users (id) on delete cascade,
+  identity_data   jsonb not null,
+  provider        text not null,
+  last_sign_in_at timestamptz,
+  created_at      timestamptz,
+  updated_at      timestamptz,
+  unique (provider_id, provider)
+);

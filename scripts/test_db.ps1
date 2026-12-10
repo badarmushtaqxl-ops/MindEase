@@ -9,7 +9,8 @@ $ErrorActionPreference = "Stop"
 $env:OPENBLAS_NUM_THREADS = "1"
 $env:OMP_NUM_THREADS = "1"
 $name = "mindease-dbtest"
-$port = 54329
+# Another port with MINDEASE_TEST_DB_PORT (Windows sometimes reserves 54328-54427).
+$port = if ($env:MINDEASE_TEST_DB_PORT) { $env:MINDEASE_TEST_DB_PORT } else { 54329 }
 $root = Split-Path -Parent $PSScriptRoot
 $python = Join-Path $root "backend\.venv\Scripts\python.exe"
 
