@@ -22,7 +22,7 @@ import 'content_form.dart';
 class DashboardPage extends ConsumerStatefulWidget {
   const DashboardPage({super.key});
 
-  static const periods = [2, 7, 14, 30];
+  static const periods = [3, 7, 14, 30];
 
   @override
   ConsumerState<DashboardPage> createState() => _DashboardPageState();
@@ -78,8 +78,8 @@ class _DemoBadge extends StatelessWidget {
     final t = context.tokens;
     return Tooltip(
       message:
-          'ADMIN_MIN_GROUP_SIZE is below 5 in this dev setup, so the small '
-          'made-up demo groups are shown. Real use always hides groups under 5.',
+          'ADMIN_MIN_GROUP_SIZE is below 3 in this dev setup, so the small '
+          'made-up demo groups are shown. Real use always hides groups under 3.',
       child: Container(
         key: const ValueKey('demo-mode'),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -232,6 +232,8 @@ class _DashboardBody extends StatelessWidget {
           right: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              _AppointmentsCard(counts: d.appointments),
+              const SizedBox(height: AdminTokens.gap),
               _QuickActions(onChanged: onChanged),
               const SizedBox(height: AdminTokens.gap),
               _RecentActivity(items: d.recent),
@@ -819,6 +821,108 @@ class _HelpfulRow extends StatelessWidget {
 // ---------------------------------------------------------------------------
 // Quick actions: approve waiting counsellors, add content.
 // ---------------------------------------------------------------------------
+
+/// Appointments by status: one bar split by status, then the numbers.
+class _AppointmentsCard extends StatelessWidget {
+  const _AppointmentsCard({required this.counts});
+
+  final AppointmentCounts counts;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    final rows = [
+      ('Pending', counts['pending'], t.warning),
+      ('Confirmed', counts['confirmed'], t.info),
+      ('Completed', counts['completed'], t.success),
+      ('Cancelled', counts['cancelled'] + counts['rejected'], t.textSubtle),
+    ];
+    final total = rows.fold<int>(0, (a, r) => a + r.$2);
+    return Panel(
+      key: const ValueKey('appointments-card'),
+      title: 'Appointments',
+      icon: Icons.event_note_outlined,
+      trailing: TextButton(
+        key: const ValueKey('appointments-view-all'),
+        onPressed: () => context.go(AdminPaths.appointments),
+        child: const Text('View all'),
+      ),
+      child: total == 0
+          ? const EmptyState(
+              message: 'No appointments yet.',
+              icon: Icons.event_busy_outlined,
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(
+                        text: '${counts['upcoming']}',
+                        style: TextStyle(
+                          color: t.text,
+                          fontSize: 24,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      TextSpan(
+                        text: '  upcoming  ·  $total in all',
+                        style: TextStyle(color: t.textMuted, fontSize: 13),
+                      ),
+                    ],
+                  ),
+                  key: const ValueKey('appointments-upcoming'),
+                ),
+                const SizedBox(height: 12),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(999),
+                  child: SizedBox(
+                    height: 10,
+                    child: Row(
+                      children: [
+                        for (final r in rows)
+                          if (r.$2 > 0)
+                            Expanded(
+                              flex: r.$2,
+                              child: ColoredBox(color: r.$3),
+                            ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 18,
+                  runSpacing: 8,
+                  children: [
+                    for (final r in rows)
+                      Row(
+                        key: ValueKey('appt-${r.$1.toLowerCase()}'),
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 9,
+                            height: 9,
+                            decoration: BoxDecoration(
+                              color: r.$3,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            '${r.$1} ${r.$2}',
+                            style: TextStyle(color: t.text, fontSize: 13),
+                          ),
+                        ],
+                      ),
+                  ],
+                ),
+              ],
+            ),
+    );
+  }
+}
 
 class _QuickActions extends ConsumerWidget {
   const _QuickActions({required this.onChanged});

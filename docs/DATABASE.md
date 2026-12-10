@@ -45,13 +45,13 @@ are kept for now.
 | `app.assessment_answers` | 40 | answers 1–5, written words, suggested option | the student |
 | `app.journal_entries` | 4 | the diary of the day, D, topics, safety flag | the student only |
 | `app.habit_logs` | 4 | sleep, screen time, steps | the student; consenting counselor |
-| `app.analysis_results` | 4 | the saved result (Q, D, H, weights, S, level) | the student; consenting counselor; admin as counts (≥ 5) |
+| `app.analysis_results` | 4 | the saved result (Q, D, H, weights, S, level) | the student; consenting counselor; admin as counts (≥ 3) |
 | `app.result_explanations` | 4 | the saved SHAP explanation | the student |
 | `app.content_items` | 22 | library items in 3 languages | students; admin Content |
 | `app.content_thumbnails` | 22 | item pictures | students; admin |
 | `app.content_views` | 2 | who opened which item | admin as counts |
 | `app.content_favourites` | 0 | favourites | the student; admin as counts |
-| `app.activity_ratings` | 0 | stress before → after for an item / breathing | admin as averages (≥ 5) |
+| `app.activity_ratings` | 0 | stress before → after for an item / breathing | admin as averages (≥ 3) |
 | `app.chat_sessions` | 1 | chatbot conversations | the student only |
 | `app.chat_messages` | 0 | chatbot messages | the student only |
 | `app.consents` | 0 | sharing consent per counselor | the student, that counselor |
@@ -256,7 +256,7 @@ from app.activity_ratings r
 join app.content_items c on c.id = r.content_id
 where r.kind = 'content'
 group by c.title
-having count(r.*) >= 5          -- groups under 5 stay hidden, as on the dashboard
+having count(r.*) >= 3          -- groups under 3 stay hidden, as on the dashboard
 order by avg(r.before_rating - r.after_rating) desc;
 ```
 

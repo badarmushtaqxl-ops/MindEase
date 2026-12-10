@@ -27,6 +27,9 @@ def _env_files() -> tuple[Path, ...]:
     return (path,)
 
 
+# The smallest group the admin may see outside dev (DECISIONS 2026-12-10).
+PRIVACY_FLOOR = 3
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=_env_files(),
@@ -57,7 +60,7 @@ class Settings(BaseSettings):
 
     # Admin counts: groups smaller than this are hidden (rule 14, real value 5).
     # Below 5 only with APP_ENV=dev (made-up demo data; DECISIONS 2026-12-07).
-    admin_min_group_size: int = 5
+    admin_min_group_size: int = 3
 
     # Comma-separated web origins allowed to call the API. 5555 = the admin portal
     # in Chrome (flutter run -t lib/main_admin.dart -d chrome --web-port 5555).
@@ -110,8 +113,10 @@ class Settings(BaseSettings):
     def _privacy_floor(self) -> "Settings":
         if self.admin_min_group_size < 1:
             raise ValueError("ADMIN_MIN_GROUP_SIZE must be at least 1")
-        if self.admin_min_group_size < 5 and self.app_env not in ("dev", "test"):
-            raise ValueError("ADMIN_MIN_GROUP_SIZE below 5 is only allowed with APP_ENV=dev")
+        if self.admin_min_group_size < PRIVACY_FLOOR and self.app_env not in ("dev", "test"):
+            raise ValueError(
+                f"ADMIN_MIN_GROUP_SIZE below {PRIVACY_FLOOR} is only allowed with APP_ENV=dev"
+            )
         return self
 
     @property

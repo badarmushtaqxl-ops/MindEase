@@ -1,4 +1,4 @@
-"""ADMIN_MIN_GROUP_SIZE: 5 by default; below 5 only in dev (made-up demo data)."""
+"""ADMIN_MIN_GROUP_SIZE: 3 by default; below 3 only in dev (made-up demo data)."""
 
 import pytest
 from pydantic import ValidationError
@@ -6,8 +6,16 @@ from pydantic import ValidationError
 from app.core.config import Settings
 
 
-def test_default_is_five():
-    assert Settings(_env_file=None, app_env="prod").admin_min_group_size == 5
+def test_default_is_three():
+    assert Settings(_env_file=None, app_env="prod").admin_min_group_size == 3
+
+
+def test_three_and_five_are_allowed_in_prod():
+    for n in (3, 5):
+        assert (
+            Settings(_env_file=None, app_env="prod", admin_min_group_size=n).admin_min_group_size
+            == n
+        )
 
 
 def test_dev_may_show_small_groups():

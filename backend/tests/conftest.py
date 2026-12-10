@@ -22,7 +22,7 @@ def _test_settings(monkeypatch):
     monkeypatch.setenv("SUPABASE_JWT_SECRET", TEST_SECRET)
     monkeypatch.setenv("DATABASE_URL", "")
     # The real privacy rule, whatever the local .env says for the demo.
-    monkeypatch.setenv("ADMIN_MIN_GROUP_SIZE", "5")
+    monkeypatch.setenv("ADMIN_MIN_GROUP_SIZE", "3")
     get_settings.cache_clear()
     yield
     get_settings.cache_clear()

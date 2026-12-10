@@ -14,7 +14,6 @@ import '../../../core/widgets/app_snack.dart';
 /// (context.tokens), so a dark set can be added later without widget changes.
 
 String hiddenText(int minGroup) => 'Hidden (fewer than $minGroup)';
-const hiddenLabel = 'Hidden (fewer than 5)';
 
 /// Why a number is hidden (the info tooltip next to it).
 String hiddenTip(int minGroup) =>
@@ -377,7 +376,7 @@ class KpiCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 6),
-          // A plain count counts up once; "Hidden (fewer than 5)" and other words
+          // A plain count counts up once; "Hidden" and other words
           // just fade in.
           _KpiValue(
             value: value,
@@ -409,7 +408,7 @@ class _KpiValue extends StatelessWidget {
         RegExp(r'\d+').firstMatch(value)?.group(0) ?? '',
       );
       return FadeSlideIn(
-        child: HiddenValue(text: 'Hidden', minGroup: min ?? 5, fontSize: 22),
+        child: HiddenValue(text: 'Hidden', minGroup: min ?? 3, fontSize: 22),
       );
     }
     final n = int.tryParse(value.replaceAll(',', ''));
@@ -728,17 +727,17 @@ Future<bool> runAction(
   }
 }
 
-/// A number that is hidden for privacy: "Hidden (fewer than 5)" in calm grey
+/// A number that is hidden for privacy: "Hidden (fewer than N)" in calm grey
 /// with an info icon whose tooltip says why — never a broken-looking value.
 class HiddenValue extends StatelessWidget {
   const HiddenValue({
     super.key,
-    this.text = hiddenLabel,
-    this.minGroup = 5,
+    this.text,
+    this.minGroup = 3,
     this.fontSize = 15,
   });
 
-  final String text;
+  final String? text;
   final int minGroup;
   final double fontSize;
 
@@ -754,7 +753,7 @@ class HiddenValue extends StatelessWidget {
         children: [
           Flexible(
             child: Text(
-              text,
+              text ?? hiddenText(minGroup),
               softWrap: true,
               style: TextStyle(
                 color: t.textMuted,

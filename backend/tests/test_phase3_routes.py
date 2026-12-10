@@ -157,7 +157,7 @@ def test_trends_only_7_or_30_days(client, as_user):
 
 
 def test_admin_periods_are_fixed(client, as_user):
-    r = client.get("/api/v1/admin/level-totals", params={"days": 3}, headers=as_user("admin"))
+    r = client.get("/api/v1/admin/level-totals", params={"days": 2}, headers=as_user("admin"))
     assert r.status_code == 422
 
 

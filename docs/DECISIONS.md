@@ -484,3 +484,17 @@ Short log: date — decision — why.
   once (not only when the token expires).
 - 2026-12-10 — Admin pages refresh by themselves every 30 s (dashboard,
   users, audit log) and have a Refresh button; filters and page stay.
+- 2026-12-10 — Privacy limit 5 → 3: `ADMIN_MIN_GROUP_SIZE=3` is now the
+  lowest value allowed outside dev (`PRIVACY_FLOOR` in `config.py`); every
+  "fewer than N" text and tooltip reads the setting. Reason: a class-sized
+  pilot rarely has 5 students in one group on one day, so the dashboard
+  stayed empty; 3 still never shows one student's level. The students' own
+  "helped others" badge on content keeps its fixed 5.
+- 2026-12-10 — Admin periods are 3 · 7 · 14 · 30 days (default 7). The audit
+  filter lists only the main actions; every event is still recorded and
+  shows under "All actions".
+- 2026-12-10 — Sample students (`scripts/seed_sample_students.py`): four
+  plus-address students of the project Gmail, marked
+  `raw_app_meta_data.mindease_sample = true`, with 14 days of data scored by
+  the real rules, so the dashboard can be shown with real-looking numbers.
+  Removed with `--remove --yes` before real volunteers.

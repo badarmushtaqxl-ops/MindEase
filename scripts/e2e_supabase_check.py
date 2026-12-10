@@ -566,7 +566,7 @@ def admin_flow(supa: Supa, api_url: str) -> None:
     record(
         sec,
         "dashboard counts (groups < 5 hidden, demo data fills them)",
-        ov.get("min_group_size") == 5
+        ov.get("min_group_size") == 3
         and isinstance(ov.get("students"), int)
         and all(lv.get(k) is not None for k in ("low", "moderate", "high")),
         f"students={ov.get('students')}, levels low/mod/high={lv.get('low')}/"

@@ -51,12 +51,12 @@ router = APIRouter(
     dependencies=[Depends(admin), Depends(min_group_size)],
 )
 
-PERIODS = (2, 7, 14, 30, 90)
+PERIODS = (3, 7, 14, 30, 90)
 
 
-def period(days: int = Query(default=7, description="2, 7, 14, 30 or 90")) -> int:
+def period(days: int = Query(default=7, description="3, 7, 14, 30 or 90")) -> int:
     if days not in PERIODS:
-        raise AppError(422, "period_days", "Choose 2, 7, 14, 30 or 90 days.")
+        raise AppError(422, "period_days", "Choose 3, 7, 14, 30 or 90 days.")
     return days
 
 

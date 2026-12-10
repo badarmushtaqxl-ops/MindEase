@@ -29,7 +29,7 @@ class Overview {
 
   /// 5 in real use; below 5 only in the dev demo.
   int get minGroupSize => values['min_group_size'] ?? 5;
-  bool get demoMode => minGroupSize < 5;
+  bool get demoMode => minGroupSize < 3;
 }
 
 class Counts {
@@ -42,7 +42,7 @@ class Counts {
   int operator [](String key) => values[key] ?? 0;
 }
 
-/// Latest level per student in the period. null = fewer than 5 (hidden).
+/// Latest level per student in the period. null = fewer than the privacy limit (hidden).
 class LevelTotals {
   const LevelTotals({
     required this.days,
@@ -75,7 +75,7 @@ class DayCount {
 
   final DateTime day;
 
-  /// null = fewer than 5 (hidden).
+  /// null = fewer than the privacy limit (hidden).
   final int? students;
 }
 
@@ -124,6 +124,7 @@ class Dashboard {
     required this.contentTitles,
     required this.recent,
     this.contentTypes = const {},
+    this.appointments = const AppointmentCounts({}),
     this.fetchedAt,
   });
 
@@ -140,6 +141,9 @@ class Dashboard {
 
   /// The latest 5 audit lines (account events and admin actions).
   final List<AuditItem> recent;
+
+  /// Appointments by status (no names).
+  final AppointmentCounts appointments;
 
   /// When these numbers were read (the "Updated" label).
   final DateTime? fetchedAt;
@@ -549,6 +553,7 @@ class AdminApi {
       _api.get('$_base/content-stats'),
       _api.get('$_base/content'),
       _api.get('$_base/audit', query: {'limit': '5', 'days': '90'}),
+      _api.get('$_base/appointment-counts'),
     ]);
     final content = _list(results[4]).map(AdminContent.fromJson).toList();
     return Dashboard(
@@ -559,6 +564,7 @@ class AdminApi {
       contentTitles: {for (final c in content) c.id: c.titleEn},
       contentTypes: {for (final c in content) c.id: c.type},
       recent: _list(_map(results[5])['items']).map(AuditItem.fromJson).toList(),
+      appointments: AppointmentCounts.fromJson(_map(results[6])),
       fetchedAt: DateTime.now(),
     );
   }

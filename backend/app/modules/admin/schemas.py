@@ -4,7 +4,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field
 
-SMALL = "null = fewer than 5 (hidden to protect privacy)"
+SMALL = "null = fewer than ADMIN_MIN_GROUP_SIZE (3) students (hidden to protect privacy)"
 
 
 class Counts(BaseModel):
@@ -34,7 +34,7 @@ class Overview(BaseModel):
     counselors_waiting: int
     appointments_week: int = Field(description="booked in the last 7 days")
     appointments_prev_week: int
-    min_group_size: int = Field(description="groups smaller than this are hidden (5; dev demo 1)")
+    min_group_size: int = Field(description="groups smaller than this are hidden (3; dev demo 1)")
 
 
 class LevelTotals(BaseModel):

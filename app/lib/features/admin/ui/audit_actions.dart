@@ -117,25 +117,17 @@ const auditActions = <String, AuditLook>{
   ),
 };
 
-/// The actions offered in the filter (in this order).
+/// The main actions offered in the filter (in this order). Every other event
+/// is still recorded and shows under "All actions".
 const auditFilterActions = [
   'sign_up',
-  'email_confirmed',
   'login',
   'logout',
-  'logout_everywhere',
-  'password_reset_requested',
-  'password_reset_sent',
   'password_changed',
-  'profile_updated',
-  'role_changed',
+  'password_reset_requested',
   'account_disabled',
   'account_enabled',
-  'counselor_approved',
-  'counselor_rejected',
   'content_added',
-  'content_edited',
-  'content_hidden',
 ];
 
 AuditLook auditLook(String action) =>

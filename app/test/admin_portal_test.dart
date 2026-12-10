@@ -41,7 +41,7 @@ Map<String, Object?> _counts() => {
   'content_active': 7,
 };
 
-Map<String, Object?> _overview({int minGroup = 5, int? activeToday = 12}) => {
+Map<String, Object?> _overview({int minGroup = 3, int? activeToday = 12}) => {
   'students': 18,
   'students_new_week': 3,
   'students_new_prev_week': 1,
@@ -162,7 +162,7 @@ Map<String, Object?> adminRoutes({
   'GET /api/v1/me': {'id': 'admin-1', 'role': 'admin'},
   'GET $_a/counts': _counts(),
   'GET $_a/overview': overview ?? _overview(),
-  for (final d in const [2, 7, 14, 30]) ...{
+  for (final d in const [3, 7, 14, 30]) ...{
     'GET $_a/level-totals?days=$d':
         levels ??
         {'days': d, 'low': 6, 'moderate': 7, 'high': null, 'students': 13},
@@ -636,7 +636,7 @@ void main() {
       expect(find.text('Waiting for your review'), findsNothing);
       expect(inCard('kpi-pending', find.text('1')), findsOneWidget);
       expect(
-        inCard('legend-high', find.text('Hidden (fewer than 5)')),
+        inCard('legend-high', find.text('Hidden (fewer than 3)')),
         findsOneWidget,
       );
       expect(inCard('legend-low', find.textContaining('6  ·  46%')), findsOne);
@@ -671,7 +671,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Counsellor approved'), findsWidgets); // recent
-      expect(key('demo-mode'), findsNothing); // real rule: 5
+      expect(key('demo-mode'), findsNothing); // real rule: 3
       expect(key('badge-reports'), findsOneWidget);
       expect(key('badge-accounts'), findsOneWidget);
       expect(key('admin-refresh'), findsOneWidget);
@@ -706,7 +706,7 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.byTooltip('Fewer than 5 students — hidden to protect privacy'),
+        find.byTooltip('Fewer than 3 students — hidden to protect privacy'),
         findsWidgets,
       );
       expect(
@@ -724,7 +724,7 @@ void main() {
             size: Size(w, 900),
             routes: adminRoutes(overview: _overview(activeToday: null)),
           );
-          expect(key('period-2'), findsOneWidget);
+          expect(key('period-3'), findsOneWidget);
           for (final label in const [
             'Check-ins this week',
             'Pending counsellors',
@@ -764,6 +764,18 @@ void main() {
         },
       );
     }
+
+    testWidgets('appointments card: upcoming and counts by status', (
+      tester,
+    ) async {
+      await openPortal(tester);
+      expect(key('appointments-card'), findsOneWidget);
+      expect(find.text('Pending 3'), findsOneWidget);
+      expect(find.text('Completed 3'), findsOneWidget);
+      expect(find.text('Cancelled 2'), findsOneWidget); // cancelled + declined
+      await tap(tester, 'appointments-view-all');
+      expect(find.text('Appointments'), findsWidgets);
+    });
 
     test('calmer percent: (before − after) ÷ before, rounded', () {
       expect(calmerPercent(7.6, 5.0), 34);
@@ -858,7 +870,7 @@ void main() {
       expect(find.textContaining('No level to show'), findsOneWidget);
     });
 
-    for (final d in const [2, 14, 30]) {
+    for (final d in const [3, 14, 30]) {
       testWidgets('period $d asks for $d days', (tester) async {
         final p = await openPortal(tester);
         await tap(tester, 'period-$d');
@@ -1295,6 +1307,27 @@ void main() {
       expect(p.api.calls, contains('GET $_a/audit?days=30&limit=500&offset=0'));
       expect(find.text('CSV copied.'), findsOneWidget);
       expect(copied, startsWith('"Time","User"'));
+    });
+
+    testWidgets('action filter: only the main actions', (tester) async {
+      await openPortal(tester);
+      await tap(tester, 'nav-activity');
+      await tap(tester, 'audit-action');
+      for (final label in const [
+        'All actions',
+        'Signed up',
+        'Logged in',
+        'Logged out',
+        'Password changed',
+        'Password reset asked',
+        'Account disabled',
+        'Account enabled',
+        'Content added',
+      ]) {
+        expect(find.text(label), findsWidgets, reason: label);
+      }
+      expect(find.text('Email confirmed'), findsNothing);
+      expect(find.text('Content edited'), findsNothing);
     });
 
     test('CSV: quotes, no spreadsheet formulas', () {
