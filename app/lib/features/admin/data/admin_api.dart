@@ -29,6 +29,9 @@ class Overview {
 
   /// 5 in real use; below 5 only in the dev demo.
   int get minGroupSize => values['min_group_size'] ?? 5;
+
+  /// The "Demo mode" badge: only a dev setup may show groups below 3; the
+  /// real setting (3 or more) never shows it.
   bool get demoMode => minGroupSize < 3;
 }
 

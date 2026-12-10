@@ -1,3 +1,4 @@
+import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -764,6 +765,43 @@ void main() {
         },
       );
     }
+
+    testWidgets('active chart: hidden day = dashed "hidden" mark, points on '
+        'the y numbers', (tester) async {
+      await openPortal(tester);
+      final data = tester.widget<LineChart>(find.byType(LineChart)).data;
+      final hidden = data.extraLinesData.verticalLines;
+      expect(hidden, hasLength(1)); // the first of the 7 days is hidden
+      expect(hidden.single.x, 0);
+      expect(hidden.single.label.labelResolver(hidden.single), 'hidden');
+      expect(data.lineBarsData.single.isCurved, isFalse);
+      expect(data.lineBarsData.single.dotData.show, isTrue);
+      final step = data.gridData.horizontalInterval!;
+      expect(step % 1, 0);
+      expect(data.maxY % step, 0);
+      expect(data.maxY, greaterThan(12)); // room above the highest day (12)
+    });
+
+    testWidgets('stress legend: "Hidden" sits on the right like the numbers', (
+      tester,
+    ) async {
+      await openPortal(tester);
+      final row = tester.getRect(key('legend-high'));
+      final hiddenBox = tester.getRect(key('legend-hidden-high'));
+      final numbers = tester.getRect(
+        find.descendant(
+          of: key('legend-low'),
+          matching: find.textContaining('46%'),
+        ),
+      );
+      expect((hiddenBox.right - numbers.right).abs(), lessThan(1));
+      expect(hiddenBox.right, closeTo(row.right, 1));
+    });
+
+    testWidgets('no demo badge with the real limit (3)', (tester) async {
+      await openPortal(tester, routes: adminRoutes(overview: _overview()));
+      expect(key('demo-mode'), findsNothing);
+    });
 
     testWidgets('appointments card: upcoming and counts by status', (
       tester,

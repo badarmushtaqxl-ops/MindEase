@@ -270,7 +270,10 @@ class _ActiveChart extends StatelessWidget {
     final shown = byDay.where((d) => d.students != null).toList();
     final hidden = byDay.length - shown.length;
     final top = shown.fold<int>(0, (m, d) => math.max(m, d.students!));
-    final maxY = math.max(4, (top * 1.25).ceil()).toDouble();
+    // Whole-number steps so the grid lines, the y numbers and the points
+    // line up exactly; one step of room above the highest day.
+    final step = math.max(1, (top / 4).ceil());
+    final maxY = (step * ((top / step).ceil() + 1)).toDouble();
     final fmt = DateFormat('d MMM');
     return Panel(
       key: const ValueKey('chart-active'),
@@ -326,13 +329,36 @@ class _ActiveChart extends StatelessWidget {
                         maxX: math.max(1, byDay.length - 1).toDouble(),
                         gridData: FlGridData(
                           drawVerticalLine: false,
-                          horizontalInterval: math
-                              .max(1, (maxY / 4).ceil())
-                              .toDouble(),
+                          horizontalInterval: step.toDouble(),
                           getDrawingHorizontalLine: (_) =>
                               FlLine(color: t.border, strokeWidth: 1),
                         ),
                         borderData: FlBorderData(show: false),
+                        // A hidden day (fewer than minGroup students) is a
+                        // clear gap with a light dashed "hidden" mark.
+                        extraLinesData: ExtraLinesData(
+                          verticalLines: [
+                            for (var i = 0; i < byDay.length; i++)
+                              if (byDay[i].students == null)
+                                VerticalLine(
+                                  x: i.toDouble(),
+                                  color: t.border,
+                                  strokeWidth: 1.5,
+                                  dashArray: const [4, 4],
+                                  label: VerticalLineLabel(
+                                    show: byDay.length <= 14,
+                                    alignment: Alignment.topCenter,
+                                    padding: const EdgeInsets.only(bottom: 4),
+                                    style: TextStyle(
+                                      color: t.textSubtle,
+                                      fontSize: 10,
+                                      fontStyle: FontStyle.italic,
+                                    ),
+                                    labelResolver: (_) => 'hidden',
+                                  ),
+                                ),
+                          ],
+                        ),
                         titlesData: FlTitlesData(
                           topTitles: const AxisTitles(),
                           rightTitles: const AxisTitles(),
@@ -340,9 +366,7 @@ class _ActiveChart extends StatelessWidget {
                             sideTitles: SideTitles(
                               showTitles: true,
                               reservedSize: 32,
-                              interval: math
-                                  .max(1, (maxY / 4).ceil())
-                                  .toDouble(),
+                              interval: step.toDouble(),
                               getTitlesWidget: (v, meta) => v == meta.max
                                   ? const SizedBox()
                                   : Text(
@@ -406,16 +430,17 @@ class _ActiveChart extends StatelessWidget {
                                         byDay[i].students! * g,
                                       ),
                             ],
-                            isCurved: true,
-                            preventCurveOverShooting: true,
-                            curveSmoothness: 0.3,
+                            // Straight lines: every point sits exactly on
+                            // its number (a curve can bulge past it).
+                            isCurved: false,
                             color: t.chartLine,
                             barWidth: 3,
                             isStrokeCapRound: true,
+                            // Always dots, so a day alone between hidden
+                            // days is still a clear point.
                             dotData: FlDotData(
-                              show: byDay.length <= 14,
                               getDotPainter: (_, _, _, _) => FlDotCirclePainter(
-                                radius: 4,
+                                radius: byDay.length <= 14 ? 4 : 3,
                                 color: t.gold,
                                 strokeWidth: 2,
                                 strokeColor: t.surface,
@@ -573,7 +598,6 @@ class _LevelDonut extends StatelessWidget {
                           ),
                           const SizedBox(width: 8),
                           Expanded(
-                            flex: 2,
                             child: Text(
                               r.$1,
                               maxLines: 1,
@@ -582,10 +606,13 @@ class _LevelDonut extends StatelessWidget {
                             ),
                           ),
                           if (r.$2 == null)
-                            // Shrinks (with "…") in a narrow card; the
-                            // tooltip still gives the full reason.
-                            Flexible(
-                              flex: 3,
+                            // On the right, like the numbers; wraps rather
+                            // than "…" in a narrow card.
+                            ConstrainedBox(
+                              key: ValueKey(
+                                'legend-hidden-${r.$1.toLowerCase()}',
+                              ),
+                              constraints: const BoxConstraints(maxWidth: 190),
                               child: HiddenValue(
                                 text: hiddenText(minGroup),
                                 minGroup: minGroup,
