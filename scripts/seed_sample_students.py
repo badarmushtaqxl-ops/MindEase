@@ -6,7 +6,8 @@ real-looking numbers with the privacy limit of 3.
     backend\.venv\Scripts\python scripts\seed_sample_students.py --yes --with-real
     backend\.venv\Scripts\python scripts\seed_sample_students.py --remove --yes  # delete them all
 
-Four students (Tayyab Ahmed, Umer Farooq, Hamza Ali, Saran Khan), plus-addresses
+Six students (Tayyab Ahmed, Umer Farooq, Hamza Ali, Saran Khan, Ali Raza,
+Fatima Noor), plus-addresses
 of the project Gmail, confirmed, ages 20–24, different departments. They can
 sign in with ONE shared password asked with a hidden prompt (never printed
 or saved). Marked in the database: auth.users.raw_app_meta_data
@@ -84,6 +85,8 @@ STUDENTS = (
     Student("umer", "Umer Farooq", 21, "se", 15, 50, 52, 0.2, True),  # steady moderate
     Student("hamza", "Hamza Ali", 23, "ece", 15, 62, 44, 0.25, False),  # calming: moderate
     Student("saran", "Saran Khan", 20, "ms", 14, 40, 72, 0.2, True),  # rising: high
+    Student("ali", "Ali Raza", 24, "me", 15, 64, 78, 0.15, True),  # assignments piling: high
+    Student("fatima", "Fatima Noor", 21, "math", 14, 46, 50, 0.15, False),  # steady moderate
 )
 # The two real students (--with-real): (email, days ago, wanted score)
 REAL_DAYS = ((REAL[0], (5, 3, 1, 0), 48), (REAL[1], (6, 4, 2, 0), 80))
@@ -636,7 +639,7 @@ async def main_async(args) -> int:
         if not args.yes:
             print("Plan only. Add --yes to write it to the real project.")
             return 0
-        password = getpass.getpass("Shared password for the 4 sample students: ")
+        password = getpass.getpass("Shared password for the sample students: ")
         if password != getpass.getpass("Again: "):
             print("The two passwords differ.")
             return 1
