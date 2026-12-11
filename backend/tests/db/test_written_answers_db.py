@@ -42,7 +42,7 @@ async def test_suggestion_is_shown_but_not_saved(api, make_user, model_p):
     assert r.status_code == 200, r.text
     assert r.json() == {
         "safety_flag": False, "suggested_option": 4, "model_version": "fake_v1",
-        "limit_reached": False,
+        "limit_reached": False, "too_short": False,
     }  # fmt: skip
     today = (await api.post("/api/v1/checkins/today", headers=h)).json()
     assert today["answers"] == {}  # nothing saved until Confirm / Change
@@ -59,7 +59,7 @@ async def test_safety_words_flag_first_even_without_the_model(api, make_user, mo
     )
     assert r.json() == {
         "safety_flag": True, "suggested_option": None, "model_version": None,
-        "limit_reached": False,
+        "limit_reached": False, "too_short": False,
     }  # fmt: skip
 
 
@@ -149,3 +149,13 @@ async def test_twenty_suggestions_per_checkin_then_pick_an_option(api, make_user
     # A limited check-in can still be answered by tapping an option.
     r = await api.put(f"/api/v1/checkins/{aid}/answers/{qids[0]}", json={"option": 3}, headers=h)
     assert r.status_code == 200
+
+
+async def test_too_short_text_gets_no_suggestion(api, make_user, model_p):
+    # DECISIONS 2026-12-12: fewer than 3 real words → the student picks.
+    _, h = await make_user()
+    aid, qids = await _start(api, h)
+    model_p["p"] = 0.27
+    r = (await api.post(f"/api/v1/checkins/{aid}/answers/{qids[0]}/suggest",
+                        json={"text": "ok ok"}, headers=h)).json()  # fmt: skip
+    assert (r["suggested_option"], r["too_short"]) == (None, True)

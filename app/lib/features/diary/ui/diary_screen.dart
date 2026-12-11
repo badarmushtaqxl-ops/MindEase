@@ -289,6 +289,26 @@ class _DiaryScreenState extends ConsumerState<DiaryScreen> {
           loading: _saving,
           onPressed: _text.text.trim().isEmpty ? null : _save,
         ),
+        if (_saved?.tooShort ?? false) ...[
+          const SizedBox(height: 20),
+          AppCard(
+            key: const ValueKey('diary-too-short'),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(
+                  Icons.info_outline_rounded,
+                  size: 20,
+                  color: AppColors.textMuted,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(l10n.diaryTooShort, style: text.bodyMedium),
+                ),
+              ],
+            ),
+          ),
+        ],
         if (_saved != null) ...[
           const SizedBox(height: 20),
           AppCard(

@@ -19,7 +19,7 @@ from app.ai import safety
 from app.core.config import get_settings
 from app.core.deps import CurrentUser
 from app.core.errors import AppError
-from app.ml import text_model
+from app.ml import text_guard, text_model
 from app.modules.questionnaire.picking import pick_questions, seen_in_cycle
 from app.scoring import pss10
 from app.scoring.constants import (
@@ -312,8 +312,8 @@ async def save_answer(
 
 async def suggest_for(written: str) -> int | None:
     """Option 1–5 from our trained text model, or None if it is unavailable."""
-    scored = await text_model.diary_score(written)  # (D, p, version) with timeout
-    return suggested_option(scored[1]) if scored else None
+    read = text_guard.apply(await text_model.diary_score(written), written)
+    return suggested_option(read["p"]) if read and read["usable"] else None
 
 
 async def suggest(
@@ -344,12 +344,15 @@ async def suggest(
             "model_version": None,
             "limit_reached": True,
         }
-    scored = await text_model.diary_score(written)
+    # Too short / unsure → no suggestion, the student picks (DECISIONS 2026-12-12).
+    read = text_guard.apply(await text_model.diary_score(written), written)
+    use = read is not None and read["usable"]
     return {
         "safety_flag": flag,
-        "suggested_option": suggested_option(scored[1]) if scored else None,
-        "model_version": scored[2] if scored else None,
+        "suggested_option": suggested_option(read["p"]) if use else None,
+        "model_version": read["version"] if read else None,
         "limit_reached": False,
+        "too_short": read is not None and not read["usable"],
     }
 
 

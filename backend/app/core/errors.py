@@ -62,8 +62,21 @@ def install_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(RequestValidationError)
     async def _validation_error(_req: Request, exc: RequestValidationError) -> JSONResponse:
         # Field names only — never echo the submitted values (they may be diary text).
-        fields = [".".join(str(p) for p in e.get("loc", ())) for e in exc.errors()]
+        errors = exc.errors()
+        fields = [".".join(str(p) for p in e.get("loc", ())) for e in errors]
         return JSONResponse(
-            _body("validation_error", "Invalid fields: " + ", ".join(fields)),
+            _body("validation_error", _clear_message(errors, fields)),
             status_code=422,
         )
+
+
+def _clear_message(errors: list, fields: list[str]) -> str:
+    """A plain sentence for the common cases (too long, empty); never the value."""
+    if len(errors) == 1:
+        e, name = errors[0], fields[0].split(".")[-1]
+        ctx = e.get("ctx") or {}
+        if e.get("type") == "string_too_long" and "max_length" in ctx:
+            return f"The {name} is too long: at most {ctx['max_length']} characters."
+        if e.get("type") == "string_too_short" or "empty" in str(e.get("msg", "")):
+            return f"The {name} is empty. Please write something first."
+    return "Invalid fields: " + ", ".join(fields)

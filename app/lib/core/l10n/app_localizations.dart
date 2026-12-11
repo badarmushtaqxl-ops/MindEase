@@ -357,6 +357,18 @@ abstract class AppLocalizations {
   /// **'Save changes'**
   String get diaryUpdate;
 
+  /// No description provided for @diaryTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Your diary was too short to use in the score. It is saved, and your result uses your answers and habits.'**
+  String get diaryTooShort;
+
+  /// No description provided for @checkinTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Your words were too short for a suggestion. Please pick an option.'**
+  String get checkinTooShort;
+
   /// No description provided for @diarySaved.
   ///
   /// In en, this message translates to:

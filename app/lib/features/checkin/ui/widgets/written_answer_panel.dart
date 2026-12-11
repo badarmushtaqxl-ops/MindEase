@@ -86,6 +86,13 @@ class _WrittenAnswerPanelState extends ConsumerState<WrittenAnswerPanel> {
             ? d.copyWith(suggested: () => null, changing: true)
             : d.copyWith(suggested: () => s.option, changing: false),
       );
+      if (s.tooShort) {
+        showAppSnack(
+          context,
+          AppLocalizations.of(context).checkinTooShort,
+          kind: SnackKind.info,
+        );
+      }
     } catch (e) {
       if (!mounted) return;
       _drafts.update(_qid, (d) => d.copyWith(loading: false));

@@ -25,7 +25,7 @@ from app.ai import safety, topics
 from app.core.config import get_settings
 from app.core.deps import CurrentUser
 from app.core.errors import AppError
-from app.ml import embedder, speech, text_model
+from app.ml import embedder, speech, text_guard, text_model
 from app.modules.questionnaire.service import local_today
 
 log = logging.getLogger(__name__)
@@ -47,6 +47,11 @@ def _row_to_entry(row) -> dict:
         if isinstance(entry.get(col), str):  # asyncpg returns jsonb as text
             entry[col] = json.loads(entry[col])
     entry["d_score"] = None if entry["d_score"] is None else float(entry["d_score"])
+    # The model ran (version saved) but D is empty → the text was too short or
+    # too unsure to use; the app says so in 3 languages.
+    entry["d_note"] = (
+        "too_short" if entry["d_score"] is None and entry.get("model_version") else None
+    )
     return entry
 
 
@@ -54,14 +59,18 @@ async def _analyse(diary_text: str) -> dict:
     flag = safety.check(diary_text).flag  # 1. always first
     if flag:
         log.info("safety_help_shown module=diary")  # never the text
-    scored = await text_model.diary_score(diary_text)  # 2. may be None
+    # 2. may be None; then the guards (too short / unsure → D not used,
+    # negation → calm, clear stress words → upper half), DECISIONS 2026-12-12.
+    read = text_guard.apply(await text_model.diary_score(diary_text), diary_text)
+    plain = read is not None and read["usable"] and read["guard"] is None
     return {
         "safety_flag": flag,
-        "d_score": scored[0] if scored else None,
-        "stress_prob": scored[1] if scored else None,
-        "model_version": scored[2] if scored else None,
+        "d_score": read["d"] if read else None,
+        "stress_prob": read["p"] if read else None,
+        "model_version": read["version"] if read else None,
         "topics": await _topics(diary_text),  # 3.
-        "word_shap": await _word_shap(diary_text) if scored else None,  # M5 §12.5
+        # word reasons only when D is the model's own number (M5 §12.5)
+        "word_shap": await _word_shap(diary_text) if plain else None,
     }
 
 

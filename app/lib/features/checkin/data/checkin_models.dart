@@ -223,11 +223,16 @@ class TodayDiaryPreview {
 
 /// POST …/answers/{qid}/suggest — nothing is saved by this call.
 class OptionSuggestion {
-  const OptionSuggestion({required this.safetyFlag, required this.option});
+  const OptionSuggestion({
+    required this.safetyFlag,
+    required this.option,
+    this.tooShort = false,
+  });
 
   factory OptionSuggestion.fromJson(Map<String, dynamic> j) => OptionSuggestion(
     safetyFlag: j['safety_flag'] as bool,
     option: j['suggested_option'] as int?,
+    tooShort: j['too_short'] == true,
   );
 
   /// true → show the help message FIRST.
@@ -235,6 +240,9 @@ class OptionSuggestion {
 
   /// 1–5, or null when the model is unavailable → the student picks.
   final int? option;
+
+  /// The words were too short or unclear for a suggestion → the student picks.
+  final bool tooShort;
 }
 
 /// The questionnaire part of a submitted check-in. The level comes from the

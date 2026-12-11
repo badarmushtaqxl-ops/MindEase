@@ -121,6 +121,34 @@ Rules written **before** the results (MASTER-PLAN §9.8, also in the metrics fil
 - **The normaliser word lists are hand-made.** A wrong rule can change meaning
   (e.g. Urdu نئی "new" ≠ نہیں "not"; Roman kiya "did" ≠ kya "what" — both were
   caught and removed). Both members should review the lists.
+- **Guards around the model (2026-12-12, `backend/app/ml/text_guard.py`).**
+  Measured on made-up robustness inputs, the model alone
+  * gives a number for text with no meaning ("ok" 0.24, "123" 0.27, emoji only 0.27);
+  * reads negation as stress ("tension nahi hai" 0.93, "I am not stressed today" 0.75,
+    "پریشانی نہیں" 0.65), because TF-IDF sees the word, not the "not";
+  * misses some clear Urdu-script stress ("آج امتحان تھا اور بہت دباؤ تھا" 0.20).
+
+  So the backend applies fixed, documented rules after the model:
+  1. **Too short / unsure → D not used.** Fewer than 3 real words (2+ letters,
+     not one repeated letter; digits, emoji, punctuation do not count), or a
+     text under 8 real words with 0.40 ≤ p < 0.60 → D is left out and the
+     weights are re-balanced over Q and H (like a skipped diary). The app says
+     "Your diary was too short to use in the score" (EN / UR / Roman). Written
+     answers get no suggestion; the student picks.
+  2. **Negation → calm.** If every stress word in a fixed list is negated
+     (not / no / never … before it within 3 words, nahi / نہیں … after it),
+     p is capped at 0.30.
+  3. **Clear stress word → at least 0.62.** An un-negated stress word lifts a
+     low p to 0.62 (upper half, still not "very high" on its own).
+  Word reasons (SHAP) are shown only when D is the model's own number.
+  The fixed set (40 cases: short / meaningless, negation in 3 languages,
+  CAPS, typos, slang, emoji, numbers, mixed language, neutral, sarcasm-like,
+  5000 chars, danger words, empty / spaces / 5001 chars, HTML) is in
+  `backend/app/ml/robustness.py`; `scripts/robustness_check.py` prints the
+  table (40 PASS / 0 FAIL with `stress_text_v1`, 2026-12-12). These rules
+  are hand-made: a stress word the list does not know, or a negation further
+  than 3 words away, is not caught. Sarcasm is not understood — it is only
+  kept out of High by being short / unsure or neutral.
 - Next step: re-run when the checked own set is bigger. If Roman Urdu
   transliteration to Urdu script is added (AI adapter), the embedding models
   should be compared again.

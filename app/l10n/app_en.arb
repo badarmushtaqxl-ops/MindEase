@@ -70,6 +70,8 @@
   "diaryLanguage": "Writing in",
   "diarySave": "Save diary",
   "diaryUpdate": "Save changes",
+  "diaryTooShort": "Your diary was too short to use in the score. It is saved, and your result uses your answers and habits.",
+  "checkinTooShort": "Your words were too short for a suggestion. Please pick an option.",
   "diarySaved": "Diary saved",
   "diaryTopics": "Topics we noticed",
   "diaryContinue": "Continue",

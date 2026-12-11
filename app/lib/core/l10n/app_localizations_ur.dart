@@ -151,6 +151,14 @@ class AppLocalizationsUr extends AppLocalizations {
   String get diaryUpdate => 'تبدیلیاں محفوظ کریں';
 
   @override
+  String get diaryTooShort =>
+      'آپ کی ڈائری اسکور میں شامل کرنے کے لیے بہت مختصر تھی۔ یہ محفوظ ہے، اور آپ کا نتیجہ آپ کے جوابات اور عادات سے بنتا ہے۔';
+
+  @override
+  String get checkinTooShort =>
+      'تجویز کے لیے آپ کے الفاظ بہت کم تھے۔ براہ کرم خود ایک جواب چنیں۔';
+
+  @override
   String get diarySaved => 'ڈائری محفوظ ہو گئی';
 
   @override
@@ -2092,6 +2100,14 @@ class AppLocalizationsUrLatn extends AppLocalizationsUr {
 
   @override
   String get diaryUpdate => 'Tabdeeliyan mehfooz karein';
+
+  @override
+  String get diaryTooShort =>
+      'Aap ki diary score mein shamil karne ke liye bohat mukhtasar thi. Yeh mehfooz hai, aur aap ka nateeja aap ke jawabaat aur aadaat se banta hai.';
+
+  @override
+  String get checkinTooShort =>
+      'Tajweez ke liye aap ke alfaaz bohat kam thay. Baraye meherbani khud aik jawab chunein.';
 
   @override
   String get diarySaved => 'Diary mehfooz ho gayi';

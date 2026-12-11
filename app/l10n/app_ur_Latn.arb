@@ -43,6 +43,8 @@
   "diaryLanguage": "Zaban",
   "diarySave": "Diary mehfooz karein",
   "diaryUpdate": "Tabdeeliyan mehfooz karein",
+  "diaryTooShort": "Aap ki diary score mein shamil karne ke liye bohat mukhtasar thi. Yeh mehfooz hai, aur aap ka nateeja aap ke jawabaat aur aadaat se banta hai.",
+  "checkinTooShort": "Tajweez ke liye aap ke alfaaz bohat kam thay. Baraye meherbani khud aik jawab chunein.",
   "diarySaved": "Diary mehfooz ho gayi",
   "diaryTopics": "Jin mauzuaat ka zikr hua",
   "diaryContinue": "Aage",

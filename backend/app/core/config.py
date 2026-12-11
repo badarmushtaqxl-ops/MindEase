@@ -30,6 +30,7 @@ def _env_files() -> tuple[Path, ...]:
 # The smallest group the admin may see outside dev (DECISIONS 2026-12-10).
 PRIVACY_FLOOR = 3
 
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=_env_files(),

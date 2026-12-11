@@ -66,6 +66,10 @@ class SuggestOut(BaseModel):
     limit_reached: bool = Field(
         default=False, description="20 suggestions used in this check-in → pick an option"
     )
+    too_short: bool = Field(
+        default=False,
+        description="the text was too short or unclear for a suggestion → pick an option",
+    )
 
 
 class AnswerSaved(BaseModel):

@@ -150,6 +150,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diaryUpdate => 'Save changes';
 
   @override
+  String get diaryTooShort =>
+      'Your diary was too short to use in the score. It is saved, and your result uses your answers and habits.';
+
+  @override
+  String get checkinTooShort =>
+      'Your words were too short for a suggestion. Please pick an option.';
+
+  @override
   String get diarySaved => 'Diary saved';
 
   @override

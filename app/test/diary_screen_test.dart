@@ -16,10 +16,12 @@ class FakeDiaryApi implements DiaryApi {
     this.existing,
     this.safetyFlag = false,
     this.topics = const [],
+    this.tooShort = false,
   });
 
   DiaryEntry? existing;
   bool safetyFlag;
+  bool tooShort;
   List<String> topics;
   final created = <(String, String)>[];
   final updated = <(String, String, String)>[];
@@ -37,6 +39,7 @@ class FakeDiaryApi implements DiaryApi {
     language: lang,
     topics: topics,
     safetyFlag: safetyFlag,
+    tooShort: tooShort,
   );
 
   @override
@@ -237,6 +240,25 @@ void main() {
     expect(find.text('Exams'), findsOneWidget);
     expect(find.text('Sleep'), findsOneWidget);
     expect(find.text('Continue'), findsOneWidget);
+  });
+
+  testWidgets('a too-short diary is saved and says it is not in the score', (
+    tester,
+  ) async {
+    final api = FakeDiaryApi(tooShort: true, topics: ['other']);
+    await pumpDiary(tester, api);
+    await writeAndSave(tester, 'ok');
+    expect(find.byKey(const ValueKey('diary-too-short')), findsOneWidget);
+    expect(
+      find.textContaining('Your diary was too short to use in the score'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a normal diary shows no too-short note', (tester) async {
+    await pumpDiary(tester, FakeDiaryApi(topics: ['exams']));
+    await writeAndSave(tester, 'Kal exam hai aur neend nahi aayi');
+    expect(find.byKey(const ValueKey('diary-too-short')), findsNothing);
   });
 
   testWidgets('new topics get labels; no topic shows General stress', (

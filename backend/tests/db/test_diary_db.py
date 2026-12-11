@@ -123,3 +123,19 @@ async def test_only_todays_diary_can_be_edited(api, make_user, admin):
     yesterday = (local_today() - timedelta(days=1)).isoformat()
     got = (await api.get(f"/api/v1/diary?date={yesterday}", headers=h)).json()
     assert got["entry"]["text"] == "old made-up entry"
+
+
+async def test_too_short_diary_is_saved_without_d(api, make_user):
+    # DECISIONS 2026-12-12: "ok" is saved, but D is left out of the score.
+    _, h = await make_user()
+    r = await api.post("/api/v1/diary", json={"text": "ok"}, headers=h)
+    assert r.status_code == 201, r.text
+    e = r.json()
+    assert (e["d_score"], e["d_note"], e["model_version"]) == (None, "too_short", "fake_v1")
+
+
+async def test_too_long_diary_has_a_clear_message(api, make_user):
+    _, h = await make_user()
+    r = await api.post("/api/v1/diary", json={"text": "a" * 5001}, headers=h)
+    assert r.status_code == 422
+    assert "at most 5000 characters" in r.json()["error"]["message"]
