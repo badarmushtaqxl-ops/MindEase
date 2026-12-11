@@ -79,7 +79,7 @@ supervisor; the 4 check-ins belong to them.
 | `auth.users` | login email, password hash, email confirmed, sign-up metadata | Sign-up screens (student, counselor), password reset, Supabase Auth; `scripts/create_test_accounts.py` |
 | `app.users` | one row per person: role (student / counselor / admin), name, email, status, language, **age (15–30), department** | The sign-up trigger `app.make_profile_for_auth_user` (from the sign-up form); Profile tab → Edit (`PATCH /me/profile`); admin Users & roles (Edit name / role, Disable / Enable) and My profile |
 | `app.counselor_profiles` | title, specialization, fee, session types, **verified** | Counselor sign-up (trigger, unverified); admin Users & roles → Pending requests → Approve |
-| `app.account_events` | audit log: who, action, when, the changed field names (never values, never IP addresses) | Triggers on `app.users` and `auth.users` (sign-up, email confirmed, login, password reset / changed); `POST /me/events` (logout, sign out everywhere); profile save; the admin actions |
+| `app.account_events` | audit log: who, action, when, the changed field names (never values, never IP addresses) | Triggers on `app.users` and `auth.users` (sign-up, email confirmed, login, password reset / changed); `POST /me/events` (logout, sign out everywhere); disable with an open session → a system "logout" row (0023); profile save; the admin actions |
 
 ### Check-in (M1 questionnaire, M2 diary, M3 habits)
 

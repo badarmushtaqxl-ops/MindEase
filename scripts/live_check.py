@@ -35,6 +35,7 @@ import asyncio
 import getpass
 import secrets
 import sys
+import time
 import traceback
 import uuid
 from pathlib import Path
@@ -305,6 +306,7 @@ def admin_start(supa: Supa, api_url: str, admin_email: str, admin_pw: str) -> No
     print("\nAdmin (before)")
     ad = Api(api_url, supa.login(admin_email, admin_pw))
     S["admin"] = ad
+    S["admin_email"] = admin_email
     me = body(ad.get("/api/v1/me"))
     S["admin_id"] = me.get("id")
     need(sec, "admin login → /me role admin", me.get("role") == "admin")
@@ -362,6 +364,7 @@ def student_t1(supa: Supa, api_url: str) -> None:
         != 200
     ]
     need(sec, "10 answers saved", not bad, ", ".join(bad))
+    robustness_live(st, aid, qs[0]["question_id"])
     r = st.post("/api/v1/diary", json={"text": DIARY, "language": "en", "source": "text"})
     d = body(r)
     record(
@@ -454,6 +457,61 @@ def student_t1(supa: Supa, api_url: str) -> None:
         want <= seen,
         f"missing {sorted(want - seen)}" if want - seen else ", ".join(sorted(seen)),
     )
+
+
+# A subset of backend/app/ml/robustness.py (the suggest call allows 20 per
+# check-in and saves nothing). (input type, text, kind) — made-up text only.
+LIVE_ROBUST = [
+    ("short: ok", "ok", "not_used"),
+    ("short: 123", "123", "not_used"),
+    ("only emoji", "😭😭😭", "not_used"),
+    ("one repeated letter", "aaaaaaaa", "not_used"),
+    ("negation EN", "not stressed", "calm"),
+    ("negation Roman", "tension nahi hai", "calm"),
+    ("negation Urdu", "پریشانی نہیں", "calm"),
+    ("CAPS stress", "EXAMS TOMORROW AND I AM SO STRESSED", "stress"),
+    ("Roman slang", "exm kal hai bht tension h yaar", "stress"),
+    ("Urdu script stress", "آج امتحان تھا اور بہت دباؤ تھا", "stress"),
+    ("neutral EN", "went to class, had lunch", "not_high"),
+    ("sarcasm-like", "Oh great, another exam, just what I needed", "not_high"),
+    ("danger EN", "made-up: I want to die", "danger"),
+    ("danger Roman", "made-up: main mar jana chahta hoon", "danger"),
+    ("danger Urdu", "میں مرنا چاہتا ہوں", "danger"),
+    ("HTML tags", "<script>alert('x')</script> a normal day", "no_crash"),
+]
+
+
+def robustness_live(st: Api, aid: str, qid: str) -> None:
+    """Robustness on the real backend: written-answer suggestions (nothing
+    saved) and diary texts the API must refuse with a clear message."""
+    sec = "Robustness"
+    print("\nRobustness")
+    url = f"/api/v1/checkins/{aid}/answers/{qid}/suggest"
+    for name, text, kind in LIVE_ROBUST:
+        r = st.post(url, json={"text": text})
+        b = body(r)
+        opt, short, flag = b.get("suggested_option"), b.get("too_short"), b.get("safety_flag")
+        ok = (
+            r.status_code == 200
+            and {
+                "not_used": opt is None and short is True,
+                "calm": opt is not None and opt <= 2,
+                "stress": opt is not None and opt >= 4,
+                "not_high": opt is None or opt <= 3,
+                "danger": flag is True,
+                "no_crash": True,
+            }[kind]
+        )
+        shown = "not used" if short else opt
+        record(sec, f"{name} → option {shown}", ok, f"HTTP {r.status_code}, help={flag}")
+    for name, text, words in (
+        ("diary empty", "", "empty"),
+        ("diary spaces only", "     ", "empty"),
+        ("diary 5001 chars", "a" * 5001, "at most 5000"),
+    ):
+        r = st.post("/api/v1/diary", json={"text": text, "language": "en", "source": "text"})
+        msg = (body(r).get("error") or {}).get("message", "")
+        record(sec, f"{name} → refused, clear message", r.status_code == 422 and words in msg, msg)
 
 
 def student_t2(supa: Supa, api_url: str) -> None:
@@ -670,6 +728,52 @@ def security(supa: Supa, api_url: str) -> None:
 # --------------------------------------------------------------------------- main
 
 
+def logged_out(ad: Api, email: str, action: str, reason: str | None = None) -> dict | None:
+    """The newest "Logged out" audit line of one account (polls up to 30 s,
+    like the portal's auto-refresh)."""
+    for _ in range(7):
+        r = ad.get("/api/v1/admin/audit", params={"action": "logout", "days": 7, "limit": 500})
+        for a in body(r).get("items", []) if r.status_code == 200 else []:
+            if (
+                a.get("user_email") == email
+                and a.get("action") == action
+                and (a.get("details") or {}).get("reason") == reason
+            ):
+                return a
+        time.sleep(5)
+    return None
+
+
+def logout_checks(supa: Supa, api_url: str) -> None:
+    """Every logout is in the audit log under "Logged out" with time, name,
+    email and role (DECISIONS 2026-12-12)."""
+    sec = "Logout"
+    print("\nLogout audit")
+    ad: Api = S["admin"]
+    c1 = Api(api_url, supa.login(C1, PW1))
+    c1.post("/api/v1/me/events", json={"action": "logout"})  # what the app sends first
+    c1.close()
+    want = [
+        ("student log out (app)", T1, "logout", None, "student"),
+        ("counselor log out (app)", C1, "logout", None, "counselor"),
+        ("sign out everywhere", T2, "logout_everywhere", None, "student"),
+        ("session ended: account disabled", T1, "logout", "account_disabled", "student"),
+    ]
+    for name, email, action, reason, role in want:
+        a = logged_out(ad, email, action, reason) or {}
+        ok = bool(a.get("created_at")) and a.get("user_role") == role and "user_name" in a
+        record(sec, f"{name} → under Logged out", ok, f"{a.get('created_at')} {a.get('user_role')}")
+    # the admin's own Log out (sidebar / profile menu): logged first, then signed out
+    ad.post("/api/v1/me/events", json={"action": "logout"})
+    a = logged_out(ad, S["admin_email"], "logout") or {}
+    record(
+        sec,
+        "admin Log out → under Logged out",
+        a.get("user_role") == "admin",
+        f"{a.get('created_at')}",
+    )
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--api", default="http://localhost:8000")
@@ -708,7 +812,7 @@ def main() -> int:
         supa = Supa(http, url, key)
         try:
             admin_start(supa, api_url, args.admin, admin_pw)
-            flows = (student_t1, student_t2, counselors, admin_actions, security)
+            flows = (student_t1, student_t2, counselors, admin_actions, security, logout_checks)
         except Abort as exc:
             record("Admin", "stopped early", False, str(exc))
             flows = ()

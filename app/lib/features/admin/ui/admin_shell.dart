@@ -639,7 +639,9 @@ class _SideMenu extends ConsumerWidget {
           Divider(color: t.sidebarActive, height: 36),
           for (final s in adminSections)
             _MenuItem(
-              section: s,
+              icon: s.icon,
+              label: s.label,
+              name: s.path.substring(1),
               selected: s.path == current,
               badge: badge(s.path),
               compact: compact,
@@ -649,22 +651,50 @@ class _SideMenu extends ConsumerWidget {
               },
             ),
           const Spacer(),
+          Divider(color: t.sidebarActive, height: 24, thickness: 1),
+          _MenuItem(
+            icon: Icons.logout_rounded,
+            label: 'Log out',
+            name: 'logout',
+            selected: false,
+            compact: compact,
+            onTap: () => _logOut(context, ref),
+          ),
         ],
       ),
     );
+  }
+
+  Future<void> _logOut(BuildContext context, WidgetRef ref) async {
+    final session = ref.read(adminSessionProvider);
+    final ok = await confirmAction(
+      context,
+      title: 'Log out of MindEase Admin?',
+      message: 'You will go back to the admin sign-in page.',
+      confirm: 'Log out',
+    );
+    if (!ok) return;
+    if (inDrawer && context.mounted) Navigator.of(context).pop();
+    await session.signOut();
   }
 }
 
 class _MenuItem extends StatefulWidget {
   const _MenuItem({
-    required this.section,
+    required this.icon,
+    required this.label,
+    required this.name,
     required this.selected,
     required this.onTap,
     required this.compact,
     this.badge,
   });
 
-  final AdminSection section;
+  final IconData icon;
+  final String label;
+
+  /// Key part: `nav-<name>`.
+  final String name;
   final bool selected;
   final bool compact;
   final int? badge;
@@ -680,7 +710,7 @@ class _MenuItemState extends State<_MenuItem> {
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
-    final name = widget.section.path.substring(1);
+    final name = widget.name;
     final on = widget.selected;
     final hasBadge = widget.badge != null && widget.badge! > 0;
     final badge = Container(
@@ -700,7 +730,7 @@ class _MenuItemState extends State<_MenuItem> {
       ),
     );
     final icon = Icon(
-      widget.section.icon,
+      widget.icon,
       size: 21,
       color: on || _hover ? t.sidebarText : t.sidebarTextMuted,
     );
@@ -740,7 +770,7 @@ class _MenuItemState extends State<_MenuItem> {
                         const SizedBox(width: 12),
                         Expanded(
                           child: Text(
-                            widget.section.label,
+                            widget.label,
                             style: TextStyle(
                               color: on || _hover
                                   ? t.sidebarText
@@ -780,7 +810,7 @@ class _MenuItemState extends State<_MenuItem> {
       ],
     );
     return widget.compact
-        ? Tooltip(message: widget.section.label, child: marked)
+        ? Tooltip(message: widget.label, child: marked)
         : marked;
   }
 }

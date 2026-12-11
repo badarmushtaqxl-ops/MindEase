@@ -498,3 +498,20 @@ Short log: date — decision — why.
   `raw_app_meta_data.mindease_sample = true`, with 14 days of data scored by
   the real rules, so the dashboard can be shown with real-looking numbers.
   Removed with `--remove --yes` before real volunteers.
+- 2026-12-12 — Diary model guards (robustness; `app/ml/text_guard.py`,
+  ml/MODEL_CARD.md "Limits"). Fewer than 3 real words, or a short text
+  (< 8 real words) with stress probability 0.40–0.60 → D is not used (weights
+  re-balanced over Q and H, like a skipped diary; the app says "Your diary was
+  too short to use in the score" in 3 languages) and written answers get no
+  suggestion. All stress words negated ("not stressed", "tension nahi hai",
+  "پریشانی نہیں") → p capped at 0.30; an un-negated stress word → p at least
+  0.62. Why: the TF-IDF model gave numbers for "ok" / "123" / emoji and read
+  negation as stress. The level still comes only from the scoring rules (rule
+  5). Fixed set: `app/ml/robustness.py`, table: `scripts/robustness_check.py`.
+- 2026-12-12 — Every logout is in the audit log under "Logged out" (time,
+  name, email, role): app / portal sign out ("This device"), sign out
+  everywhere ("Every device"), and — migration 0023 — a session ended because
+  an admin disabled the account (a system "logout" row, reason
+  account_disabled, only if a session was open). The "Logged out" filter
+  shows all of them. The admin sidebar has a "Log out" button (asks first;
+  icon + tooltip in the icon-only sidebar; also in the narrow-window drawer).

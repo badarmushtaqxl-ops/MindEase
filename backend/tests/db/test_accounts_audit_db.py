@@ -98,7 +98,8 @@ async def test_disable_bans_ends_sessions_and_the_token_stops_working(api, admin
     r = await api.post(f"/api/v1/admin/users/{uid}/enable", headers=ah)
     assert r.json()["status"] == "active"
     assert await admin.fetchval("select banned_until from auth.users where id = $1", uid) is None
-    assert (await actions(admin, uid))[-2:] == ["account_disabled", "account_enabled"]
+    # the open session ended → a "Logged out" row too (migration 0023)
+    assert (await actions(admin, uid))[-3:] == ["account_disabled", "logout", "account_enabled"]
 
     # the admin cannot disable themself
     r = await api.post(f"/api/v1/admin/users/{adm}/disable", headers=ah)
@@ -238,3 +239,36 @@ async def test_reset_password_needs_the_supabase_login(api, make_user):
     # tests run without a publishable key: a clear refusal, never a crash
     assert r.status_code == 409
     assert r.json()["error"]["code"] == "reset_not_available"
+
+
+async def test_every_logout_is_under_logged_out(api, admin, make_user):
+    # DECISIONS 2026-12-12: sign out, sign out everywhere, and a session ended
+    # by a disable all show under the "Logged out" filter, with name, email, role.
+    _, ah = await make_user("admin")
+    a, ha = await make_user("student")
+    b, hb = await make_user("counselor")
+    c, _ = await make_user("student")
+    for uid in (a, b, c):
+        await admin.execute("update app.users set email = $2 where id = $1", uid, f"{uid}@x.test")
+    assert (
+        await api.post("/api/v1/me/events", json={"action": "logout"}, headers=ha)
+    ).status_code == 204
+    r = await api.post("/api/v1/me/events", json={"action": "logout_everywhere"}, headers=hb)
+    assert r.status_code == 204
+    await admin.execute("insert into auth.sessions (id, user_id) values ($1, $2)", uuid.uuid4(), c)
+    assert (await api.post(f"/api/v1/admin/users/{c}/disable", headers=ah)).status_code == 200
+
+    r = await api.get("/api/v1/admin/audit?action=logout&days=7&limit=500", headers=ah)
+    assert r.status_code == 200, r.text
+    items = r.json()["items"]
+    assert {i["action"] for i in items} <= {"logout", "logout_everywhere"}
+    mine = {
+        i["user_email"]: i for i in items if i["user_email"] in {f"{u}@x.test" for u in (a, b, c)}
+    }
+    assert mine[f"{a}@x.test"]["action"] == "logout"
+    assert mine[f"{a}@x.test"]["user_role"] == "student"
+    assert mine[f"{b}@x.test"]["action"] == "logout_everywhere"
+    assert mine[f"{b}@x.test"]["user_role"] == "counselor"
+    ended = mine[f"{c}@x.test"]
+    assert ended["details"] == {"reason": "account_disabled"} and ended["user_role"] == "student"
+    assert all(i["created_at"] and "user_name" in i for i in mine.values())

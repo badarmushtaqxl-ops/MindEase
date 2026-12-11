@@ -26,7 +26,7 @@ const auditActions = <String, AuditLook>{
     tone: Tone.neutral,
   ),
   'logout_everywhere': (
-    label: 'Signed out everywhere',
+    label: 'Logged out (every device)',
     icon: Icons.devices_other_rounded,
     tone: Tone.neutral,
   ),
@@ -160,6 +160,11 @@ String auditDetails(AuditItem a) {
   if (fields is List && fields.isNotEmpty) {
     return 'Changed: ${fields.map((f) => _fieldNames['$f'] ?? '$f').join(', ')}';
   }
+  if (a.action == 'logout' && d['reason'] == 'account_disabled') {
+    return 'Session ended: account disabled';
+  }
+  if (a.action == 'logout_everywhere') return 'Every device';
+  if (a.action == 'logout') return 'This device';
   if (a.action == 'sign_up' && d['role'] != null) {
     return 'as ${_role(d['role'])}';
   }

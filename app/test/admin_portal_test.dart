@@ -581,6 +581,45 @@ void main() {
       expect(key('admin-sign-in'), findsOneWidget);
     });
 
+    testWidgets('sidebar Log out asks first, logs it, then signs out', (
+      tester,
+    ) async {
+      final p = await openPortal(tester);
+      expect(find.text('Log out'), findsOneWidget);
+      await tap(tester, 'nav-logout');
+      expect(find.text('Log out of MindEase Admin?'), findsOneWidget);
+      expect(find.text('Cancel'), findsOneWidget);
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(p.auth.actions, isNot(contains('signOut')));
+      await tap(tester, 'nav-logout');
+      await tap(tester, 'confirm-ok');
+      expect(p.auth.actions, contains('signOut'));
+      expect(p.api.calls, contains('POST /api/v1/me/events'));
+      expect(key('admin-sign-in'), findsOneWidget);
+    });
+
+    testWidgets('icon-only sidebar: Log out icon with a tooltip', (
+      tester,
+    ) async {
+      await openPortal(tester, size: const Size(1000, 800));
+      expect(key('nav-logout'), findsOneWidget);
+      expect(
+        find.byWidgetPredicate((w) => w is Tooltip && w.message == 'Log out'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('phone-size drawer: Log out at the bottom', (tester) async {
+      final p = await openPortal(tester, size: const Size(760, 900));
+      await tap(tester, 'admin-menu');
+      expect(key('nav-logout'), findsOneWidget);
+      await tap(tester, 'nav-logout');
+      await tap(tester, 'confirm-ok');
+      expect(p.auth.actions, contains('signOut'));
+      expect(key('admin-sign-in'), findsOneWidget);
+    });
+
     testWidgets('sign out everywhere asks first, then ends every session', (
       tester,
     ) async {
