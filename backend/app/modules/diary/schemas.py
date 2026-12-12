@@ -41,6 +41,11 @@ class DiaryEntry(BaseModel):
         description="too_short → the text was too short or unclear to use; D is left out "
         "and the weights are re-balanced over Q and H",
     )
+    mood: Literal["calm", "ordinary", "stressed"] | None = Field(
+        default=None,
+        description="calm → green chip, ordinary → grey chip, stressed → topic chips; "
+        "null when too short or the model was unavailable",
+    )
     safety_flag: bool = Field(description="true → the app shows the help message FIRST")
     created_at: datetime
     updated_at: datetime

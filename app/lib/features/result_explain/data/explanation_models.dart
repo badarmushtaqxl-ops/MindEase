@@ -74,6 +74,7 @@ class Explanation {
     required this.diaryWords,
     required this.diaryRaisedLine,
     required this.diaryLoweredLine,
+    this.diaryEffect = const I18n({}),
   });
 
   factory Explanation.fromJson(Map<String, dynamic> j) {
@@ -99,6 +100,7 @@ class Explanation {
       ],
       diaryRaisedLine: I18n.fromJson(d['raised_line_i18n']),
       diaryLoweredLine: I18n.fromJson(d['lowered_line_i18n']),
+      diaryEffect: I18n.fromJson(e['diary_effect_i18n']),
     );
   }
 
@@ -112,4 +114,8 @@ class Explanation {
   final List<DiaryWord> diaryWords;
   final I18n diaryRaisedLine;
   final I18n diaryLoweredLine;
+
+  /// "Your diary sounded calm, so it lowered your score." (or raised / an
+  /// ordinary day); empty without a diary or for results saved before it.
+  final I18n diaryEffect;
 }

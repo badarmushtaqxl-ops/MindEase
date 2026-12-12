@@ -36,6 +36,7 @@ class DiaryEntry {
     required this.topics,
     required this.safetyFlag,
     this.tooShort = false,
+    this.mood,
   });
 
   factory DiaryEntry.fromJson(Map<String, dynamic> j) => DiaryEntry(
@@ -45,6 +46,7 @@ class DiaryEntry {
     topics: [for (final t in (j['topics'] as List? ?? const [])) t as String],
     safetyFlag: j['safety_flag'] as bool,
     tooShort: j['d_note'] == 'too_short',
+    mood: j['mood'] as String?,
   );
 
   final String id;
@@ -58,4 +60,7 @@ class DiaryEntry {
   /// The text was too short or unclear for the model: D is left out of the
   /// score (weights re-balanced over the answers and habits).
   final bool tooShort;
+
+  /// calm / ordinary / stressed (null: too short, or saved before moods).
+  final String? mood;
 }

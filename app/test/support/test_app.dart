@@ -84,6 +84,10 @@ Future<Finder> scrollToKey(WidgetTester tester, String key) async {
   }
   await tester.ensureVisible(f);
   await tester.pumpAndSettle();
+  // Cards above may still have grown while settling (data arriving):
+  // make sure the target is still on screen.
+  await tester.ensureVisible(f);
+  await tester.pumpAndSettle();
   return f;
 }
 

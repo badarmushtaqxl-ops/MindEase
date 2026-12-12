@@ -515,3 +515,20 @@ Short log: date — decision — why.
   account_disabled, only if a session was open). The "Logged out" filter
   shows all of them. The admin sidebar has a "Log out" button (asks first;
   icon + tooltip in the icon-only sidebar; also in the narrow-window drawer).
+- 2026-12-12 — Diary mood (bug: "i am soo happy today … just do chill" showed
+  "General stress"). `app/ml/text_guard.py` reads the mood with fixed word
+  lists (English, Roman Urdu, Urdu, emoji) after the normaliser: stress cues
+  (stress / negative words, "neend nahi", a negated good word) vs calm cues
+  (good words, "maza aya", a negated stress word); a negation counts within 3
+  words in the same clause. Calm → D <= 30, green chip "No stress noticed"
+  plus good things only (good mood, rest, friends / family time, exercise,
+  faith). No cues → ordinary day, D 35-55, grey chip, no topics (the model
+  alone may still say stressed at p >= 0.70). Stressed → D >= 62, its topics,
+  "General stress" ONLY here. Too short → no chip, D not used (now: under 5
+  real words with no cue and p 0.40-0.60, or under 3 real words). Written
+  answers follow the same p: calm 1-2, ordinary 2-3, stressed 4-5, too short
+  none. "Why this result?" says a calm diary lowered the score and a stressed
+  one raised it (3 languages). The model was NOT retrained: the rules reach
+  the targets; retraining with more calm Roman Urdu sentences stays the next
+  step (ml/MODEL_CARD.md). Fixed set: `app/ml/mood_cases.py` (156 + 34
+  held-out), table: `scripts/mood_check.py`.

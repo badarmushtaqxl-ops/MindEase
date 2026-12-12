@@ -207,7 +207,12 @@ class HistoryItem {
 
 /// Today's diary as shown on the review screen (from GET /api/v1/diary).
 class TodayDiaryPreview {
-  const TodayDiaryPreview({required this.text, required this.topics});
+  const TodayDiaryPreview({
+    required this.text,
+    required this.topics,
+    this.mood,
+    this.tooShort = false,
+  });
 
   factory TodayDiaryPreview.fromJson(Map<String, dynamic> j) =>
       TodayDiaryPreview(
@@ -215,10 +220,14 @@ class TodayDiaryPreview {
         topics: [
           for (final t in (j['topics'] as List? ?? const [])) t as String,
         ],
+        mood: j['mood'] as String?,
+        tooShort: j['d_note'] == 'too_short',
       );
 
   final String text;
   final List<String> topics;
+  final String? mood;
+  final bool tooShort;
 }
 
 /// POST …/answers/{qid}/suggest — nothing is saved by this call.

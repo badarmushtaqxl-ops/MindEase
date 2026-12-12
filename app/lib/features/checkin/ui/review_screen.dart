@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/widgets/app_snack.dart';
 import '../../../core/api/api_client.dart';
 import '../../../core/l10n/app_localizations.dart';
-import '../../../core/l10n/topic_labels.dart';
+import '../../../core/widgets/diary_mood_chips.dart';
 import '../../../core/routing/app_paths.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
@@ -223,16 +223,11 @@ class _TodayDiaryCard extends ConsumerWidget {
                   style: text.bodyMedium,
                 ),
                 const SizedBox(height: 8),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  children: [
-                    for (final t in shownTopics(d.topics))
-                      Chip(
-                        label: Text(topicLabel(l10n, t)),
-                        visualDensity: VisualDensity.compact,
-                      ),
-                  ],
+                DiaryMoodChips(
+                  topics: d.topics,
+                  mood: d.mood,
+                  tooShort: d.tooShort,
+                  dense: true,
                 ),
               ],
             ),

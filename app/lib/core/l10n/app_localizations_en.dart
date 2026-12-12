@@ -247,6 +247,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get topic_loneliness => 'Loneliness';
 
   @override
+  String get topic_good_mood => 'Good mood';
+
+  @override
+  String get topic_rest => 'Rest / relaxing';
+
+  @override
+  String get topic_social => 'Friends / family time';
+
+  @override
+  String get topic_exercise => 'Exercise / outdoors';
+
+  @override
+  String get topic_faith => 'Faith / prayer';
+
+  @override
+  String get moodCalm => 'No stress noticed — sounds like a calm day';
+
+  @override
+  String get moodOrdinary => 'An ordinary day — nothing stressful noticed';
+
+  @override
   String get topic_other => 'General stress';
 
   @override

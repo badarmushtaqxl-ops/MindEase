@@ -17,11 +17,13 @@ class FakeDiaryApi implements DiaryApi {
     this.safetyFlag = false,
     this.topics = const [],
     this.tooShort = false,
+    this.mood,
   });
 
   DiaryEntry? existing;
   bool safetyFlag;
   bool tooShort;
+  String? mood;
   List<String> topics;
   final created = <(String, String)>[];
   final updated = <(String, String, String)>[];
@@ -40,6 +42,7 @@ class FakeDiaryApi implements DiaryApi {
     topics: topics,
     safetyFlag: safetyFlag,
     tooShort: tooShort,
+    mood: mood,
   );
 
   @override
@@ -253,6 +256,63 @@ void main() {
       find.textContaining('Your diary was too short to use in the score'),
       findsOneWidget,
     );
+  });
+
+  testWidgets(
+    'a calm diary: green chip and good things, never General stress',
+    (tester) async {
+      final api = FakeDiaryApi(mood: 'calm', topics: ['good_mood', 'rest']);
+      await pumpDiary(tester, api);
+      await writeAndSave(
+        tester,
+        'i am soo happy today because i do nothing today just do chill',
+      );
+      expect(find.byKey(const ValueKey('mood-calm')), findsOneWidget);
+      expect(
+        find.text('No stress noticed — sounds like a calm day'),
+        findsOneWidget,
+      );
+      expect(find.text('Good mood'), findsOneWidget);
+      expect(find.text('Rest / relaxing'), findsOneWidget);
+      expect(find.text('General stress'), findsNothing);
+    },
+  );
+
+  testWidgets('a calm diary with no good things: only the green chip', (
+    tester,
+  ) async {
+    await pumpDiary(tester, FakeDiaryApi(mood: 'calm', topics: []));
+    await writeAndSave(tester, 'not stressed today at all');
+    expect(find.byKey(const ValueKey('mood-calm')), findsOneWidget);
+    expect(find.text('General stress'), findsNothing);
+  });
+
+  testWidgets('an ordinary day: grey chip, no topics', (tester) async {
+    await pumpDiary(tester, FakeDiaryApi(mood: 'ordinary', topics: []));
+    await writeAndSave(tester, 'went to class, had lunch, came home');
+    expect(find.byKey(const ValueKey('mood-ordinary')), findsOneWidget);
+    expect(
+      find.text('An ordinary day — nothing stressful noticed'),
+      findsOneWidget,
+    );
+    expect(find.text('General stress'), findsNothing);
+  });
+
+  testWidgets('a stressed diary: its topics, General stress only when none', (
+    tester,
+  ) async {
+    await pumpDiary(tester, FakeDiaryApi(mood: 'stressed', topics: ['other']));
+    await writeAndSave(tester, 'Bohat tension hai aaj');
+    expect(find.text('General stress'), findsOneWidget);
+    expect(find.byKey(const ValueKey('mood-calm')), findsNothing);
+    expect(find.byKey(const ValueKey('mood-ordinary')), findsNothing);
+  });
+
+  testWidgets('a too-short diary shows no chips at all', (tester) async {
+    await pumpDiary(tester, FakeDiaryApi(tooShort: true, topics: []));
+    await writeAndSave(tester, 'ok');
+    expect(find.byKey(const ValueKey('diary-topics')), findsNothing);
+    expect(find.text('General stress'), findsNothing);
   });
 
   testWidgets('a normal diary shows no too-short note', (tester) async {

@@ -178,6 +178,18 @@ def explain(
         else None
     )
 
+    diary = next((p for p in pieces if p["key"] == "diary"), None)
+    diary_line = None
+    if diary is not None:
+        # calm diary (D below the reference) → lowered; stressed → raised;
+        # within 2 points either way → "an ordinary day" (changed it very little)
+        table = (
+            T.DIARY_NEUTRAL
+            if abs(diary["phi"]) < 2.0
+            else (T.DIARY_LOWERED if diary["phi"] < 0 else T.DIARY_RAISED)
+        )
+        diary_line = dict(table)
+
     return {
         "final_score": final,
         "final_score_exact": s,  # Σ phi_exact = final_score_exact − reference, exactly
@@ -204,6 +216,7 @@ def explain(
         "helped": helped["en"] if helped else None,
         "helped_i18n": helped,
         "not_diagnosis_i18n": dict(T.NOT_DIAGNOSIS),
+        "diary_effect_i18n": diary_line,
     }
 
 

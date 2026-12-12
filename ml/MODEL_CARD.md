@@ -149,7 +149,38 @@ Rules written **before** the results (MASTER-PLAN §9.8, also in the metrics fil
   are hand-made: a stress word the list does not know, or a negation further
   than 3 words away, is not caught. Sarcasm is not understood — it is only
   kept out of High by being short / unsure or neutral.
-- Next step: re-run when the checked own set is bigger. If Roman Urdu
+- **Mood rules (2026-12-12, replaces the guard list above).** The model alone
+  read happy chat English and Roman Urdu as stress ("i am soo happy today …"
+  → "General stress"). The backend now reads the mood from fixed cue lists
+  (stress vs calm words and phrases in 3 languages, negation within the same
+  clause, emoji) and keeps the model's number inside the mood's band: calm
+  D <= 30, ordinary 35-55, stressed >= 62 (or the model's own p >= 0.70 when
+  there are no cues). Fixed set `backend/app/ml/mood_cases.py`, measured
+  with `stress_text_v1` (2026-12-12, `scripts/mood_check.py`):
+
+  | group | n | model only (before) | with mood rules (after) |
+  |---|---|---|---|
+  | calm / happy | 40 | 0% | 100% |
+  | neutral daily | 30 | 0% | 100% |
+  | stressed (by topic) | 50 | 96% | 100% |
+  | mixed language | 10 | 40% | 100% |
+  | negation | 10 | 20% | 100% |
+  | meaningless | 10 | 0% | 100% |
+  | danger words (help first) | 6 | 100% | 100% |
+  | **held-out** (34, written after the lists were frozen) | 34 | 26% | **94%** |
+
+  "Before" counts a calm / neutral sentence as wrong because the old chips
+  were always stress chips. The 156 sentences were written while the word
+  lists were made, so 100% there is expected, not proof; the held-out 94%
+  is the honest number. Its two misses are stress written with no cue word
+  ("losing my mind", "everything is piling up"): they come out as an
+  ordinary day (D 55), never High. Limits: a cue word the lists do not know,
+  sarcasm ("oh great, another exam" reads as calm), and negation further than
+  3 words away are not caught; the lists are hand-made and must be reviewed
+  by both members. The model itself was not retrained.
+- Next step: re-run when the checked own set is bigger; add calm and
+  ordinary Roman Urdu sentences to the own set and retrain, so the model
+  needs the rules less. If Roman Urdu
   transliteration to Urdu script is added (AI adapter), the embedding models
   should be compared again.
 

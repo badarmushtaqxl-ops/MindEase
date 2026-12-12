@@ -9,7 +9,6 @@ import '../../../core/widgets/app_snack.dart';
 import '../../../core/api/api_client.dart';
 import '../../../core/drafts/draft_store.dart';
 import '../../../core/l10n/app_localizations.dart';
-import '../../../core/l10n/topic_labels.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_card.dart';
@@ -19,6 +18,7 @@ import '../../../core/widgets/primary_button.dart';
 import '../../../core/widgets/state_views.dart';
 import '../data/diary_api.dart';
 import '../data/diary_models.dart';
+import '../../../core/widgets/diary_mood_chips.dart';
 import 'voice_note_bar.dart';
 import '../../../core/network/network_banner.dart';
 
@@ -309,7 +309,7 @@ class _DiaryScreenState extends ConsumerState<DiaryScreen> {
             ),
           ),
         ],
-        if (_saved != null) ...[
+        if (_saved != null && !_saved!.tooShort) ...[
           const SizedBox(height: 20),
           AppCard(
             key: const ValueKey('diary-topics'),
@@ -318,13 +318,10 @@ class _DiaryScreenState extends ConsumerState<DiaryScreen> {
               children: [
                 Text(l10n.diaryTopics, style: text.titleMedium),
                 const SizedBox(height: 10),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    for (final t in shownTopics(_saved!.topics))
-                      Chip(label: Text(topicLabel(l10n, t))),
-                  ],
+                DiaryMoodChips(
+                  topics: _saved!.topics,
+                  mood: _saved!.mood,
+                  tooShort: _saved!.tooShort,
                 ),
               ],
             ),

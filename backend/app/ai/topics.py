@@ -167,6 +167,42 @@ EXAMPLES: dict[str, list[str]] = {
     ],
 }  # fmt: skip
 
+# Good things in a CALM diary (DECISIONS 2026-12-12): a topic word in a happy
+# sentence ("exams went great", "slept well") is never shown as stress.
+POSITIVE_TOPICS = ("good_mood", "rest", "social", "exercise", "faith")
+POSITIVE_KEYWORDS: dict[str, list[str]] = {
+    "good_mood": [
+        "happy", "glad", "joy", "excited", "fun", "enjoyed", "enjoy", "laughed", "smile",
+        "great", "amazing", "awesome", "proud", "good mood", "khush", "khushi", "maza",
+        "mazay", "zabardast", "hansi", "mazedar",
+        "خوش", "خوشی", "مزہ", "مزے", "زبردست",
+    ],
+    "rest": [
+        "rest", "rested", "relax", "relaxed", "relaxing", "chill", "chilled", "chilling",
+        "nap", "slept", "sleep", "holiday", "vacation", "weekend", "do nothing",
+        "did nothing", "free day", "aram", "araam", "sukoon", "sakoon", "chutti",
+        "so gaya", "so gayi", "neend",
+        "آرام", "سکون", "چھٹی", "نیند",
+    ],
+    "social": [
+        "friend", "friends", "family", "parents", "mother", "father", "mom", "dad",
+        "cousin", "together", "hangout", "hang out", "outing", "ammi", "abbu", "dost",
+        "doston", "ghar walon", "ghar wale", "bhai", "behen", "behan", "khandan",
+        "دوست", "امی", "ابو", "گھر والوں", "خاندان", "بھائی", "بہن",
+    ],
+    "exercise": [
+        "walk", "walked", "walking", "run", "ran", "running", "gym", "exercise",
+        "workout", "jog", "jogging", "cricket", "football", "badminton", "swim",
+        "swimming", "yoga", "cycling", "sports", "park", "outdoors", "hike", "sair",
+        "khel", "khela", "ورزش", "سیر", "واک", "کرکٹ", "پارک",
+    ],
+    "faith": [
+        "pray", "prayer", "prayed", "namaz", "namaaz", "salah", "quran", "masjid",
+        "mosque", "dua", "allah", "alhamdulillah", "shukar", "zikr",
+        "نماز", "قرآن", "مسجد", "دعا", "اللہ", "الحمدللہ", "شکر",
+    ],
+}  # fmt: skip
+
 log = logging.getLogger(__name__)
 
 # Cosine similarity of the text to the best example of a topic. A topic is
@@ -229,3 +265,37 @@ def find_topics(text: str, embed: Embed | None = None) -> list[str]:
         except Exception as exc:  # embedder trouble → keywords alone
             log.warning("topic similarity skipped: %s", type(exc).__name__)
     return found[:MAX_TOPICS] or [OTHER]
+
+
+_POS_LATIN = {
+    t: [
+        re.compile(rf"\b{re.escape(k)}{_SUFFIX if ' ' not in k else ''}\b")
+        for k in ks
+        if k.isascii()
+    ]
+    for t, ks in POSITIVE_KEYWORDS.items()
+}
+_POS_URDU = {t: [k for k in ks if not k.isascii()] for t, ks in POSITIVE_KEYWORDS.items()}
+
+
+def positive_topics(text: str) -> list[str]:
+    """Good things named in a calm diary (keywords only), most hits first."""
+    norm = normalise_text(text)
+    hits = {
+        t: sum(1 for p in _POS_LATIN[t] if p.search(norm))
+        + sum(1 for k in _POS_URDU[t] if k in norm)
+        for t in POSITIVE_TOPICS
+    }
+    ranked = sorted(POSITIVE_TOPICS, key=lambda t: (-hits[t], POSITIVE_TOPICS.index(t)))
+    return [t for t in ranked if hits[t]][:MAX_TOPICS]
+
+
+def topics_for_mood(text: str, mood: str | None, embed: Embed | None = None) -> list[str]:
+    """The diary's chips by mood: calm → good things (or none), ordinary day →
+    none, stressed → stress topics ("other" = "General stress" only here),
+    too short (mood None) → none."""
+    if mood == "calm":
+        return positive_topics(text)
+    if mood == "stressed":
+        return find_topics(text, embed)
+    return []

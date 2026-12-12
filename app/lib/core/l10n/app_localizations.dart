@@ -537,6 +537,48 @@ abstract class AppLocalizations {
   /// **'Loneliness'**
   String get topic_loneliness;
 
+  /// No description provided for @topic_good_mood.
+  ///
+  /// In en, this message translates to:
+  /// **'Good mood'**
+  String get topic_good_mood;
+
+  /// No description provided for @topic_rest.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest / relaxing'**
+  String get topic_rest;
+
+  /// No description provided for @topic_social.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends / family time'**
+  String get topic_social;
+
+  /// No description provided for @topic_exercise.
+  ///
+  /// In en, this message translates to:
+  /// **'Exercise / outdoors'**
+  String get topic_exercise;
+
+  /// No description provided for @topic_faith.
+  ///
+  /// In en, this message translates to:
+  /// **'Faith / prayer'**
+  String get topic_faith;
+
+  /// No description provided for @moodCalm.
+  ///
+  /// In en, this message translates to:
+  /// **'No stress noticed — sounds like a calm day'**
+  String get moodCalm;
+
+  /// No description provided for @moodOrdinary.
+  ///
+  /// In en, this message translates to:
+  /// **'An ordinary day — nothing stressful noticed'**
+  String get moodOrdinary;
+
   /// No description provided for @topic_other.
   ///
   /// In en, this message translates to:

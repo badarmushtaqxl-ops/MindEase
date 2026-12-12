@@ -45,7 +45,7 @@ sys.path.insert(0, str(ROOT / "backend"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from app.ai import safety, topics  # noqa: E402
-from app.ml import text_model  # noqa: E402
+from app.ml import text_guard, text_model  # noqa: E402
 from app.scoring.combine import combine  # noqa: E402
 from app.scoring.constants import (  # noqa: E402
     AREAS,
@@ -202,23 +202,27 @@ def _answers(qids: list[str], want_q: float, rng: random.Random) -> dict[str, in
 
 
 async def _diary(text: str, language: str) -> dict:
-    scored = await text_model.diary_score(text)
-    words = await text_model.diary_words(text) if scored else []
+    # the same rules as the diary API (text_guard: too short / mood bands)
+    read = text_guard.apply(await text_model.diary_score(text), text)
+    scored = read if read and read["usable"] else None
+    plain = scored is not None and read["guard"] is None
+    words = await text_model.diary_words(text) if plain else []
     danger = safety.matched_terms(text)
     safe = [(w, v) for w, v in words if not safety.is_safety_word(w, danger)]
+    mood = read["mood"] if read else text_guard.read(0.5, text)[1]
     return {
         "text": text,
         "language": language,
-        "d": scored[0] if scored else None,
-        "prob": scored[1] if scored else None,
-        "version": scored[2] if scored else None,
-        "topics": topics.find_topics(text),
+        "d": read["d"] if read else None,
+        "prob": read["p"] if read else None,
+        "version": read["version"] if read else None,
+        "topics": topics.topics_for_mood(text, mood),
         "flag": safety.check(text).flag,
         "word_shap": {
             "up": [{"word": w, "value": round(v, 4)} for w, v in safe if v > 0][:5],
             "down": [{"word": w, "value": round(v, 4)} for w, v in safe if v < 0][:3],
         }
-        if scored
+        if plain
         else None,
     }
 

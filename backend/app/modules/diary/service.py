@@ -52,7 +52,20 @@ def _row_to_entry(row) -> dict:
     entry["d_note"] = (
         "too_short" if entry["d_score"] is None and entry.get("model_version") else None
     )
+    entry["mood"] = mood_of(entry["d_score"], entry.get("topics") or [])
     return entry
+
+
+def mood_of(d: float | None, found: list[str]) -> str | None:
+    """calm / ordinary / stressed from the saved D and chips (text_guard bands):
+    calm D <= 30, ordinary 35-55 with no chips, stressed D >= 62 or 70+."""
+    if d is None:
+        return None
+    if d < text_guard.ORDINARY_LOW * 100 or any(t in topics.POSITIVE_TOPICS for t in found):
+        return text_guard.CALM
+    if not found:
+        return text_guard.ORDINARY
+    return text_guard.STRESSED
 
 
 async def _analyse(diary_text: str) -> dict:
@@ -68,15 +81,21 @@ async def _analyse(diary_text: str) -> dict:
         "d_score": read["d"] if read else None,
         "stress_prob": read["p"] if read else None,
         "model_version": read["version"] if read else None,
-        "topics": await _topics(diary_text),  # 3.
+        # 3. chips by mood; without the model, the mood from the words alone
+        "topics": await _topics(
+            diary_text, read["mood"] if read else text_guard.read(0.5, diary_text)[1]
+        ),
         # word reasons only when D is the model's own number (M5 §12.5)
         "word_shap": await _word_shap(diary_text) if plain else None,
     }
 
 
-async def _topics(diary_text: str) -> list[str]:
-    """Keywords + embeddings with the AI/ML timeout; keywords alone if the
-    embedder is missing, fails or is too slow. Never raises."""
+async def _topics(diary_text: str, mood: str | None) -> list[str]:
+    """Chips by mood (topics.topics_for_mood). Stress topics use keywords +
+    embeddings with the AI/ML timeout; keywords alone if the embedder is
+    missing, fails or is too slow. Never raises."""
+    if mood != text_guard.STRESSED:
+        return topics.topics_for_mood(diary_text, mood)
     embed = embedder.get_embed()
     if embed is not None:
         try:

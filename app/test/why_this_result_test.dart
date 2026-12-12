@@ -19,12 +19,39 @@ Explanation sample() => Explanation.fromJson(
       as Map<String, dynamic>,
 );
 
-class FakeExplanationApi implements ExplanationApi {
-  @override
-  Future<Explanation> get(String resultId) async => sample();
+/// The same result with a CALM diary (D below the middle: it lowered S).
+Explanation calmSample() {
+  final j = jsonDecode(
+    File('test/fixtures/explanation_sample.json').readAsStringSync(),
+  ) as Map<String, dynamic>;
+  final e = j['explanation'] as Map<String, dynamic>;
+  for (final p in e['pieces'] as List) {
+    if ((p as Map)['key'] == 'diary') p['phi'] = -6.0;
+  }
+  e['diary_effect_i18n'] = {
+    'en': 'Your diary sounded calm, so it lowered your score.',
+    'ur': 'آپ کی ڈائری پرسکون لگی، اس لیے اس نے آپ کا اسکور کم کیا۔',
+    'ur_latn':
+        'Aap ki diary pursukoon lagi, is liye us ne aap ka score kam kiya.',
+  };
+  return Explanation.fromJson(j);
 }
 
-Future<void> pumpCard(WidgetTester tester, {String? language}) async {
+class FakeExplanationApi implements ExplanationApi {
+  FakeExplanationApi({this.calm = false});
+
+  final bool calm;
+
+  @override
+  Future<Explanation> get(String resultId) async =>
+      calm ? calmSample() : sample();
+}
+
+Future<void> pumpCard(
+  WidgetTester tester, {
+  String? language,
+  bool calm = false,
+}) async {
   tester.view.physicalSize = const Size(1080, 4000);
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
@@ -32,7 +59,9 @@ Future<void> pumpCard(WidgetTester tester, {String? language}) async {
     ProviderScope(
       retry: (_, _) => null,
       overrides: [
-        explanationApiProvider.overrideWithValue(FakeExplanationApi()),
+        explanationApiProvider.overrideWithValue(
+          FakeExplanationApi(calm: calm),
+        ),
       ],
       child: MaterialApp(
         theme: AppTheme.light(useGoogleFonts: false),
@@ -103,6 +132,48 @@ void main() {
     expect(find.widgetWithText(Chip, 'نیند'), findsOneWidget);
     expect(find.widgetWithText(Chip, 'shukar'), findsOneWidget);
     expect(find.byIcon(Icons.arrow_downward_rounded), findsWidgets);
+  });
+
+  testWidgets('a stressed diary is shown as raising the score', (tester) async {
+    await pumpCard(tester);
+    final row = find.byKey(const ValueKey('why-diary-effect'));
+    expect(row, findsOneWidget);
+    expect(
+      find.text('Your diary showed signs of stress, so it raised your score.'),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: row,
+        matching: find.byIcon(Icons.arrow_upward_rounded),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a calm diary is shown as lowering the score (3 languages)', (
+    tester,
+  ) async {
+    await pumpCard(tester, calm: true);
+    final row = find.byKey(const ValueKey('why-diary-effect'));
+    expect(
+      find.text('Your diary sounded calm, so it lowered your score.'),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: row,
+        matching: find.byIcon(Icons.arrow_downward_rounded),
+      ),
+      findsOneWidget,
+    );
+    await pumpCard(tester, calm: true, language: 'ur');
+    expect(
+      find.text('آپ کی ڈائری پرسکون لگی، اس لیے اس نے آپ کا اسکور کم کیا۔'),
+      findsOneWidget,
+    );
+    await pumpCard(tester, calm: true, language: 'ur_latn');
+    expect(find.textContaining('Aap ki diary pursukoon lagi'), findsOneWidget);
   });
 
   testWidgets('works in Urdu (right-to-left) and Roman Urdu', (tester) async {

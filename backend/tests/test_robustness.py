@@ -15,27 +15,27 @@ def test_real_words(text, n):
 
 @pytest.mark.parametrize(
     "text",
-    [
-        "not stressed",
-        "no tension",
-        "koi pareshani nahi",
-        "tension nahi hai",
-        "پریشانی نہیں",
-        "I wasn't worried at all",
-    ],
-)
-def test_negation_caps_p(text):
-    assert text_guard.adjust(0.9, text) == (text_guard.CALM_CAP, "negation")
+    ["not stressed", "no tension", "koi pareshani nahi", "tension nahi hai", "پریشانی نہیں",
+     "I wasn't worried at all", "i am soo happy today because i do nothing today just do chill"],
+)  # fmt: skip
+def test_calm_cues_cap_p(text):
+    assert text_guard.read(0.9, text)[:2] == (text_guard.CALM_CAP, text_guard.CALM)
 
 
-def test_koi_alone_is_not_negation():
-    assert text_guard.adjust(0.3, "koi tension hai")[0] == text_guard.STRESS_FLOOR
+@pytest.mark.parametrize("text", ["koi tension hai", "not happy at all", "khush nahi hoon"])
+def test_stress_cues_lift_p(text):
+    assert text_guard.read(0.2, text)[:2] == (text_guard.STRESS_FLOOR, text_guard.STRESSED)
 
 
-def test_unnegated_stress_word_lifts_p_only_when_low():
-    assert text_guard.adjust(0.2, "bohat dabao hai")[1] == "stress_words"
-    assert text_guard.adjust(0.9, "so stressed") == (0.9, None)
-    assert text_guard.adjust(0.5, "went to class") == (0.5, None)
+def test_negation_stops_at_a_clause_boundary():
+    # "not" belongs to the first clause; "stressed" is real stress
+    assert text_guard.read(0.2, "not today, but I am stressed")[1] == text_guard.STRESSED
+
+
+def test_no_cues_is_an_ordinary_day_unless_the_model_is_sure():
+    assert text_guard.read(0.2, "went to class and had lunch")[:2] == (0.35, text_guard.ORDINARY)
+    assert text_guard.read(0.5, "went to class and had lunch")[:2] == (0.5, text_guard.ORDINARY)
+    assert text_guard.read(0.8, "went to class and had lunch")[1] == text_guard.STRESSED
 
 
 @pytest.mark.parametrize(
@@ -43,10 +43,12 @@ def test_unnegated_stress_word_lifts_p_only_when_low():
     [
         (0.2, "ok", False),
         (0.2, "hmm ok", False),
-        (0.3, "no tension", True),  # a stress word counts even if short
-        (0.5, "went to class today", False),  # short and unsure
-        (0.3, "went to class today", True),
-        (0.5, "one two three four five six seven eight", True),  # long enough
+        (0.3, "no tension", True),  # a cue word counts even if short
+        (0.3, "happy", True),
+        (0.5, "went to class", False),  # short, no cue, unsure
+        (0.3, "went to class", True),
+        (0.5, "went to class and had lunch", True),  # 5 words: an ordinary day
+        (0.3, "😭😭😭", False),  # emoji alone are not words
     ],
 )
 def test_usable(p, text, ok):

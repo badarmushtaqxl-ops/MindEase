@@ -1,243 +1,248 @@
 {
- "result_id": "r-1",
- "checkin_date": "2026-12-01",
- "scoring_version": "explain-v1",
- "created_at": "2026-12-01T10:00:00Z",
- "explanation": {
-  "final_score": 66.42,
-  "level": "moderate",
-  "reference": 50.0,
-  "reference_kind": "middle",
-  "reference_note_i18n": {
-   "en": "Compared with the middle of the scale (50.0).",
-   "ur": "پیمانے کے درمیان (50.0) کے مقابلے میں۔",
-   "ur_latn": "Paimane ke darmiyan (50.0) ke muqable mein."
-  },
-  "sum_phi": 16.4167,
-  "pieces": [
-   {
-    "key": "diary",
-    "label": "Diary",
-    "label_i18n": {
-     "en": "Diary",
-     "ur": "ڈائری",
-     "ur_latn": "Diary"
+  "result_id": "r-1",
+  "checkin_date": "2026-12-01",
+  "scoring_version": "explain-v1",
+  "created_at": "2026-12-01T10:00:00Z",
+  "explanation": {
+    "final_score": 66.42,
+    "level": "moderate",
+    "reference": 50.0,
+    "reference_kind": "middle",
+    "reference_note_i18n": {
+      "en": "Compared with the middle of the scale (50.0).",
+      "ur": "پیمانے کے درمیان (50.0) کے مقابلے میں۔",
+      "ur_latn": "Paimane ke darmiyan (50.0) ke muqable mein."
     },
-    "phi": 6.0,
-    "phi_exact": 6.0,
-    "value": 70.0,
-    "weight": 0.3
-   },
-   {
-    "key": "area_A",
-    "label": "Studies and exams",
-    "label_i18n": {
-     "en": "Studies and exams",
-     "ur": "پڑھائی اور امتحانات",
-     "ur_latn": "Parhai aur imtihanaat"
+    "sum_phi": 16.4167,
+    "pieces": [
+      {
+        "key": "diary",
+        "label": "Diary",
+        "label_i18n": {
+          "en": "Diary",
+          "ur": "ڈائری",
+          "ur_latn": "Diary"
+        },
+        "phi": 6.0,
+        "phi_exact": 6.0,
+        "value": 70.0,
+        "weight": 0.3
+      },
+      {
+        "key": "area_A",
+        "label": "Studies and exams",
+        "label_i18n": {
+          "en": "Studies and exams",
+          "ur": "پڑھائی اور امتحانات",
+          "ur_latn": "Parhai aur imtihanaat"
+        },
+        "phi": 3.75,
+        "phi_exact": 3.75,
+        "value": 87.5,
+        "weight": 0.1
+      },
+      {
+        "key": "area_B",
+        "label": "Mind and body",
+        "label_i18n": {
+          "en": "Mind and body",
+          "ur": "ذہن اور جسم",
+          "ur_latn": "Zehan aur jism"
+        },
+        "phi": 2.5,
+        "phi_exact": 2.5,
+        "value": 75.0,
+        "weight": 0.1
+      },
+      {
+        "key": "area_C",
+        "label": "Feelings and worries",
+        "label_i18n": {
+          "en": "Feelings and worries",
+          "ur": "احساسات اور فکریں",
+          "ur_latn": "Ehsasaat aur fikrein"
+        },
+        "phi": 2.5,
+        "phi_exact": 2.5,
+        "value": 75.0,
+        "weight": 0.1
+      },
+      {
+        "key": "screen",
+        "label": "Screen time",
+        "label_i18n": {
+          "en": "Screen time",
+          "ur": "اسکرین ٹائم",
+          "ur_latn": "Screen time"
+        },
+        "phi": 1.67,
+        "phi_exact": 1.6666666666666667,
+        "value": 75.0,
+        "weight": 0.0667
+      },
+      {
+        "key": "area_D",
+        "label": "Coping and motivation",
+        "label_i18n": {
+          "en": "Coping and motivation",
+          "ur": "حوصلہ اور مقابلہ",
+          "ur_latn": "Hausla aur muqabla"
+        },
+        "phi": 1.25,
+        "phi_exact": 1.25,
+        "value": 75.0,
+        "weight": 0.05
+      },
+      {
+        "key": "area_F",
+        "label": "Effect on daily life",
+        "label_i18n": {
+          "en": "Effect on daily life",
+          "ur": "روزمرہ زندگی پر اثر",
+          "ur_latn": "Rozmarra zindagi par asar"
+        },
+        "phi": 1.25,
+        "phi_exact": 1.25,
+        "value": 62.5,
+        "weight": 0.1
+      },
+      {
+        "key": "steps",
+        "label": "Walking",
+        "label_i18n": {
+          "en": "Walking",
+          "ur": "چہل قدمی",
+          "ur_latn": "Chehal qadmi"
+        },
+        "phi": 0.83,
+        "phi_exact": 0.8333333333333334,
+        "value": 62.5,
+        "weight": 0.0667
+      },
+      {
+        "key": "area_E",
+        "label": "People, money, life outside",
+        "label_i18n": {
+          "en": "People, money, life outside",
+          "ur": "لوگ، پیسے، باہر کی زندگی",
+          "ur_latn": "Log, paise, bahar ki zindagi"
+        },
+        "phi": 0.0,
+        "phi_exact": 0.0,
+        "value": 50.0,
+        "weight": 0.05
+      },
+      {
+        "key": "sleep",
+        "label": "Sleep hours",
+        "label_i18n": {
+          "en": "Sleep hours",
+          "ur": "نیند کے گھنٹے",
+          "ur_latn": "Neend ke ghante"
+        },
+        "phi": -3.33,
+        "phi_exact": -3.3333333333333335,
+        "value": 0.0,
+        "weight": 0.0667
+      }
+    ],
+    "headline": "Today's stress is Moderate. What you wrote in your diary and your answers about studies and exams added the most.",
+    "headline_i18n": {
+      "en": "Today's stress is Moderate. What you wrote in your diary and your answers about studies and exams added the most.",
+      "ur": "آج کا ذہنی دباؤ درمیانی ہے۔ سب سے زیادہ اضافہ آپ کی ڈائری میں لکھی باتوں اور پڑھائی اور امتحانات کے بارے میں آپ کے جوابات سے ہوا۔",
+      "ur_latn": "Aaj ka zehni dabao darmiyani hai. Sab se zyada izafa aap ki diary mein likhi baaton aur parhai aur imtihanaat ke baare mein aap ke jawabaat se hua."
     },
-    "phi": 3.75,
-    "phi_exact": 3.75,
-    "value": 87.5,
-    "weight": 0.1
-   },
-   {
-    "key": "area_B",
-    "label": "Mind and body",
-    "label_i18n": {
-     "en": "Mind and body",
-     "ur": "ذہن اور جسم",
-     "ur_latn": "Zehan aur jism"
+    "reasons": [
+      {
+        "key": "diary",
+        "text": "What you wrote about exams and sleep added to today's stress.",
+        "action": "Writing down three small wins may help.",
+        "text_i18n": {
+          "en": "What you wrote about exams and sleep added to today's stress.",
+          "ur": "آپ کی امتحان اور نیند کے بارے میں لکھی باتوں نے آج کے دباؤ میں اضافہ کیا۔",
+          "ur_latn": "Aap ki imtihan aur neend ke baare mein likhi baaton ne aaj ke dabao mein izafa kiya."
+        },
+        "action_i18n": {
+          "en": "Writing down three small wins may help.",
+          "ur": "تین چھوٹی کامیابیاں لکھنا مددگار ہو سکتا ہے۔",
+          "ur_latn": "Teen chhoti kamyabiyan likhna madadgaar ho sakta hai."
+        }
+      },
+      {
+        "key": "area_A",
+        "text": "Your answers about studies, assignments and exams added to today's stress.",
+        "action": "Break revision into 25-minute blocks in the Planner.",
+        "text_i18n": {
+          "en": "Your answers about studies, assignments and exams added to today's stress.",
+          "ur": "پڑھائی، اسائنمنٹس اور امتحانات کے بارے میں آپ کے جوابات نے آج کے دباؤ میں اضافہ کیا۔",
+          "ur_latn": "Parhai, assignments aur imtihanaat ke baare mein aap ke jawabaat ne aaj ke dabao mein izafa kiya."
+        },
+        "action_i18n": {
+          "en": "Break revision into 25-minute blocks in the Planner.",
+          "ur": "پلانر میں دہرائی کو 25 منٹ کے حصوں میں بانٹ لیں۔",
+          "ur_latn": "Planner mein revision ko 25 minute ke hisson mein baant lein."
+        }
+      },
+      {
+        "key": "area_B",
+        "text": "Tiredness or poor focus from studies added to today's stress.",
+        "action": "Take a 10-minute break and drink some water.",
+        "text_i18n": {
+          "en": "Tiredness or poor focus from studies added to today's stress.",
+          "ur": "پڑھائی کی وجہ سے تھکن یا کم توجہ نے آج کے دباؤ میں اضافہ کیا۔",
+          "ur_latn": "Parhai ki wajah se thakan ya kam tawajjuh ne aaj ke dabao mein izafa kiya."
+        },
+        "action_i18n": {
+          "en": "Take a 10-minute break and drink some water.",
+          "ur": "10 منٹ کا وقفہ لیں اور تھوڑا پانی پی لیں۔",
+          "ur_latn": "10 minute ka waqfa lein aur thora paani pi lein."
+        }
+      }
+    ],
+    "helped": "Your sleep helped keep your stress lower today.",
+    "helped_i18n": {
+      "en": "Your sleep helped keep your stress lower today.",
+      "ur": "آپ کی نیند نے آج آپ کا دباؤ کم رکھنے میں مدد کی۔",
+      "ur_latn": "Aap ki neend ne aaj aap ka dabao kam rakhne mein madad ki."
     },
-    "phi": 2.5,
-    "phi_exact": 2.5,
-    "value": 75.0,
-    "weight": 0.1
-   },
-   {
-    "key": "area_C",
-    "label": "Feelings and worries",
-    "label_i18n": {
-     "en": "Feelings and worries",
-     "ur": "احساسات اور فکریں",
-     "ur_latn": "Ehsasaat aur fikrein"
+    "not_diagnosis_i18n": {
+      "en": "MindEase gives general support and is not a medical diagnosis.",
+      "ur": "مائنڈ ایز عمومی مدد فراہم کرتا ہے اور یہ کوئی طبی تشخیص نہیں ہے۔",
+      "ur_latn": "MindEase aam madad deta hai aur yeh koi tibbi tashkhees nahin hai."
     },
-    "phi": 2.5,
-    "phi_exact": 2.5,
-    "value": 75.0,
-    "weight": 0.1
-   },
-   {
-    "key": "screen",
-    "label": "Screen time",
-    "label_i18n": {
-     "en": "Screen time",
-     "ur": "اسکرین ٹائم",
-     "ur_latn": "Screen time"
-    },
-    "phi": 1.67,
-    "phi_exact": 1.6666666666666667,
-    "value": 75.0,
-    "weight": 0.0667
-   },
-   {
-    "key": "area_D",
-    "label": "Coping and motivation",
-    "label_i18n": {
-     "en": "Coping and motivation",
-     "ur": "حوصلہ اور مقابلہ",
-     "ur_latn": "Hausla aur muqabla"
-    },
-    "phi": 1.25,
-    "phi_exact": 1.25,
-    "value": 75.0,
-    "weight": 0.05
-   },
-   {
-    "key": "area_F",
-    "label": "Effect on daily life",
-    "label_i18n": {
-     "en": "Effect on daily life",
-     "ur": "روزمرہ زندگی پر اثر",
-     "ur_latn": "Rozmarra zindagi par asar"
-    },
-    "phi": 1.25,
-    "phi_exact": 1.25,
-    "value": 62.5,
-    "weight": 0.1
-   },
-   {
-    "key": "steps",
-    "label": "Walking",
-    "label_i18n": {
-     "en": "Walking",
-     "ur": "چہل قدمی",
-     "ur_latn": "Chehal qadmi"
-    },
-    "phi": 0.83,
-    "phi_exact": 0.8333333333333334,
-    "value": 62.5,
-    "weight": 0.0667
-   },
-   {
-    "key": "area_E",
-    "label": "People, money, life outside",
-    "label_i18n": {
-     "en": "People, money, life outside",
-     "ur": "لوگ، پیسے، باہر کی زندگی",
-     "ur_latn": "Log, paise, bahar ki zindagi"
-    },
-    "phi": 0.0,
-    "phi_exact": 0.0,
-    "value": 50.0,
-    "weight": 0.05
-   },
-   {
-    "key": "sleep",
-    "label": "Sleep hours",
-    "label_i18n": {
-     "en": "Sleep hours",
-     "ur": "نیند کے گھنٹے",
-     "ur_latn": "Neend ke ghante"
-    },
-    "phi": -3.33,
-    "phi_exact": -3.3333333333333335,
-    "value": 0.0,
-    "weight": 0.0667
-   }
-  ],
-  "headline": "Today's stress is Moderate. What you wrote in your diary and your answers about studies and exams added the most.",
-  "headline_i18n": {
-   "en": "Today's stress is Moderate. What you wrote in your diary and your answers about studies and exams added the most.",
-   "ur": "آج کا ذہنی دباؤ درمیانی ہے۔ سب سے زیادہ اضافہ آپ کی ڈائری میں لکھی باتوں اور پڑھائی اور امتحانات کے بارے میں آپ کے جوابات سے ہوا۔",
-   "ur_latn": "Aaj ka zehni dabao darmiyani hai. Sab se zyada izafa aap ki diary mein likhi baaton aur parhai aur imtihanaat ke baare mein aap ke jawabaat se hua."
-  },
-  "reasons": [
-   {
-    "key": "diary",
-    "text": "What you wrote about exams and sleep added to today's stress.",
-    "action": "Writing down three small wins may help.",
-    "text_i18n": {
-     "en": "What you wrote about exams and sleep added to today's stress.",
-     "ur": "آپ کی امتحان اور نیند کے بارے میں لکھی باتوں نے آج کے دباؤ میں اضافہ کیا۔",
-     "ur_latn": "Aap ki imtihan aur neend ke baare mein likhi baaton ne aaj ke dabao mein izafa kiya."
-    },
-    "action_i18n": {
-     "en": "Writing down three small wins may help.",
-     "ur": "تین چھوٹی کامیابیاں لکھنا مددگار ہو سکتا ہے۔",
-     "ur_latn": "Teen chhoti kamyabiyan likhna madadgaar ho sakta hai."
+    "diary_effect_i18n": {
+      "en": "Your diary showed signs of stress, so it raised your score.",
+      "ur": "آپ کی ڈائری میں دباؤ کی علامات تھیں، اس لیے اس نے آپ کا اسکور بڑھایا۔",
+      "ur_latn": "Aap ki diary mein dabao ki alamaat thin, is liye us ne aap ka score barhaya."
     }
-   },
-   {
-    "key": "area_A",
-    "text": "Your answers about studies, assignments and exams added to today's stress.",
-    "action": "Break revision into 25-minute blocks in the Planner.",
-    "text_i18n": {
-     "en": "Your answers about studies, assignments and exams added to today's stress.",
-     "ur": "پڑھائی، اسائنمنٹس اور امتحانات کے بارے میں آپ کے جوابات نے آج کے دباؤ میں اضافہ کیا۔",
-     "ur_latn": "Parhai, assignments aur imtihanaat ke baare mein aap ke jawabaat ne aaj ke dabao mein izafa kiya."
-    },
-    "action_i18n": {
-     "en": "Break revision into 25-minute blocks in the Planner.",
-     "ur": "پلانر میں دہرائی کو 25 منٹ کے حصوں میں بانٹ لیں۔",
-     "ur_latn": "Planner mein revision ko 25 minute ke hisson mein baant lein."
-    }
-   },
-   {
-    "key": "area_B",
-    "text": "Tiredness or poor focus from studies added to today's stress.",
-    "action": "Take a 10-minute break and drink some water.",
-    "text_i18n": {
-     "en": "Tiredness or poor focus from studies added to today's stress.",
-     "ur": "پڑھائی کی وجہ سے تھکن یا کم توجہ نے آج کے دباؤ میں اضافہ کیا۔",
-     "ur_latn": "Parhai ki wajah se thakan ya kam tawajjuh ne aaj ke dabao mein izafa kiya."
-    },
-    "action_i18n": {
-     "en": "Take a 10-minute break and drink some water.",
-     "ur": "10 منٹ کا وقفہ لیں اور تھوڑا پانی پی لیں۔",
-     "ur_latn": "10 minute ka waqfa lein aur thora paani pi lein."
-    }
-   }
-  ],
-  "helped": "Your sleep helped keep your stress lower today.",
-  "helped_i18n": {
-   "en": "Your sleep helped keep your stress lower today.",
-   "ur": "آپ کی نیند نے آج آپ کا دباؤ کم رکھنے میں مدد کی۔",
-   "ur_latn": "Aap ki neend ne aaj aap ka dabao kam rakhne mein madad ki."
   },
-  "not_diagnosis_i18n": {
-   "en": "MindEase gives general support and is not a medical diagnosis.",
-   "ur": "مائنڈ ایز عمومی مدد فراہم کرتا ہے اور یہ کوئی طبی تشخیص نہیں ہے۔",
-   "ur_latn": "MindEase aam madad deta hai aur yeh koi tibbi tashkhees nahin hai."
+  "diary_words": {
+    "words": [
+      {
+        "word": "exam",
+        "effect": "raised",
+        "value": 1.1
+      },
+      {
+        "word": "shukar",
+        "effect": "lowered",
+        "value": -0.8
+      },
+      {
+        "word": "نیند",
+        "effect": "raised",
+        "value": 0.6
+      }
+    ],
+    "raised_line_i18n": {
+      "en": "Words like 'exam', 'نیند' made the diary sound more stressed.",
+      "ur": "“exam”، “نیند” جیسے الفاظ سے ڈائری میں زیادہ دباؤ محسوس ہوا۔",
+      "ur_latn": "'exam', 'نیند' jaise alfaaz se diary mein zyada dabao mehsoos hua."
+    },
+    "lowered_line_i18n": {
+      "en": "Words like 'shukar' made it sound calmer.",
+      "ur": "“shukar” جیسے الفاظ سے ڈائری پرسکون لگی۔",
+      "ur_latn": "'shukar' jaise alfaaz se diary pursukoon lagi."
+    }
   }
- },
- "diary_words": {
-  "words": [
-   {
-    "word": "exam",
-    "effect": "raised",
-    "value": 1.1
-   },
-   {
-    "word": "shukar",
-    "effect": "lowered",
-    "value": -0.8
-   },
-   {
-    "word": "نیند",
-    "effect": "raised",
-    "value": 0.6
-   }
-  ],
-  "raised_line_i18n": {
-   "en": "Words like 'exam', 'نیند' made the diary sound more stressed.",
-   "ur": "“exam”، “نیند” جیسے الفاظ سے ڈائری میں زیادہ دباؤ محسوس ہوا۔",
-   "ur_latn": "'exam', 'نیند' jaise alfaaz se diary mein zyada dabao mehsoos hua."
-  },
-  "lowered_line_i18n": {
-   "en": "Words like 'shukar' made it sound calmer.",
-   "ur": "“shukar” جیسے الفاظ سے ڈائری پرسکون لگی۔",
-   "ur_latn": "'shukar' jaise alfaaz se diary pursukoon lagi."
-  }
- }
 }

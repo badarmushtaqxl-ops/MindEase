@@ -181,6 +181,17 @@ class _ExplanationBody extends StatelessWidget {
             children: [
               Text(l10n.explainDiaryTitle, style: text.titleMedium),
               const SizedBox(height: 10),
+              if (!x.diaryEffect.isEmpty) ...[
+                _DiaryEffect(
+                  text: x.diaryEffect.of(lang),
+                  phi: [
+                    for (final p in x.pieces)
+                      if (p.key == 'diary') p.phi,
+                  ].fold(0.0, (a, b) => a + b),
+                  style: _style(text.bodyMedium),
+                ),
+                const SizedBox(height: 10),
+              ],
               if (x.diaryWords.isEmpty)
                 Text(
                   l10n.explainNoWords,
@@ -204,6 +215,34 @@ class _ExplanationBody extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         NotDiagnosisNote(text: l10n.notDiagnosis),
+      ],
+    );
+  }
+}
+
+/// The diary's own effect: down (green) when a calm diary lowered the
+/// score, up (red) when a stressed one raised it, flat for an ordinary day.
+class _DiaryEffect extends StatelessWidget {
+  const _DiaryEffect({required this.text, required this.phi, this.style});
+
+  final String text;
+  final double phi;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final (icon, color) = phi.abs() < 2
+        ? (Icons.remove_rounded, AppColors.textMuted)
+        : phi < 0
+        ? (Icons.arrow_downward_rounded, AppColors.levelLow)
+        : (Icons.arrow_upward_rounded, AppColors.levelHigh);
+    return Row(
+      key: const ValueKey('why-diary-effect'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 20, color: color),
+        const SizedBox(width: 8),
+        Expanded(child: Text(text, style: style)),
       ],
     );
   }

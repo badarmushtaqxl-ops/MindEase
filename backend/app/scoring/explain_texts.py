@@ -177,6 +177,23 @@ HELPED = {
     "ur": "{a} نے آج آپ کا دباؤ کم رکھنے میں مدد کی۔",
     "ur_latn": "{a} ne aaj aap ka dabao kam rakhne mein madad ki.",
 }
+# The diary's own effect (DECISIONS 2026-12-12): a calm diary LOWERS the
+# score, a stressed one RAISES it.
+DIARY_LOWERED = {
+    "en": "Your diary sounded calm, so it lowered your score.",
+    "ur": "آپ کی ڈائری پرسکون لگی، اس لیے اس نے آپ کا اسکور کم کیا۔",
+    "ur_latn": "Aap ki diary pursukoon lagi, is liye us ne aap ka score kam kiya.",
+}
+DIARY_RAISED = {
+    "en": "Your diary showed signs of stress, so it raised your score.",
+    "ur": "آپ کی ڈائری میں دباؤ کی علامات تھیں، اس لیے اس نے آپ کا اسکور بڑھایا۔",
+    "ur_latn": "Aap ki diary mein dabao ki alamaat thin, is liye us ne aap ka score barhaya.",
+}
+DIARY_NEUTRAL = {
+    "en": "Your diary sounded like an ordinary day, so it changed your score very little.",
+    "ur": "آپ کی ڈائری ایک عام دن جیسی لگی، اس لیے اس نے اسکور بہت کم بدلا۔",
+    "ur_latn": "Aap ki diary aik aam din jaisi lagi, is liye us ne score bohat kam badla.",
+}
 REFERENCE_NOTE = {
     "middle": {
         "en": "Compared with the middle of the scale ({ref}).",

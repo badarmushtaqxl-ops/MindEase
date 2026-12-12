@@ -248,6 +248,27 @@ class AppLocalizationsUr extends AppLocalizations {
   String get topic_loneliness => 'تنہائی';
 
   @override
+  String get topic_good_mood => 'اچھا موڈ';
+
+  @override
+  String get topic_rest => 'آرام / سکون';
+
+  @override
+  String get topic_social => 'دوستوں / گھر والوں کے ساتھ وقت';
+
+  @override
+  String get topic_exercise => 'ورزش / باہر وقت';
+
+  @override
+  String get topic_faith => 'عبادت / دعا';
+
+  @override
+  String get moodCalm => 'کوئی دباؤ نظر نہیں آیا — ایک پرسکون دن لگتا ہے';
+
+  @override
+  String get moodOrdinary => 'ایک عام دن — کوئی پریشان کن بات نظر نہیں آئی';
+
+  @override
   String get topic_other => 'عمومی دباؤ';
 
   @override
@@ -2198,6 +2219,29 @@ class AppLocalizationsUrLatn extends AppLocalizationsUr {
 
   @override
   String get topic_loneliness => 'Tanhai';
+
+  @override
+  String get topic_good_mood => 'Acha mood';
+
+  @override
+  String get topic_rest => 'Aram / sukoon';
+
+  @override
+  String get topic_social => 'Doston / ghar walon ke sath waqt';
+
+  @override
+  String get topic_exercise => 'Warzish / bahar waqt';
+
+  @override
+  String get topic_faith => 'Ibadat / dua';
+
+  @override
+  String get moodCalm =>
+      'Koi dabao nazar nahi aaya — aik pursukoon din lagta hai';
+
+  @override
+  String get moodOrdinary =>
+      'Aik aam din — koi pareshan kun baat nazar nahi aayi';
 
   @override
   String get topic_other => 'Aam dabao';
