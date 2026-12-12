@@ -59,9 +59,7 @@ PW1 = f"Lc-{secrets.token_urlsafe(9)}-1a"  # throwaway, never printed
 PW2 = f"Lc-{secrets.token_urlsafe(9)}-2b"
 CONTENT_SLUG = f"live-check-{TAG}"
 CONTENT_TITLE = f"Live check item {TAG}"
-DIARY = (
-    "Exams are close and I could not sleep well, the assignment deadline is tomorrow."
-)
+DIARY = "Exams are close and I could not sleep well, the assignment deadline is tomorrow."
 WELLBEING_WORDS = ("diary", "answer", "score", "level", "result", "chat", "note", "ip")
 
 RESULTS: list[tuple[str, str, str, str]] = []
@@ -132,9 +130,7 @@ class Supa:
         return r.json()["access_token"]
 
     def sign_out(self, token: str, scope: str = "local") -> httpx.Response:
-        return self.http.post(
-            f"{self.url}/auth/v1/logout?scope={scope}", headers=self._auth(token)
-        )
+        return self.http.post(f"{self.url}/auth/v1/logout?scope={scope}", headers=self._auth(token))
 
     def set_password(self, token: str, password: str) -> httpx.Response:
         return self.http.put(
@@ -144,9 +140,7 @@ class Supa:
         )
 
     def recover(self, email: str) -> httpx.Response:
-        return self.http.post(
-            f"{self.url}/auth/v1/recover", headers=self.h, json={"email": email}
-        )
+        return self.http.post(f"{self.url}/auth/v1/recover", headers=self.h, json={"email": email})
 
 
 class Api:
@@ -200,9 +194,7 @@ async def table_counts(seed: str) -> dict[str, int]:
 async def existing(seed: str) -> list[str]:
     conn = await _conn(seed)
     try:
-        rows = await conn.fetch(
-            "select email from auth.users where email = any($1::text[])", MADE
-        )
+        rows = await conn.fetch("select email from auth.users where email = any($1::text[])", MADE)
         return [r["email"] for r in rows]
     finally:
         await conn.close()
@@ -247,9 +239,7 @@ async def cleanup(seed: str) -> str:
                 "and actor_role = 'student' and created_at >= $1",
                 S.get("started_at"),
             )
-            await conn.execute(
-                "delete from app.content_items where slug = $1", CONTENT_SLUG
-            )
+            await conn.execute("delete from app.content_items where slug = $1", CONTENT_SLUG)
             # The admin's own sign-ins / actions during the check are check noise.
             if S.get("admin_id") and S.get("started_at"):
                 await conn.execute(
@@ -257,9 +247,7 @@ async def cleanup(seed: str) -> str:
                     uuid.UUID(S["admin_id"]),
                     S["started_at"],
                 )
-            n = await conn.execute(
-                "delete from auth.users where id = any($1::uuid[])", ids
-            )
+            n = await conn.execute("delete from auth.users where id = any($1::uuid[])", ids)
     finally:
         await conn.close()
     return f"{n.split()[-1]} account(s) deleted"
@@ -374,9 +362,7 @@ def student_t1(supa: Supa, api_url: str) -> None:
     record(
         sec,
         "users list: t1 is there, Active, last login set",
-        row is not None
-        and row.get("status") == "active"
-        and row.get("last_sign_in_at"),
+        row is not None and row.get("status") == "active" and row.get("last_sign_in_at"),
         f"{row and row.get('status')}, last login {row and row.get('last_sign_in_at')}",
     )
 
@@ -394,9 +380,7 @@ def student_t1(supa: Supa, api_url: str) -> None:
     ]
     need(sec, "10 answers saved", not bad, ", ".join(bad))
     robustness_live(st, aid, qs[0]["question_id"])
-    r = st.post(
-        "/api/v1/diary", json={"text": DIARY, "language": "en", "source": "text"}
-    )
+    r = st.post("/api/v1/diary", json={"text": DIARY, "language": "en", "source": "text"})
     d = body(r)
     record(
         sec,
@@ -418,9 +402,7 @@ def student_t1(supa: Supa, api_url: str) -> None:
         r.status_code == 200 and res.get("level") in ("low", "moderate", "high"),
         f"S={res.get('final_score')} {res.get('level')}",
     )
-    ex = body(st.get(f"/api/v1/results/{S['t1_result']}/explanation")).get(
-        "explanation", {}
-    )
+    ex = body(st.get(f"/api/v1/results/{S['t1_result']}/explanation")).get("explanation", {})
     record(
         sec,
         "SHAP reasons shown, not a diagnosis",
@@ -502,20 +484,51 @@ def student_t1(supa: Supa, api_url: str) -> None:
     )
 
 
+# 12 made-up diaries (4 calm, 4 ordinary, 4 stressed; English, Roman Urdu,
+# Urdu, mixed): (text, language, mood, expected stress topics).
+LIVE_DIARIES = [
+    ("i am soo happy today because i do nothing today just do chill", "en", "calm", ()),
+    ("Aaj bohat maza aya dosto ke sath, koi tension nahi", "ur_latn", "calm", ()),
+    ("آج کا دن بہت اچھا تھا، دل کو سکون ملا", "ur", "calm", ()),
+    ("Aaj ka din was really good, bohat khush hoon", "ur_latn", "calm", ()),
+    ("went to class, had lunch, came home", "en", "ordinary", ()),
+    ("Subah uth kar university gaya aur shaam ko wapas aaya", "ur_latn", "ordinary", ()),
+    ("آج کلاس گیا، کھانا کھایا اور گھر آ گیا", "ur", "ordinary", ()),
+    ("Library gaya, notes banaye, then had dinner", "ur_latn", "ordinary", ()),
+    ("I am so stressed about my exams tomorrow", "en", "stressed", ("studies",)),
+    ("Neend nahi aayi raat bhar, bohat thaka hua hoon", "ur_latn", "stressed", ("sleep",)),
+    ("فیس کے پیسے نہیں ہیں، بہت پریشانی ہے", "ur", "stressed", ("money",)),
+    ("Exams ki tension hai and I can't focus", "ur_latn", "stressed", ("studies",)),
+]
+
+
 def levels_live(st: Api, diary_id: str | None, day: str) -> None:
     """Too-short diary → D left out; then "Take it again" three times for
     Low / Moderate / High (the latest attempt is the day's check-in), one
     answer written instead of tapped. Made-up text only."""
     sec = "Levels"
     print("\nLevels, write-instead, too-short diary")
+    for text, lang, want, expect in LIVE_DIARIES:
+        r = st.put(f"/api/v1/diary/{diary_id}", json={"text": text, "language": lang})
+        e = body(r)
+        d, mood, chips = e.get("d_score"), e.get("mood"), e.get("topics") or []
+        band = {
+            "calm": d is not None and d <= 34 and not ({"other"} & set(chips)),
+            "ordinary": d is not None and 35 <= d < 60 and not chips,
+            "stressed": d is not None and d >= 35 and any(t in chips for t in expect),
+        }[want]
+        record(
+            sec,
+            f"diary {want} ({lang}) → {mood}, chips {chips}",
+            r.status_code == 200 and mood == want and band,
+            f"D={d} | {text[:40]}",
+        )
     r = st.put(f"/api/v1/diary/{diary_id}", json={"text": "ok", "language": "en"})
     e = body(r)
     record(
         sec,
         "too-short diary ('ok') → saved, D not used",
-        r.status_code == 200
-        and e.get("d_score") is None
-        and e.get("d_note") == "too_short",
+        r.status_code == 200 and e.get("d_score") is None and e.get("d_note") == "too_short",
         f"HTTP {r.status_code}, D={e.get('d_score')}, note={e.get('d_note')}",
     )
     plans = [
@@ -533,9 +546,7 @@ def levels_live(st: Api, diary_id: str | None, day: str) -> None:
         for i, q in enumerate(qs):
             qid, payload = q["question_id"], {"option": option, "shown_language": "en"}
             if want == "moderate" and i == 0:  # written instead of tapped
-                words = (
-                    "Har waqt assignments ki tension rehti hai aur neend kam aati hai"
-                )
+                words = "Har waqt assignments ki tension rehti hai aur neend kam aati hai"
                 sg = body(
                     st.post(
                         f"/api/v1/checkins/{aid}/answers/{qid}/suggest",
@@ -558,19 +569,12 @@ def levels_live(st: Api, diary_id: str | None, day: str) -> None:
                     f"suggested {opt}, save HTTP {rw.status_code}",
                 )
                 continue
-            bad += (
-                st.put(
-                    f"/api/v1/checkins/{aid}/answers/{qid}", json=payload
-                ).status_code
-                != 200
-            )
+            bad += st.put(f"/api/v1/checkins/{aid}/answers/{qid}", json=payload).status_code != 200
         st.post(f"/api/v1/checkins/{aid}/submit", json={})
         st.put(f"/api/v1/habits/{day}", json=habits)
         r = st.post(f"/api/v1/checkins/{aid}/result")
         res = body(r)
-        no_d = res.get("d_score") is None and not (res.get("weights_used") or {}).get(
-            "d"
-        )
+        no_d = res.get("d_score") is None and not (res.get("weights_used") or {}).get("d")
         record(
             sec,
             f"answers all {option} → {want.title()} (diary left out, weights re-balanced)",
@@ -628,17 +632,13 @@ def robustness_live(st: Api, aid: str, qid: str) -> None:
             }[kind]
         )
         shown = "not used" if short else opt
-        record(
-            sec, f"{name} → option {shown}", ok, f"HTTP {r.status_code}, help={flag}"
-        )
+        record(sec, f"{name} → option {shown}", ok, f"HTTP {r.status_code}, help={flag}")
     for name, text, words in (
         ("diary empty", "", "empty"),
         ("diary spaces only", "     ", "empty"),
         ("diary 5001 chars", "a" * 5001, "at most 5000"),
     ):
-        r = st.post(
-            "/api/v1/diary", json={"text": text, "language": "en", "source": "text"}
-        )
+        r = st.post("/api/v1/diary", json={"text": text, "language": "en", "source": "text"})
         msg = (body(r).get("error") or {}).get("message", "")
         record(
             sec,
@@ -665,9 +665,7 @@ def student_t2(supa: Supa, api_url: str) -> None:
     one.post("/api/v1/me/events", json={"action": "logout_everywhere"})
     supa.sign_out(a, scope="global")
     codes = (one.get("/api/v1/me").status_code, two.get("/api/v1/me").status_code)
-    record(
-        sec, "sign out everywhere: both sessions end", codes == (401, 401), f"{codes}"
-    )
+    record(sec, "sign out everywhere: both sessions end", codes == (401, 401), f"{codes}")
     one.close()
     two.close()
 
@@ -827,9 +825,7 @@ def admin_actions(supa: Supa, api_url: str) -> None:
         ),
         ", ".join(sorted(seen)),
     )
-    mine = body(
-        ad.get("/api/v1/admin/audit", params={"action": "content_added", "days": 7})
-    )
+    mine = body(ad.get("/api/v1/admin/audit", params={"action": "content_added", "days": 7}))
     record(
         sec,
         "audit log: content added",
@@ -850,9 +846,7 @@ def security(supa: Supa, api_url: str) -> None:
         ),
     )
     st = Api(api_url, supa.login(T1, PW2))
-    codes = [
-        st.get(p).status_code for p in ("/api/v1/admin/users", "/api/v1/admin/audit")
-    ]
+    codes = [st.get(p).status_code for p in ("/api/v1/admin/users", "/api/v1/admin/audit")]
     record(sec, "a student is refused on admin routes", codes == [403, 403], f"{codes}")
     st.close()
     r = ad.get(f"/api/v1/results/{S['t1_result']}")
@@ -863,16 +857,13 @@ def security(supa: Supa, api_url: str) -> None:
         f"HTTP {r.status_code}",
     )
     items = audit_for(ad, T1, "Live Check Uno")
-    keys = {k for a in items for k in a} | {
-        k for a in items for k in (a.get("details") or {})
-    }
+    keys = {k for a in items for k in a} | {k for a in items for k in (a.get("details") or {})}
     leaked = [k for k in keys if any(w in k.lower() for w in WELLBEING_WORDS)]
     acts = {a["action"] for a in items}
     record(
         sec,
         "audit log: account events only, no wellbeing data",
-        not leaked
-        and not any(a.startswith(("checkin", "diary", "chat", "result")) for a in acts),
+        not leaked and not any(a.startswith(("checkin", "diary", "chat", "result")) for a in acts),
         f"fields {sorted(keys)}",
     )
     r = ad.post(f"/api/v1/admin/users/{S['admin_id']}/disable")
@@ -887,15 +878,11 @@ def security(supa: Supa, api_url: str) -> None:
 # --------------------------------------------------------------------------- main
 
 
-def logged_out(
-    ad: Api, email: str, action: str, reason: str | None = None
-) -> dict | None:
+def logged_out(ad: Api, email: str, action: str, reason: str | None = None) -> dict | None:
     """The newest "Logged out" audit line of one account (polls up to 30 s,
     like the portal's auto-refresh)."""
     for _ in range(7):
-        r = ad.get(
-            "/api/v1/admin/audit", params={"action": "logout", "days": 7, "limit": 500}
-        )
+        r = ad.get("/api/v1/admin/audit", params={"action": "logout", "days": 7, "limit": 500})
         for a in body(r).get("items", []) if r.status_code == 200 else []:
             if (
                 a.get("user_email") == email
@@ -930,11 +917,7 @@ def logout_checks(supa: Supa, api_url: str) -> None:
     ]
     for name, email, action, reason, role in want:
         a = logged_out(ad, email, action, reason) or {}
-        ok = (
-            bool(a.get("created_at"))
-            and a.get("user_role") == role
-            and "user_name" in a
-        )
+        ok = bool(a.get("created_at")) and a.get("user_role") == role and "user_name" in a
         record(
             sec,
             f"{name} → under Logged out",
@@ -956,9 +939,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--api", default="http://localhost:8000")
     ap.add_argument("--admin", default=f"admin@{DOMAIN}")
-    ap.add_argument(
-        "--yes", action="store_true", help="really run against the real project"
-    )
+    ap.add_argument("--yes", action="store_true", help="really run against the real project")
     args = ap.parse_args()
     api_url = args.api.rstrip("/")
     url, key, seed = _settings()
@@ -986,9 +967,7 @@ def main() -> int:
             return 1
         spec = http.get(f"{api_url}/openapi.json").json()
         if any(p.startswith("/api/v1/dev-auth") for p in spec["paths"]):
-            print(
-                f"{api_url} is the DEV backend. Start it with MINDEASE_ENV_FILE=.env.supabase."
-            )
+            print(f"{api_url} is the DEV backend. Start it with MINDEASE_ENV_FILE=.env.supabase.")
             return 1
         record("Setup", f"Supabase backend up at {api_url}", h.status_code == 200)
         supa = Supa(http, url, key)
@@ -1023,11 +1002,7 @@ def main() -> int:
     try:
         done = asyncio.run(cleanup(seed))
         after = asyncio.run(table_counts(seed))
-        diff = {
-            t: (before.get(t, 0), after.get(t, 0))
-            for t in after
-            if before.get(t) != after[t]
-        }
+        diff = {t: (before.get(t, 0), after.get(t, 0)) for t in after if before.get(t) != after[t]}
         record(
             "Cleanup",
             "everything the check made is deleted; counts as before",
