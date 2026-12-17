@@ -38,4 +38,5 @@ def test_public_routes_are_only_the_allowed_ones(app):
         "/health",
         "/api/v1/payments/polar/webhook",
         "/api/v1/content/public",
+        "/metrics",
     }

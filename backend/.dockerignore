@@ -1,0 +1,16 @@
+venv/
+.venv/
+env/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+.git/
+*.db-journal
+# Secrets and local caches: never baked into the image (compose passes env_file at run time)
+.env.*
+!.env.example
+!.env.supabase.example
+.ruff_cache/
+.mypy_cache/
+**/__pycache__/

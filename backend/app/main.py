@@ -5,6 +5,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import APIRouter, Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from prometheus_fastapi_instrumentator import Instrumentator
 
 from app.core.config import get_settings
 from app.core.deps import CurrentUser, current_user
@@ -39,6 +40,7 @@ PUBLIC_PATHS = {
     "/health",
     "/api/v1/payments/polar/webhook",
     "/api/v1/content/public",
+    "/metrics",  # Prometheus scrape (DevOps): request counts and timings only, no user data
 }
 
 me_router = APIRouter(prefix="/api/v1", tags=["auth"])
@@ -68,6 +70,7 @@ async def lifespan(_app: FastAPI):
 def create_app() -> FastAPI:
     settings = get_settings()
     app = FastAPI(title="MindEase API", version="0.1.0", lifespan=lifespan)
+    Instrumentator().instrument(app).expose(app)  # /metrics for Prometheus / Grafana
     install_error_handlers(app)
     app.add_middleware(
         CORSMiddleware,

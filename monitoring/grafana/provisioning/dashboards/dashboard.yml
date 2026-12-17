@@ -1,0 +1,8 @@
+apiVersion: 1
+providers:
+  - name: MindEase
+    folder: MindEase
+    type: file
+    disableDeletion: false
+    options:
+      path: /etc/grafana/dashboards

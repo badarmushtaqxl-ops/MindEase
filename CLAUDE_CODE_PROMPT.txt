@@ -1,0 +1,14 @@
+I am adding DevOps to my MindEase project (Flutter app + FastAPI backend + Supabase). I have placed these new files in the project root: docker-compose.yml, Jenkinsfile, monitoring/, jenkins/, ansible/, terraform/, backend/Dockerfile, backend/.dockerignore, backend/ADD_TO_main.py.txt, ADD_TO_.gitignore.txt.
+
+IMPORTANT: Do NOT change any existing app logic, routes, Flutter code or Supabase code. Only do the following:
+
+1. Make sure we are on the git branch "devops" (create it from main if it does not exist).
+2. Find the FastAPI backend folder and the file where `app = FastAPI(...)` is created.
+   - If the backend folder is not named "backend", move backend/Dockerfile and backend/.dockerignore into the real backend folder, and update the path in docker-compose.yml (./backend) and terraform/main.tf (../backend).
+   - If the app is not at main:app (e.g. app/main.py -> app.main:app), update APP_MODULE in docker-compose.yml, Jenkinsfile and terraform/variables.tf.
+3. Apply backend/ADD_TO_main.py.txt: add the Instrumentator import + line and the /health endpoint right after the FastAPI app is created, and add "prometheus-fastapi-instrumentator" to the backend requirements.txt. Then delete ADD_TO_main.py.txt.
+4. If the backend reads any file paths (like a SQLite db, ML model files, question bank JSON) with absolute Windows paths, tell me — they must be relative paths to work inside Docker. Don't change them without asking me.
+5. Append the lines from ADD_TO_.gitignore.txt to .gitignore, then delete ADD_TO_.gitignore.txt. Make sure backend/.env is NOT tracked by git (if it is tracked, run git rm --cached on it).
+6. If the admin portal (Flutter Web) folder exists, tell me its folder name so I can set it in docker-compose.yml (admin-web service). Move admin_web/Dockerfile into that folder.
+7. Run: docker compose up -d --build, then check http://localhost:8000/health and http://localhost:8000/metrics. If the build fails, show me the error and fix only the Docker/DevOps files (or missing packages in requirements.txt).
+8. Give me a short summary of every file you changed.

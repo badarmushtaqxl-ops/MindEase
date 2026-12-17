@@ -423,3 +423,4 @@ Short log: date — decision — why.
   demo by API against the real project (student, counselor, admin, security),
   with a throwaway student, counselor and content item that are deleted at the
   end. It refuses to run against the dev backend. First run: 45 PASS, 0 FAIL.
+- 2026-12-18 — **DevOps: `/metrics` is public** (Prometheus scrape, added to `PUBLIC_PATHS`): it exposes only request counts and timings, no user data. Dev tools / dev login also accept the dev database at `host.docker.internal` so they work with the Docker backend.

@@ -1,0 +1,27 @@
+---
+# Naye Ubuntu cloud server par Docker install karne ke liye (FYP-II cloud deployment).
+# Abhi laptop par NAHI chalana - sirf presentation mein dikhana hai ke server setup bhi code se hoga.
+- name: Prepare a fresh Ubuntu server for MindEase
+  hosts: mindease_cloud
+  become: true
+  tasks:
+    - name: Update apt cache
+      ansible.builtin.apt:
+        update_cache: true
+
+    - name: Install Docker and Compose
+      ansible.builtin.apt:
+        name: [docker.io, docker-compose-v2, git]
+        state: present
+
+    - name: Start and enable Docker service
+      ansible.builtin.service:
+        name: docker
+        state: started
+        enabled: true
+
+    - name: Allow ubuntu user to run docker
+      ansible.builtin.user:
+        name: ubuntu
+        groups: docker
+        append: true

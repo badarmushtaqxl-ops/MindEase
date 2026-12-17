@@ -1,0 +1,3 @@
+# Build context is ./app (the Flutter project): send only the finished web build
+*
+!build/web

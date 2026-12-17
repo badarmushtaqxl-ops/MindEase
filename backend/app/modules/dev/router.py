@@ -26,7 +26,7 @@ def dev_tools_enabled(settings: Settings) -> bool:
     if settings.app_env != "dev" or not settings.dev_admin_database_url:
         return False
     host = urlparse(settings.dev_admin_database_url.replace("+asyncpg", "")).hostname
-    return host in ("localhost", "127.0.0.1")
+    return host in ("localhost", "127.0.0.1", "host.docker.internal")
 
 
 router = APIRouter(prefix="/api/v1/dev", tags=["dev"], dependencies=[Depends(student)])

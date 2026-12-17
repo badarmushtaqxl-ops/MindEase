@@ -1,0 +1,17 @@
+# Jenkins server chalane ke liye (is folder mein):  docker compose up -d --build
+# Phir browser:  http://localhost:8080
+services:
+  jenkins:
+    build: .
+    image: mindease-jenkins:latest
+    container_name: mindease-jenkins
+    user: root
+    ports:
+      - "8080:8080"
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock   # Jenkins -> laptop ka Docker
+    restart: unless-stopped
+
+volumes:
+  jenkins_home:

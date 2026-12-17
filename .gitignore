@@ -109,3 +109,13 @@ migrate_working_dir/
 .swiftpm/
 *.ipr
 *.iws
+
+# --- DevOps (project ki .gitignore mein neeche paste karo) ---
+backend/.env
+.env
+terraform/.terraform/
+terraform/*.tfstate
+terraform/*.tfstate.*
+terraform/.terraform.lock.hcl
+*.tfvars
+backend/.env.supabase

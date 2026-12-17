@@ -1,0 +1,91 @@
+# MindEase - poora system ek command se:  docker compose up -d --build
+name: mindease
+
+services:
+  backend:
+    build: ./backend
+    image: mindease-backend:latest
+    container_name: mindease-backend
+    # The app reads its settings from environment variables (app/core/config.py).
+    # The .env files are NOT in the image (.dockerignore); compose passes them here.
+    #   default:                backend/.env  (local dev DB "mindease-devdb", port 54330)
+    #   real Supabase project:  $env:BACKEND_ENV=".env.supabase"; docker compose up -d
+    # .env.supabase sets every key .env sets, so with it the container runs fully on Supabase.
+    env_file:
+      - path: ./backend/.env         # Supabase keys yahan se aati hain (GitHub par nahi jati)
+        required: false
+      - path: ./backend/${BACKEND_ENV:-.env}
+        required: false
+    environment:
+      APP_MODULE: ${APP_MODULE:-app.main:app}
+      HF_HOME: /hf_cache             # Whisper + embedder download once into the volume below
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    # Inside the container "localhost" is the container itself, so URLs that point at
+    # localhost / 127.0.0.1 (local dev DB on 54330, local Supabase) are rewritten to
+    # host.docker.internal before uvicorn starts. The .env files are not changed.
+    command:
+      - sh
+      - -c
+      - |
+        to_host() { printf '%s' "$$1" | sed -E 's#(@|//)(localhost|127\.0\.0\.1)([:/]|$$)#\1host.docker.internal\3#'; }
+        export DATABASE_URL="$$(to_host "$${DATABASE_URL:-}")"
+        export DEV_ADMIN_DATABASE_URL="$$(to_host "$${DEV_ADMIN_DATABASE_URL:-}")"
+        export SUPABASE_URL="$$(to_host "$${SUPABASE_URL:-}")"
+        exec uvicorn "$$APP_MODULE" --host 0.0.0.0 --port 8000
+    volumes:
+      - hf_cache:/hf_cache
+    ports:
+      - "8000:8000"                  # phone/app pehle ki tarah laptop-IP:8000 par hit karega
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  prometheus:
+    build: ./monitoring/prometheus
+    image: mindease-prometheus:latest
+    container_name: mindease-prometheus
+    ports:
+      - "9090:9090"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  grafana:
+    build: ./monitoring/grafana
+    image: mindease-grafana:latest
+    container_name: mindease-grafana
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: mindease123
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    ports:
+      - "3000:3000"
+    volumes:
+      - grafana_data:/var/lib/grafana
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+
+  # Optional: Admin portal (Flutter Web) - sirf tab chalega jab:  docker compose --profile admin up -d --build
+  # It lives in app/ (lib/main_admin.dart). Build it first, in app/:
+  #   flutter build web -t lib/main_admin.dart --dart-define-from-file=env/admin.json
+  # Only build/web is sent to Docker (admin_web/Dockerfile.dockerignore).
+  admin-web:
+    profiles: ["admin"]
+    build:
+      context: ./app
+      dockerfile: ../admin_web/Dockerfile
+    image: mindease-admin-web:latest
+    container_name: mindease-admin-web
+    ports:
+      - "8081:80"
+    restart: unless-stopped
+
+volumes:
+  grafana_data:
+  hf_cache:
