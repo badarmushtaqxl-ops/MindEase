@@ -1,0 +1,50 @@
+# Jenkins Configuration as Code: the whole Jenkins setup, no clicking.
+# Local demo login only (admin / mindease123). Change it before Jenkins is
+# reachable from anywhere but this laptop.
+jenkins:
+  systemMessage: "MindEase CI/CD (configured by jenkins/casc.yaml)"
+  numExecutors: 2
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: "admin"
+          password: "mindease123"
+  authorizationStrategy:
+    loggedInUsersCanDoAnything:
+      allowAnonymousRead: false
+
+unclassified:
+  location:
+    url: "http://localhost:8080/"
+
+credentials:
+  system:
+    domainCredentials:
+      - credentials:
+          # backend/.env, mounted read-only at /secrets/mindease.env. The Jenkinsfile
+          # copies it into the workspace for the build and deletes it afterwards.
+          - file:
+              scope: GLOBAL
+              id: "mindease-env"
+              description: "MindEase backend .env"
+              fileName: "mindease.env"
+              secretBytes: "${readFileBase64:/secrets/mindease.env}"
+
+jobs:
+  - script: >
+      pipelineJob('MindEase-Pipeline') {
+        description('MindEase: checkout -> secrets -> build -> test -> deploy -> health check')
+        definition {
+          cpsScm {
+            scm {
+              git {
+                remote { url('file:///repo') }
+                branch('*/devops')
+              }
+            }
+            scriptPath('Jenkinsfile')
+            lightweight(false)
+          }
+        }
+      }

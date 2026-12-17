@@ -1,16 +1,24 @@
 # Jenkins server chalane ke liye (is folder mein):  docker compose up -d --build
-# Phir browser:  http://localhost:8080
+# Phir browser:  http://localhost:8080   (admin / mindease123, from casc.yaml)
 services:
   jenkins:
     build: .
     image: mindease-jenkins:latest
     container_name: mindease-jenkins
-    user: root
+    user: root                       # needed to use the laptop's Docker socket
+    environment:
+      JAVA_OPTS: >-
+        -Djenkins.install.runSetupWizard=false
+        -Dhudson.plugins.git.GitSCM.ALLOW_LOCAL_CHECKOUT=true
+      CASC_JENKINS_CONFIG: /casc/casc.yaml
     ports:
       - "8080:8080"
     volumes:
       - jenkins_home:/var/jenkins_home
       - /var/run/docker.sock:/var/run/docker.sock   # Jenkins -> laptop ka Docker
+      - ..:/repo:ro                                  # the project (job clones file:///repo)
+      - ../backend/.env:/secrets/mindease.env:ro     # becomes the "mindease-env" Secret file credential
+      - ./casc.yaml:/casc/casc.yaml:ro
     restart: unless-stopped
 
 volumes:

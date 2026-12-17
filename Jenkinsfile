@@ -39,6 +39,16 @@ pipeline {
                 docker run --rm --env-file backend/.env -e APP_MODULE=${APP_MODULE} ${IMAGE}:${BUILD_NUMBER} \
                   python -c "import importlib,os; m,a=os.environ['APP_MODULE'].split(':'); getattr(importlib.import_module(m),a); print('TEST PASSED: app imports OK')"
                 '''
+                // Full backend test suite (pytest) inside the new image. Some tests read
+                // files outside backend/ (supabase/seed, scripts), so the test container
+                // shares this Jenkins container's volumes and runs in the checked-out
+                // workspace. Database tests skip (no test DB in CI); the diary-model
+                // tests skip too (model files are not in git).
+                sh '''
+                docker run --rm --volumes-from "$(hostname)" -w "$WORKSPACE/backend" \
+                  -e PYTHONDONTWRITEBYTECODE=1 ${IMAGE}:${BUILD_NUMBER} \
+                  python -m pytest -q -p no:cacheprovider
+                '''
             }
         }
 
