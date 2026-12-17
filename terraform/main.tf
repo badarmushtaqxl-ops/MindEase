@@ -31,7 +31,11 @@ resource "docker_network" "mindease_net" {
 resource "docker_image" "backend" {
   name = "mindease-backend-tf:latest"
   build {
-    context = "${path.module}/../backend"
+    context    = abspath("${path.module}/../backend")
+    dockerfile = abspath("${path.module}/../backend/Dockerfile")
+    # BuildKit (buildx) builder of Docker Desktop: the provider's legacy builder
+    # corrupts the build context on Windows ("invalid deflate data").
+    builder = var.docker_builder
   }
   triggers = {
     dockerfile = filesha1("${path.module}/../backend/Dockerfile")

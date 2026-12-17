@@ -1,7 +1,10 @@
 ---
 # MindEase deploy playbook (WSL se chalao):  ansible-playbook deploy.yml
 - name: Deploy MindEase with Ansible
-  hosts: mindease_servers
+  # WSL mounts Windows drives (/mnt/d) world-writable, so Ansible ignores ansible.cfg
+  # (and the inventory it names) there. "localhost" always matches Ansible's implicit
+  # localhost, so `ansible-playbook deploy.yml` still deploys on this laptop.
+  hosts: mindease_servers:localhost
   gather_facts: false
   vars:
     project_dir: "/mnt/d/FYP 7th Semester/mindease"   # apna path (WSL format)

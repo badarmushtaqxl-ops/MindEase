@@ -134,6 +134,8 @@ cd "/mnt/d/FYP 7th Semester/mindease/ansible"
 ansible-playbook deploy.yml
 ```
 
+`/mnt/d` world-writable hota hai, is liye Ansible "ignoring it as an ansible.cfg source" warning deta hai - ye normal hai, playbook phir bhi localhost par chalta hai. Warning se bachna ho to: `ANSIBLE_CONFIG=./ansible.cfg ansible-playbook deploy.yml`.
+
 Output mein saare tasks `ok`/`changed` aayenge aur end mein health `{"status":"ok"}`.
 
 > `setup-server.yml` abhi run NAHI karna. Wo naye cloud server par Docker install karne ke liye hai (FYP-II). Presentation mein sirf dikhana hai.

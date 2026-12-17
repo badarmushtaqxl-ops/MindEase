@@ -21,3 +21,9 @@ variable "host_port" {
   type        = number
   default     = 8001
 }
+
+variable "docker_builder" {
+  description = "buildx builder for the backend image (docker buildx ls)"
+  type        = string
+  default     = "default"
+}

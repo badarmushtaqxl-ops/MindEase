@@ -119,3 +119,4 @@ terraform/*.tfstate.*
 terraform/.terraform.lock.hcl
 *.tfvars
 backend/.env.supabase
+terraform/tfplan
