@@ -1,0 +1,56 @@
+# MindEase - Ansible evidence (2026-12-18 02:48)
+# Run from WSL Ubuntu-22.04 (Ansible 2.10.8), Docker Desktop WSL integration
+$ cd "/mnt/d/FYP 7th Semester/mindease/ansible" && ansible-playbook deploy.yml
+
+[WARNING]: Ansible is being run in a world writable directory (/mnt/d/FYP 7th
+Semester/mindease/ansible), ignoring it as an ansible.cfg source. For more
+information see
+https://docs.ansible.com/ansible/devel/reference_appendices/config.html#cfg-in-
+world-writable-dir
+[WARNING]: No inventory was parsed, only implicit localhost is available
+[WARNING]: provided hosts list is empty, only localhost is available. Note that
+the implicit localhost does not match 'all'
+[WARNING]: Could not match supplied host pattern, ignoring: mindease_servers
+
+PLAY [Deploy MindEase with Ansible] ********************************************
+
+TASK [Check Docker is installed] ***********************************************
+ok: [localhost]
+
+TASK [Show Docker version] *****************************************************
+ok: [localhost] => {
+    "msg": "Docker version 29.8.0, build 88096ef"
+}
+
+TASK [Check backend .env file exists (secrets)] ********************************
+ok: [localhost]
+
+TASK [Stop if .env is missing] *************************************************
+skipping: [localhost]
+
+TASK [Build and start all MindEase containers] *********************************
+changed: [localhost]
+
+TASK [Wait until backend is healthy] *******************************************
+ok: [localhost]
+
+TASK [Show running containers] *************************************************
+ok: [localhost]
+
+TASK [Deployment result] *******************************************************
+ok: [localhost] => {
+    "msg": [
+        "Backend health: {'status': 'ok'}",
+        [
+            "mindease-prometheus -> Up 3 minutes",
+            "mindease-grafana -> Up 3 minutes",
+            "mindease-backend -> Up 3 minutes (healthy)",
+            "mindease-backend-tf -> Up 8 minutes",
+            "mindease-devdb -> Up 26 minutes"
+        ]
+    ]
+}
+
+PLAY RECAP *********************************************************************
+localhost                  : ok=7    changed=1    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+

@@ -1,0 +1,26 @@
+﻿# MindEase - Terraform evidence (2026-12-18 02:48)
+# Folder: terraform/   Provider: kreuzwerker/docker (local Docker Desktop)
+
+> terraform version
+Terraform v1.17.3
+on windows_amd64
++ provider registry.terraform.io/kreuzwerker/docker v3.9.0
+
+> terraform state list
+docker_container.backend
+docker_image.backend
+docker_network.mindease_net
+
+> terraform output
+backend_url = "http://localhost:8001/health"
+container_name = "mindease-backend-tf"
+
+> terraform plan   (summary lines only: the full plan prints env values, which contain secrets)
+No changes. Your infrastructure matches the configuration.
+and found no differences, so no changes are needed.
+
+> curl http://localhost:8001/health
+{"status":"ok"}
+
+> docker ps (terraform container)
+mindease-backend-tf  Up 8 minutes  0.0.0.0:8001->8000/tcp

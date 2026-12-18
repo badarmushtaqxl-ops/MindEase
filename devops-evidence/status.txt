@@ -1,0 +1,22 @@
+# MindEase - status of every service (2026-12-18 10:36)
+
+$ docker ps (mindease containers)
+mindease-prometheus  Up 8 hours  0.0.0.0:9090->9090/tcp, [::]:9090->9090/tcp
+mindease-grafana  Up 8 hours  0.0.0.0:3000->3000/tcp, [::]:3000->3000/tcp
+mindease-backend  Up 8 hours (healthy)  0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+mindease-backend-tf  Up 8 hours  0.0.0.0:8001->8000/tcp
+mindease-devdb  Up 8 hours  0.0.0.0:54330->5432/tcp, [::]:54330->5432/tcp
+
+GET http://localhost:8000/health  -> {"status":"ok"}
+GET http://localhost:8000/metrics -> HTTP 200, first counters:
+    http_requests_total{handler="/health",method="GET",status="2xx"} 90.0
+    http_requests_total{handler="/metrics",method="GET",status="2xx"} 269.0
+GET http://localhost:9090/targets  -> mindease-backend http://backend:8000/metrics UP
+GET http://localhost:9090/targets  -> prometheus http://localhost:9090/metrics UP
+GET http://localhost:3000/api/health -> {"database":"ok","version":"13.4.0","commit":"e360c799eda31299e1a21c9c4054af28750ded35"}
+Grafana dashboards -> ['MindEase Backend Monitoring']
+GET http://localhost:8001/health  -> {"status":"ok"}   (Terraform container)
+GET http://localhost:8080         -> not running (Jenkins skipped: laptop disk full)
+
+$ cd backend && pytest -q
+1344 passed, 75 skipped (75 = database tests that need the throwaway test DB)
